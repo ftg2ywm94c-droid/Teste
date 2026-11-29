@@ -11,6 +11,8 @@ import { LOOK, lightAt, lookAt, todName } from "./lights";
 import { TONE, CHAR, CLOUD, untone, twoTone } from "./shade";
 import { NOINK } from "./ink";
 import { grassHD2, dirtHD2, groundVary, tufts, tuftMat } from "./terrain";
+import { ashlarHD, brickHD2, flagHD, clothHD, velvetHD, giltHD, tapestryHD, plankFloorHD, wallVary, leafHD } from "./decor";
+import { beamHD } from "./paint";
 import { Pool, Actor, Fx, stageSetup, Stage } from "./cast";
 import { ep23, stickPose } from "./cast23";
 import { FPS, camAt } from "./story";
@@ -152,7 +154,7 @@ export class World {
   private bulbOn = new THREE.MeshBasicMaterial({ color: new THREE.Color(5.0, 3.4, 1.6), fog: true });
   private bulbOff = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 0.2, 0.14), fog: true });
   private winDay!: THREE.Material; private winLit!: THREE.MeshBasicMaterial; private winMeshes: THREE.Mesh[] = [];
-  private webs: THREE.Mesh[] = [];
+  private webs: THREE.Mesh[] = []; private torches: [number, number, number][] = [];
   private floatStick = new THREE.Group(); private ember!: THREE.MeshBasicMaterial; private refl: THREE.Mesh[] = [];
 
   constructor(_kit: Kit) {
@@ -187,21 +189,27 @@ export class World {
     const [gc, gb] = grassHD2(), [dc, db] = dirtHD2();
     M.grass = groundVary(lam("grassHD2", () => ({ map: gc, bumpMap: gb, bumpScale: 1.4, color: "#ece6cc" })), 0.14, 0.09);
     M.dirt = groundVary(lam("dirtHD2", () => ({ map: dc, bumpMap: db, bumpScale: 1.8 })), 0.08, 0.0);
-    M.stone = lam("stone23", () => ({ map: rep(stoneHD("stoneHD"), 1, 1) }));
-    M.stoneDk = lam("stone23d", () => ({ map: rep(stoneHD("stoneHD"), 1, 1), color: "#9a9184" }));
-    M.brick = lam("brick23", () => ({ map: rep(brick(), 1, 1), color: "#d8a080" }));
-    M.floor = lam("floor23", () => ({ map: rep(stoneHD("stoneHD"), 1, 1), color: "#c9bfae" }));
+    // cenário HD (pedido do usuário): pedra em blocos, tijolo com fuligem, lajes, tábua, todos com relevo
+    const tx2 = (p: [THREE.Texture, THREE.Texture]) => ({ map: p[0], bumpMap: p[1] });
+    M.stone = wallVary(lam("ashlar23", () => ({ ...tx2(ashlarHD()), bumpScale: 2.2 })), 0, 0.22, 0.1);
+    M.stoneDk = wallVary(lam("ashlar23d", () => ({ ...tx2(ashlarHD("ashlar23d", ["#a99a82", "#9f8f77", "#b2a38a", "#958670"], "#6e604f")), bumpScale: 2.2 })), -1.2, 0.3, 0.12);
+    M.brick = wallVary(lam("brick23d", () => ({ ...tx2(brickHD2(true)), bumpScale: 2.4 })), -3.6, 0.25, 0.12);
+    M.floor = groundVary(lam("flag23", () => ({ ...tx2(flagHD()), bumpScale: 1.8 })), 0.08, 0.0);
     M.wood = lam("planks23", () => ({ map: planksHD() }));
     M.woodDk = lam("woodDk23", () => ({ map: planksHD(), color: "#8a6a50" }));
-    M.beam = lam("beam23", () => ({ color: "#6b4a30" }));
+    M.beam = lam("beam23", () => ({ map: beamHD(), color: "#a88262" }));
+    M.plankF = lam("plankF23", () => ({ ...tx2(plankFloorHD()), bumpScale: 1.2 }));
+    M.velvet = lam("velvet23", () => ({ ...tx2(velvetHD()), bumpScale: 2.5 }));
+    M.giltM = twoTone(new THREE.MeshPhongMaterial({ ...tx2(giltHD()), bumpScale: 2, specular: "#fff0b0", shininess: 50 }));
+    M.tap = [0, 1, 2].map((k) => lam("tap23_" + k, () => ({ ...tx2(tapestryHD(k)), bumpScale: 1, side: THREE.DoubleSide }))) as unknown as THREE.Material;
     M.roof = lam("roof23", () => ({ map: rep(roofHD("#8a5a44", true), 1, 1) }));
-    M.cheq = lam("cheq23", () => ({ map: chequerTex() }));
-    M.red = lam("red23", () => ({ color: "#a8323a" })); M.gold = lam("gold23", () => ({ color: "#d9b24a" }));
+    M.cheq = lam("cloth23", () => ({ ...tx2(clothHD()), bumpScale: 1.5 }));
+    M.red = M.velvet; M.gold = M.giltM;
     M.iron = lam("iron23", () => ({ color: "#3a3a40" }));
     M.water = lam("water23", () => ({ map: rep(waterTex(), 1, 1), color: "#ffffff" }));
     M.mud = lam("mud23", () => ({ color: "#6f5a42" }));
     M.bark = lam("bark", () => ({ color: "#8a5a3c" }));
-    this.leaf = ["#5fae48", "#4c9a3f", "#7dbb4e"].map((c, i) => lam("leaf23_" + i, () => ({ color: c })) as THREE.MeshLambertMaterial);
+    this.leaf = [0, 1, 2].map((i) => { const [m, bm] = leafHD(i); return lam("leaf23_" + i, () => ({ map: m, bumpMap: bm, bumpScale: 3, color: "#ffffff" })) as THREE.MeshLambertMaterial; });
     M.stick = lam("stick23", () => ({ map: stickTex() })); M.stickBark = lam("stickBark23", () => ({ map: barkTex() }));
     M.notch = lam("notch23", () => ({ color: "#4a2c16", side: THREE.DoubleSide }));
     M.notchNew = lam("notchNew23", () => ({ color: "#f0d9a8", side: THREE.DoubleSide }));   // os 3 falsos: madeira recém-cortada, mais clara
@@ -244,7 +252,15 @@ export class World {
     ground(-300, 400, RIVER.z1, RIVER.z0 + 0.4, M.water, -0.4, 16);
 
     // ---- o moinho (fachada de madeira e reboco, porta para a estrada), a roda d'água e o riacho ----
-    house(b, (MILL.x0 + MILL.x1) / 2, (MILL.z0 + MILL.z1) / 2, Math.PI, MILL.x1 - MILL.x0, MILL.z1 - MILL.z0, MILL.h, 2);
+    house(b, (MILL.x0 + MILL.x1) / 2, (MILL.z0 + MILL.z1) / 2, Math.PI, MILL.x1 - MILL.x0, MILL.z1 - MILL.z0, MILL.h, 3);   // moinho em enxaimel (madeira aparente)
+    { const { x0, x1, z0, z1, h } = MILL, zf = z0 - 0.04, bw = 0.16;   // vigas do enxaimel por cima da fachada (relevo de verdade)
+      const beamF = (ax: number, ay: number, bx: number, by: number) => { const L = Math.hypot(bx - ax, by - ay), g = new THREE.BoxGeometry(L, bw, 0.08);
+        b.add(g, M.beam, new THREE.Matrix4().makeRotationZ(Math.atan2(by - ay, bx - ax)).setPosition((ax + bx) / 2, (ay + by) / 2, zf)); };
+      beamF(x0, 0.12, x1, 0.12); beamF(x0, h / 2, x1, h / 2); beamF(x0, h - 0.1, x1, h - 0.1);
+      for (const x of [x0 + 0.08, x0 + 1.6, -2.6, -0.1, x1 - 0.08]) beamF(x, 0, x, h);
+      beamF(x0 + 0.08, h / 2, x0 + 1.6, h - 0.1); beamF(x1 - 0.08, h / 2, x1 - 1.5, h - 0.1); beamF(x0 + 0.08, 0.12, x0 + 1.6, h / 2); beamF(x1 - 0.08, 0.12, -0.1 + 0.05, h / 2);
+      for (const xs of [x0 - 0.04, x1 + 0.04]) for (const y of [0.12, h / 2, h - 0.1]) b.add(boxGeo(V(xs - 0.04, y - bw / 2, z0), V(xs + 0.04, y + bw / 2, z1)), M.beam);
+    }
     ground(MILL.x1 + 0.7, MILL.x1 + 2.7, MILL.z0 + 1, 60, M.water, -0.25, 3);
     for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; this.wheel.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.08, 0.9).translate(0, 1.9, 0).rotateX(a), M.wood)); }
     this.wheel.add(new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.06, 8, 40).rotateY(Math.PI / 2), M.beam), new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.6, 16).rotateZ(Math.PI / 2), M.beam));
@@ -269,7 +285,7 @@ export class World {
       wallZ(z0, x0, x1 + 0.4, 0, h, winS, M.stone); wallZ(z1 - 0.4, x0, x1 + 0.4, 0, h, [], M.stone);
       for (const w of winS) win((w[0] + w[1]) / 2, 4.0, z0 - 0.01, 1.3, 3.2, Math.PI);
       // piso de pedra com o buraco da rampa (x 13..19, z -1,3..1,3)
-      ground(x0, x1, z0, -1.3, M.floor, 0.01, 2.5); ground(x0, x1, 1.3, z1, M.floor, 0.01, 2.5); ground(x0, 13, -1.3, 1.3, M.floor, 0.01, 2.5);
+      ground(x0, x1, z0, -1.3, M.floor, 0.01, 3); ground(x0, x1, 1.3, z1, M.floor, 0.01, 3); ground(x0, 13, -1.3, 1.3, M.floor, 0.01, 3);
       // telhado em duas águas e as vigas
       const rh = 3.2, o = 0.5;
       b.add(quad(V(x0 - o, h, z0 - o), V(x1 + o, h, z0 - o), V(x1 + o, h + rh, 0), V(x0 - o, h + rh, 0), 4, 2), M.roof);
@@ -278,7 +294,14 @@ export class World {
       for (let x = x0 + 1.5; x < x1; x += 2.5) b.add(boxGeo(V(x, h - 0.4, z0), V(x + 0.3, h - 0.1, z1)), M.beam);
       // a mesa xadrez e os bancos
       const [tx, , tz] = TABLE;
-      b.add(boxGeo(V(tx - 0.95, 0.74, tz - 0.55), V(tx + 0.95, 0.8, tz + 0.55)), M.cheq);
+      b.add(boxGeo(V(tx - 0.95, 0.74, tz - 0.55), V(tx + 0.95, 0.8, tz + 0.55), 2), M.cheq);
+      b.add(boxGeo(V(tx - 1.0, 0.68, tz - 0.6), V(tx + 1.0, 0.74, tz + 0.6), 1), M.beam);                  // moldura da mesa
+      for (const sz of [-1, 1]) b.add(boxGeo(V(tx - 0.95, 0.70, tz + sz * 0.555 - 0.006), V(tx + 0.95, 0.8, tz + sz * 0.555 + 0.006)), M.giltM);   // franja dourada
+      // em cima: pergaminho enrolado, tinteiro com a pena, fichas de contar nas casas
+      b.add(new THREE.CylinderGeometry(0.035, 0.035, 0.42, 16).rotateZ(Math.PI / 2), lam("parch23", () => ({ color: "#efe2c0" })), at(tx - 0.55, 0.835, tz - 0.3));
+      b.add(boxGeo(V(tx - 0.8, 0.8, tz - 0.42), V(tx - 0.3, 0.802, tz - 0.08)), lam("parch23", () => ({ color: "#efe2c0" })));
+      b.add(cyl(0.035, 0.03, 0.06, 16), M.iron, at(tx + 0.7, 0.8, tz - 0.3)); b.add(new THREE.CylinderGeometry(0.004, 0.006, 0.26, 6).rotateZ(-0.5), lam("quill23", () => ({ color: "#f4f1ea" })), at(tx + 0.76, 0.95, tz - 0.3));
+      { const r = rng(91); for (let i = 0; i < 14; i++) b.add(cyl(0.022, 0.022, 0.008, 14), M.giltM, at(tx - 0.85 + Math.floor(r() * 7) * 0.25 + 0.125, 0.8, tz - 0.5 + Math.floor(r() * 4) * 0.25 + 0.125)); }
       for (const [lx, lz] of [[-0.85, -0.45], [0.8, -0.45], [-0.85, 0.4], [0.8, 0.4]]) b.add(boxGeo(V(tx + lx, 0, tz + lz), V(tx + lx + 0.08, 0.74, tz + lz + 0.08)), M.woodDk);
       b.add(boxGeo(V(tx - 1.1, 0.0, tz + 0.55), V(tx + 1.1, 0.06, tz + 0.75)), M.woodDk);
       // prateleiras nas paredes norte e oeste-sul (os bastões vão enchendo: "600 anos")
@@ -286,6 +309,15 @@ export class World {
         for (let y = 0.4; y < 6.0; y += 0.62) b.add(boxGeo(V(sx0, y, sz - 0.35), V(sx1, y + 0.05, sz + 0.35)), M.woodDk);
         for (let x = sx0; x <= sx1 + 0.01; x += 1.1) b.add(boxGeo(V(x, 0, sz - 0.35), V(x + 0.08, 6.1, sz + 0.35)), M.woodDk);
       }
+      // tapeçarias na parede oeste (dos dois lados da porta) e tapete embaixo da mesa
+      const taps = M.tap as unknown as THREE.Material[];
+      for (const [zc, k] of [[-3.6, 0], [3.6, 1]] as [number, number][]) b.add(quad(V(x0 + 0.42, 1.0, zc + 0.85), V(x0 + 0.42, 1.0, zc - 0.85), V(x0 + 0.42, 3.55, zc - 0.85), V(x0 + 0.42, 3.55, zc + 0.85)), taps[k]);
+      b.add(quad(V(tx - 1.6, 0.013, tz + 1.15), V(tx + 1.6, 0.013, tz + 1.15), V(tx + 1.6, 0.013, tz - 1.15), V(tx - 1.6, 0.013, tz - 1.15)), taps[2]);
+      // tochas nas paredes (luz quente de fonte real)
+      for (const [lx, lz] of [[x0 + 0.45, -1.75], [x0 + 0.45, 1.75], [12.0, z1 - 0.45], [16.0, z0 + 0.45]]) {
+        b.add(boxGeo(V(lx - 0.04, 2.2, lz - 0.04), V(lx + 0.04, 2.62, lz + 0.04)), M.iron);
+        const c = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), this.bulbOff); c.position.set(lx, 2.72, lz); c.layers.set(NOINK); R.add(c); this.candles.push(c);
+        const l = new THREE.PointLight("#ff9a4a", 0, 9, 1.4); l.position.set(lx, 2.75, lz); R.add(l); this.candleL.push(l); this.torches.push([lx, 2.66, lz]); }
       // candelabro com velas (luz de fonte real dentro do salão)
       for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2, cx = tx + 0.9 * Math.cos(a), cz = tz + 0.9 * Math.sin(a);
         const c = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), this.bulbOff); c.position.set(cx, 4.12, cz); c.layers.set(NOINK); R.add(c); this.candles.push(c);
@@ -303,9 +335,9 @@ export class World {
     // ---- o porão das fornalhas (x 19..34, embaixo da Câmara dos Lordes) ----
     { const y0 = CELLAR_Y, x0 = 19, x1 = 34, z0 = -5, z1 = 5;
       b.add(quad(V(x0, y0, z1), V(x1, y0, z1), V(x1, y0, z0), V(x0, y0, z0), 6, 4), M.floor);
-      wallX(x0, z0, z1, y0, 0, [[-1.3, 1.3, y0, 0]], M.brick, 0.5, 1.5);
-      wallX(x1 - 0.5, z0, z1, y0, 0, [], M.brick, 0.5, 1.5);
-      wallZ(z0, x0, x1, y0, 0, [], M.brick, 0.5, 1.5); wallZ(z1 - 0.5, x0, x1, y0, 0, [], M.brick, 0.5, 1.5);
+      wallX(x0, z0, z1, y0, 0, [[-1.3, 1.3, y0, 0]], M.brick, 0.5, 2);
+      wallX(x1 - 0.5, z0, z1, y0, 0, [], M.brick, 0.5, 2);
+      wallZ(z0, x0, x1, y0, 0, [], M.brick, 0.5, 2); wallZ(z1 - 0.5, x0, x1, y0, 0, [], M.brick, 0.5, 2);
       // abóbada de tijolo (arcos) e o teto = piso da Câmara
       for (let x = x0 + 1; x < x1; x += 2.2) b.add(new THREE.TorusGeometry(4.6, 0.18, 8, 24, Math.PI).rotateY(Math.PI / 2).scale(1, 0.62, 1), M.brick, at(x, y0 + 0.4, 0));
       b.add(boxGeo(V(x0, -0.15, z0), V(x1, 0.0, z1)), M.woodDk);
@@ -335,19 +367,21 @@ export class World {
 
     // ---- a Câmara dos Lordes (x 21..34, piso em 0): bancos vermelhos, trono, painéis de madeira, janelas, telhado com o buraco ----
     { const { x0, x1, z0, z1, h } = LORDS;
-      ground(x0, x1, z0, z1, M.woodDk, 0.006, 1.2);
+      ground(x0, x1, z0, z1, M.plankF, 0.006, 2);
       const holesN: number[][] = [], holesS: number[][] = [];
       for (let x = x0 + 1.5; x < x1 - 1; x += 2.8) { holesS.push([x, x + 1.2, 3.0, 6.6]); holesN.push([x, x + 1.2, 3.0, 6.6]); }
       wallZ(z0, x0, x1, 0, h, holesS, M.stone); wallZ(z1 - 0.4, x0, x1, 0, h, holesN, M.stone);
       for (const w of holesS) win((w[0] + w[1]) / 2, 4.8, z0 - 0.01, 1.2, 3.6, Math.PI);
       for (const w of holesN) win((w[0] + w[1]) / 2, 4.8, z1 + 0.01, 1.2, 3.6, 0);
       wallX(x0, z0, z1, 0, h, [], M.stone); wallX(x1 - 0.4, z0, z1, 0, h, [], M.stone);
+      const taps2 = M.tap as unknown as THREE.Material[];
+      for (const [x, k] of [[24.5, 0], [27.3, 2], [30.1, 0]] as [number, number][]) b.add(quad(V(x + 0.55, 2.6, z1 - 0.42), V(x - 0.55, 2.6, z1 - 0.42), V(x - 0.55, 6.4, z1 - 0.42), V(x + 0.55, 6.4, z1 - 0.42)), taps2[k]);
       // painéis de madeira (onde o fogo sobe) e bancos vermelhos
       for (const sz of [z0 + 0.4, z1 - 0.45]) b.add(boxGeo(V(x0 + 0.4, 0, sz), V(x1 - 0.4, 2.4, sz + 0.05)), M.woodDk);
       for (const sz of [-1, 1]) for (let r2 = 0; r2 < 3; r2++) { const z = sz * (2.2 + r2 * 0.75);
-        b.add(boxGeo(V(23, 0, z - 0.3), V(32.5, 0.45 + r2 * 0.25, z + 0.3)), M.red); b.add(boxGeo(V(23, 0.45 + r2 * 0.25, z + sz * 0.25), V(32.5, 0.95 + r2 * 0.25, z + sz * 0.32)), M.red); }
-      b.add(boxGeo(V(21.6, 0, -0.8), V(22.6, 1.3, 0.8)), M.gold); b.add(boxGeo(V(21.5, 1.3, -0.9), V(21.7, 3.6, 0.9)), M.gold);
-      b.add(boxGeo(V(21.4, 3.6, -1.2), V(22.9, 3.8, 1.2)), M.red);
+        b.add(boxGeo(V(23, 0, z - 0.3), V(32.5, 0.45 + r2 * 0.25, z + 0.3), 1), M.red); b.add(boxGeo(V(23, 0.45 + r2 * 0.25, z + sz * 0.25), V(32.5, 0.95 + r2 * 0.25, z + sz * 0.32), 1), M.red); }
+      b.add(boxGeo(V(21.6, 0, -0.8), V(22.6, 1.3, 0.8), 1), M.gold); b.add(boxGeo(V(21.5, 1.3, -0.9), V(21.7, 3.6, 0.9), 1), M.gold);
+      b.add(boxGeo(V(21.4, 3.6, -1.2), V(22.9, 3.8, 1.2), 1), M.red);
       // a grade do piso, em cima do fim do duto
       b.add(boxGeo(V(GRATE[0] - 0.32, -0.02, GRATE[2] - 0.32), V(GRATE[0] + 0.32, 0.015, GRATE[2] - 0.28)), M.iron);
       // telhado com o buraco que o fogo abre (x 25..29, z -1..-5 na água sul): só a parte fora do buraco
@@ -367,8 +401,8 @@ export class World {
     // ---- árvores ao longo da estrada (mudam de estação "meses depois") ----
     const tree = (x: number, z: number, s: number, k: number) => {
       b.add(cyl(0.3 * s, 0.22 * s, 3.0 * s, 8), M.bark, at(x, 0, z));
-      b.add(new THREE.IcosahedronGeometry(2.1 * s, 1), this.leaf[k % 3], at(x, 4.3 * s, z));
-      b.add(new THREE.IcosahedronGeometry(1.5 * s, 1), this.leaf[(k + 1) % 3], at(x + 0.9 * s, 5.4 * s, z - 0.4 * s));
+      b.add(new THREE.SphereGeometry(2.1 * s, 18, 12), this.leaf[k % 3], at(x, 4.3 * s, z));
+      b.add(new THREE.SphereGeometry(1.5 * s, 16, 10), this.leaf[(k + 1) % 3], at(x + 0.9 * s, 5.4 * s, z - 0.4 * s)); b.add(new THREE.SphereGeometry(1.3 * s, 14, 10), this.leaf[(k + 2) % 3], at(x - 1.0 * s, 4.9 * s, z + 0.5 * s));
     };
     const R1 = rng(23);
     for (let i = 0; i < 46; i++) { const x = -70 + i * 1.5 + R1() * 1.2, z = (i % 2 ? 1 : -1) * (5 + R1() * 9) + 4; if (x > -6 && z < 9) continue; if (x > MILL.x0 - 2 && x < WALL_X + 1) continue; tree(x, z, 0.9 + R1() * 0.5, i); }
@@ -466,8 +500,8 @@ export class World {
     // a roda d'água gira
     this.wheel.rotation.x = -t * 0.9;
     // árvores: verão -> outono
-    const a = autumnAt(t), base = ["#5fae48", "#4c9a3f", "#7dbb4e"], fall = ["#e0902e", "#c8662a", "#e9b83e"];
-    this.leaf.forEach((m, i) => m.color.set(base[i]).lerp(new THREE.Color(fall[i]), a));
+    const a = autumnAt(t), fall = ["#ffb040", "#ff8a30", "#ffd050"];
+    this.leaf.forEach((m, i) => m.color.set("#ffffff").lerpHSL(new THREE.Color(fall[i]).multiplyScalar(1.9), a));
     // prateleiras e teias com os anos
     const ag = agesAt(t); this.bundles.count = Math.floor(this.bundleN * (0.04 + 0.96 * ag)); this.bundles.visible = t > 25;
     this.webs.forEach((w) => ((w.material as THREE.MeshBasicMaterial).opacity = 0.85 * ag));
@@ -483,7 +517,7 @@ export class World {
     const F = fireAt(t), flick = (k: number) => 0.75 + 0.25 * Math.sin(t * 13 + k * 1.7) * Math.sin(t * 7.3 + k);
     this.furnL.forEach((l, i) => (l.intensity = (i === 0 ? 6 * (0.3 + 0.7 * F.furnace) : 3.5) * flick(i) * (t > 49.5 && t < 61 ? 1 : 0)));
     this.lanternL.forEach((l) => (l.intensity = t > 49.5 && t < 61 ? 3.2 : 0));
-    this.candleL.forEach((l) => (l.intensity = t > 25.5 && t < 51 ? (t > 43 ? 16 : 6) : 0));
+    this.candleL.forEach((l, i) => (l.intensity = t > 25.5 && t < 51 ? (i < 3 ? (t > 43 ? 16 : 6) : 7 * (0.85 + 0.15 * Math.sin(t * 9 + i))) : 0));
     this.candles.forEach((c) => (c.material = t > 25.5 && t < 61 ? this.bulbOn : this.bulbOff));
     this.ductL.intensity = F.duct > 0 && t < 58.8 ? 7 * flick(5) : 0;
     { const u = c01((t - 56.6) / 1.6); this.ductL.position.set(32.6 - 7.2 * u, (DUCT.y0 + DUCT.y1) / 2, DUCT.z); }
@@ -492,6 +526,8 @@ export class World {
       if (fi >= this.flames.length || s < 0.02) return; const f = this.flames[fi++];
       f.m.visible = true; f.m.position.set(x, y, z); f.m.quaternion.copy(cam.quaternion); const w = s * (0.85 + 0.3 * Math.sin(t * 11 + k)), h = s * (0.9 + 0.35 * Math.sin(t * 9 + k * 2.1));
       f.m.scale.set(w, h, 1); f.m.material = this.flameMat[(k + Math.floor(t * 12)) % 3]; };
+    // as tochas do salão
+    if (t > 25.4 && t < 51) this.torches.forEach((p, k) => flame(p[0], p[1], p[2], 0.16, k + 200));
     // na fornalha
     if (t > 49.5 && t < 61) for (const [i, ff] of FURN.entries()) for (let k = 0; k < 4; k++) flame(ff[0] - 0.25 + 0.12 * k, ff[1] + 0.42, ff[2] - 0.3 + 0.2 * k, (i === 0 ? 0.25 + 0.2 * F.furnace : 0.22), k + i * 7);
     // no duto, correndo à frente da câmera
@@ -533,6 +569,10 @@ export class World {
     const sc = this.sun.shadow.camera; sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 420; sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
     TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift);
+    { const p = cam.position, inside = p.x > 7.2 && p.x < 34 && p.z > -5.8 && p.z < 5.8 && p.y < 8 ? 1 : 0;
+      const k = inside * (t > 25.5 && t < 61.5 ? 1 : 0);
+      if (k > 0) { TONE.uShadeCol.value.lerp(new THREE.Vector3(0.46, 0.36, 0.28), 0.85 * k); TONE.uShadeLift.value.lerp(new THREE.Vector3(0.07, 0.05, 0.03), 0.8 * k);
+        TONE.uLitCol.value.lerp(new THREE.Vector3(1.55, 1.35, 1.1), 0.5 * k); } }
     TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...K.bounce); TONE.uSat.value = K.sat;
     CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad;
     CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);

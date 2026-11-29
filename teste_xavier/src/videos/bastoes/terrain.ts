@@ -20,7 +20,7 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 const cache2 = new Map<string, [THREE.CanvasTexture, THREE.CanvasTexture]>();
 /** cor + relevo desenhados juntos (mesma sequência aleatória): draw recebe as duas telas */
-const ctex2 = (key: string, w: number, h: number, seed: number, draw: (c: G, b: G, r: R) => void) => {
+export const ctex2 = (key: string, w: number, h: number, seed: number, draw: (c: G, b: G, r: R) => void) => {
   let t = cache2.get(key);
   if (!t) {
     const mk = () => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; return cv; };
