@@ -23,3 +23,14 @@ Vídeo 21: conferido por análise. Praça: o grave (<200 Hz, tráfego/vento) fic
 | porta_bate_forte.mp3 | ElevenLabs, efeitos sonoros | "A heavy wooden front door slammed shut hard from inside, loud bang, short reverb in a hallway, no other sounds" (2 s, prompt_influence 0,6). Analisado: pico a 0,08 s, vem acima de 0 dBFS (normalizar antes de usar) | 27/11/2026 |
 | murro_porta.mp3 | ElevenLabs, efeitos sonoros | "One violent fist pound on a heavy wooden front door from outside, heard from inside right against the door, deep thud, door rattling in its frame, no other sounds" (1,5 s). Ataque no início, pico −4,6 dBFS | 27/11/2026 |
 | rangido_assoalho.mp3 | ElevenLabs, efeitos sonoros | "A single slow creak of old wooden floorboards upstairs in a silent house at night, someone stepping, distant, no other sounds" (2,5 s). Baixo (pico −24,5 dBFS), pico a 0,94 s | 27/11/2026 |
+
+Vídeo 22 (O Exército Fantasma): ElevenLabs, efeitos sonoros (prompt_influence 0,6), 29/11/2026. Pedidos em `gerar_22.py`:
+| campo_manha.mp3 | campo de manhã: pássaros, brisa, vacas longe (10 s) |
+| ar_enchendo.mp3 | compressor enchendo um inflável de borracha: motor, ar sibilando, borracha esticando (5 s) |
+| borracha_range.mp3 | objeto de borracha grande rangendo ao ser levantado (3 s) |
+| caminhao_motor.mp3 | motor de caminhão militar antigo em marcha lenta, de noite (8 s) |
+| tanques_alto_falante.mp3 | som gravado de motores e esteiras de tanque tocando num alto-falante (6 s) |
+| radio_morse.mp3 | rádio de campanha: estática, sintonia, bipes de morse (5 s) |
+| rio_noite.mp3 | rio largo correndo de noite, água na margem, grilos (10 s) |
+| ponte_passos.mp3 | soldados andando em fila numa ponte de barcos de madeira, de noite (6 s) |
+| medalha_brilho.mp3 | um brilho de sino curto (2 s) |

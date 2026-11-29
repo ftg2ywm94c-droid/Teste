@@ -12,11 +12,15 @@ Selo: "história real" (no lugar de "história de ficção"). Sem violência e s
 - Medalha de Ouro do Congresso: lei em 01/02/2022, entrega em 21/03/2024. Fonte: CBS, NPR.
 - Fora do roteiro por imprecisão: número de vidas salvas (5 a 30 mil, varia por fonte), "40 toneladas" (o Sherman pesava ~30 t), "dois franceses de bicicleta".
 
-## Narração v1 (gerada)
+## Texto da versão 1 (guardada, 86,5 s, `N1.mp3`)
 Em 1945, mil e cem soldados americanos fingiram ser um exército de trinta mil. E deu certo. Eles eram artistas: pintores, desenhistas, designers. Uma unidade secreta que ficou conhecida como o Exército Fantasma. A arma deles? Tanques de borracha. Um tanque de verdade pesa mais de trinta toneladas. O deles enchia de ar, e quatro homens carregavam. Uma vez, uns franceses viram quatro soldados levantando um tanque no braço. O soldado só respondeu: os americanos são muito fortes. De noite, alto-falantes gigantes tocavam barulho gravado de motores e de tropas trabalhando. No rádio, só mensagens falsas. Em março de 1945, perto do rio Reno, eles montaram uns seiscentos tanques e canhões de mentira e fingiram ser duas divisões inteiras. Os alemães olharam pra lá. E o exército de verdade atravessou o rio em outro lugar, quase sem resistência. A história ficou em segredo por décadas. Só em 2024 eles receberam a Medalha de Ouro do Congresso americano. Você teria caído nessa?
 
-## Narração v2 proposta (~118 palavras, ~63 s)
+## Narração
+<!-- a que está no N2.mp3 (72,2 s); a legenda sai deste bloco -->
 Em 1945, mil e cem soldados americanos fingiram ser um exército de trinta mil. E deu certo. Eram artistas, numa unidade secreta: o Exército Fantasma. A arma deles? Tanques de borracha. Um tanque de verdade pesa mais de trinta toneladas. O deles enchia de ar. Uma vez, uns franceses viram quatro soldados levantando um tanque no braço. O soldado só respondeu: os americanos são muito fortes. De noite, alto-falantes tocavam barulho gravado de motores. No rádio, só mensagens falsas. Em março de 1945, perto do rio Reno, eles montaram uns seiscentos tanques de mentira. Os alemães olharam pra lá. E o exército de verdade atravessou o rio em outro lugar, quase sem resistência. Só em 2024 eles foram homenageados pelo Congresso americano. Você teria caído nessa?
+
+## Base
+Fatos e fontes: seção "Fatos usados (verificados)" acima.
 
 ## Plano de cena (câmera contínua, ESTILO §10) pelos tempos do N2.mp3
 | Tempo | Fala | Na tela (uma câmera só) |
