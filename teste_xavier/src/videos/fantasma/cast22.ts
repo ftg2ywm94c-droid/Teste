@@ -4,18 +4,19 @@ import { CamInfo, Stage, Who, person, blob, lidAt, fxGlow } from "./cast";
 import { E, TENT, FLAT, LIFT, TRUCK, RADIO, BRIDGE_X, VETS, GLINT, liftAt, soundOn, glintAt, crossZ, medalAt, inflateAt } from "./f22";
 
 const OD = "#6b7046", ODP = "#565a3a", BOOT = "#3b2a20", WEB = "#8a7a52";
-const GI = (skin: string, extra: Partial<Outfit> = {}): Outfit => ({ jacket: OD, pants: ODP, boots: BOOT, hat: "helmet", cap: "#5f6b3c", belt: WEB, buttons: "#4a4e30", skin, ...extra });
+const GI = (skin: string, extra: Partial<Outfit> = {}): Outfit => ({ jacket: OD, pants: ODP, boots: BOOT, hat: "helmet", cap: "#5f6b3c", belt: WEB, buttons: "#4a4e30", skin, pockets: true, collar: true, ...extra });
 const SK = ["#ffe2c2", "#f5c9a0", "#c99067", "#ecd0b6", "#8d5a3c"];
+export const CAST22 = (): Who[] => [PAINTER, SKETCH, LIFTERS[1], RADIOMAN, FR_M, FR_W, VET[1]];
 const PAINTER: Who = { i: 2201, o: GI(SK[0], { hat: "cap", cap: "#5d6740" }), okey: "painter" };
 const SKETCH: Who = { i: 2202, o: GI(SK[2], { hat: "hair", hair: "#2a1d16" }), okey: "sketch" };
 const PUMP: Who = { i: 2203, o: GI(SK[1]), okey: "pump" };
 const LIFTERS: Who[] = [0, 1, 2, 3].map((k) => ({ i: 2210 + k, o: GI(SK[[3, 4, 1, 0][k]], k === 0 ? { moustache: "#5a3b2a" } : {}), okey: `lift${k}` }));
-const FR_M: Who = { i: 2220, o: { jacket: "#8a5a3c", pants: "#3b3f52", boots: "#3a2a22", hat: "beret", cap: "#2c2f3d", skin: SK[1], moustache: "#3a2418" }, okey: "frm" };
-const FR_W: Who = { i: 2221, o: { jacket: "#e0c08a", pants: "#46405a", boots: "#4a3426", hat: "hair", hair: "#4a2c1c", long: true, dress: "#b84a62", skin: SK[0] }, okey: "frw" };
+const FR_M: Who = { i: 2220, o: { jacket: "#f0e6d0", pants: "#3b3f52", boots: "#3a2a22", hat: "beret", cap: "#2c2f3d", skin: SK[1], moustache: "#3a2418", vest: "#6a4a32", scarf: "#c0353a", collar: true }, okey: "frm" };
+const FR_W: Who = { i: 2221, o: { jacket: "#e0c08a", pants: "#46405a", boots: "#4a3426", hat: "hair", hair: "#4a2c1c", long: true, dress: "#b84a62", skin: SK[0], scarf: "#3d6fc0" }, okey: "frw" };
 const SOUND: Who = { i: 2230, o: GI(SK[3]), okey: "sound" };
 const RADIOMAN: Who = { i: 2231, o: GI(SK[1], { hat: "hair", hair: "#3a2a22" }), okey: "radio" };
 const MARCH: Who[] = [0, 1, 2].map((k) => ({ i: 2240 + k, o: GI(SK[k]), okey: `march${k}` }));
-const VET: Who[] = [0, 1, 2].map((k) => ({ i: 2250 + k, o: { jacket: ["#2b3550", "#3a3346", "#2e3b3a"][k], pants: "#2b2e3a", boots: "#1d1a22", hat: "hair", hair: ["#e8e8ee", "#d9d6d0", "#c9c9d2"][k], skin: SK[[0, 2, 1][k]], moustache: k === 1 ? "#e0ddd6" : undefined, buttons: "#c9a24e" }, okey: `vet${k}` }));
+const VET: Who[] = [0, 1, 2].map((k) => ({ i: 2250 + k, o: { jacket: ["#2b3550", "#3a3346", "#2e3b3a"][k], pants: "#2b2e3a", boots: "#1d1a22", hat: "hair", hair: ["#e8e8ee", "#d9d6d0", "#c9c9d2"][k], skin: SK[[0, 2, 1][k]], moustache: k === 1 ? "#e0ddd6" : undefined, buttons: "#c9a24e", collar: true, tie: ["#a83232", "#2f4f9a", "#c9a24e"][k] }, okey: `vet${k}` }));
 
 const q = (x: number, n = 20) => Math.round(Math.max(0, Math.min(1, x)) * n) / n;
 
