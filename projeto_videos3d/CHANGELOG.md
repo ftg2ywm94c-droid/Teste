@@ -5,6 +5,11 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.29b: banner do canal E se...? em vermelho (2026-11-29)
+- `canal_br/banner_2560x1440.jpg` refeito em tom vermelho, com "E SE...?", a linha do canal e o botão "INSCREVA-SE" (amarelo, com sino). Todo o texto fica dentro da área segura do YouTube (1546x423 no centro).
+- Fundo: 5 quadros dos vídeos (Vendaval Ep2, Último Ônibus, Bastões ×2, Jogador 2). Gerado por `canal_br/banner_vermelho.py`; quadros do ep23 copiados em `canal_br/_fontes/`.
+- Banner anterior (azul) preservado em `canal_br/banner_2560x1440_v1_azul.jpg`.
+
 ## v0.29: espaço em disco (2026-11-29)
 - Com autorização do usuário, foram apagados os quadros renderizados dos vídeos 15, 16, 18, 19 e 20 (~7,9 GB), já entregues.
   MP4, capas, áudio e código ficam; os quadros podem ser renderizados de novo pelo código (`plan.py` + scripts de render de cada episódio).
