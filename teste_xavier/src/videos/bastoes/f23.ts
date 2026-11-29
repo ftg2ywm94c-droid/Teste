@@ -71,7 +71,7 @@ export const fireAt = (t: number) => ({
   furnace: c01((t - (E.fornalhas - 1.2)) / 1.0),
   duct: sm((t - (E.dutos - 0.2)) / 1.6),
   floor: sm((t - 57.6) / 1.4),
-  hall: sm((t - (E.noite + 0.4)) / 2.4),
+  hall: sm((t - (E.noite - 0.2)) / 2.4),   // o painel começa a pegar em "naquela noite"
   roof: sm((t - 59.8) / 2.2),
 });
 
@@ -120,7 +120,8 @@ export const TRAVEL23: [number, V3, V3, number][] = [
   [55.4, [31.2, -2.75, -2.0], [33.2, -2.95, -2.2], 34],          // a boca da fornalha
   [56.4, [32.8, -2.6, -2.2], [32.9, -0.4, -2.2], 40],            // entra e sobe pela chaminé
   [57.3, [31.6, -0.45, -2.2], [26.0, -0.45, -2.2], 44],          // o duto embaixo do piso, o fogo correndo à frente
-  [58.3, [26.6, -0.45, -2.2], [25.5, 0.4, -2.2], 44],            // a grade: sobe para a Câmara
+  [58.3, [25.9, -0.45, -2.35], [25.5, 0.6, -2.2], 44],           // a grade vista de dentro do duto, o fogo subindo por ela
+  [58.85, [25.45, 0.75, -1.5], [25.3, 0.7, -3.6], 44],           // sai pela grade e recua: o fogo da grade na frente, o painel pegando fogo atrás (corredor entre os bancos)
   [59.4, [26.2, 1.7, -0.6], [23.6, 1.6, -4.0], 44],              // a Câmara pegando fogo (as chamas no painel)
   [60.6, [26.6, 6.4, 0.6], [27.0, 9.0, -1.0], 50],               // sobe com as chamas até o telhado
   [62.2, [28.0, 15.0, -14.0], [24.0, 6.0, 0.0], 46],             // sai pelo céu e vira: o palácio em chamas

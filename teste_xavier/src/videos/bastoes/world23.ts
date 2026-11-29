@@ -378,12 +378,23 @@ export class World {
       for (const [x, k] of [[24.5, 0], [27.3, 2], [30.1, 0]] as [number, number][]) b.add(quad(V(x + 0.55, 2.6, z1 - 0.42), V(x - 0.55, 2.6, z1 - 0.42), V(x - 0.55, 6.4, z1 - 0.42), V(x + 0.55, 6.4, z1 - 0.42)), taps2[k]);
       // painéis de madeira (onde o fogo sobe) e bancos vermelhos
       for (const sz of [z0 + 0.4, z1 - 0.45]) b.add(boxGeo(V(x0 + 0.4, 0, sz), V(x1 - 0.4, 2.4, sz + 0.05)), M.woodDk);
+      // no lado sul os bancos têm um corredor (x 24,7..26,5) sobre a grade: o fogo e a câmera sobem pelo corredor, não por dentro do banco
       for (const sz of [-1, 1]) for (let r2 = 0; r2 < 3; r2++) { const z = sz * (2.2 + r2 * 0.75);
-        b.add(boxGeo(V(23, 0, z - 0.3), V(32.5, 0.45 + r2 * 0.25, z + 0.3), 1), M.red); b.add(boxGeo(V(23, 0.45 + r2 * 0.25, z + sz * 0.25), V(32.5, 0.95 + r2 * 0.25, z + sz * 0.32), 1), M.red); }
+        const segs = sz < 0 ? [[23, 24.7], [26.5, 32.5]] : [[23, 32.5]];
+        for (const [xa, xb] of segs) { b.add(boxGeo(V(xa, 0, z - 0.3), V(xb, 0.45 + r2 * 0.25, z + 0.3), 1), M.red); b.add(boxGeo(V(xa, 0.45 + r2 * 0.25, z + sz * 0.25), V(xb, 0.95 + r2 * 0.25, z + sz * 0.32), 1), M.red); } }
       b.add(boxGeo(V(21.6, 0, -0.8), V(22.6, 1.3, 0.8), 1), M.gold); b.add(boxGeo(V(21.5, 1.3, -0.9), V(21.7, 3.6, 0.9), 1), M.gold);
       b.add(boxGeo(V(21.4, 3.6, -1.2), V(22.9, 3.8, 1.2), 1), M.red);
       // a grade do piso, em cima do fim do duto
-      b.add(boxGeo(V(GRATE[0] - 0.32, -0.02, GRATE[2] - 0.32), V(GRATE[0] + 0.32, 0.015, GRATE[2] - 0.28)), M.iron);
+      { const [gx, , gz] = GRATE;   // moldura + 5 barras de ferro sobre a abertura de 0,64 m
+        for (const [a0, a1, c0, c1] of [[-0.34, 0.34, -0.34, -0.29], [-0.34, 0.34, 0.29, 0.34], [-0.34, -0.29, -0.34, 0.34], [0.29, 0.34, -0.34, 0.34]])
+          b.add(boxGeo(V(gx + a0, -0.03, gz + c0), V(gx + a1, 0.02, gz + c1), 0, true), M.iron);
+        for (let k = 0; k < 5; k++) { const bx = gx - 0.2 + 0.1 * k; b.add(boxGeo(V(bx - 0.012, -0.03, gz - 0.3), V(bx + 0.012, 0.015, gz + 0.3)), M.iron); } }
+      // a face de baixo do piso sobre o duto (o piso é um plano de um lado só): fecha o teto do duto, menos a abertura da grade
+      { const [gx, , gz] = GRATE, y0 = -0.06, y1 = -0.012;
+        b.add(boxGeo(V(gx + 0.3, y0, DUCT.z - 0.36), V(32.65, y1, DUCT.z + 0.36), 0, true), M.woodDk);
+        b.add(boxGeo(V(25.1, y0, DUCT.z - 0.36), V(gx - 0.3, y1, DUCT.z + 0.36), 0, true), M.woodDk);
+        b.add(boxGeo(V(gx - 0.3, y0, DUCT.z - 0.36), V(gx + 0.3, y1, gz - 0.3), 0, true), M.woodDk);
+        b.add(boxGeo(V(gx - 0.3, y0, gz + 0.3), V(gx + 0.3, y1, DUCT.z + 0.36), 0, true), M.woodDk); }
       // telhado com o buraco que o fogo abre (x 25..29, z -1..-5 na água sul): só a parte fora do buraco
       const rh = 3.4, o = 0.5;
       const roofS = (xa: number, xb: number, ua: number, ub: number) => b.add(quad(V(xa, h, z0 - o), V(xb, h, z0 - o), V(xb, h + rh, 0), V(xa, h + rh, 0), ub, 2, ua, 0), M.roof);
