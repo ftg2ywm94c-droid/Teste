@@ -28,3 +28,10 @@ Conferido 1 quadro a cada 2 s + recortes nos trechos de passagem:
 - Luz: interiores iluminados por tochas, velas e fornalha (sombra quente); exteriores com sol da manhã/outono; incêndio ilumina o painel e o telhado.
 - Câmera com assunto: segue moedas → bastão → cobrador → bastão na mesa → carroça → pá → fogo no duto → grade → painel → telhado → bastão no rio. Sem câmera em cenário vazio, salvo os ~0,4 s do teto (60 s).
 - Colisão: depois da correção, a câmera não atravessa paredes, bancos nem personagens (conferido 57–61 s quadro a quadro em teste).
+
+## Montagem final (v0.30, 2026-11-29)
+- QC 15/15 aprovado: 2046 quadros, 68,2 s, 30 fps, h264 yuv420p + aac 48 kHz, 1080x1920 nativo (sem ampliação).
+- Áudio: −14,3 LUFS, pico −1,8 dBTP; narração alinhada (atraso 0 ms, correlação 0,969).
+- 0 trechos pretos, 0 congelados, 0 cortes de cena detectados (limiar 0,4). A emenda do loop segue com diferença (início ≠ fim), permitido pela §10.
+- Varredura de quadros: nenhum quadro vazio. Maiores saltos: passagem da cabeça (quadros 748–757) e o bastão sendo partido (865), ambos intencionais.
+- Placa "INSCREVA-SE" visível e discreta na parede do moinho (conferida nos quadros 150, 250, 400).

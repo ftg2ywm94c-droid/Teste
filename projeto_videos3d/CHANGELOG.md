@@ -5,10 +5,11 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
-## v0.30-pre: V23, cena da Câmara e placa "inscreva-se" (2026-11-29)
+## v0.30: V23 entregue, cena da Câmara e placa "inscreva-se" (2026-11-29)
 - Câmara dos Lordes (57,8–59,7 s): a câmera entrava num banco. A grade ficava embaixo da 1ª fileira e o piso era vazado visto de baixo. Feito: corredor nos bancos sobre a grade, face de baixo do piso sobre o duto, grade com barras, a câmera sobe pela grade (nova chave 58,85 s) e o fogo do painel começa 0,6 s antes. Lote B6 antigo em `v2/ep23/frames/_antigos/B6_incendio_v1`.
 - Placa de madeira "INSCREVA-SE" com sino na parede do moinho (sugestão do usuário). Regra nova no ESTILO §12. Lotes B1/B2 antigos (sem a placa) em `_antigos/`.
 
+- Montagem final: QC 15/15, 2046 quadros, 68,2 s, h264/aac, 1080x1920 nativo, −14,3 LUFS, pico −1,8 dBTP, 0 cortes de cena. Placa conferida nos quadros 150, 250 e 400.
 ## v0.29b: banner do canal E se...? em vermelho (2026-11-29)
 - `canal_br/banner_2560x1440.jpg` refeito em tom vermelho, com "E SE...?", a linha do canal e o botão "INSCREVA-SE" (amarelo, com sino). Todo o texto fica dentro da área segura do YouTube (1546x423 no centro).
 - Fundo: 5 quadros dos vídeos (Vendaval Ep2, Último Ônibus, Bastões ×2, Jogador 2). Gerado por `canal_br/banner_vermelho.py`; quadros do ep23 copiados em `canal_br/_fontes/`.

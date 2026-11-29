@@ -18,7 +18,7 @@
  "black_segments": 0,
  "freeze_segments": 0,
  "motion": {
-  "mean": 12.033,
+  "mean": 12.203,
   "min": 0.0375,
   "static_frames": 0
  },
