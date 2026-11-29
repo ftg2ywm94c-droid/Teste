@@ -93,3 +93,20 @@ Motor: Remotion + three.js (skill Xavier), render nativo em 1080x1920. Nunca dec
 - Conferir também se a câmera seguiu esta seção: contar os cortes. O único corte esperado é o do loop.
 
 A §8 ("um corte por ideia") vale para vídeos de dados com motion graphics. Nas histórias em 3D vale esta seção.
+
+## 11. Câmera com motivo e física conferida (pedido do usuário após o vídeo 22, 29/11/2026)
+Vale para todos os vídeos novos, junto com a §10.
+
+**A câmera sempre segue alguém ou alguma coisa**
+- Cada movimento tem um motivo visível: seguir um personagem que anda, seguir um objeto (o tanque sendo carregado, um bilhete passando de mão em mão, o som saindo do alto-falante), ou revelar o que a narração acabou de dizer.
+- Transição entre cenas = **passagem de bastão**: um personagem da cena A sai andando (ou um objeto viaja) até a cena B, e a câmera vai junto até achar o próximo assunto. Nada de corte seco e nada de câmera viajando sozinha sobre grama, água ou céu vazio.
+- Proibido: trecho com mais de ~1 s sem assunto no quadro (no 22: 14–15 s grama vazia, 24–25 s campo vazio, 46–48 s grama, 52–58 s só rio e árvores); giro sem motivo; passar raspando em objeto que tapa a tela (cavalete aos 10 s, parede da barraca aos 42 s).
+- Plano de câmera escrito como tabela "tempo → quem a câmera segue → para onde ele vai", antes das chaves da spline.
+
+**Física: o que conferir em todo vídeo (nos quadros, não supor)**
+- *Contato*: pés no chão (sombra de contato sob os pés), rodas e esteiras encostando no chão, objeto carregado encostando nas mãos. Erro do 22: o tanque levantado (28–31 s) flutua ~1 m acima das mãos, e os soldados estão com as mãos na cabeça, não segurando.
+- *Andar*: o desenho do corpo segue a direção do movimento. Personagem andando usa `viewOf(cam, x, z, dx, dz)` (frente, lado ou espelhado pelo ângulo real da câmera), nunca uma vista fixa. Erro do 22: na ponte (63–64 s) a vista de lado ficou fixa (`side: true, mirror: false`) e eles pareciam andar de lado.
+- *Acessório preso ao corpo*: medalha, crachá, objeto na roupa são desenhados NO cartão do personagem (dentro do `bodyFront`), não como efeito solto na frente dele. Erro do 22: a medalha era um efeito a 0,25 m na frente do corpo e, com a paralaxe da câmera, saía para fora do peito.
+- *Luz e sombra*: todas as sombras do mesmo lado, saindo da fonte de luz real (sol, lua, lâmpada). Personagem dentro de uma área de sombra fica mais escuro, como o chão. Erro provável do 22: aos 65–69 s os veteranos estão sobre o chão na sombra (azul-violeta) mas aparecem iluminados.
+- *Escala e peso*: objetos pesados se movem devagar e têm reação (o tanque inflável é leve, pode balançar; o de verdade, não). Ninguém atravessa ninguém.
+- Os quadros de teste passam por esta lista, e o resultado vai para o `LIMITACOES.md` do episódio.

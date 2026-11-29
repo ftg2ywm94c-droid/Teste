@@ -18,3 +18,13 @@
 - O soldado do caminhão de som aparece pequeno.
 - Loop: a pose da câmera do último quadro é a do quadro 0; a diferença média é 9,8/255 (água animada e leve tom de cor), contra 0,2 entre quadros vizinhos.
 - Mistura: o "pior" ponto medido (54,2 s, "Os") é falso alarme. O Whisper marcou a palavra 0,27 s antes (confiança 0,19); a voz começa em 54,5 s. A legenda "Os" aparece 0,27 s antes da fala.
+
+## Análise de física e câmera (pedido do usuário, 29/11/2026). Não refazer; vale para os próximos vídeos (ESTILO §11)
+Conferido nos quadros (1 por segundo + recortes ampliados):
+- Ponte (63–64 s): soldados com a vista de lado fixa no código (`side: true, mirror: false`), mas a câmera vê a ponte quase de frente; eles parecem andar de lado. Correção futura: `viewOf()` com a direção da marcha.
+- Medalha (65–70 s): efeito solto 0,25 m na frente do cartão; com a paralaxe ela sai do peito. Correção futura: desenhar no cartão.
+- Tanque levantado (28–31 s): flutua ~1 m acima das mãos; os soldados estão com as mãos na cabeça (`liftArms`), sem encostar. Correção futura: altura = topo das mãos e braços esticados para cima.
+- Veteranos (65–69 s): chão na sombra (azul-violeta), personagens iluminados. Provável: o cartão não escurece com a sombra projetada.
+- Câmera sem assunto: 14–15 s (grama), 24–25 s (campo vazio), 46–48 s (grama), 52–58 s (rio e árvores).
+- Câmera raspando em objeto: cavalete (10 s) e parede da barraca de rádio (42 s).
+- Certos: tanques com sombra do lado oposto ao sol de dia; sombras longas e do mesmo lado ao amanhecer (64–70 s); rodas do caminhão no chão; pés com sombra de contato; o operador de rádio com os pés no chão.
