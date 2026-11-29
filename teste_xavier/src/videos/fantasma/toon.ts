@@ -217,12 +217,11 @@ export const blobPts = (cx: number, cy: number, B: Blob, n = 72): P2[] => {
 };
 
 /** measured head: H/W 0.94, slightly pointed crown (1.75), fuller jaw (2.3), chin taper -0.12, 8 % bulge to the facing side */
+/** vídeo 22: cabeça redonda de verdade (círculo limpo, sem "batata"), como no visual de referência */
 export const headBlob = (seed: number, a = 118, facing = 0): Blob => ({
-  a, b: a * (0.94 + 0.08 * (rnd(seed, 1) - 0.5)),
-  nTop: 1.75 + 0.3 * (rnd(seed, 2) - 0.5), nBot: 2.3 + 0.3 * (rnd(seed, 3) - 0.5),
-  egg: -0.12 + 0.06 * (rnd(seed, 4) - 0.5),
-  asym: (0.06 + 0.04 * rnd(seed, 5)) * (facing || (rnd(seed, 6) < 0.5 ? -1 : 1)),
-  rot: rad(8 * (rnd(seed, 7) - 0.5)), noise: 0.008, seed,
+  a, b: a * 0.97, nTop: 2.0, nBot: 2.05, egg: -0.02,
+  asym: 0.015 * (facing || (rnd(seed, 6) < 0.5 ? -1 : 1)),
+  rot: rad(3 * (rnd(seed, 7) - 0.5)), noise: 0, seed,
 });
 
 /** thickest outline direction: away from the light, pulled toward the ground (64 deg measured for upper-left light) */
@@ -261,7 +260,7 @@ const LIDS: Partial<Record<Expr, [number, number]>> = { neutral: [0.34, 0], ster
   smile: [0.3, -0.1], lick: [0.3, 0], pained: [0.45, -0.3] };
 let EXPR_NOW: Expr = "neutral";
 const eyeBall = (p: Pen, x: number, ey: number, u: number, side: number, look: number, skin: string, lid: number, small: boolean) => {
-  const rx = 7.6 * u, ry = 9 * u, [k0, sl] = LIDS[EXPR_NOW] ?? [0.3, 0], k = Math.min(1, k0 + lid * (1 - k0));
+  const rx = 8.2 * u, ry = 9.8 * u, [k0, sl] = LIDS[EXPR_NOW] ?? [0.3, 0], k = Math.min(1, k0 + lid * (1 - k0));
   if (k >= 0.97) { p.stroke([[x - rx, ey + 2 * u], [x + rx, ey + 2 * u]], 3.8 * u); return; }
   const ball: P2[] = []; for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2; ball.push([x + rx * Math.cos(a), ey + ry * Math.sin(a)]); }
   p.poly(ball, WHITE, 0);
@@ -344,9 +343,9 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
     const k0 = F.eye[(facing ? side === facing : side > 0) ? 1 : 0], ball = k0 === "dot" || k0 === "small" || k0 === "lid";
     const kind = ball ? k0 : eyeKind(k0, lid);
     EXPR_NOW = expr; eye(p, kind, x, ey, u, side, look, skin, ball ? lid : 0);
-    const [dI, dO] = F.brow, by = ey - (brim ? 13 : 16) * u;
+    const [dI, dO] = F.brow, by = ey - (brim ? 11.5 : 13.5) * u;   // abaixo da aba e da linha do cabelo
     if (kind === "shock" || kind === "shockHalf") p.arc(x, by - (brim ? 1 : 6) * u, 9 * u, 3 * u, 200, 340, 4 * u);
-    else taper(p, [x - side * 9.5 * u, by - (brim ? 0 : 3) * u + dI * 1.3 * u], [x + side * 9.5 * u, by - (brim ? 0 : 3) * u + dO * 1.3 * u], brim ? 6 * u : 7 * u, 3.2 * u);
+    else taper(p, [x - side * 9 * u, by + dI * 0.9 * u], [x + side * 9 * u, by + dO * 0.9 * u], 5.6 * u, 2.8 * u);
   }
   const mx = cx + 8 * u * facing, my = cy + 20 * u;
   if (talk > 0.05) p.ell(mx, my + 1.5 * u, (6.5 + 2.5 * talk) * u, (1.8 + 7.5 * talk) * u, MOUTH, 3 * u);
@@ -449,7 +448,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
       if (side) p.poly(R([[cx + 40 * u, cut - 2 * u], [cx + 74 * u, cut + 4 * u], [cx + 40 * u, cut + 6 * u]]), shade(col, 0.8), ow);
       else {
         const s = facing || (rnd(seed, 21) < 0.5 ? -1 : 1), [px, py] = R([[cx + s * 4 * u, cut + 1.5 * u]])[0];
-        p.ell(px, py, 32 * u, 0.06 * HH, shade(col, 0.8), ow, 0, 180, deg);
+        p.ell(px, py, 34 * u, 0.1 * HH, shade(col, 0.85), 0.5 * ow, 0, 180, deg);
       }
     }
   } else if (o.hat === "helmet") {   // vídeo 22: capacete M1 (1944): cúpula verde-oliva um pouco maior que a cabeça, aba fina e jugular
@@ -464,7 +463,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
       for (let k = -6; k <= 6; k++) { p.stroke([[cx + k * 11 * u - 30 * u, crown - 10 * u], [cx + k * 11 * u + 30 * u, cut + 4 * u]], 1.3 * u, net); p.stroke([[cx + k * 11 * u + 30 * u, crown - 10 * u], [cx + k * 11 * u - 30 * u, cut + 4 * u]], 1.3 * u, net); } });
     p.poly(arc, null, ow);
     const deg = (a * 180) / Math.PI, [rx, ry] = R([[cx + (side ? 6 * u : 0), cut + 0.5 * u]])[0];
-    p.ell(rx, ry, 0.56 * W, 0.035 * HH, shade(col, 0.82), ow, 0, 360, deg);          // a aba
+    p.ell(rx, ry, 0.56 * W, 0.05 * HH, shade(col, 0.85), 0.5 * ow, 0, 360, deg);          // a aba
     const [hx, hy] = R([[cx - (side ? 4 * u : 14 * u), crown + 0.12 * HH]])[0];
     p.ell(hx, hy, 9 * u, 4 * u, "rgba(255,255,240,0.28)", 0, 0, 360, deg - 20);       // brilho na cúpula
     if (!side) for (const sx of [-1, 1]) p.stroke(R([[cx + sx * 0.46 * W, cut + 2 * u], [cx + sx * 0.36 * W, hc + 0.62 * H.b]]), 1.6 * u, "#3b3324");
@@ -500,7 +499,7 @@ const skinHand = (o: Outfit) => o.skin ?? "#ffe2c2";
 export type Prop = null | "icecream" | "shako" | ["hammer", number] | "phone" | "phoneLit" | ["keys", number, number] | ["keys", number, number, number];
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
-  adult: { a: 132, torso: 1.05, legs: 1.0, tw: 0.92 },   // vídeo 22: cabeça maior, corpo mais parrudo, perna mais curta
+  adult: { a: 150, torso: 0.98, legs: 0.85, tw: 0.92 },   // vídeo 22: cabeça maior, corpo mais parrudo, perna mais curta
   stout: { a: 118, torso: 1.15, legs: 1.32, tw: 0.92 },
   kid: { a: 112, torso: 0.85, legs: 1.0, tw: 0.72 },
 };

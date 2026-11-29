@@ -5,7 +5,7 @@ import { E, TENT, FLAT, LIFT, TRUCK, RADIO, BRIDGE_X, VETS, GLINT, liftAt, sound
 
 const OD = "#6b7046", ODP = "#565a3a", BOOT = "#3b2a20", WEB = "#8a7a52";
 const GI = (skin: string, extra: Partial<Outfit> = {}): Outfit => ({ jacket: OD, pants: ODP, boots: BOOT, hat: "helmet", cap: "#5f6b3c", belt: WEB, buttons: "#4a4e30", skin, pockets: true, collar: true, ...extra });
-const SK = ["#ffe2c2", "#f5c9a0", "#c99067", "#ecd0b6", "#8d5a3c"];
+const SK = ["#fdf3e3", "#fbefdc", "#f8ead6", "#fcf1e0", "#f9ecd9"];   // vídeo 22: pele clara e cremosa (visual de referência)
 export const CAST22 = (): Who[] => [PAINTER, SKETCH, LIFTERS[1], RADIOMAN, FR_M, FR_W, VET[1]];
 const PAINTER: Who = { i: 2201, o: GI(SK[0], { hat: "cap", cap: "#5d6740" }), okey: "painter" };
 const SKETCH: Who = { i: 2202, o: GI(SK[2], { hat: "hair", hair: "#2a1d16" }), okey: "sketch" };
