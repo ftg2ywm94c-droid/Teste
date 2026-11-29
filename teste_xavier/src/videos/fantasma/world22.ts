@@ -224,11 +224,24 @@ export class World {
       b.add(rbox(0.9, 0.9, 0.8, 0.1), M.dark, at(x, 3.0, z + 0.6));
       b.add(boxGeo(V(x - 0.15, 2.6, z + 0.4), V(x + 0.15, 3.0, z + 0.8)), M.steel);
     }
-    // ---- a barraca de rádio (x 40..44, z 12..16): a parede da frente só existe por fora ----
+    // ---- a barraca de rádio (x 40..44, z 12..16): porta na frente e na lateral ----
     { const [x, , z] = RADIO, x0 = x - 2, x1 = x + 2, z0 = z - 2, z1 = z + 2, h = 2.4;
-      b.add(quad(V(x1, 0, z0), V(x0, 0, z0), V(x0, h, z0), V(x1, h, z0), 2, 1), M.lonaOut);   // frente (normal para -z)
-      b.add(quad(V(x0, 0, z1), V(x1, 0, z1), V(x1, h, z1), V(x0, h, z1), 2, 1), M.lona);
-      b.add(quad(V(x0, 0, z0), V(x0, 0, z1), V(x0, h, z1), V(x0, h, z0), 2, 1), M.lona);
+      // frente com porta de verdade (a câmera entra pela da frente), abas enroladas em cima
+      const wallDoor = (zz: number, d0: number, d1: number, dh: number) => {
+        b.add(quad(V(x0, 0, zz), V(d0, 0, zz), V(d0, h, zz), V(x0, h, zz), 1, 1), M.lona);
+        b.add(quad(V(d1, 0, zz), V(x1, 0, zz), V(x1, h, zz), V(d1, h, zz), 1, 1), M.lona);
+        b.add(quad(V(d0, dh, zz), V(d1, dh, zz), V(d1, h, zz), V(d0, h, zz), 1, 1), M.lona);
+        b.add(new THREE.CylinderGeometry(0.11, 0.11, d1 - d0 + 0.2, 12).rotateZ(Math.PI / 2), M.lonaOut, at((d0 + d1) / 2, dh + 0.08, zz));
+        for (const dx of [d0, d1]) b.add(boxGeo(V(dx - 0.03, 0, zz - 0.03), V(dx + 0.03, dh, zz + 0.03)), M.wood);
+      };
+      wallDoor(z0, x - 0.85, x + 0.75, 2.05);
+      b.add(quad(V(x0, 0, z1), V(x1, 0, z1), V(x1, h, z1), V(x0, h, z1), 2, 1), M.lona);   // fundo (atrás dele, um tanque da fileira)
+      { const d0 = z - 0.5, d1 = z + 1.0, dh = 2.05;   // porta na lateral esquerda (x0): a câmera sai por ela, entre dois tanques
+        b.add(quad(V(x0, 0, z0), V(x0, 0, d0), V(x0, h, d0), V(x0, h, z0), 1, 1), M.lona);
+        b.add(quad(V(x0, 0, d1), V(x0, 0, z1), V(x0, h, z1), V(x0, h, d1), 1, 1), M.lona);
+        b.add(quad(V(x0, dh, d0), V(x0, dh, d1), V(x0, h, d1), V(x0, h, d0), 1, 1), M.lona);
+        b.add(new THREE.CylinderGeometry(0.11, 0.11, d1 - d0 + 0.2, 12).rotateX(Math.PI / 2), M.lonaOut, at(x0, dh + 0.08, (d0 + d1) / 2));
+        for (const dz of [d0, d1]) b.add(boxGeo(V(x0 - 0.03, 0, dz - 0.03), V(x0 + 0.03, dh, dz + 0.03)), M.wood); }
       b.add(quad(V(x1, 0, z1), V(x1, 0, z0), V(x1, h, z0), V(x1, h, z1), 2, 1), M.lona);
       for (const sx of [-1, 1]) b.add(quad(V(x + sx * 2.2, h - 0.1, z0 - 0.2), V(x + sx * 2.2, h - 0.1, z1 + 0.2), V(x, h + 1.0, z1 + 0.2), V(x, h + 1.0, z0 - 0.2), 2, 2), M.lona);
       b.add(boxGeo(V(x - 0.8, 0.74, z + 0.3), V(x + 1.6, 0.8, z + 1.2)), M.wood);
