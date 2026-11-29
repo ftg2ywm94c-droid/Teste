@@ -5,6 +5,10 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.29: espaço em disco (2026-11-29)
+- Com autorização do usuário, foram apagados os quadros renderizados dos vídeos 15, 16, 18, 19 e 20 (~7,9 GB), já entregues.
+  MP4, capas, áudio e código ficam; os quadros podem ser renderizados de novo pelo código (`plan.py` + scripts de render de cada episódio).
+
 ## v0.28: terreno HD v2 (grama, terra, ponte) para os próximos vídeos (2026-11-29)
 - Novo `teste_xavier/src/videos/fantasma/terrain.ts`: `grassHD2`, `dirtHD2`, `groundVary`, tufos 3D, `plankDeck` e `ropeRail` (ver ESTILO §10, "Natureza e terreno").
 - Ligado no mundo do 22 pela chave `TERRAIN_HD2` em `fantasma/f22.ts`. Com `false` volta exatamente o terreno do vídeo entregue; o MP4 e os quadros entregues não mudaram.
