@@ -5,6 +5,12 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.28: terreno HD v2 (grama, terra, ponte) para os próximos vídeos (2026-11-29)
+- Novo `teste_xavier/src/videos/fantasma/terrain.ts`: `grassHD2`, `dirtHD2`, `groundVary`, tufos 3D, `plankDeck` e `ropeRail` (ver ESTILO §10, "Natureza e terreno").
+- Ligado no mundo do 22 pela chave `TERRAIN_HD2` em `fantasma/f22.ts`. Com `false` volta exatamente o terreno do vídeo entregue; o MP4 e os quadros entregues não mudaram.
+- Antes e depois: `analysis/terreno_hd2_antes_depois.jpg` e `analysis/terreno_hd2_detalhe.jpg` (quadros de teste em resolução cheia).
+- ESTILO §11 (câmera com motivo e checklist de física) e análise do 22 no `v2/ep22/LIMITACOES.md`.
+
 ## v0.27: vídeo 22 "O Exército Fantasma" (história real, estilo de referência com cabeças grandes) (2026-11-29)
 - Nova composição `FantasmaShort` (`teste_xavier/src/videos/fantasma/`, cópia do motor do 122, que fica intacto). Um mundo só: campo com os tanques infláveis, barraca dos artistas, estrada com os franceses, caminhão de som, barraca de rádio, o Reno com a fileira falsa, a ponte de barcos e os veteranos. Câmera contínua (ESTILO §10).
 - Personagens refeitos: cabeça redonda grande cor de creme, olhos com pálpebra, capacete com rede, bolsos, gola, gravata e lenço, braços e pernas grossos.

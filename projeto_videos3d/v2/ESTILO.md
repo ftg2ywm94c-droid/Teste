@@ -81,6 +81,13 @@ Motor: Remotion + three.js (skill Xavier), render nativo em 1080x1920. Nunca dec
 
 **Textura, luz e acabamento (o nível do piloto e do vídeo 21, sem regredir)**
 - Superfícies com textura HD procedural: asfalto e calçada com rachadura e brilho, fachadas `facadeHD` com relevo (janelas, cornija, soleira), piso de pedra ou madeira `stoneHD`, telhado. Nada de cor chapada onde se vê de perto.
+- **Natureza e terreno no mesmo nível do asfalto** (pedido do usuário após o vídeo 22): grama, terra e madeira de ponte usam o `terrain.ts` (no motor `fantasma/`; copiar para o motor do vídeo novo):
+  - `grassHD2`: ladrilho de 4 m em 2048 px (512 px/m), lâminas em 3 camadas, trevo, terra entre as lâminas, folhas secas, flores, pedrinhas, com bumpMap.
+  - `dirtHD2`: sulcos de roda com marca de pneu, crista com capim, grama invadindo as bordas, pedrinhas com sombra, rachaduras, com bumpMap. O u segue o caminho, para os sulcos acompanharem a estrada.
+  - `groundVary()`: manchas de cor pelo x,z do mundo (6 m e 20 m), para não aparecer a repetição do ladrilho de longe.
+  - `tufts()`: tufos de capim 3D perto do caminho da câmera, sem contorno toon e com frente e verso como faces próprias (com DoubleSide o verso fica azul-escuro).
+  - `plankDeck()` e `ropeRail()`: ponte e deck com tábuas separadas (vão de 2,5 cm, pequeno desalinho), vigas e corda, sem contorno toon (o contorno em cada tábua listra tudo).
+  - Regra geral: no mínimo ~400 px por metro em qualquer chão que a câmera vê a menos de 5 m. Conferir sempre em recorte de resolução cheia, não na miniatura.
 - Luz com fonte real no cenário: postes, lanterna do celular, luz de janela, luz embaixo da porta, lua. Sombras ligadas. Brilho nas lâmpadas (bloom).
 - Profundidade de campo que acompanha a mira da câmera. Contorno toon (ink) e grade de cor por preset de luz.
 - Personagens 2D toon no mundo 3D, com desenho de frente ou de lado escolhido pelo ângulo da câmera (`viewOf`), piscadas, expressão trocando na palavra e objeto na mão.

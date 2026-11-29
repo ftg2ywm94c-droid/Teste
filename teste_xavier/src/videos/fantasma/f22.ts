@@ -8,6 +8,9 @@ type V3 = [number, number, number];
 const c01 = (x: number) => Math.max(0, Math.min(1, x));
 const sm = (x: number) => { const u = c01(x); return u * u * (3 - 2 * u); };
 
+/** terreno HD v2 (grama/terra/ponte, terrain.ts). false = o terreno do vídeo entregue em 29/11 */
+export const TERRAIN_HD2 = true;
+
 export const TOTAL22 = 2190;   // 73,0 s (narração 72,2 s)
 
 export const E = {

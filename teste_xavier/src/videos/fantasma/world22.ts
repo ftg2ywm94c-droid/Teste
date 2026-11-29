@@ -8,10 +8,11 @@ import { rep, ctex, grassHD, cloudHD, rng, planksHD } from "./paint";
 import { LOOK, lightAt, lookAt, todName } from "./lights";
 import { TONE, CHAR, CLOUD, untone, twoTone } from "./shade";
 import { NOINK } from "./ink";
+import { grassHD2, dirtHD2, groundVary, tufts, tuftMat, plankDeck, ropeRail } from "./terrain";
 import { Pool, Actor, Fx, stageSetup, Stage } from "./cast";
 import { ep22 } from "./cast22";
 import { FPS, camAt } from "./story";
-import { tod22, HERO, ROW_Z, ROW_X, ROW2, TENT, FLAT, ROAD_Z, LIFT, TRUCK, RADIO, RIVER, FAKE_Z, FAKE_X, BRIDGE_X, VETS, GLINT, inflateAt, liftAt, swayAt } from "./f22";
+import { tod22, HERO, ROW_Z, ROW_X, ROW2, TENT, FLAT, ROAD_Z, LIFT, TRUCK, RADIO, RIVER, FAKE_Z, FAKE_X, BRIDGE_X, VETS, GLINT, inflateAt, liftAt, swayAt, TERRAIN_HD2, TRAVEL22 } from "./f22";
 
 export const loadKit = async (): Promise<Kit> => ({});
 
@@ -106,6 +107,15 @@ export class World {
     // ---- materiais ----
     M.grass = lam("grassHD", () => ({ map: rep(grassHD(), 1, 1), color: "#c9c59a" }));   // grama mais quente, menos neon
     M.dirt = lam("dirt22", () => ({ map: dirtHD() }));
+    if (TERRAIN_HD2) {   // terreno HD v2: 512 px/m, relevo e manchas no mundo
+      const [gc, gb] = grassHD2(), [dc, db] = dirtHD2();
+      M.grass = groundVary(lam("grassHD2", () => ({ map: gc, bumpMap: gb, bumpScale: 1.4, color: "#ece6cc" })), 0.14, 0.09);
+      M.dirt = groundVary(lam("dirtHD2", () => ({ map: dc, bumpMap: db, bumpScale: 1.8 })), 0.08, 0.0);
+      M.deck = lam("deck22", () => ({ map: planksHD(), color: "#dccbaa" }));
+      M.woodDark = lam("woodDark22", () => ({ color: "#7a5a3c" }));
+      M.rope = lam("rope22", () => ({ color: "#c8b083" }));
+      M.pontoon = lam("pontoon22", () => ({ color: "#4a5040" }));
+    }
     M.lona = lam("lona22", () => ({ map: canvasHD(), side: THREE.DoubleSide }));
     M.lonaOut = lam("lona22out", () => ({ map: canvasHD() }));   // a parede da barraca de rádio: só por fora (a câmera atravessa)
     M.pole = lam("pole22", () => ({ color: "#7a5636" }));
@@ -132,14 +142,20 @@ export class World {
     const b = new Batch();
     const ground = (x0: number, x1: number, z0: number, z1: number, mat: THREE.Material, y = 0, tile = 12) =>
       b.add(quad(V(x0, y, z1), V(x1, y, z1), V(x1, y, z0), V(x0, y, z0), (x1 - x0) / tile, (z1 - z0) / tile), mat);
-    ground(-300, 300, -300, RIVER.z0 - 2, M.grass);
-    ground(-300, 300, RIVER.z1 + 2, 400, M.grass);
+    const GT = TERRAIN_HD2 ? 4 : 12;   // grama HD v2: ladrilho de 4 m
+    ground(-300, 300, -300, RIVER.z0 - 2, M.grass, 0, GT);
+    ground(-300, 300, RIVER.z1 + 2, 400, M.grass, 0, GT);
     b.add(quad(V(-300, 0, RIVER.z0 - 2), V(300, 0, RIVER.z0 - 2), V(300, -0.9, RIVER.z0 + 1.5), V(-300, -0.9, RIVER.z0 + 1.5), 60, 1), M.bankMud);
     b.add(quad(V(-300, -0.9, RIVER.z1 - 1.5), V(300, -0.9, RIVER.z1 - 1.5), V(300, 0, RIVER.z1 + 2), V(-300, 0, RIVER.z1 + 2), 60, 1), M.bankMud);
     ground(-300, 300, RIVER.z0 + 1.0, RIVER.z1 - 1.0, M.water, -0.5, 20);
     // a estrada de terra ao longo de x, e um caminho até a barraca de rádio
+    if (TERRAIN_HD2) {   // u ao longo do caminho (4 m), v atravessando (os sulcos seguem o caminho)
+      b.add(quad(V(-120, 0.02, ROAD_Z + 2.6), V(160, 0.02, ROAD_Z + 2.6), V(160, 0.02, ROAD_Z - 2.6), V(-120, 0.02, ROAD_Z - 2.6), 280 / 4, 1), M.dirt);
+      b.add(quad(V(37, 0.021, 16), V(37, 0.021, ROAD_Z), V(33, 0.021, ROAD_Z), V(33, 0.021, 16), (16 - ROAD_Z) / 4, 1), M.dirt);
+    } else {
     b.add(quad(V(-120, 0.02, ROAD_Z + 2.6), V(160, 0.02, ROAD_Z + 2.6), V(160, 0.02, ROAD_Z - 2.6), V(-120, 0.02, ROAD_Z - 2.6), 28, 1), M.dirt);
     b.add(quad(V(33, 0.021, 16), V(37, 0.021, 16), V(37, 0.021, ROAD_Z), V(33, 0.021, ROAD_Z), 1, 2), M.dirt);
+    }
 
     // ---- o tanque inflável (tamanho de um Sherman: ~5,8 x 2,6 x 2,7 m), cantos arredondados = borracha cheia ----
     const tankB = (bb: Batch) => {
@@ -253,7 +269,14 @@ export class World {
     }
 
     // ---- a ponte de barcos (o exército de verdade) ----
-    for (let z = RIVER.z0 - 1; z < RIVER.z1 + 1; z += 2.6) b.add(rbox(3.6, 0.7, 2.0, 0.25), M.dark, at(BRIDGE_X, -0.35, z + 1.3));
+    for (let z = RIVER.z0 - 1; z < RIVER.z1 + 1; z += 2.6) b.add(rbox(3.6, 0.7, 2.0, 0.25), TERRAIN_HD2 ? M.pontoon : M.dark, at(BRIDGE_X, -0.35, z + 1.3));
+    if (TERRAIN_HD2) {   // tábuas separadas (topo em 0,35 m, como antes), vigas e corda nos postes
+      const bd = new Batch(), gd = new THREE.Group();   // o deck sem contorno toon (o contorno em cada tábua listrava tudo)
+      plankDeck(bd, BRIDGE_X, RIVER.z0 - 3, RIVER.z1 + 3, 0.30, 1.7, M.deck, M.woodDark, M.woodDark);
+      for (const sx of [-1, 1]) for (const yy of [1.15, 0.78]) ropeRail(bd, BRIDGE_X + sx * 1.65, RIVER.z0 - 2, RIVER.z1 + 1, 3, yy, M.rope);
+      bd.build(gd); gd.traverse((o) => o.layers.set(NOINK)); R.add(gd);
+
+    } else
     b.add(boxGeo(V(BRIDGE_X - 1.7, 0.15, RIVER.z0 - 3), V(BRIDGE_X + 1.7, 0.35, RIVER.z1 + 3), 2), M.wood);
     for (let z = RIVER.z0 - 2; z < RIVER.z1 + 2; z += 3) for (const sx of [-1, 1]) b.add(cyl(0.04, 0.04, 0.9, 6), M.pole, at(BRIDGE_X + sx * 1.65, 0.35, z));
     // 2024: o lugar dos veteranos, na margem (bandeirolas sem símbolo, cadeiras)
@@ -270,6 +293,12 @@ export class World {
     for (let i = 0; i < 160; i++) { const x = -110 + R1() * 240, z = -70 + R1() * 112; if (z > RIVER.z0 - 6 || (x > -52 && x < 118 && z > -24)) continue; tree(x, z, 0.9 + R1() * 0.6, i); }   // bosques só fora do caminho da câmera
     for (let i = 0; i < 60; i++) { const x = -120 + i * 4.3 + R1() * 2, z = RIVER.z1 + 5 + R1() * 14; if (Math.abs(x - GLINT[0]) < 3) continue; tree(x, z, 1 + R1() * 0.5, i); }
     b.build(R);
+    if (TERRAIN_HD2) {   // tufos de capim 3D perto do caminho da câmera (fora da estrada, do rio, da ponte e do tanque murcho)
+      const pts = TRAVEL22.flatMap(([, p, l]) => [p, l]) as [number, number, number][];
+      const keep = (x: number, z: number) => Math.abs(z - ROAD_Z) > 2.9 && z < RIVER.z0 - 2.3 && Math.hypot(x - FLAT[0], z - FLAT[2]) > 4.3
+        && !(x > 32.6 && x < 37.4 && z > ROAD_Z && z < 16.2) && !(Math.abs(x - BRIDGE_X) < 2.2 && z > RIVER.z0 - 4);
+      tufts(R, pts, keep, tuftMat()).layers.set(NOINK);
+    }
 
     // ---- luzes de fonte real à noite: lampião do caminhão, lâmpada da barraca de rádio, lampiões da ponte ----
     const lamp = (x: number, y: number, z: number, i: number, dist: number) => {
