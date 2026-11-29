@@ -66,6 +66,11 @@ const flameTex = (k: number) => ctex("flame23_" + k, 128, 256, (g, r) => {
     g.bezierCurveTo(64 + 50 * s, 120 + 30 * (1 - s), 64 + 58 * s, 230, 64, 250); g.fill(); };
   lay(1, "rgba(200,40,10,0.55)"); lay(0.78, "rgba(255,110,20,0.75)"); lay(0.52, "rgba(255,190,60,0.9)"); lay(0.28, "rgba(255,245,190,1)");
 });
+/** reflexo na água: faixa suave quebrada por ondinhas (vista de longe vira um risco vertical de luz) */
+const reflTex = (k: number) => ctex("refl23_" + k, 128, 512, (g, r) => { g.clearRect(0, 0, 128, 512);
+  for (let y = 0; y < 512; y += 10 + r() * 10) { const w = (30 + r() * 50) * (1 - Math.abs(y - 256) / 300), a = 0.25 + 0.5 * r() * (1 - Math.abs(y - 256) / 300);
+    const gr = g.createLinearGradient(64 - w, 0, 64 + w, 0); gr.addColorStop(0, "rgba(255,140,40,0)"); gr.addColorStop(0.5, `rgba(255,170,70,${a})`); gr.addColorStop(1, "rgba(255,140,40,0)");
+    g.fillStyle = gr; g.fillRect(64 - w + (r() - 0.5) * 16, y, 2 * w, 4 + r() * 4); } });
 const smokeTex = () => ctex("smoke23", 256, 256, (g, r) => { g.clearRect(0, 0, 256, 256);
   for (let i = 0; i < 9; i++) { const x = 70 + r() * 116, y = 70 + r() * 116, rr = 40 + r() * 50, gr = g.createRadialGradient(x, y, 0, x, y, rr);
     gr.addColorStop(0, "rgba(40,36,44,0.55)"); gr.addColorStop(1, "rgba(40,36,44,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); } });
@@ -148,7 +153,7 @@ export class World {
   private bulbOff = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 0.2, 0.14), fog: true });
   private winDay!: THREE.Material; private winLit!: THREE.MeshBasicMaterial; private winMeshes: THREE.Mesh[] = [];
   private webs: THREE.Mesh[] = [];
-  private floatStick = new THREE.Group(); private ember!: THREE.MeshBasicMaterial;
+  private floatStick = new THREE.Group(); private ember!: THREE.MeshBasicMaterial; private refl: THREE.Mesh[] = [];
 
   constructor(_kit: Kit) {
     const R = this.root, M: Record<string, THREE.Material> = {};
@@ -418,6 +423,9 @@ export class World {
     for (let i = 0; i < 160; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 2).translate(0, 1, 0), this.flameMat[i % 3]); m.visible = false; m.layers.set(NOINK); m.renderOrder = 3; R.add(m); this.flames.push({ m, k: i }); }
     for (let i = 0; i < 30; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: smokeTex(), transparent: true, depthWrite: false, opacity: 0.8, fog: true })); m.visible = false; m.layers.set(NOINK); R.add(m); this.smokes.push(m); }
     for (let i = 0; i < 4; i++) { const l = new THREE.PointLight("#ff7a2a", 0, 30, 1.2); R.add(l); this.fireL.push(l); }
+    // reflexo do incêndio no Tâmisa: faixas de luz alaranjada deitadas na água, tremendo
+    for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: reflTex(i % 3), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(1.3, 0.8, 0.5), opacity: 0, fog: false }));
+      m.position.set(7 + i * 2.1, -0.38, -20); m.scale.set(2.2, 1, 12); m.layers.set(NOINK); m.renderOrder = 2; R.add(m); this.refl.push(m); }
     this.ductL = new THREE.PointLight("#ff8030", 0, 4, 1.5); R.add(this.ductL);
     // o bastão queimado boiando no rio (ponta em brasa)
     { const h = new THREE.Mesh(halfGeo(true), lam("char23", () => ({ color: "#3a2a22" }))); h.scale.set(0.9, 1, 1); this.floatStick.add(h);
@@ -505,6 +513,7 @@ export class World {
     // janelas acendem com o fogo dentro (vistas de fora, à noite)
     const lit = F.hall > 0.3; this.winMeshes.forEach((w) => (w.material = lit ? this.winLit : this.winDay));
     this.winLit.color.setScalar(1.2 + 1.2 * F.roof);
+    this.refl.forEach((m, i) => { (m.material as THREE.MeshBasicMaterial).opacity = 0.9 * F.roof * (0.7 + 0.3 * Math.sin(t * 5 + i * 1.9)); m.visible = F.roof > 0.02; m.scale.x = 2.0 + 0.4 * Math.sin(t * 3 + i); m.position.z = -20 + 0.3 * Math.sin(t * 1.3 + i); });
     this.floatStick.visible = t > 61; this.floatStick.position.y = FLOAT[1] + 0.008 * Math.sin(t * 2.1); this.floatStick.rotation.z = 0.06 + 0.03 * Math.sin(t * 1.7);
     this.ember.color.setRGB(3.2 * flick(30), 0.9 * flick(31), 0.2);
   }

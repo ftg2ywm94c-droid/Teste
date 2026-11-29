@@ -32,7 +32,8 @@ const COIN_HAND: V3 = [-1.4, 1.0, 0.18], DROP_HAND: V3 = [-1.34, 1.18, 0.18];
 const HIS_SPOT: V3 = [-1.6, 1.2, 0.2], HER_SPOT: V3 = [-0.82, 1.15, 0.24];
 const SHOW_SPOT: V3 = [-1.45, 1.25, 0.1];   // ele mostra a metade dele: "Aqui diz treze moedas"
 const APRON: V3 = [-0.62, 0.72, 0.5], BELT: V3 = [-1.72, 0.8, 0.3];
-const ON_TABLE: V3 = [TABLE[0], 1.2, -0.05];
+const ON_TABLE: V3 = [TABLE[0], 1.2, 0.45];
+const MOL_T: V3 = [9.62, 1.12, 0.62], COB_T: V3 = [10.78, 1.14, 0.6];   // as metades nas mãos deles, chegando à mesa
 const toLocal = (w: V3, c: V3): V3 => { const dx = w[0] - c[0], dy = w[1] - c[1]; return [dx * Math.cos(UP) + dy * Math.sin(UP), -dx * Math.sin(UP) + dy * Math.cos(UP), w[2] - c[2]]; };
 const base = (pos: V3): StickPose => ({ visible: true, whole: false, pos, yaw: 0, roll: UP, top: [0, 0, 0], bot: [0, 0, 0], showTop: true, showBot: true, together: true, knife: null, coinHand: null, cTop: pos, cBot: pos });
 const halves = (pos: V3, top: V3, bot: V3, extra: Partial<StickPose> = {}): StickPose => ({ ...base(pos), top: toLocal(top, pos), bot: toLocal(bot, pos), cTop: top, cBot: bot, together: false, ...extra });
@@ -58,10 +59,10 @@ export const stickPose = (t: number): StickPose => {
     const top = lerp3(BELT, SHOW_SPOT, sm((t - 17.2) / 0.7)), bot = lerp3(APRON, HER_SPOT, sm((t - 23.95) / 0.8));
     return halves(STICK, top, bot, { showBot: t > 23.95 });
   }
-  if (t < 27.95) return none;   // andando até o Tesouro: cada um leva a sua (no cinto e no avental)
-  // na mesa: o escrivão segura as duas metades em pé e aperta uma contra a outra
-  const lo = sm((t - 28.0) / 0.8), f = fitAt(t), gap = 0.05 * (1 - f) + 0.12 * (1 - lo), dy = 0.03 * (1 - f);
-  const top: V3 = [ON_TABLE[0] - gap, ON_TABLE[1] + dy, ON_TABLE[2]], bot: V3 = [ON_TABLE[0] + gap, ON_TABLE[1], ON_TABLE[2]];
+  if (t < 28.3) return none;   // andando até o Tesouro: cada um leva a sua (no cinto e no avental)
+  // na mesa: os dois entregam as metades ao escrivão, que segura as duas em pé e aperta uma contra a outra
+  const h = sm((t - 28.35) / 0.55), f = fitAt(t), gap = 0.05 * (1 - f), dy = 0.03 * (1 - f);
+  const top = lerp3(COB_T, [ON_TABLE[0] - gap, ON_TABLE[1] + dy, ON_TABLE[2]], h), bot = lerp3(MOL_T, [ON_TABLE[0] + gap, ON_TABLE[1], ON_TABLE[2]], h);
   return f > 0.98 ? { ...base(ON_TABLE), together: true } : halves(ON_TABLE, top, bot);
 };
 /** pontos de pegar: a ponta de baixo de cada metade (ou do bastão inteiro), e a lateral de cada metade (a mesa) */
@@ -132,12 +133,13 @@ export const ep23 = (cam: CamInfo, t: number, out: Stage) => {
   if (t >= 26.5 && t < 43.0) {
     const [ex, , ez] = [TABLE[0], 0, 0.95];
     let eL: V3 | null = null, eR: V3 | null = null;   // a metade dela fica à esquerda na tela (+x), a dele à direita
-    if (P.visible && t > 27.95) { eL = sideOf(P.cBot, 1); eR = sideOf(P.cTop, -1); }
+    if (P.visible && t > 28.62) { eL = sideOf(P.cBot, 1); eR = sideOf(P.cTop, -1); }
     const eE: Expr = t < E.outros ? "neutral" : "stern";
     front(ESCRIVAO, ex, 0, ez, { expr: eE, look: t > E.outros ? -1 : 0, reachL: reach(ex, 0, ez, eL), reachR: reach(ex, 0, ez, eR) });
     if (t >= 28.3) {
-      front(MOLEIRA, 9.2, 0, 1.15, { expr: t < E.encaixou + 0.4 ? "stern" : t < E.outros ? "smile_closed" : "grin", look: -1 });
-      front(COBRADOR, 11.25, 0, 1.05, { expr: t < E.outros ? "neutral" : t < E.madeira ? "nervous" : "shock", look: 1 });
+      const give = P.visible && t < 28.95;   // entregando a metade
+      front(MOLEIRA, 9.2, 0, 1.15, { expr: t < E.encaixou + 0.4 ? "stern" : t < E.outros ? "smile_closed" : "grin", look: -1, reachR: give ? reach(9.2, 0, 1.15, lowEnd(P.cBot)) : undefined });
+      front(COBRADOR, 11.25, 0, 1.05, { expr: t < E.outros ? "neutral" : t < E.madeira ? "nervous" : "shock", look: 1, reachL: give ? reach(11.25, 0, 1.05, lowEnd(P.cTop)) : undefined });
     }
   }
   // ---- 1826: os funcionários empurram as carroças rampa abaixo ----

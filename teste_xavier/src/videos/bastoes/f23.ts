@@ -59,7 +59,7 @@ export const autumnAt = (t: number) => sm((t - 15.4) / 1.4);
 /** a caminhada até o Tesouro: 0 na porta do moinho .. 1 na mesa */
 export const walkAt = (t: number) => sm((t - 24.4) / 3.9);
 /** as duas metades encaixando na mesa: 0 separadas .. 1 juntas */
-export const fitAt = (t: number) => sm((t - (E.encaixou - 0.9)) / 1.0);
+export const fitAt = (t: number) => sm((t - 28.95) / 0.5);
 /** os anos passando no salão (prateleiras enchendo, teia, poeira): 0 .. 1 */
 export const agesAt = (t: number) => sm((t - E.seiscentos) / 3.6);
 /** a carroça descendo a rampa: avanço 0..1 */
@@ -102,12 +102,13 @@ export const TRAVEL23: [number, V3, V3, number][] = [
   [24.6, [-0.95, 1.35, -1.45], [-0.82, 1.1, 0.3], 34],           // a outra metade sai do avental
   [25.8, [-2.2, 1.9, -2.8], [1.5, 1.2, -0.3], 40],               // vão os dois para o portão de Londres; a câmera atrás
   [27.0, [1.2, 2.0, -1.9], [6.5, 1.3, 0.0], 40],
-  [27.9, [6.6, 1.8, -0.9], [10.1, 1.1, 0.0], 38],                // passa o portão e a porta do salão
-  [28.8, [10.1, 1.38, -0.95], [10.2, 1.2, -0.05], 34],           // o escrivão segura as duas metades em pé
-  [30.4, [10.16, 1.26, -0.52], [10.2, 1.2, -0.05], 28],          // a rachadura encaixa
-  [33.4, [10.24, 1.14, -0.46], [10.2, 1.11, -0.05], 26],         // os 10 cortes atravessam as duas metades
-  [35.9, [10.22, 1.42, -0.42], [10.2, 1.4, -0.05], 24],          // os 3 param no meio
-  [38.6, [10.13, 1.3, -0.5], [10.2, 1.24, -0.05], 26],           // desce ao longo da racha
+  [27.9, [6.6, 1.8, -0.9], [10.1, 1.1, 0.5], 38],                // passa o portão e a porta do salão
+  [28.8, [9.95, 1.45, -0.7], [10.2, 1.2, 0.45], 36],
+  [29.6, [10.12, 1.34, -0.28], [10.2, 1.2, 0.45], 32],           // o escrivão segura as duas metades em pé
+  [30.4, [10.16, 1.26, -0.02], [10.2, 1.2, 0.45], 28],          // a rachadura encaixa
+  [33.4, [10.24, 1.14, 0.04], [10.2, 1.11, 0.45], 26],         // os 10 cortes atravessam as duas metades
+  [35.9, [10.22, 1.42, 0.08], [10.2, 1.4, 0.45], 24],          // os 3 param no meio
+  [38.6, [10.13, 1.3, 0.0], [10.2, 1.24, 0.45], 26],           // desce ao longo da racha
   [41.3, [10.2, 1.8, -1.8], [10.2, 1.2, 0.2], 34],               // sobe da mesa...
   [43.6, [9.0, 4.2, -3.8], [14.5, 2.6, 5.4], 44],                // ...e revela as prateleiras cheias (600 anos)
   [45.6, [10.8, 2.6, -2.4], [12.6, 0.6, 0.0], 42],               // 1826: o funcionário de cartola e a carroça
@@ -124,6 +125,6 @@ export const TRAVEL23: [number, V3, V3, number][] = [
   [60.6, [26.6, 6.4, 0.6], [27.0, 9.0, -1.0], 50],               // sobe com as chamas até o telhado
   [62.2, [28.0, 15.0, -14.0], [24.0, 6.0, 0.0], 46],             // sai pelo céu e vira: o palácio em chamas
   [64.6, [23.0, 6.5, -32.0], [20.0, 6.0, -4.0], 40],             // visto do Tâmisa
-  [66.4, [21.9, 0.7, -26.4], [21.4, 0.4, -21.0], 36],            // desce até o bastão queimado boiando, o palácio atrás
-  [68.2, [21.7, 0.42, -25.3], [21.45, 0.5, -21.0], 32],          // e chega bem perto (o loop corta para o quadro 0)
+  [66.4, [21.9, 0.95, -26.6], [21.4, 0.2, -21.0], 46],            // desce até o bastão queimado boiando, o palácio atrás
+  [68.2, [21.7, 0.62, -25.7], [21.5, -0.05, -22.0], 44],          // e chega bem perto (o loop corta para o quadro 0)
 ];
