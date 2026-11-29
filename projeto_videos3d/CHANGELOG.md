@@ -5,6 +5,13 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.27: vídeo 22 "O Exército Fantasma" (história real, estilo de referência com cabeças grandes) (2026-11-29)
+- Nova composição `FantasmaShort` (`teste_xavier/src/videos/fantasma/`, cópia do motor do 122, que fica intacto). Um mundo só: campo com os tanques infláveis, barraca dos artistas, estrada com os franceses, caminhão de som, barraca de rádio, o Reno com a fileira falsa, a ponte de barcos e os veteranos. Câmera contínua (ESTILO §10).
+- Personagens refeitos: cabeça redonda grande cor de creme, olhos com pálpebra, capacete com rede, bolsos, gola, gravata e lenço, braços e pernas grossos.
+- 9 efeitos novos da ElevenLabs (`assets/sfx_ia/gerar_22.py`, ver `CREDITOS.md`). Legenda em frases. Títulos: selo "HISTÓRIA REAL · 1945", contador 1.100 → 30.000, "+30 toneladas", "~600 tanques de mentira", "2024 · Medalha de Ouro do Congresso".
+- Depois do 1º render: barraca de rádio com portas reais e câmera por cima dos soldados aos 35 s. Lotes antigos em `v2/ep22/frames/_antigos/`.
+- QC 15/15 (−14,2 LUFS), nativo 1080x1920. Detalhes em `v2/ep22/LIMITACOES.md` e `v2/ep22/qc_report_22.json`. Capa: quadro 960.
+
 ## v0.26: vídeo 122 v3, câmera contínua (2026-11-28)
 - `Chave2Short` refeito com uma câmera só (spline `TRAVEL2`) que atravessa a rua, entra pela porta real e sobe a escada. O corredor foi encaixado atrás da fachada, e personagens e luzes seguem o tempo do vídeo. Único corte: o loop.
 - Escada sem parede vazia e plano final sem congelar. 1950 quadros nativos 1080x1920 varridos. QC 15/15.
