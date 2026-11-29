@@ -34,3 +34,18 @@ Vídeo 22 (O Exército Fantasma): ElevenLabs, efeitos sonoros (prompt_influence 
 | rio_noite.mp3 | rio largo correndo de noite, água na margem, grilos (10 s) |
 | ponte_passos.mp3 | soldados andando em fila numa ponte de barcos de madeira, de noite (6 s) |
 | medalha_brilho.mp3 | um brilho de sino curto (2 s) |
+
+Vídeo 23 (os bastões de contagem): ElevenLabs, efeitos sonoros (prompt_influence 0,6), 29/11/2026. Pedidos em `gerar_23.py`:
+| moinho_manha.mp3 | moinho d'água de manhã: roda girando, riacho, pássaros (10 s) |
+| moedas_mao.mp3 | moedas caindo uma a uma na palma da mão (4 s) |
+| faca_entalhe.mp3 | faca fazendo cortes num graveto seco (3 s) |
+| madeira_racha.mp3 | faca rachando o graveto ao comprido (3 s) |
+| vento_outono.mp3 | vento de outono, folhas secas na estrada (5 s) |
+| salao_eco.mp3 | salão de pedra medieval: eco, pena riscando pergaminho (10 s) |
+| madeira_encaixe.mp3 | duas metades de madeira encaixando, estalo seco (2 s) |
+| anos_passando.mp3 | "passagem do tempo": sopro com relógio acelerando (4 s) |
+| carroca_rampa.mp3 | carroça de madeira cheia descendo uma rampa de pedra (5 s) |
+| fornalha_pa.mp3 | pá raspando o chão e jogando gravetos numa fornalha (4 s) |
+| fogo_duto.mp3 | fogo correndo por um duto de tijolo (4 s) |
+| incendio_grande.mp3 | prédio grande pegando fogo à noite visto do rio, multidão ao longe (10 s) |
+| brasa_agua.mp3 | brasa boiando na água, chiado (4 s) |
