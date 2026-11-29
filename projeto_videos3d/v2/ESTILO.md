@@ -117,3 +117,10 @@ Vale para todos os vídeos novos, junto com a §10.
 - *Luz e sombra*: todas as sombras do mesmo lado, saindo da fonte de luz real (sol, lua, lâmpada). Personagem dentro de uma área de sombra fica mais escuro, como o chão. Erro provável do 22: aos 65–69 s os veteranos estão sobre o chão na sombra (azul-violeta) mas aparecem iluminados.
 - *Escala e peso*: objetos pesados se movem devagar e têm reação (o tanque inflável é leve, pode balançar; o de verdade, não). Ninguém atravessa ninguém.
 - Os quadros de teste passam por esta lista, e o resultado vai para o `LIMITACOES.md` do episódio.
+
+## 12. Convite para se inscrever dentro do cenário (sugestão do usuário, 29/11/2026)
+- Todo vídeo novo tem um convite discreto para se inscrever **como objeto do próprio mundo**, não como sobreposição: placa de madeira pintada, cartaz na parede, letreiro de loja, adesivo num poste, tela de celular etc., no estilo e na época do cenário.
+- Texto curto: "INSCREVA-SE" (canal em inglês: "SUBSCRIBE"), em Poppins, amarelo da identidade, com um sino desenhado. Sem logo do YouTube.
+- Fica no fundo, pequeno (cerca de 1/4 da largura do quadro), desfocado pelo DOF, num lugar que a câmera já mostra nos primeiros segundos. Nunca na frente do personagem ou do objeto que a câmera segue, nunca na capa.
+- Conferir nos quadros de teste se a placa aparece de verdade (não atrás de porta ou personagem). No vídeo 23 a primeira posição caiu atrás do arco da porta e foi corrigida.
+- V23: placa de madeira com ganchos de ferro na parede do moinho, entre a porta e a viga (`world23.ts`, "placa pintada"), visível de ~4 s a ~11 s.

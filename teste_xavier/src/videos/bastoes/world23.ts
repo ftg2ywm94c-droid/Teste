@@ -261,6 +261,30 @@ export class World {
       beamF(x0 + 0.08, h / 2, x0 + 1.6, h - 0.1); beamF(x1 - 0.08, h / 2, x1 - 1.5, h - 0.1); beamF(x0 + 0.08, 0.12, x0 + 1.6, h / 2); beamF(x1 - 0.08, 0.12, -0.1 + 0.05, h / 2);
       for (const xs of [x0 - 0.04, x1 + 0.04]) for (const y of [0.12, h / 2, h - 0.1]) b.add(boxGeo(V(xs - 0.04, y - bw / 2, z0), V(xs + 0.04, y + bw / 2, z1)), M.beam);
     }
+    // placa pintada na parede do moinho, ao lado da porta: um convite discreto para se inscrever (faz parte do cenário, fica no fundo desfocado)
+    { const SX = -0.88, SY = 1.6, SZ = MILL.z0 - 0.09, sw = 0.42, sh = 0.216;
+      const signTex = ctex("placa_inscreva23", 1024, 528, (g, r) => {
+        const W = 1024, H = 528;
+        g.fillStyle = "#6e4a2c"; g.fillRect(0, 0, W, H);
+        for (let i = 0; i < 5; i++) { g.fillStyle = i % 2 ? "#74502f" : "#68452a"; g.fillRect(0, (H / 5) * i, W, H / 5 - 3); g.fillStyle = "#3e2716"; g.fillRect(0, (H / 5) * (i + 1) - 3, W, 3); }
+        for (let i = 0; i < 260; i++) { g.strokeStyle = `rgba(40,24,12,${0.08 + r() * 0.12})`; g.lineWidth = 1 + r() * 2; const y = r() * H; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(W * 0.3, y + (r() - 0.5) * 14, W * 0.7, y + (r() - 0.5) * 14, W, y + (r() - 0.5) * 10); g.stroke(); }
+        g.strokeStyle = "#2e1c0f"; g.lineWidth = 26; g.strokeRect(13, 13, W - 26, H - 26);
+        // sino pintado
+        const bx = 205, by = 262; g.fillStyle = "#e9b913";
+        g.beginPath(); g.moveTo(bx - 70, by + 62); g.quadraticCurveTo(bx - 58, by + 40, bx - 56, by - 10); g.arc(bx, by - 10, 56, Math.PI, 0); g.quadraticCurveTo(bx + 58, by + 40, bx + 70, by + 62); g.closePath(); g.fill();
+        g.beginPath(); g.arc(bx, by + 80, 20, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(bx, by - 74, 13, 0, Math.PI * 2); g.fill();
+        g.font = "bold 92px Poppins, sans-serif"; g.textAlign = "left"; g.textBaseline = "middle";
+        g.fillStyle = "rgba(30,16,6,0.55)"; g.fillText("INSCREVA-SE", 318, H / 2 + 6);
+        g.fillStyle = "#e9b913"; g.fillText("INSCREVA-SE", 312, H / 2);
+        // tinta gasta: arranhões claros por cima
+        for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(110,74,44,${0.35 + r() * 0.4})`; g.fillRect(r() * W, r() * H, 6 + r() * 30, 2 + r() * 3); }
+      });
+      signTex.anisotropy = 8;
+      const signM = lam("placa_inscreva23", () => ({ map: signTex }));
+      b.add(boxGeo(V(SX - sw / 2 - 0.02, SY - sh / 2 - 0.02, SZ + 0.005), V(SX + sw / 2 + 0.02, SY + sh / 2 + 0.02, MILL.z0 - 0.04), 0, true), M.beam);
+      b.add(quad(V(SX + sw / 2, SY - sh / 2, SZ), V(SX - sw / 2, SY - sh / 2, SZ), V(SX - sw / 2, SY + sh / 2, SZ), V(SX + sw / 2, SY + sh / 2, SZ)), signM);
+      for (const dx of [-0.15, 0.15]) b.add(boxGeo(V(SX + dx - 0.01, SY + sh / 2 + 0.02, SZ + 0.01), V(SX + dx + 0.01, SY + sh / 2 + 0.1, SZ + 0.03)), M.iron);   // os dois ganchos
+    }
     ground(MILL.x1 + 0.7, MILL.x1 + 2.7, MILL.z0 + 1, 60, M.water, -0.25, 3);
     for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; this.wheel.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.08, 0.9).translate(0, 1.9, 0).rotateX(a), M.wood)); }
     this.wheel.add(new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.06, 8, 40).rotateY(Math.PI / 2), M.beam), new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.6, 16).rotateZ(Math.PI / 2), M.beam));
