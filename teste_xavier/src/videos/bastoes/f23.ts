@@ -115,12 +115,13 @@ export const TRAVEL23: [number, V3, V3, number][] = [
   [45.6, [10.8, 2.6, -2.4], [12.6, 0.6, 0.0], 42],               // 1826: o funcionário de cartola e a carroça
   [47.0, [11.6, 2.6, -2.3], [14.2, -0.3, 0.0], 40],   // v23c: mais alto e atrás (a cabeça do funcionário passava na lente)
   [48.5, [15.4, 0.4, -0.9], [20.0, -3.0, 0.0], 42],              // segue a carroça rampa abaixo
-  [50.0, [21.0, -2.0, -0.9], [26.5, -3.0, 0.2], 42],             // o porão das fornalhas
-  [51.4, [24.4, -1.9, -1.7], [29.6, -2.9, -1.2], 40],   // v23c: afastado do funcionário
+  [50.0, [21.0, -1.9, -1.5], [26.5, -3.0, 0.2], 42],   // v23c: longe do funcionário             // o porão das fornalhas
+  [51.4, [24.2, -1.8, -2.2], [29.6, -2.9, -1.2], 40],   // v23c: afastado do funcionário
   [53.2, [28.6, -2.1, -0.4], [33.0, -2.9, -2.2], 38],            // a pá com os bastões entrando no fogo
   [55.4, [31.2, -2.75, -2.0], [33.2, -2.95, -2.2], 34],          // a boca da fornalha
   [56.4, [32.8, -2.6, -2.2], [32.9, -0.4, -2.2], 40],            // entra e sobe pela chaminé
   [57.3, [31.6, -0.45, -2.2], [26.0, -0.45, -2.2], 44],          // o duto embaixo do piso, o fogo correndo à frente
+  [57.95, [27.4, -0.45, -2.2], [24.6, -0.35, -2.2], 44],         // v23c: segue o fogo no duto (antes olhava o teto de tábuas)
   [58.3, [25.9, -0.45, -2.35], [25.5, 0.6, -2.2], 44],           // a grade vista de dentro do duto, o fogo subindo por ela
   [58.85, [25.45, 0.75, -1.5], [25.3, 0.7, -3.6], 44],           // sai pela grade e recua: o fogo da grade na frente, o painel pegando fogo atrás (corredor entre os bancos)
   [59.4, [26.2, 1.7, -0.6], [23.6, 1.6, -4.0], 44],              // a Câmara pegando fogo (as chamas no painel)
