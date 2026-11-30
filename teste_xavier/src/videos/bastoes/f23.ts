@@ -105,11 +105,11 @@ export const TRAVEL23: [number, V3, V3, number][] = [
   [27.0, [1.2, 2.0, -1.9], [6.5, 1.3, 0.0], 40],
   [27.9, [6.6, 1.8, -0.9], [10.1, 1.1, 0.5], 38],                // passa o portão e a porta do salão
   [28.8, [9.95, 1.45, -0.7], [10.2, 1.2, 0.45], 36],
-  [29.6, [10.12, 1.45, -1.0], [10.2, 1.3, 0.45], 36],   // v23c: o encaixe visto com o escrivão e as mãos (antes 10 s colado no bastão)           // o escrivão segura as duas metades em pé
-  [30.4, [10.16, 1.4, -0.9], [10.2, 1.3, 0.45], 34],          // a rachadura encaixa
-  [33.4, [10.55, 1.32, -0.78], [10.2, 1.22, 0.45], 32],   // v23c: gira devagar em volta do escrivão         // os 10 cortes atravessam as duas metades
-  [35.9, [9.88, 1.45, -0.78], [10.2, 1.36, 0.45], 30],          // os 3 param no meio
-  [38.6, [10.12, 1.4, -0.95], [10.2, 1.28, 0.45], 32],           // desce ao longo da racha
+  [29.6, [10.2, 1.45, -1.2], [10.33, 1.3, 0.45], 36],   // v23c: o encaixe visto com o escrivão e as mãos (antes 10 s colado no bastão)           // o escrivão segura as duas metades em pé
+  [30.4, [10.24, 1.4, -1.1], [10.33, 1.3, 0.45], 34],          // a rachadura encaixa
+  [33.4, [10.7, 1.32, -0.98], [10.33, 1.22, 0.45], 32],   // v23c: gira devagar em volta do escrivão         // os 10 cortes atravessam as duas metades
+  [35.9, [9.95, 1.45, -0.98], [10.33, 1.36, 0.45], 30],          // os 3 param no meio
+  [38.6, [10.25, 1.4, -1.15], [10.33, 1.28, 0.45], 32],           // desce ao longo da racha
   [41.3, [10.2, 1.8, -1.8], [10.2, 1.2, 0.2], 34],               // sobe da mesa...
   [43.6, [9.0, 4.2, -3.8], [14.5, 2.6, 5.4], 44],                // ...e revela as prateleiras cheias (600 anos)
   [45.6, [10.8, 2.6, -2.4], [12.6, 0.6, 0.0], 42],               // 1826: o funcionário de cartola e a carroça
@@ -119,8 +119,9 @@ export const TRAVEL23: [number, V3, V3, number][] = [
   [51.4, [24.2, -1.8, -2.2], [29.6, -2.9, -1.2], 40],   // v23c: afastado do funcionário
   [53.2, [28.6, -2.1, -0.4], [33.0, -2.9, -2.2], 38],            // a pá com os bastões entrando no fogo
   [55.4, [31.2, -2.75, -2.0], [33.2, -2.95, -2.2], 34],          // a boca da fornalha
-  [56.4, [32.8, -2.6, -2.2], [32.9, -0.4, -2.2], 40],            // entra e sobe pela chaminé
-  [57.3, [31.6, -0.45, -2.2], [26.0, -0.45, -2.2], 44],          // o duto embaixo do piso, o fogo correndo à frente
+  [56.4, [32.78, -2.8, -2.2], [32.85, -0.4, -2.2], 40],            // entra e sobe pela chaminé
+  [56.85, [32.85, -1.35, -2.2], [32.6, -0.3, -2.2], 42],          // v23d: sobe por dentro da chaminé (antes atravessava a parede de tijolo)
+  [57.3, [32.3, -0.45, -2.2], [26.0, -0.45, -2.2], 44],          // o duto embaixo do piso, o fogo correndo à frente
   [57.95, [27.4, -0.45, -2.2], [24.6, -0.35, -2.2], 44],         // v23c: segue o fogo no duto (antes olhava o teto de tábuas)
   [58.3, [25.9, -0.45, -2.35], [25.5, 0.6, -2.2], 44],           // a grade vista de dentro do duto, o fogo subindo por ela
   [58.85, [25.45, 0.75, -1.5], [25.3, 0.7, -3.6], 44],           // sai pela grade e recua: o fogo da grade na frente, o painel pegando fogo atrás (corredor entre os bancos)

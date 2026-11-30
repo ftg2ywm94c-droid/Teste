@@ -32,7 +32,7 @@ const COIN_HAND: V3 = [-1.4, 1.0, 0.18], DROP_HAND: V3 = [-1.34, 1.18, 0.18];
 const HIS_SPOT: V3 = [-1.6, 1.2, 0.2], HER_SPOT: V3 = [-0.82, 1.15, 0.24];
 const SHOW_SPOT: V3 = [-1.45, 1.25, 0.1];   // ele mostra a metade dele: "Aqui diz treze moedas"
 const APRON: V3 = [-0.62, 0.72, 0.5], BELT: V3 = [-1.72, 0.8, 0.3];
-const ON_TABLE: V3 = [TABLE[0], 1.2, 0.45];
+const ON_TABLE: V3 = [TABLE[0] + 0.27, 1.2, 0.45];   // v23d: ao lado do rosto do escrivão (antes ficava na frente do rosto por 12 s)
 const MOL_T: V3 = [9.62, 1.12, 0.62], COB_T: V3 = [10.78, 1.14, 0.6];   // as metades nas mãos deles, chegando à mesa
 const toLocal = (w: V3, c: V3): V3 => { const dx = w[0] - c[0], dy = w[1] - c[1]; return [dx * Math.cos(UP) + dy * Math.sin(UP), -dx * Math.sin(UP) + dy * Math.cos(UP), w[2] - c[2]]; };
 const base = (pos: V3): StickPose => ({ visible: true, whole: false, pos, yaw: 0, roll: UP, top: [0, 0, 0], bot: [0, 0, 0], showTop: true, showBot: true, together: true, knife: null, coinHand: null, cTop: pos, cBot: pos });

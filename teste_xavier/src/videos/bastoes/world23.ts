@@ -368,7 +368,9 @@ export class World {
       // as duas fornalhas, com a boca para oeste
       for (const [fx, fy, fz] of FURN) {
         b.add(boxGeo(V(fx - 0.7, fy, fz - 0.7), V(fx + 0.7, fy + 0.4, fz + 0.7)), M.brick);
-        b.add(boxGeo(V(fx - 0.7, fy + 1.0, fz - 0.7), V(fx + 0.7, fy + 1.4, fz + 0.7)), M.brick);
+        { const y0 = fy + 1.0, y1 = fy + 1.4;   // v23d: o teto da fornalha tem a boca da chaminé (a câmera sobe por ela)
+          b.add(boxGeo(V(fx - 0.7, y0, fz - 0.7), V(fx - 0.33, y1, fz + 0.7)), M.brick); b.add(boxGeo(V(fx + 0.33, y0, fz - 0.7), V(fx + 0.7, y1, fz + 0.7)), M.brick);
+          b.add(boxGeo(V(fx - 0.33, y0, fz - 0.7), V(fx + 0.33, y1, fz - 0.33)), M.brick); b.add(boxGeo(V(fx - 0.33, y0, fz + 0.33), V(fx + 0.33, y1, fz + 0.7)), M.brick); }
         b.add(boxGeo(V(fx - 0.1, fy + 0.4, fz - 0.7), V(fx + 0.7, fy + 1.0, fz + 0.7)), M.brick);
         for (const sz of [-1, 1]) b.add(boxGeo(V(fx - 0.7, fy + 0.4, fz + sz * 0.7 - (sz > 0 ? 0.25 : 0)), V(fx - 0.1, fy + 1.0, fz + sz * 0.7 + (sz < 0 ? 0.25 : 0))), M.brick);
         b.add(boxGeo(V(fx - 0.74, fy + 0.36, fz - 0.48), V(fx - 0.7, fy + 1.04, fz - 0.44)), M.iron); b.add(boxGeo(V(fx - 0.74, fy + 0.36, fz + 0.44), V(fx - 0.7, fy + 1.04, fz + 0.48)), M.iron);
