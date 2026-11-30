@@ -119,13 +119,13 @@ export const TRAVEL23: [number, V3, V3, number][] = [
   [51.4, [24.2, -1.8, -2.2], [29.6, -2.9, -1.2], 40],   // v23c: afastado do funcionário
   [53.2, [28.6, -2.1, -0.4], [33.0, -2.9, -2.2], 38],            // a pá com os bastões entrando no fogo
   [55.4, [31.2, -2.75, -2.0], [33.2, -2.95, -2.2], 34],          // a boca da fornalha
-  [56.0, [32.05, -2.35, -2.2], [33.0, -1.6, -2.2], 42],          // v23d: sobe na frente da fornalha, olhando o fogo subir pela chaminé aberta
+  [56.0, [31.3, -2.05, -2.0], [33.0, -1.5, -2.2], 46],          // v23d: sobe na frente da fornalha, olhando o fogo subir pela chaminé aberta
   [56.5, [32.8, -1.7, -2.2], [32.9, -0.4, -2.2], 42],            // entra na chaminé (lado aberto) e sobe com as chamas
   [56.9, [32.85, -0.85, -2.2], [32.3, -0.45, -2.2], 42],
   [57.3, [32.3, -0.45, -2.2], [26.0, -0.45, -2.2], 44],          // o duto embaixo do piso, o fogo correndo à frente
   [57.95, [27.4, -0.45, -2.2], [24.6, -0.35, -2.2], 44],         // v23c: segue o fogo no duto (antes olhava o teto de tábuas)
   [58.3, [25.9, -0.45, -2.35], [25.5, 0.6, -2.2], 44],           // a grade vista de dentro do duto, o fogo subindo por ela
-  [58.85, [25.5, 1.3, -2.2], [25.3, 0.9, -3.8], 44]   /* v23d: sai reto pela abertura da grade, acima dos bancos */,           // sai pela grade e recua: o fogo da grade na frente, o painel pegando fogo atrás (corredor entre os bancos)
+  [58.85, [25.5, 1.9, -2.0], [24.6, 0.6, -3.4], 46]   /* v23d: sai reto pela abertura da grade, acima dos bancos */,           // sai pela grade e recua: o fogo da grade na frente, o painel pegando fogo atrás (corredor entre os bancos)
   [59.4, [26.2, 1.7, -0.6], [23.6, 1.6, -4.0], 44],              // a Câmara pegando fogo (as chamas no painel)
   [60.6, [26.6, 6.4, 0.6], [27.0, 9.0, -1.0], 50],               // sobe com as chamas até o telhado
   [61.4, [27.4, 10.5, -5.5], [26.2, 7.0, -1.5], 48],             // v23c: olha de volta para o telhado em chamas (antes 1 s de céu vazio)
