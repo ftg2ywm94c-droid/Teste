@@ -202,7 +202,7 @@ export class World {
     M.velvet = lam("velvet23", () => ({ ...tx2(velvetHD()), bumpScale: 2.5 }));
     M.giltM = twoTone(new THREE.MeshPhongMaterial({ ...tx2(giltHD()), bumpScale: 2, specular: "#fff0b0", shininess: 50 }));
     M.tap = [0, 1, 2].map((k) => lam("tap23_" + k, () => ({ ...tx2(tapestryHD(k)), bumpScale: 1, side: THREE.DoubleSide }))) as unknown as THREE.Material;
-    M.roof = lam("roof23", () => ({ map: rep(roofHD("#8a5a44", true), 1, 1) }));
+    M.roof = lam("roof23", () => ({ map: rep(roofHD("#8a5a44", true), 1, 1), side: THREE.DoubleSide }));   // v23c: as águas do telhado eram de uma face só e sumiam vistas de cima (o final parecia transparente)
     M.cheq = lam("cloth23", () => ({ ...tx2(clothHD()), bumpScale: 1.5 }));
     M.red = M.velvet; M.gold = M.giltM;
     M.iron = lam("iron23", () => ({ color: "#3a3a40" }));

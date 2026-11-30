@@ -124,3 +124,16 @@ Vale para todos os vídeos novos, junto com a §10.
 - Fica no fundo, pequeno (cerca de 1/4 da largura do quadro), desfocado pelo DOF, num lugar que a câmera já mostra nos primeiros segundos. Nunca na frente do personagem ou do objeto que a câmera segue, nunca na capa.
 - Conferir nos quadros de teste se a placa aparece de verdade (não atrás de porta ou personagem). No vídeo 23 a primeira posição caiu atrás do arco da porta e foi corrigida.
 - V23: placa de madeira com ganchos de ferro na parede do moinho, entre a porta e a viga (`world23.ts`, "placa pintada"), visível de ~4 s a ~11 s.
+
+## 13. Pente fino obrigatório (antes do render e antes da entrega)
+Pedido do usuário (30/11/2026): "Está ficando muitas pontas soltas". O V23 saiu com o telhado transparente visto de cima, 10 s de
+close colado no bastão e 1 s de céu vazio, porque só os trechos alterados foram conferidos.
+1. **Antes do render:** quadros de teste do vídeo inteiro, 1 a cada 10 quadros (1/3 s), em folhas numeradas. Não só o trecho mudado.
+2. **Depois do render, antes de entregar:** as mesmas folhas, com os quadros finais.
+3. Em cada folha, conferir e anotar:
+   - superfícies vistas dos dois lados: telhados, paredes, pisos e tetos (face única some vista por trás);
+   - nada transparente, faltando ou piscando; bordas de cartões (fogo, fumaça) invisíveis;
+   - câmera nunca dentro de objeto ou cabeça; nenhum quadro de tela cheia de parede, tábua ou céu vazio (§11: sempre há um sujeito);
+   - closes: personagem e objeto inteiros o bastante para ler a ação; nenhum close parado por mais de ~4 s;
+   - contato com chão e mãos, direção do andar, sombras e luz coerentes.
+4. Corrigir tudo que foi anotado, gerar as folhas de novo e só então renderizar ou entregar. Registrar no `LIMITACOES.md`.

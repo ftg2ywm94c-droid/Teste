@@ -97,19 +97,19 @@ export const TRAVEL23: [number, V3, V3, number][] = [
   [14.8, [-1.9, 1.6, -2.4], [-2.6, 1.1, 0.3], 38],               // segue o cobrador indo embora pela estrada
   [16.3, [-4.0, 1.9, -4.6], [-6.4, 1.1, -0.4], 40],              // as árvores ficam douradas; ele volta
   [17.6, [-2.4, 1.6, -2.2], [-1.7, 1.25, 0.2], 36],              // "Aqui diz treze moedas"
-  [19.4, [-1.42, 1.3, -0.5], [-1.45, 1.25, 0.1], 30],            // close da metade dele: 13 cortes
-  [21.6, [-1.44, 1.4, -0.44], [-1.45, 1.39, 0.1], 26],           // os 3 novos, de madeira mais clara
+  [19.4, [-1.42, 1.32, -0.85], [-1.45, 1.25, 0.1], 32],   // v23c: menos colado no bastão            // close da metade dele: 13 cortes
+  [21.6, [-1.44, 1.42, -0.8], [-1.45, 1.36, 0.1], 30],           // os 3 novos, de madeira mais clara
   [23.4, [-0.9, 1.3, -1.3], [-0.72, 0.9, 0.5], 34],              // a mão dela vai ao avental
   [24.6, [-0.95, 1.35, -1.45], [-0.82, 1.1, 0.3], 34],           // a outra metade sai do avental
   [25.8, [-2.2, 1.9, -2.8], [1.5, 1.2, -0.3], 40],               // vão os dois para o portão de Londres; a câmera atrás
   [27.0, [1.2, 2.0, -1.9], [6.5, 1.3, 0.0], 40],
   [27.9, [6.6, 1.8, -0.9], [10.1, 1.1, 0.5], 38],                // passa o portão e a porta do salão
   [28.8, [9.95, 1.45, -0.7], [10.2, 1.2, 0.45], 36],
-  [29.6, [10.12, 1.34, -0.28], [10.2, 1.2, 0.45], 32],           // o escrivão segura as duas metades em pé
-  [30.4, [10.16, 1.26, -0.02], [10.2, 1.2, 0.45], 28],          // a rachadura encaixa
-  [33.4, [10.24, 1.14, 0.04], [10.2, 1.11, 0.45], 26],         // os 10 cortes atravessam as duas metades
-  [35.9, [10.22, 1.42, 0.08], [10.2, 1.4, 0.45], 24],          // os 3 param no meio
-  [38.6, [10.13, 1.3, 0.0], [10.2, 1.24, 0.45], 26],           // desce ao longo da racha
+  [29.6, [10.12, 1.4, -0.6], [10.2, 1.2, 0.45], 34],   // v23c: o encaixe visto com o escrivão e as mãos (antes 10 s colado no bastão)           // o escrivão segura as duas metades em pé
+  [30.4, [10.16, 1.32, -0.45], [10.2, 1.2, 0.45], 32],          // a rachadura encaixa
+  [33.4, [10.26, 1.22, -0.38], [10.2, 1.12, 0.45], 30],         // os 10 cortes atravessam as duas metades
+  [35.9, [10.2, 1.44, -0.36], [10.2, 1.36, 0.45], 28],          // os 3 param no meio
+  [38.6, [10.12, 1.32, -0.5], [10.2, 1.22, 0.45], 30],           // desce ao longo da racha
   [41.3, [10.2, 1.8, -1.8], [10.2, 1.2, 0.2], 34],               // sobe da mesa...
   [43.6, [9.0, 4.2, -3.8], [14.5, 2.6, 5.4], 44],                // ...e revela as prateleiras cheias (600 anos)
   [45.6, [10.8, 2.6, -2.4], [12.6, 0.6, 0.0], 42],               // 1826: o funcionário de cartola e a carroça
@@ -125,6 +125,7 @@ export const TRAVEL23: [number, V3, V3, number][] = [
   [58.85, [25.45, 0.75, -1.5], [25.3, 0.7, -3.6], 44],           // sai pela grade e recua: o fogo da grade na frente, o painel pegando fogo atrás (corredor entre os bancos)
   [59.4, [26.2, 1.7, -0.6], [23.6, 1.6, -4.0], 44],              // a Câmara pegando fogo (as chamas no painel)
   [60.6, [26.6, 6.4, 0.6], [27.0, 9.0, -1.0], 50],               // sobe com as chamas até o telhado
+  [61.4, [27.4, 10.5, -5.5], [26.2, 7.0, -1.5], 48],             // v23c: olha de volta para o telhado em chamas (antes 1 s de céu vazio)
   [62.2, [28.0, 15.0, -14.0], [24.0, 6.0, 0.0], 46],             // sai pelo céu e vira: o palácio em chamas
   [64.6, [23.0, 6.5, -32.0], [20.0, 6.0, -4.0], 40],             // visto do Tâmisa
   [66.4, [21.9, 0.95, -26.6], [21.4, 0.2, -21.0], 46],            // desce até o bastão queimado boiando, o palácio atrás
