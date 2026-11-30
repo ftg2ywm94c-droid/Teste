@@ -1,0 +1,10 @@
+# Narração do 24 com o narrador do canal em inglês (ElevenLabs eleven_v3, en). Texto do bloco "## Narração" do roteiro. Chave pelo proxy.
+import json, sys, urllib.request, os
+HERE = os.path.dirname(os.path.abspath(__file__))
+md = open(os.path.join(HERE, '..', '..', 'roteiros', '24_relogio_do_leiteiro.md')).read()
+txt = md.split('## Narração', 1)[1].strip()
+out = os.path.join(HERE, sys.argv[1] if len(sys.argv) > 1 else 'N1.mp3')
+req = urllib.request.Request("https://api.elevenlabs.io/v1/text-to-speech/NOpBlnGInO9m6vDvFkFC?output_format=mp3_44100_128",
+    data=json.dumps({"text": txt, "model_id": "eleven_v3", "language_code": "en"}).encode(),
+    headers={"xi-api-key": "proxy-injected", "Content-Type": "application/json"})
+open(out, 'wb').write(urllib.request.urlopen(req, timeout=300).read()); print('ok', out, len(txt.split()), 'palavras')
