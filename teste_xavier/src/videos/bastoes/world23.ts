@@ -377,7 +377,8 @@ export class World {
         const l = new THREE.PointLight("#ff8a3a", 0, 10, 1.4); l.position.set(fx - 0.9, fy + 0.75, fz); R.add(l); this.furnL.push(l);
         // chaminé: da fornalha até o duto (só a primeira liga no duto embaixo da Câmara)
         b.add(boxGeo(V(fx - 0.35, fy + 1.4, fz - 0.35), V(fx + 0.35, DUCT.y1, fz - 0.33)), M.brick); b.add(boxGeo(V(fx - 0.35, fy + 1.4, fz + 0.33), V(fx + 0.35, DUCT.y1, fz + 0.35)), M.brick);
-        b.add(boxGeo(V(fx + 0.33, fy + 1.4, fz - 0.35), V(fx + 0.35, DUCT.y1, fz + 0.35)), M.brick); b.add(boxGeo(V(fx - 0.35, fy + 1.4, fz - 0.35), V(fx - 0.33, DUCT.y0, fz + 0.35)), M.brick);
+        b.add(boxGeo(V(fx + 0.33, fy + 1.4, fz - 0.35), V(fx + 0.35, DUCT.y1, fz + 0.35)), M.brick); // v23d: o lado oeste da chaminé fica aberto, só com duas barras de ferro nas quinas (a câmera vê o fogo subir e entra por ali)
+        for (const sz of [-1, 1]) b.add(boxGeo(V(fx - 0.36, fy + 1.4, fz + sz * 0.33 - 0.02), V(fx - 0.32, DUCT.y0, fz + sz * 0.33 + 0.02)), M.iron);
       }
       // o duto embaixo do piso: de x 33 a 25, z -2,5..-1,9 (a câmera passa por dentro)
       const { y0: dy0, y1: dy1, z: dz } = DUCT;
@@ -567,6 +568,8 @@ export class World {
     if (t > 25.4 && t < 51) this.torches.forEach((p, k) => flame(p[0], p[1], p[2], 0.16, k + 200));
     // na fornalha
     if (t > 49.5 && t < 61) for (const [i, ff] of FURN.entries()) for (let k = 0; k < 4; k++) flame(ff[0] - 0.25 + 0.12 * k, ff[1] + 0.42, ff[2] - 0.3 + 0.2 * k, (i === 0 ? 0.25 + 0.2 * F.furnace : 0.22), k + i * 7);
+    // v23d: subindo pela chaminé da fornalha 1, à frente da câmera
+    if (t > 55.3 && t < 57.4) { const f0 = FURN[0]; for (let k = 0; k < 6; k++) { const y = f0[1] + 1.4 + (((t - 55.3) * 1.3 + k / 6) % 1) * (DUCT.y0 - f0[1] - 1.4); flame(f0[0] + 0.05 * Math.sin(k * 2), y, f0[2] + 0.12 * Math.sin(k * 1.7), 0.2, k + 300); } }
     // no duto, correndo à frente da câmera
     if (F.duct > 0 && t < 59) { const u = c01((t - 56.6) / 1.6); for (let k = 0; k < 5; k++) { const x = 32.0 - 6.6 * u - 0.5 * k; if (x > 25.4) flame(x, DUCT.y0 + 0.02, DUCT.z + 0.08 * Math.sin(k), 0.11, k + 20); } }
     // pela grade e no painel da Câmara
