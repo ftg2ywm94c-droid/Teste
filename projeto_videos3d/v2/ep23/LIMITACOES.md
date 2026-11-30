@@ -35,3 +35,8 @@ Conferido 1 quadro a cada 2 s + recortes nos trechos de passagem:
 - 0 trechos pretos, 0 congelados, 0 cortes de cena detectados (limiar 0,4). A emenda do loop segue com diferença (início ≠ fim), permitido pela §10.
 - Varredura de quadros: nenhum quadro vazio. Maiores saltos: passagem da cabeça (quadros 748–757) e o bastão sendo partido (865), ambos intencionais.
 - Placa "INSCREVA-SE" visível e discreta na parede do moinho (conferida nos quadros 150, 250, 400).
+
+## v23b — câmera mais aberta (2026-11-30)
+- Pedido do usuário: "tire um pouco do zoom". Campo de visão × 1,22 (tan) em todo o vídeo; os 6 lotes renderizados de novo.
+- QC 15/15: 2046 quadros, 68,2 s, 1080x1920 nativo, −14,3 LUFS, pico −1,8 dBTP, 0 cortes de cena, nenhum quadro vazio.
+- Capa refeita do quadro 1785 da versão nova. Versão anterior: `out/23_bastoes_1080x1920_v1_zoom_fechado.mp4` e `frames/_antigos/*_zoom1`.

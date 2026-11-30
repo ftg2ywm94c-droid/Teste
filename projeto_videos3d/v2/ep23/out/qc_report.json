@@ -18,8 +18,8 @@
  "black_segments": 0,
  "freeze_segments": 0,
  "motion": {
-  "mean": 12.203,
-  "min": 0.0375,
+  "mean": 11.686,
+  "min": 0.0435,
   "static_frames": 0
  },
  "loudness_lufs": -14.3,

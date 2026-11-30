@@ -5,7 +5,8 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
-## v0.31: V23b, câmera mais aberta (2026-11-30)
+## v0.31: V23b entregue, câmera mais aberta (2026-11-30)
+- Entregue: QC 15/15, 2046 quadros, 68,2 s, 1080x1920 nativo, 0 cortes; capa refeita do quadro 1785 da versão nova.
 - Pedido do usuário: "tire um pouco do zoom". Campo de visão aberto em todo o vídeo (tan(fov/2) × 1,22, `ZOOM_OUT23` em `f23.ts`, aplicado em `story.ts`). Testado em 17 quadros: personagens inteiros no quadro e nada novo aparecendo na chaminé, no duto ou na grade.
 - Guardado: lotes anteriores em `v2/ep23/frames/_antigos/*_zoom1` e vídeo anterior em `v2/ep23/out/23_bastoes_1080x1920_v1_zoom_fechado.mp4`. Para voltar: `ZOOM_OUT23 = 1`.
 
