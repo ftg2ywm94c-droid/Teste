@@ -5,6 +5,10 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.31: V23b, câmera mais aberta (2026-11-30)
+- Pedido do usuário: "tire um pouco do zoom". Campo de visão aberto em todo o vídeo (tan(fov/2) × 1,22, `ZOOM_OUT23` em `f23.ts`, aplicado em `story.ts`). Testado em 17 quadros: personagens inteiros no quadro e nada novo aparecendo na chaminé, no duto ou na grade.
+- Guardado: lotes anteriores em `v2/ep23/frames/_antigos/*_zoom1` e vídeo anterior em `v2/ep23/out/23_bastoes_1080x1920_v1_zoom_fechado.mp4`. Para voltar: `ZOOM_OUT23 = 1`.
+
 ## v0.30: V23 entregue, cena da Câmara e placa "inscreva-se" (2026-11-29)
 - Câmara dos Lordes (57,8–59,7 s): a câmera entrava num banco. A grade ficava embaixo da 1ª fileira e o piso era vazado visto de baixo. Feito: corredor nos bancos sobre a grade, face de baixo do piso sobre o duto, grade com barras, a câmera sobe pela grade (nova chave 58,85 s) e o fogo do painel começa 0,6 s antes. Lote B6 antigo em `v2/ep23/frames/_antigos/B6_incendio_v1`.
 - Placa de madeira "INSCREVA-SE" com sino na parede do moinho (sugestão do usuário). Regra nova no ESTILO §12. Lotes B1/B2 antigos (sem a placa) em `_antigos/`.

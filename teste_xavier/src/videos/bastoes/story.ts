@@ -1,4 +1,4 @@
-import { TOTAL23, TRAVEL23 } from "./f23";
+import { TOTAL23, TRAVEL23, ZOOM_OUT23 } from "./f23";
 // "A torre que uma guerra salvou": our 15 s short in the flat-characters-in-a-3D-toon-world style.
 // Timeline: 4 shots timed to the narration (estimates until the voice arrives; retime LINES then).
 //   S1 hook, today: leaning tower, tourists posing  | "A torre mais famosa da Itália só tá de pé porque uma guerra parou a obra."
@@ -359,7 +359,10 @@ export const TRAVEL2: [number, V3, V3, number][] = [
   [63.9, [2001.15, 3.3, 49.15], [2000.25, 1.15, 45.6], 44],
 ];
 const TR = spline(TRAVEL2);
-const CAMS: Record<number, Key[]> = { 1: spline(TRAVEL23) };
+// v23b: "tire um pouco do zoom" (usuário): abre o campo de visão em todos os pontos (tan(fov/2) × ZOOM_OUT23)
+const widen = (keys: Key[], k: number): Key[] => keys.map((key) => ({ ...key, s: (f: number) => { const c = key.s(f);
+  return { ...c, fov: (360 / Math.PI) * Math.atan(Math.tan(((c.fov ?? 40) * Math.PI) / 360) * k) }; } }));
+const CAMS: Record<number, Key[]> = { 1: widen(spline(TRAVEL23), ZOOM_OUT23) };
 /** impact kicks: flip sign every frame, decay over 7 frames */
 const KICKS: number[] = [];   // vídeo 122: arranco, "hard", soltar, porta batendo e as batidas
 export const kickAt = (t: number) => {

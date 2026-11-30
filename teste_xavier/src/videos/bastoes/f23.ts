@@ -84,6 +84,7 @@ export const tod23 = (t: number) => {
 };
 
 // ---------------- câmera contínua (t, posição, mira, fov) ----------------
+export const ZOOM_OUT23 = 1.22;   // 1 = v23 original (mais fechado); 1.22 = v23b, pedido "tire um pouco do zoom"
 export const S0: [V3, V3] = [[-1.36, 1.13, -0.28], [-1.4, 1.03, 0.18]];   // as mãos: as moedas caindo
 export const TRAVEL23: [number, V3, V3, number][] = [
   [0.0, S0[0], S0[1], 36],                                       // as moedas caem uma a uma na mão do cobrador
