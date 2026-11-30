@@ -97,8 +97,8 @@ export const TRAVEL23: [number, V3, V3, number][] = [
   [14.8, [-1.9, 1.6, -2.4], [-2.6, 1.1, 0.3], 38],               // segue o cobrador indo embora pela estrada
   [16.3, [-4.0, 1.9, -4.6], [-6.4, 1.1, -0.4], 40],              // as árvores ficam douradas; ele volta
   [17.6, [-2.4, 1.6, -2.2], [-1.7, 1.25, 0.2], 36],              // "Aqui diz treze moedas"
-  [19.4, [-1.42, 1.36, -1.25], [-1.45, 1.3, 0.1], 34],   // v23c: menos colado no bastão            // close da metade dele: 13 cortes
-  [21.6, [-1.44, 1.42, -1.15], [-1.45, 1.36, 0.1], 32],           // os 3 novos, de madeira mais clara
+  [19.4, [-1.58, 1.36, -1.25], [-1.62, 1.3, 0.1], 34],   // v23c: menos colado no bastão            // close da metade dele: 13 cortes
+  [21.6, [-1.6, 1.42, -1.15], [-1.6, 1.36, 0.1], 32],           // os 3 novos, de madeira mais clara
   [23.4, [-0.9, 1.3, -1.3], [-0.72, 0.9, 0.5], 34],              // a mão dela vai ao avental
   [24.6, [-0.95, 1.4, -1.75], [-0.82, 1.1, 0.3], 34],   // v23c: um pouco atrás (cabeça dela na lente)           // a outra metade sai do avental
   [25.8, [-2.2, 1.9, -2.8], [1.5, 1.2, -0.3], 40],               // vão os dois para o portão de Londres; a câmera atrás
@@ -107,8 +107,8 @@ export const TRAVEL23: [number, V3, V3, number][] = [
   [28.8, [9.95, 1.45, -0.7], [10.2, 1.2, 0.45], 36],
   [29.6, [10.12, 1.45, -1.0], [10.2, 1.3, 0.45], 36],   // v23c: o encaixe visto com o escrivão e as mãos (antes 10 s colado no bastão)           // o escrivão segura as duas metades em pé
   [30.4, [10.16, 1.4, -0.9], [10.2, 1.3, 0.45], 34],          // a rachadura encaixa
-  [33.4, [10.26, 1.32, -0.82], [10.2, 1.22, 0.45], 32],         // os 10 cortes atravessam as duas metades
-  [35.9, [10.2, 1.45, -0.8], [10.2, 1.36, 0.45], 30],          // os 3 param no meio
+  [33.4, [10.55, 1.32, -0.78], [10.2, 1.22, 0.45], 32],   // v23c: gira devagar em volta do escrivão         // os 10 cortes atravessam as duas metades
+  [35.9, [9.88, 1.45, -0.78], [10.2, 1.36, 0.45], 30],          // os 3 param no meio
   [38.6, [10.12, 1.4, -0.95], [10.2, 1.28, 0.45], 32],           // desce ao longo da racha
   [41.3, [10.2, 1.8, -1.8], [10.2, 1.2, 0.2], 34],               // sobe da mesa...
   [43.6, [9.0, 4.2, -3.8], [14.5, 2.6, 5.4], 44],                // ...e revela as prateleiras cheias (600 anos)
