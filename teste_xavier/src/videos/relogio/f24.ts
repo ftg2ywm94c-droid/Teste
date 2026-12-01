@@ -101,7 +101,7 @@ const X1 = (t: number) => xT1(t), C1 = (t: number) => X1(t) + COND_ON.dx;   // x
 const F3 = (t: number) => xT3(t);
 /** acompanhando o condutor no degrau da cabine (21,0–24,6 s): a câmera anda junto com o trem */
 const RIDE: [number, V3, V3, number][] = Array.from({ length: 13 }, (_, i) => { const t = 21.0 + i * 0.3, u = Math.min(1, Math.max(0, (t - 21.6) / 1.2)), c = C1(t);
-  return [t, [c + 2.3 - 0.8 * u, 2.05 - 0.15 * u, -4.9 + 1.0 * u], [c + 0.15 * u, 1.75 - 0.05 * u, -1.6 - 0.1 * u], 40 - 6 * u] as [number, V3, V3, number]; });
+  return [t, [c + 2.3 - 1.7 * u, 2.05 - 0.2 * u, -4.9 + 2.0 * u], [c + 0.25 * u, 1.75 - 0.05 * u, -1.6 - 0.2 * u], 40 - 10 * u] as [number, V3, V3, number]; });   // chega perto o bastante para ler o relógio
 export const TRAVEL24: [number, V3, V3, number][] = [
   [0.0, [27.5, 1.42, 1.5], [27.47, 1.3, 2.55], 34],                         // o relógio pendurado na mão do leiteiro
   [3.2, [27.56, 1.48, 1.2], [27.5, 1.25, 2.6], 38],                           // passa para a mão do condutor
@@ -110,17 +110,17 @@ export const TRAVEL24: [number, V3, V3, number][] = [
   [9.4, [20.0, 3.6, -2.6], [13.0, 3.2, 3.5], 44],                            // sobe para a estação
   [11.4, [10.1, 5.25, 1.9], [11, 5.85, 4.86], 36],                           // o relógio da estação A
   [13.2, [10.5, 5.45, 1.7], [11, 5.9, 4.86], 36],                           // meio-dia
-  [14.8, [18.5, 3.4, -3.0], [30.0, 10.5, -7.0], 50],                         // olha o sol lá no alto, com a chaminé e a fumaça embaixo
+  [14.8, [20.0, 3.4, 3.0], [28.0, 12.0, -5.0], 50],                         // olha o sol lá no alto, com a chaminé e a fumaça embaixo
   [16.0, [31.0, 4.4, -5.0], [22.0, 2.6, 0.0], 46],                           // desce até a locomotiva partindo
   [17.2, [36.0, 5.5, -6.5], [56.0, 3.5, 2.0], 46],                           // vai na frente, pela linha
   [18.5, [68.2, 4.6, -2.6], [70, 5.5, 4.86], 34],                             // o relógio da estação B: outra hora
   [19.9, [64.0, 3.6, -4.4], [52.0, 2.4, 0.0], 44],                           // vira para o trem chegando
   ...RIDE,                                                                    // junto da cabine: o condutor confere o relógio (chaves a cada 0,3 s, o trem anda 11 m/s)
-  [25.2, [X1(25.2) - 20, 6.5, -2.0], [X1(25.2) + 25, 0.5, 0.0], 44],         // sobe por cima do trem: a locomotiva e o trilho na frente
-  [26.6, [X1(26.6) - 18, 8.5, -2.5], [X1(26.6) + 50, 0.0, -2.0], 44],        // o desvio lá longe
-  [28.7, [X1(28.7) - 20, 11, -2.0], [X1(28.7) + 60, 0.0, 0.0], 42],          // um trilho só
-  [30.6, [X1(30.6) - 18, 10, -2.0], [xT2(30.6), 2.5, 0.0], 34],              // a fumaça do outro trem
-  [32.6, [X1(32.6) - 14, 8, -2.5], [xT2(32.6), 2.5, 0.0], 32],
+  [25.2, [X1(25.2) - 20, 5.8, -1.4], [X1(25.2) + 25, 2.6, 0.6], 44],         // sobe por cima do trem: a locomotiva e o trilho na frente
+  [26.6, [X1(26.6) - 18, 6.6, -1.4], [X1(26.6) + 50, 3.4, 0.4], 44],        // o desvio lá longe
+  [28.7, [X1(28.7) - 20, 7.6, -1.4], [X1(28.7) + 60, 3.6, 0.4], 42],          // um trilho só
+  [30.6, [X1(30.6) - 18, 7.2, -1.4], [xT2(30.6), 4.0, 0.4], 36],              // a fumaça do outro trem
+  [32.6, [X1(32.6) - 14, 6.6, -1.4], [xT2(32.6), 3.6, 0.4], 34],
   [34.3, [190, 10, -2.5], [232, 1.5, 0.0], 40],                              // "They met near Valley Falls": os dois no quadro (no eixo da linha)
   [35.4, [204, 7, -5.0], [MEET_X + 1, 2.0, 0.0], 42],                        // clarão
   [36.9, [213.2, 2.3, -15.4], [MEET_X, 1.9, 0.0], 44],                       // a foto: o fotógrafo na frente
