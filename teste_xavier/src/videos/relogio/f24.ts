@@ -132,8 +132,8 @@ export const TRAVEL24: [number, V3, V3, number][] = [
   [35.4, [204, 7, -5.0], [MEET_X + 1, 2.0, 0.0], 42],                        // clarão
   [36.9, [210.4, 2.6, -15.4], [MEET_X, 1.9, 0.0], 44],                       // a foto: o fotógrafo na frente, à esquerda
   [37.8, [211.6, 2.4, -14.4], [MEET_X, 1.8, 0.0], 42],
-  [38.7, [212.9, 2.3, -13.2], [MEET_X, 1.7, 0.0], 40],                       // por cima do ombro dele (ele à esquerda, a câmera dele inteira)
-  [39.5, [214.6, 2.9, -9.6], [MEET_X, 1.4, 0.0], 40],                        // passa ao lado dele (a oeste), sem atravessar
+  [38.7, [212.9, 2.9, -13.2], [MEET_X, 1.7, 0.0], 40],                       // por cima do ombro dele (ele à esquerda, a câmera dele inteira)
+  [39.5, [214.6, 3.4, -9.6], [MEET_X, 1.4, 0.0], 40],                        // passa ao lado dele (a oeste), sem atravessar
   [40.3, [219.6, 1.5, -6.6], [WATCH_GRAVEL[0], 0.1, WATCH_GRAVEL[2]], 40],    // desce até o cascalho
   [41.6, [221.85, 0.62, -3.25], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 37],
   [42.5, [222.05, 0.5, -2.66], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 36],                     // o relógio: atrasado
@@ -147,7 +147,7 @@ export const TRAVEL24: [number, V3, V3, number][] = [
   [51.7, [238.2, 5.5, 2.6], [CLOCK_C[0] - 0.45, CLOCK_C[1] - 0.1, CLOCK_C[2]], 36],  // volta os ponteiros
   [52.7, [241.4, 3.4, 2.3], [238.3, 1.6, 3.0], 46],                          // pente fino: desce por fora (não atravessa o chefe, a escada e a parede)
   [53.9, [240.4, 2.05, 4.6], [237.9, 1.35, 3.0], 50],
-  [55.0, [241.4, 3.4, 2.3], [238.5, 3.5, 4.6], 46],                          // e sobe por fora de volta ao relógio                       // o povo na plataforma com os relógios (de costas para a estação)
+  [55.0, [241.0, 4.6, 0.6], [239.0, 5.9, 4.86], 44],                          // e sobe por fora de volta ao relógio                       // o povo na plataforma com os relógios (de costas para a estação)
   [56.0, [237.4, 4.6, 2.3], [CLOCK_C[0] - 0.3, CLOCK_C[1] + 0.25, CLOCK_C[2]], 40],  // meio-dia de novo (o sino)
   [57.9, [221.0, 3.0, -5.6], [229.0, 2.2, 0.0], 44],                         // o trem de 1883 sai (vem para a câmera)
   [59.6, [F3(59.6) - 7, 2.6, -5.4], [F3(59.6) + 2, 2.0, 0.0], 44],           // "time zones": na frente da locomotiva, olhando para ela
@@ -174,6 +174,8 @@ export const AIM24: [number, number, ((t: number) => V3) | null][] = [
   [21.0, 35.3, null],                                       // a viagem e o encontro (spline já validada)
   [36.0, 39.6, () => [MEET_X, 1.7, 0]],                    // o desastre na foto
   [41.2, 46.4, () => [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]]],
-  [47.0, 69.0, null],
+  [47.0, 54.3, null],
+  [54.9, 56.6, () => [239.0, 6.0, 4.86]],                  // o relógio da estação C, meio-dia de novo
+  [57.3, 69.0, null],
 ];
 export const S0: [V3, V3] = [TRAVEL24[0][1], TRAVEL24[0][2]];
