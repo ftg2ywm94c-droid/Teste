@@ -5,6 +5,12 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.33: V24 "The Milkman's Watch" (canal You decide 3D), em render (2026-12-01)
+- Mundo novo `teste_xavier/src/videos/relogio/` (estações 1853 e 1883, locomotiva 4-4-0 com bielas, trilho com perfil I e dormentes, casas, cercas, flores), elenco `cast24.ts`, câmera `f24.ts`.
+- Pente fino §13 na prévia inteira (meia resolução): câmera dentro do condutor na abertura, relógio e trem fora do quadro (9–20 s), tênder atravessado, contorno por cima da fumaça, câmera do fotógrafo, estação C atravessada. Detalhes em `v2/ep24/LIMITACOES.md`.
+- Novo na câmera: `AIM24` (a mira trava no assunto do trecho, §11). Novo no contorno: camada `SMOKE` desenhada depois das linhas (`ink.ts` do relogio; os outros vídeos não mudam).
+- Render: `teste_xavier/scripts/render_relogio.sh` (lotes C1..C6 de 345 quadros).
+
 ## v0.32: V23d entregue, pente fino completo (2026-12-01)
 - v23c: telhado com as duas faces (não fica mais transparente visto de cima); câmera menos colada no bastão (19–22 s), no escrivão (29–39 s), no porão (47 s, 51 s) e no duto (58 s); no fim olha de volta para o telhado em chamas em vez de céu vazio (61 s).
 - v23d (achado no pente fino dos quadros finais da v23c): o bastão ficava na frente do rosto do escrivão por 12 s (29–41 s), agora fica ao lado; a chaminé da fornalha tem o lado oeste aberto e a câmera sobe com o fogo por dentro dela (antes atravessava tijolo, 55–57 s); a câmera sai reto pela abertura da grade, acima dos bancos (58–59 s).
