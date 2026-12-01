@@ -5,6 +5,9 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.35: Estratégia do canal "E se?" (8 prompts) (2026-12-01)
+- `estrategia/ESTRATEGIA_ESE.md` (diagnóstico, nicho, sistema, crescimento, 10 ideias virais com roteiro, 90 dias, monetização, produção), `estrategia/IDEIAS_100.md` e `estrategia/dados_youtube_2026-12-01.csv` (números públicos de 39 Shorts). Fontes: YouTube público, Metricool, ajuda oficial do YouTube.
+
 ## v0.34: ESTILO §13 com checagem de atravessamento (2026-12-01)
 - O usuário viu personagens atravessando obstáculos no V24 (escada x chefe, carrinho x leiteiro, biela x homem de cartola). O pente fino passa a exigir folhas de 360x640, folha extra nos trechos de contato e medição numérica de distância entre personagem e objeto antes do render. Registrado no `LIMITACOES.md` do V24 (sem refazer, a pedido do usuário).
 
