@@ -5,11 +5,11 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
-## v0.33: V24 "The Milkman's Watch" (canal You decide 3D), em render (2026-12-01)
+## v0.33: V24 "The Milkman's Watch" (canal You decide 3D), entregue (2026-12-01)
 - Mundo novo `teste_xavier/src/videos/relogio/` (estações 1853 e 1883, locomotiva 4-4-0 com bielas, trilho com perfil I e dormentes, casas, cercas, flores), elenco `cast24.ts`, câmera `f24.ts`.
 - Pente fino §13 na prévia inteira (meia resolução): câmera dentro do condutor na abertura, relógio e trem fora do quadro (9–20 s), tênder atravessado, contorno por cima da fumaça, câmera do fotógrafo, estação C atravessada. Detalhes em `v2/ep24/LIMITACOES.md`.
 - Novo na câmera: `AIM24` (a mira trava no assunto do trecho, §11). Novo no contorno: camada `SMOKE` desenhada depois das linhas (`ink.ts` do relogio; os outros vídeos não mudam).
-- Render: `teste_xavier/scripts/render_relogio.sh` (lotes C1..C6 de 345 quadros).
+- Render: `teste_xavier/scripts/render_relogio.sh` (lotes C1..C6 de 345 quadros), nativo 1080x1920. QC aprovado (−14,4 LUFS, narração alinhada); pente fino §13 no MP4 final sem defeito novo; capa no quadro 690, com o título reduzido para caber.
 
 ## v0.32: V23d entregue, pente fino completo (2026-12-01)
 - v23c: telhado com as duas faces (não fica mais transparente visto de cima); câmera menos colada no bastão (19–22 s), no escrivão (29–39 s), no porão (47 s, 51 s) e no duto (58 s); no fim olha de volta para o telhado em chamas em vez de céu vazio (61 s).

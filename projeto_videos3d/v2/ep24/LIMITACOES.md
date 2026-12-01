@@ -16,6 +16,11 @@
 - 52–55 s: a câmera atravessava o chefe, a escada e a parede da estação C. Agora desce e sobe por fora; o relógio C fica centrado no segundo meio-dia.
 - Versões anteriores dos arquivos: `git log` (commits "V24 pente fino").
 
+## QC e pente fino final (2026-12-01)
+- `qc_report_24.json`: aprovado em todas as checagens. 69,0 s, 2070 quadros, h264 1080x1920 30 fps, AAC 48 kHz, −14,4 LUFS, pico −1,8 dBTP, narração alinhada (atraso 0 ms, correlação 0,936), sem preto, sem congelamento.
+- Pente fino §13 no MP4 final (207 quadros, 1 a cada 10, 9 folhas): as correções do pente fino da prévia conferem; nenhum defeito novo. Um poste passa rente à câmera em 65,3 s (meio segundo, primeiro plano).
+- Capa: quadro 690 (23,0 s, condutor com o relógio emprestado). O título "A BORROWED WATCH" encostava nas bordas e foi reduzido de 100 para 88 px.
+
 ## Limitações conhecidas
 - 13,3–13,9 s e 16,9–17,7 s: viradas rápidas de câmera (relógio → chaminé; ultrapassa o trem e vira para a estação B). São movimentos contínuos, sem corte.
 - 39,0 s: a parte de cima da câmera do fotógrafo aparece no canto de baixo por alguns quadros.

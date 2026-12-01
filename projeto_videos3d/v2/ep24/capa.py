@@ -13,7 +13,7 @@ def centered(txt, y, size, fill):
 f = font(44); t = "FICTIONAL STORY · REAL EVENTS"; w = d.textlength(t, font=f)
 d.rounded_rectangle(((1080 - w) / 2 - 34, 96, (1080 + w) / 2 + 34, 166), radius=35, fill=Y, outline=INK, width=4)
 d.text(((1080 - w) / 2, 102), t, font=f, fill=INK)
-centered("A BORROWED WATCH", 1330, 100, W)
+centered("A BORROWED WATCH", 1340, 88, W)
 centered("14 DIED", 1450, 170, Y)
 centered("1853", 1665, 90, W)
 im.save('thumbnails/24_relogio_capa.jpg', quality=93)
