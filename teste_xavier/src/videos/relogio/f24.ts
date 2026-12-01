@@ -32,9 +32,9 @@ export const POSTS: number[] = [205, 190, 175];                        // relóg
 export const POST_Z = -3.0, POST_Y = 3.2;
 export const MEET_X = 225.4;                                         // onde os dois trens se encontram (perto de Valley Falls)
 export const SIDING = { x0: 250, x1: 340, z: -4.2 };                 // o desvio (lá na frente, onde ele queria chegar)
-export const MILKMAN: V3 = [2.55, PLAT_Y, 2.75], CONDUCTOR: V3 = [4.45, PLAT_Y, 2.75];
-export const CART_A: V3 = [1.0, PLAT_Y, 3.6];
-export const WATCH_GRAVEL: V3 = [221.2, 0.135, -1.38];                 // o relógio caído no cascalho
+export const MILKMAN: V3 = [26.55, PLAT_Y, 2.75], CONDUCTOR: V3 = [28.45, PLAT_Y, 2.75];   // na ponta leste da plataforma, na frente da locomotiva
+export const CART_A: V3 = [25.0, PLAT_Y, 3.7];
+export const WATCH_GRAVEL: V3 = [222.0, 0.058, -2.25];   // na encosta do lastro, fora de baixo da locomotiva                 // o relógio caído no cascalho
 export const PHOTOG: V3 = [216.2, 0, -10.4];                         // o fotógrafo (câmera de fole no tripé, mirando o norte)
 export const ASTRO: V3 = [186.2, 0, -5.4];                           // o astrônomo com a luneta
 export const OLDMILK: V3 = [171.0, 0, -3.3];                         // o leiteiro, 30 anos depois
@@ -61,7 +61,7 @@ export const speed = (x: (t: number) => number, t: number) => Math.abs(x(t + 0.0
 export const CONSIST = { loco: 9.5, gap: 0.3, tender: 6.0, coach: 12.5 };
 export const coachFront = (k: number) => CONSIST.loco + CONSIST.gap + CONSIST.tender + CONSIST.gap + k * (CONSIST.coach + CONSIST.gap);   // distância da frente do trem até a frente do vagão k
 /** o condutor na plataforma da frente do 1º vagão (lado sul), em relação à frente do trem */
-export const COND_ON = { dx: -(coachFront(0) + 0.55), y: 0.55, z: -1.62 };   // no degrau de baixo, inclinado para fora (segura o corrimão)
+export const COND_ON = { dx: -9.55, y: 0.55, z: -1.55 };   // no degrau da cabine (lado sul), entre a cabine e o tênder, inclinado para fora
 /** o encontro: o trem 1 e o 2 param ali (destroços, sem gente machucada) */
 export const wrecked = (t: number) => t >= 35.5 && t < 44.0;
 export const sepiaAt = (t: number) => (t < 35.45 ? 0 : t < 39.6 ? 1 : 1 - sm((t - 39.6) / 1.4));
@@ -100,42 +100,42 @@ export const ZOOM_OUT24 = 1.22;   // o mesmo campo da v23b ("personagem não tã
 const X1 = (t: number) => xT1(t), C1 = (t: number) => X1(t) + COND_ON.dx;   // x do condutor no trem
 const F3 = (t: number) => xT3(t);
 export const TRAVEL24: [number, V3, V3, number][] = [
-  [0.0, [3.48, 1.33, 2.02], [3.5, 1.24, 2.5], 34],                         // o relógio pendurado na mão do leiteiro
-  [3.2, [3.62, 1.4, 1.62], [3.6, 1.24, 2.6], 38],                           // passa para a mão do condutor
-  [5.4, [3.8, 1.55, 0.35], [3.6, 1.2, 2.8], 42],                            // os dois na plataforma
-  [7.6, [1.2, 2.5, -2.6], [6.0, 1.5, 2.0], 44],                             // recua: o trem de excursão na plataforma
-  [9.4, [6.4, 3.3, -1.4], [10.4, 3.6, 3.5], 44],                            // sobe para a estação
+  [0.0, [27.46, 1.36, 2.02], [27.42, 1.3, 2.55], 34],                         // o relógio pendurado na mão do leiteiro
+  [3.2, [27.62, 1.42, 1.55], [27.6, 1.27, 2.6], 38],                           // passa para a mão do condutor
+  [5.4, [27.7, 1.6, 0.1], [27.5, 1.25, 2.8], 42],                            // os dois na plataforma
+  [7.6, [33.5, 2.6, -3.2], [24.5, 1.6, 2.0], 44],                             // recua: o trem de excursão na plataforma
+  [9.4, [20.0, 3.6, -2.6], [13.0, 3.2, 3.5], 44],                            // sobe para a estação
   [11.4, [10.1, 5.25, 1.9], [11, 5.85, 4.86], 36],                           // o relógio da estação A
   [13.2, [10.65, 5.6, 2.7], [11, 5.95, 4.86], 34],                           // meio-dia
-  [14.8, [10.9, 6.2, 2.6], [31.0, 36.0, -15.0], 50],                         // olha o sol lá no alto
+  [14.8, [10.9, 6.0, 2.2], [26.0, 27.0, -9.5], 50],                         // olha o sol lá no alto
   [16.0, [15.0, 6.0, -3.0], [26.0, 3.0, 0.0], 48],                           // desce até a locomotiva partindo
   [17.2, [36.0, 5.5, -6.5], [56.0, 3.5, 2.0], 46],                           // vai na frente, pela linha
-  [18.5, [66.6, 5.0, 1.1], [70, 5.6, 4.86], 38],                             // o relógio da estação B: outra hora
-  [19.9, [67.2, 4.4, -1.8], [58.0, 2.4, 0.0], 44],                           // vira para o trem chegando
+  [18.5, [68.2, 4.6, -2.6], [70, 5.5, 4.86], 34],                             // o relógio da estação B: outra hora
+  [19.9, [64.0, 3.6, -4.4], [52.0, 2.4, 0.0], 44],                           // vira para o trem chegando
   [21.3, [C1(21.3) + 2.4, 2.0, -4.6], [C1(21.3), 1.75, -1.6], 40],           // junto do vagão: o condutor na plataforma
   [22.7, [C1(22.7) + 1.05, 1.82, -3.25], [C1(22.7) + 0.2, 1.58, -1.85], 32],  // ele confere o relógio
   [24.1, [C1(24.1) + 0.8, 1.78, -3.0], [C1(24.1) + 0.2, 1.58, -1.85], 30],
-  [25.2, [X1(25.2) - 14, 4.2, -6.0], [X1(25.2) + 20, 1.0, 0.0], 44],         // sai do vagão e sobe: o trilho na frente
-  [26.6, [X1(26.6) - 22, 12, -10], [X1(26.6) + 45, 0.0, -2.0], 46],          // o desvio lá longe
-  [28.7, [X1(28.7) - 18, 18, -4], [X1(28.7) + 70, 0.0, 0.0], 44],           // um trilho só
-  [30.6, [X1(30.6) - 10, 14, -12], [X1(30.6) + 80, 2.0, 0.0], 40],           // a fumaça do outro trem
-  [32.6, [X1(32.6) - 4, 10, -17], [(X1(32.6) + xT2(32.6)) / 2, 3.0, 0.0], 40],
-  [34.3, [214, 14, -30], [MEET_X, 2.0, 0.0], 42],                            // "They met near Valley Falls"
-  [35.4, [217, 9.5, -24], [MEET_X, 2.0, 0.0], 42],                           // clarão
-  [36.9, [213.6, 2.5, -14.5], [MEET_X, 1.8, 0.0], 44],                       // a foto: o fotógrafo na frente
-  [38.7, [216.0, 1.75, -11.6], [MEET_X, 1.6, 0.0], 40],                      // por cima do ombro dele, pela câmera
-  [40.3, [219.8, 1.4, -5.2], [WATCH_GRAVEL[0], 0.15, WATCH_GRAVEL[2]], 40],   // desce até o cascalho
-  [42.5, [221.26, 0.56, -1.8], [WATCH_GRAVEL[0], 0.1, WATCH_GRAVEL[2]], 36],  // o relógio: atrasado
-  [44.0, [221.22, 0.43, -1.65], [WATCH_GRAVEL[0], 0.1, WATCH_GRAVEL[2]], 34],  // 30 anos: os ponteiros giram
-  [46.3, [221.2, 0.52, -1.72], [WATCH_GRAVEL[0], 0.1, WATCH_GRAVEL[2]], 34],
+  [25.2, [X1(25.2) - 14, 4.6, -5.0], [X1(25.2) + 20, 1.0, 0.0], 44],         // sai do vagão e sobe: o trilho na frente
+  [26.6, [X1(26.6) - 12, 9, -7], [X1(26.6) + 40, 0.5, -2.0], 44],           // o desvio lá longe
+  [28.7, [X1(28.7) - 10, 14, -3], [X1(28.7) + 60, 0.0, 0.0], 40],           // um trilho só
+  [30.6, [X1(30.6) - 8, 12, -6], [xT2(30.6), 3.0, 0.0], 34],                 // a fumaça do outro trem
+  [32.6, [X1(32.6) - 6, 9, -9], [xT2(32.6), 2.5, 0.0], 32],
+  [34.3, [196, 12, -14], [232, 1.5, 0.0], 40],                               // "They met near Valley Falls": os dois no quadro
+  [35.4, [208, 8, -16], [MEET_X + 1, 2.0, 0.0], 42],                         // clarão
+  [36.9, [213.2, 2.3, -15.4], [MEET_X, 1.9, 0.0], 44],                       // a foto: o fotógrafo na frente
+  [38.7, [215.2, 1.85, -12.6], [MEET_X, 1.7, 0.0], 40],                      // por cima do ombro dele, pela câmera
+  [40.3, [219.6, 1.5, -6.6], [WATCH_GRAVEL[0], 0.1, WATCH_GRAVEL[2]], 40],    // desce até o cascalho
+  [42.5, [222.05, 0.5, -2.66], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 36],  // o relógio: atrasado
+  [44.0, [222.02, 0.4, -2.56], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 34],  // 30 anos: os ponteiros giram
+  [46.3, [222.0, 0.48, -2.62], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 34],
   [47.7, [224.5, 3.4, -5.2], [236, 4.0, 6.0], 46],                           // sobe e vira: a estação C, 1883
-  [49.7, [236.2, 4.8, 1.7], [CLOCK_C[0], CLOCK_C[1] - 0.2, CLOCK_C[2]], 40],  // o chefe na escada, no relógio
-  [51.7, [237.7, 5.5, 2.7], [CLOCK_C[0], CLOCK_C[1], CLOCK_C[2]], 34],        // volta os ponteiros
-  [53.9, [235.6, 2.9, -0.4], [238, 1.9, 3.8], 42],                           // o povo na plataforma com os relógios
-  [56.0, [237.0, 4.8, 1.4], [CLOCK_C[0], CLOCK_C[1] + 0.2, CLOCK_C[2]], 38],  // meio-dia de novo (o sino)
-  [57.9, [232, 3.0, -4.0], [226, 2.0, 0.0], 44],                             // o trem de 1883 sai
-  [59.6, [F3(59.6) - 6, 2.6, -5.2], [F3(59.6), 2.0, 0.0], 44],               // "time zones": junto da locomotiva
-  [61.1, [F3(61.1) - 8, 3.0, -6.2], [POSTS[0], 3.0, POST_Z], 42],            // o relógio de poste: a mesma hora
+  [49.7, [237.0, 4.8, 2.2], [CLOCK_C[0] - 0.5, CLOCK_C[1] - 0.3, CLOCK_C[2]], 40],  // o chefe na escada, no relógio
+  [51.7, [238.2, 5.5, 2.6], [CLOCK_C[0] - 0.45, CLOCK_C[1] - 0.1, CLOCK_C[2]], 36],  // volta os ponteiros
+  [53.9, [239.6, 1.95, 4.55], [237.6, 1.35, 2.9], 44],                       // o povo na plataforma com os relógios (de costas para a estação)
+  [56.0, [237.4, 4.6, 2.3], [CLOCK_C[0] - 0.3, CLOCK_C[1] + 0.25, CLOCK_C[2]], 40],  // meio-dia de novo (o sino)
+  [57.9, [221.0, 3.0, -5.6], [229.0, 2.2, 0.0], 44],                         // o trem de 1883 sai (vem para a câmera)
+  [59.6, [F3(59.6) - 7, 2.6, -5.4], [F3(59.6) + 2, 2.0, 0.0], 44],           // "time zones": na frente da locomotiva, olhando para ela
+  [61.1, [199.5, 2.7, -6.4], [210.0, 2.6, -1.0], 42],                        // o relógio de poste na frente, o trem vindo atrás
   [62.7, [199.5, 2.8, -7.6], [190, 2.2, -4.0], 42],                          // o astrônomo e o próximo poste
   [64.3, [181.0, 2.2, -8.6], [ASTRO[0], 1.6, ASTRO[2]], 40],                 // o trem passa atrás dele
   [65.7, [173.6, 1.9, -6.6], [OLDMILK[0] + 0.4, 1.25, OLDMILK[2] - 0.35], 38], // o leiteiro, velho, com o relógio

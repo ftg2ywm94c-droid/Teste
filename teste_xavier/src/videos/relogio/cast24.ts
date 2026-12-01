@@ -40,8 +40,8 @@ const sideOn = (cam: CamInfo, x: number, z: number, P: V3) => ((P[0] - x) * cam.
 
 // ---------------- o relógio emprestado, pelo tempo ----------------
 export type WatchPose = { visible: boolean; pos: V3; hang: V3 | null; flat: boolean; swing: number };
-const H_MILK: V3 = [3.42, PLAT_Y + 1.03, 2.55];                 // a mão do leiteiro estendida, segurando a corrente
-const H_COND: V3 = [3.72, PLAT_Y + 1.0, 2.5];                   // a mão do condutor
+const H_MILK: V3 = [MILKMAN[0] + 0.87, PLAT_Y + 1.03, 2.55];                 // a mão do leiteiro estendida, segurando a corrente
+const H_COND: V3 = [CONDUCTOR[0] - 0.73, PLAT_Y + 1.0, 2.5];                   // a mão do condutor
 const H_OLD: V3 = [OLDMILK[0] + 0.42, OLDMILK[1] + 1.36, OLDMILK[2] - 0.38];
 const condOnTrain = (t: number): V3 => [xT1(t) + COND_ON.dx, COND_ON.y, COND_ON.z];
 const H_TRAIN = (t: number): V3 => { const c = condOnTrain(t); return [c[0] + 0.2, c[1] + 1.14, c[2] - 0.2]; };
@@ -63,7 +63,7 @@ export const watchPose = (t: number): WatchPose => {
 export const POVO_AT: V3[] = [[236.4, PLAT_Y, 3.3], [237.6, PLAT_Y, 3.6], [240.9, PLAT_Y, 3.2]];
 export const povoWatch = (k: number): V3 => { const p = POVO_AT[k]; return [p[0] + (k === 2 ? -0.32 : 0.32), p[1] + 1.02, p[2] - 0.22]; };
 /** o chefe na escada, embaixo do relógio */
-export const CHEFE_AT: V3 = [CLOCK_C[0] - 0.55, 4.35, ST_C.z0 - 0.42];
+export const CHEFE_AT: V3 = [CLOCK_C[0] - 1.05, 4.35, ST_C.z0 - 0.42];   // ao lado do relógio (não na frente dele)
 
 export const ep24 = (cam: CamInfo, t: number, out: Stage) => {
   const front = (w: Who, x: number, y: number, z: number, fo: FrontOpts, ground = true) => {
@@ -87,13 +87,13 @@ export const ep24 = (cam: CamInfo, t: number, out: Stage) => {
     const mE: Expr = t < 4.4 ? "grin" : "neutral";
     front(LEITEIRO, MILKMAN[0], MILKMAN[1], MILKMAN[2], { expr: mE, look: 1, ...reachTo(MILKMAN[0], MILKMAN[1], MILKMAN[2], t < 4.1 ? W.hang : null) });
     // o condutor: pega o relógio, olha, guarda e vai para o trem (sobe no 1º vagão)
-    if (t < 9.2) {
+    if (t < 8.9) {
       const cE: Expr = t < 5.6 ? "neutral" : t < 7.2 ? "stern" : "nervous";
       front(CONDUTOR, CONDUCTOR[0], CONDUCTOR[1], CONDUCTOR[2], { expr: cE, look: t < 5.6 ? -1 : 0, ...reachTo(CONDUCTOR[0], CONDUCTOR[1], CONDUCTOR[2], t > 3.75 && t < 8.2 ? W.hang : null) });
-    } else if (t < 11.2) { const u = sm((t - 9.2) / 2.0); walker(CONDUTOR, CONDUCTOR[0] + (7.2 - CONDUCTOR[0]) * u, PLAT_Y, CONDUCTOR[2] - 0.6 * u, 1, -0.3, (t * 2.2) % 1, "nervous"); }
+    } else if (t < 11.2) { const u = sm((t - 8.9) / 2.3); walker(CONDUTOR, CONDUCTOR[0] + (15.2 - CONDUCTOR[0]) * u, PLAT_Y, CONDUCTOR[2] - 0.5 * u, -1, -0.04, (t * 2.8) % 1, "nervous"); }   // corre até a cabine
     // passageiros entrando nos vagões
     PASSAG.forEach((w, k) => { const t0 = 5.2 + k * 0.9, u = sm((t - t0) / 3.2); if (t > t0 + 3.2) return;
-      const x0 = -6 + k * 3.2, x1 = (k ? -5.4 : 7.0); walker(w, x0 + (x1 - x0) * u, PLAT_Y, 2.4 + 0.25 * k, x1 > x0 ? 1 : -1, -0.05, (t * 2.0 + k * 0.3) % 1, k === 1 ? "grin" : "neutral"); });
+      const x0 = 2 + k * 3.2, x1 = (k ? -4.6 : 7.4); walker(w, x0 + (x1 - x0) * u, PLAT_Y, 2.4 + 0.25 * k, x1 > x0 ? 1 : -1, -0.05, (t * 2.0 + k * 0.3) % 1, k === 1 ? "grin" : "neutral"); });
   }
   // ---- o condutor no trem (no degrau do 1º vagão) e o maquinista na cabine ----
   if (t >= 11.2 && t < 35.4) {

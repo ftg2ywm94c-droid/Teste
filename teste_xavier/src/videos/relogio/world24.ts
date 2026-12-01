@@ -30,12 +30,16 @@ const discTex = () => ctex("sunDisc", 128, 128, (g) => {
 
 // ---------------- texturas ----------------
 /** brita do lastro: pedras cinza e marrons, com sombra entre elas */
-const gravelTex = () => ctex("gravel24", 1024, 1024, (g, r) => {
-  g.fillStyle = "#7d7670"; g.fillRect(0, 0, 1024, 1024);
-  for (let i = 0; i < 5200; i++) { const x = r() * 1024, y = r() * 1024, s = 5 + r() * 13, c = ["#9a928a", "#8a8178", "#6e665f", "#a89c8c", "#7a6a5a", "#b3aba2"][Math.floor(r() * 6)];
-    g.fillStyle = "rgba(40,34,30,0.45)"; g.beginPath(); g.ellipse(x + 2, y + 2.5, s, s * 0.72, r() * 3, 0, 7); g.fill();
-    g.fillStyle = c; g.beginPath(); g.ellipse(x, y, s, s * 0.72, r() * 3, 0, 7); g.fill();
-    g.fillStyle = "rgba(255,255,255,0.18)"; g.beginPath(); g.ellipse(x - s * 0.25, y - s * 0.25, s * 0.45, s * 0.3, 0, 0, 7); g.fill(); }
+const gravelTex = () => ctex("gravel24b", 2048, 2048, (g, r) => {
+  g.fillStyle = "#6f6862"; g.fillRect(0, 0, 2048, 2048);
+  const pal = ["#a49b92", "#958b81", "#7c736b", "#b1a698", "#8a7866", "#bdb4aa", "#9a9086", "#857d76"];
+  for (let i = 0; i < 26000; i++) { const x = r() * 2048, y = r() * 2048, s = 5 + r() * 9, a = r() * 3, n = 5 + Math.floor(r() * 3);
+    const pts = Array.from({ length: n }, (_, k) => { const t = a + (k / n) * Math.PI * 2, rr = s * (0.7 + r() * 0.45); return [x + Math.cos(t) * rr, y + Math.sin(t) * rr * 0.8]; });
+    const path = () => { g.beginPath(); pts.forEach(([px, py], k) => (k ? g.lineTo(px, py) : g.moveTo(px, py))); g.closePath(); };
+    g.save(); g.translate(2.2, 2.8); path(); g.fillStyle = "rgba(30,26,22,0.5)"; g.fill(); g.restore();
+    path(); g.fillStyle = pal[Math.floor(r() * pal.length)]; g.fill();
+    g.strokeStyle = "rgba(40,34,30,0.35)"; g.lineWidth = 1; g.stroke();
+    g.fillStyle = "rgba(255,255,255,0.22)"; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); g.lineTo(pts[1][0], pts[1][1]); g.lineTo(x, y); g.closePath(); g.fill(); }
 });
 /** dormente: madeira escura com veio e rachaduras */
 const tieTex = () => ctex("tie24", 512, 128, (g, r) => { g.fillStyle = "#5e4632"; g.fillRect(0, 0, 512, 128);
@@ -77,7 +81,7 @@ const wheelTex = (key: string, col: string) => ctex(key, 512, 512, (g) => {
 /** fumaça de lenha: nuvem cinza-clara, bordas macias */
 const smokeTex = (k: number) => ctex("smoke24_" + k, 256, 256, (g, r) => { g.clearRect(0, 0, 256, 256);
   for (let i = 0; i < 11; i++) { const x = 64 + r() * 128, y = 64 + r() * 128, rr = 36 + r() * 56, gr = g.createRadialGradient(x, y, 0, x, y, rr);
-    const c = k === 2 ? "120,116,112" : "236,232,226"; gr.addColorStop(0, `rgba(${c},0.62)`); gr.addColorStop(0.6, `rgba(${c},0.3)`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); } });
+    const c = k === 2 ? "120,116,112" : k ? "214,210,206" : "240,237,232"; gr.addColorStop(0, `rgba(${c},0.85)`); gr.addColorStop(0.6, `rgba(${c},0.45)`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); } });
 const sparkTex = () => ctex("spark24", 64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,240,180,1)"); gr.addColorStop(0.4, "rgba(255,150,40,0.8)"); gr.addColorStop(1, "rgba(255,80,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
 /** o mostrador do relógio de bolso: creme, romanos finos, subdial dos segundos */
 const watchDialTex = () => ctex("wdial24", 512, 512, (g) => {
@@ -169,7 +173,7 @@ export class World {
     const [gc, gb] = grassHD2(), [dc, db] = dirtHD2();
     M.grass = groundVary(lam("grassHD2", () => ({ map: gc, bumpMap: gb, bumpScale: 1.4, color: "#ece6cc" })), 0.14, 0.09);
     M.dirt = groundVary(lam("dirtHD2", () => ({ map: dc, bumpMap: db, bumpScale: 1.8 })), 0.08, 0.0);
-    M.gravel = lam("gravel24", () => ({ map: gravelTex(), bumpMap: gravelTex(), bumpScale: 2.0 }));
+    M.gravel = lam("gravel24b", () => ({ map: gravelTex(), bumpMap: gravelTex(), bumpScale: 2.0 }));
     M.tie = lam("tie24", () => ({ map: tieTex() }));
     M.rail = twoTone(new THREE.MeshPhongMaterial({ color: "#5a5652", specular: "#d8d2cc", shininess: 60 }));
     M.wood = lam("planks24", () => ({ map: planksHD() }));
@@ -212,9 +216,9 @@ export class World {
     const X0 = -120, X1 = 620;
     { // lastro em trapézio (topo a 0,12 m)
       const ys = 0.12, wt = 1.75, wb = 2.6;
-      b.add(quad(V(X0, ys, wt), V(X1, ys, wt), V(X1, ys, -wt), V(X0, ys, -wt), (X1 - X0) / 3, 1), M.gravel);
-      b.add(quad(V(X0, 0.005, -wb), V(X1, 0.005, -wb), V(X1, ys, -wt), V(X0, ys, -wt), (X1 - X0) / 3, 0.3), M.gravel);
-      b.add(quad(V(X1, 0.005, wb), V(X0, 0.005, wb), V(X0, ys, wt), V(X1, ys, wt), (X1 - X0) / 3, 0.3), M.gravel);
+      b.add(quad(V(X0, ys, wt), V(X1, ys, wt), V(X1, ys, -wt), V(X0, ys, -wt), (X1 - X0) / 1.75, 2), M.gravel);
+      b.add(quad(V(X0, 0.005, -wb), V(X1, 0.005, -wb), V(X1, ys, -wt), V(X0, ys, -wt), (X1 - X0) / 1.75, 0.5), M.gravel);
+      b.add(quad(V(X1, 0.005, wb), V(X0, 0.005, wb), V(X0, ys, wt), V(X1, ys, wt), (X1 - X0) / 1.75, 0.5), M.gravel);
       // o desvio: lastro próprio, em z SIDING.z
       const sz = SIDING.z; b.add(quad(V(SIDING.x0, ys, sz + wt), V(SIDING.x1, ys, sz + wt), V(SIDING.x1, ys, sz - wt), V(SIDING.x0, ys, sz - wt), 30, 1), M.gravel);
     }
@@ -225,13 +229,22 @@ export class World {
       for (let x = sx0 + 12; x < sx1 - 12; x += 0.62) pts.push([x, sz, 0]);
       for (let x = sx0; x < sx0 + 12; x += 0.62) pts.push([x, sz * ((x - sx0) / 12), Math.atan2(-sz, 12)]);
       for (let x = sx1 - 12; x < sx1; x += 0.62) pts.push([x, sz * ((sx1 - x) / 12), Math.atan2(sz, 12)]);
-      const im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.13, 2.6), M.tie, pts.length), m = new THREE.Matrix4(), r = rng(41);
-      pts.forEach(([x, z, a], i) => { m.makeRotationY(a + (r() - 0.5) * 0.03).setPosition(x, 0.12 + 0.065, z); im.setMatrixAt(i, m); });
+      const im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.09, 2.6), M.tie, pts.length), m = new THREE.Matrix4(), r = rng(41);
+      pts.forEach(([x, z, a], i) => { m.makeRotationY(a + (r() - 0.5) * 0.03).setPosition(x, 0.11, z); im.setMatrixAt(i, m); });
+      // placas de apoio e grampos (pregos) em cada dormente, nos dois trilhos
+      const plate = new THREE.InstancedMesh(new THREE.BoxGeometry(0.17, 0.012, 0.24), M.ironM, pts.length * 2), spk = new THREE.InstancedMesh(new THREE.BoxGeometry(0.018, 0.03, 0.018), M.ironM, pts.length * 4);
+      const q = new THREE.Matrix4(), dz = new THREE.Vector3();
+      pts.forEach(([x, z, a], i) => { [-1, 1].forEach((s, j) => { dz.set(-Math.sin(a) * s * GAUGE, 0, Math.cos(a) * s * GAUGE);
+          q.makeRotationY(a).setPosition(x + dz.x, 0.161, z + dz.z); plate.setMatrixAt(i * 2 + j, q);
+          [-1, 1].forEach((o, k) => { q.makeRotationY(a).setPosition(x + dz.x + Math.sin(a) * o * 0.06, 0.175, z + dz.z + Math.cos(a) * o * 0.06 * 0 + o * 0.06); spk.setMatrixAt(i * 4 + j * 2 + k, q); }); }); });
+      for (const x of [plate, spk]) { x.castShadow = true; x.receiveShadow = true; R.add(x); }
       im.castShadow = true; im.receiveShadow = true; R.add(im);
     }
     const railSeg = (ax: number, az: number, bx: number, bz: number) => { const L = Math.hypot(bx - ax, bz - az), a = Math.atan2(-(bz - az), bx - ax);
-      const gg = new THREE.BoxGeometry(L, 0.13, 0.075); b.add(gg, M.rail, new THREE.Matrix4().makeRotationY(a).setPosition((ax + bx) / 2, RAIL_Y - 0.065 + 0.0, (az + bz) / 2));
-      const gh = new THREE.BoxGeometry(L, 0.03, 0.15); b.add(gh, M.rail, new THREE.Matrix4().makeRotationY(a).setPosition((ax + bx) / 2, 0.2, (az + bz) / 2)); };
+      const mt = new THREE.Matrix4().makeRotationY(a).setPosition((ax + bx) / 2, 0, (az + bz) / 2);   // perfil em "I": patim, alma e boleto
+      b.add(new THREE.BoxGeometry(L, 0.016, 0.12).translate(0, 0.175, 0), M.rail, mt); b.add(new THREE.BoxGeometry(L, 0.036, 0.024).translate(0, 0.201, 0), M.rail, mt);
+      b.add(new THREE.BoxGeometry(L, 0.032, 0.066).translate(0, RAIL_Y - 0.016, 0), M.rail, mt);
+      for (let u = 6; u < L - 1; u += 9) { const jx = -L / 2 + u; b.add(new THREE.BoxGeometry(0.55, 0.03, 0.012).translate(jx, 0.2, 0.022), M.ironM, mt); b.add(new THREE.BoxGeometry(0.55, 0.03, 0.012).translate(jx, 0.2, -0.022), M.ironM, mt); } };
     for (const s of [-1, 1]) {
       for (let x = X0; x < X1; x += 40) railSeg(x, s * GAUGE, Math.min(X1, x + 40), s * GAUGE);
       const sz = SIDING.z;
@@ -339,8 +352,8 @@ export class World {
       g.build(this.g1883); }
 
     // ---- postes do telégrafo (lado norte), com dois fios ----
-    { const poles: number[] = []; for (let x = -100; x < 600; x += 32) { if ((x > ST_A.plat[0] - 2 && x < ST_A.plat[1] + 2) || (x > ST_B.plat[0] - 2 && x < ST_B.plat[1] + 2) || (x > ST_C.plat[0] - 2 && x < ST_C.plat[1] + 2)) continue; poles.push(x); }
-      const pz = 3.9;
+    { const poles: number[] = []; for (let x = -100; x < 600; x += 32) { if (Math.abs(x - POSTS[0]) < 4 || Math.abs(x - 186) < 4) continue; poles.push(x); }
+      const pz = -6.8;   // lado sul, longe da plataforma (os fios não passam na frente dos relógios)
       for (const x of poles) { b.add(cyl(0.11, 0.09, 6.2, 10), M.beam, at(x, 0, pz)); b.add(boxGeo(V(x - 0.04, 5.6, pz - 0.6), V(x + 0.04, 5.72, pz + 0.6)), M.beam);
         for (const s of [-1, 1]) b.add(cyl(0.035, 0.035, 0.12, 8), M.glass, at(x, 5.72, pz + s * 0.5)); }
       for (let i = 0; i < poles.length - 1; i++) for (const s of [-1, 1]) { const a = V(poles[i], 5.82, pz + s * 0.5), c = V(poles[i + 1], 5.82, pz + s * 0.5), mid = V((a.x + c.x) / 2, 5.82 - 0.5, a.z);
@@ -357,22 +370,98 @@ export class World {
     const hill = (x: number, z: number, rx: number, ry: number, rz: number) => b.add(new THREE.SphereGeometry(1, 32, 16).scale(rx, ry, rz), M.grass, at(x, -ry * 0.25, z));
     hill(120, 140, 90, 22, 50); hill(330, 170, 120, 30, 60); hill(-60, -160, 110, 26, 50); hill(420, -150, 100, 24, 50); hill(600, 40, 80, 26, 120);
     // casas das cidades atrás das estações (simples, de longe)
-    const home = (bb: Batch, x: number, z: number, w: number, d: number, h: number, mat: THREE.Material) => { bb.add(boxGeo(V(x - w / 2, 0, z - d / 2), V(x + w / 2, h, z + d / 2), 2.5), mat);
-      bb.add(quad(V(x - w / 2 - 0.3, h - 0.1, z - d / 2 - 0.4), V(x + w / 2 + 0.3, h - 0.1, z - d / 2 - 0.4), V(x + w / 2 + 0.3, h + d * 0.4, z), V(x - w / 2 - 0.3, h + d * 0.4, z)), M.roof);
-      bb.add(quad(V(x + w / 2 + 0.3, h - 0.1, z + d / 2 + 0.4), V(x - w / 2 - 0.3, h - 0.1, z + d / 2 + 0.4), V(x - w / 2 - 0.3, h + d * 0.4, z), V(x + w / 2 + 0.3, h + d * 0.4, z)), M.roof);
-      for (const s of [-1, 1]) bb.add(tri(V(x + s * w / 2, h, z + s * d / 2), V(x + s * w / 2, h, z - s * d / 2), V(x + s * w / 2, h + d * 0.4, z)), mat);
-      for (let k = 0; k < Math.floor(w / 2.2); k++) bb.add(boxGeo(V(x - w / 2 + 1.0 + k * 2.2, 1.2, z - d / 2 - 0.04), V(x - w / 2 + 1.8 + k * 2.2, 2.3, z - d / 2 - 0.01)), M.glass); };
+    const shutter = lam("shutter24", () => ({ color: "#3e5c46" })), shutter2 = lam("shutter24b", () => ({ color: "#7a3a2a" })), pick = lam("picket24", () => ({ color: "#f1ece2" }));
+    const home = (bb: Batch, x: number, z: number, w: number, d: number, h: number, mat: THREE.Material, k: number) => {
+      const zf = z - d / 2, sh = k % 2 ? shutter : shutter2;
+      bb.add(boxGeo(V(x - w / 2, 0, zf), V(x + w / 2, h, z + d / 2), 2.5), mat);
+      bb.add(boxGeo(V(x - w / 2 - 0.08, 0, zf - 0.08), V(x + w / 2 + 0.08, 0.45, z + d / 2 + 0.08), 1), M.brick);   // embasamento
+      bb.add(quad(V(x - w / 2 - 0.4, h - 0.1, zf - 0.45), V(x + w / 2 + 0.4, h - 0.1, zf - 0.45), V(x + w / 2 + 0.4, h + d * 0.42, z), V(x - w / 2 - 0.4, h + d * 0.42, z), 3, 2), M.roof);
+      bb.add(quad(V(x + w / 2 + 0.4, h - 0.1, z + d / 2 + 0.45), V(x - w / 2 - 0.4, h - 0.1, z + d / 2 + 0.45), V(x - w / 2 - 0.4, h + d * 0.42, z), V(x + w / 2 + 0.4, h + d * 0.42, z), 3, 2), M.roof);
+      for (const s2 of [-1, 1]) bb.add(tri(V(x + s2 * w / 2, h, z + s2 * d / 2), V(x + s2 * w / 2, h, z - s2 * d / 2), V(x + s2 * w / 2, h + d * 0.42, z)), mat);
+      bb.add(boxGeo(V(x + w * 0.22, h + d * 0.2, z + 0.2), V(x + w * 0.22 + 0.55, h + d * 0.42 + 0.9, z + 0.75), 1), M.brick);   // chaminé
+      bb.add(boxGeo(V(x + w * 0.22 - 0.05, h + d * 0.42 + 0.9, z + 0.15), V(x + w * 0.22 + 0.6, h + d * 0.42 + 1.0, z + 0.8)), M.iron);
+      // janelas com moldura e venezianas (térreo e, nas altas, em cima)
+      const nW = Math.max(1, Math.floor(w / 2.4)), rows = h > 4.6 ? [1.15, 3.2] : [1.15];
+      for (const wy of rows) for (let i = 0; i < nW; i++) { const wx = x - w / 2 + (w / (nW + 1)) * (i + 1); if (wy < 2 && Math.abs(wx - x) < 0.8) continue;
+        bb.add(boxGeo(V(wx - 0.42, wy, zf - 0.04), V(wx + 0.42, wy + 1.15, zf - 0.005)), M.glass);
+        bb.add(boxGeo(V(wx - 0.5, wy - 0.08, zf - 0.07), V(wx + 0.5, wy, zf)), M.trimA); bb.add(boxGeo(V(wx - 0.5, wy + 1.15, zf - 0.07), V(wx + 0.5, wy + 1.24, zf)), M.trimA);
+        bb.add(boxGeo(V(wx - 0.025, wy, zf - 0.05), V(wx + 0.025, wy + 1.15, zf - 0.01)), M.trimA); bb.add(boxGeo(V(wx - 0.42, wy + 0.55, zf - 0.05), V(wx + 0.42, wy + 0.6, zf - 0.01)), M.trimA);
+        for (const s2 of [-1, 1]) bb.add(boxGeo(V(wx + s2 * 0.5 + (s2 < 0 ? -0.36 : 0), wy - 0.02, zf - 0.06), V(wx + s2 * 0.5 + (s2 < 0 ? 0 : 0.36), wy + 1.18, zf - 0.02)), sh); }
+      // porta e varanda coberta (piso, 3 colunas, telhadinho), degraus
+      bb.add(boxGeo(V(x - 0.48, 0.45, zf - 0.04), V(x + 0.48, 2.5, zf - 0.005)), M.woodDk); bb.add(boxGeo(V(x - 0.58, 2.5, zf - 0.07), V(x + 0.58, 2.62, zf)), M.trimA);
+      const pd = 1.8; bb.add(boxGeo(V(x - w / 2 + 0.2, 0.3, zf - pd), V(x + w / 2 - 0.2, 0.45, zf), 1.5), M.deck);
+      for (const px of [x - w / 2 + 0.3, x, x + w / 2 - 0.3]) if (Math.abs(px - x) > 0.1 || w < 5.5) bb.add(cyl(0.07, 0.07, 2.3, 10), M.trimA, at(px, 0.45, zf - pd + 0.15));
+      bb.add(quad(V(x - w / 2, 2.75, zf - pd - 0.25), V(x + w / 2, 2.75, zf - pd - 0.25), V(x + w / 2, 3.1, zf), V(x - w / 2, 3.1, zf), 2, 1), M.roof);
+      for (let i = 0; i < 3; i++) bb.add(boxGeo(V(x - 0.6, 0.1 * i, zf - pd - 0.32 * (3 - i)), V(x + 0.6, 0.1 * (i + 1), zf - pd)), M.wood);
+      for (let px = x - w / 2 + 0.3; px < x + w / 2 - 0.3; px += 0.22) if (Math.abs(px - x) > 0.65) bb.add(boxGeo(V(px - 0.02, 0.45, zf - pd + 0.12), V(px + 0.02, 1.25, zf - pd + 0.16)), M.trimA);
+      bb.add(boxGeo(V(x - w / 2 + 0.3, 1.22, zf - pd + 0.1), V(x + w / 2 - 0.3, 1.28, zf - pd + 0.18)), M.trimA);
+      // cerquinha branca na frente com o portão aberto e o caminho de terra
+      const fz = zf - pd - 2.4;
+      for (let px = x - w / 2 - 0.8; px < x + w / 2 + 0.8; px += 0.16) { if (Math.abs(px - x) < 0.55) continue; bb.add(boxGeo(V(px - 0.03, 0, fz - 0.015), V(px + 0.03, 0.85, fz + 0.015)), pick); bb.add(new THREE.ConeGeometry(0.035, 0.08, 4).rotateY(Math.PI / 4), pick, at(px, 0.89, fz)); }
+      for (const fy of [0.25, 0.65]) { bb.add(boxGeo(V(x - w / 2 - 0.8, fy, fz + 0.015), V(x - 0.55, fy + 0.06, fz + 0.04)), pick); bb.add(boxGeo(V(x + 0.55, fy, fz + 0.015), V(x + w / 2 + 0.8, fy + 0.06, fz + 0.04)), pick); }
+      bb.add(quad(V(x - 0.5, 0.012, zf - pd - 0.96), V(x + 0.5, 0.012, zf - pd - 0.96), V(x + 0.5, 0.012, fz - 0.4), V(x - 0.5, 0.012, fz - 0.4)), M.dirt);
+    };
     const R2 = rng(77);
     for (const [cx0, bb, mats] of [[ST_A.x0, b53, [M.boardA, M.boardB, M.cream]], [ST_B.x0, b53, [M.boardB, M.boardA, M.cream]], [ST_C.x0, b83, [M.boardC, M.boardA, M.boardB]]] as [number, Batch, THREE.Material[]][])
-      for (let k = 0; k < 7; k++) home(bb, cx0 - 14 + k * 6.5 + R2() * 2, 17 + (k % 2) * 7 + R2() * 3, 5 + R2() * 2, 5 + R2() * 2, 3.4 + R2() * 2.2, mats[k % 3]);
+      for (let k = 0; k < 7; k++) home(bb, cx0 - 16 + k * 8.0 + R2() * 1.5, 22 + (k % 2) * 9 + R2() * 2, 5.4 + R2() * 1.8, 5 + R2() * 2, 3.6 + R2() * 1.8 + (k % 3 === 1 ? 1.6 : 0), mats[k % 3], k);
+    // ---- cerca de troncos em zigue-zague dos dois lados da linha (fora das estações) ----
+    const fenceRail = lam("fenceRail24", () => ({ map: beamHD(), color: "#9a8266" }));
+    const worm = (bb: Batch, xa: number, xb: number, z0: number) => { let side = 1;
+      for (let x = xa; x < xb; x += 3.0) { const za = z0 + side * 0.35, zb = z0 - side * 0.35, L = Math.hypot(3.0, zb - za), ang = Math.atan2(-(zb - za), 3.0);
+        for (let i = 0; i < 4; i++) bb.add(new THREE.CylinderGeometry(0.06, 0.07, L + 0.3, 7).rotateZ(Math.PI / 2), fenceRail, new THREE.Matrix4().makeRotationY(ang).setPosition(x + 1.5, 0.22 + i * 0.27 + (i % 2) * 0.04, (za + zb) / 2));
+        side = -side; } };
+    const gaps = (zs: number) => [[-60, ST_A.plat[0] - 6], [ST_A.plat[1] + 6, ST_B.plat[0] - 6], [ST_B.plat[1] + 6, ST_C.plat[0] - 6], [ST_C.plat[1] + 6, 520]].map(([a2, b2]) => [a2, b2, zs]);
+    for (const [xa, xb, zz] of [...gaps(-10.5), ...gaps(12.5)]) { if (zz < 0 && xa < 260 && xb > 200) { worm(b, xa, 208, zz); worm(b, 236, xb, zz); continue; } worm(b, xa, xb, zz); }
+    // ---- caixa d'água de madeira (para a locomotiva) e a pilha de lenha, perto das estações ----
+    const tank = (bb: Batch, x: number, z: number) => { for (const [dx, dz] of [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]]) bb.add(boxGeo(V(x + dx - 0.12, 0, z + dz - 0.12), V(x + dx + 0.12, 5.2, z + dz + 0.12)), M.beam);
+      for (const y of [1.6, 3.4]) { bb.add(boxGeo(V(x - 1.45, y, z - 1.45), V(x + 1.45, y + 0.1, z - 1.3)), M.beam); bb.add(boxGeo(V(x - 1.45, y, z + 1.3), V(x + 1.45, y + 0.1, z + 1.45)), M.beam); }
+      bb.add(boxGeo(V(x - 1.6, 5.2, z - 1.6), V(x + 1.6, 5.35, z + 1.6)), M.woodDk);
+      bb.add(new THREE.CylinderGeometry(1.75, 1.75, 2.6, 28, 1, true), lam("tank24", () => ({ map: rep(boardTex("tankT24", "#8a6a4a", "#6e543a"), 3, 1), side: THREE.DoubleSide })), at(x, 6.65, z));
+      for (const y of [5.6, 6.6, 7.6]) bb.add(new THREE.TorusGeometry(1.78, 0.03, 6, 40).rotateX(Math.PI / 2), M.iron, at(x, y, z));
+      bb.add(new THREE.ConeGeometry(2.0, 1.1, 28), M.roof, at(x, 8.5, z)); bb.add(new THREE.CylinderGeometry(0.13, 0.13, 2.2, 10).rotateX(Math.PI / 2 - 0.5), M.woodDk, at(x, 6.0, z - 2.3));
+    };
+    tank(b53, -14, 4.6); tank(b83, 262, 6.4);
+    const wood = (bb: Batch, x: number, z: number, w: number) => { const r = rng(Math.round(x)); for (let i = 0; i < w * 9; i++) { const lx = x - w / 2 + r() * w, ly = 0.12 + Math.floor(i / (w * 3)) * 0.2;
+      bb.add(new THREE.CylinderGeometry(0.09, 0.09, 1.2, 8).rotateX(Math.PI / 2), M.log, at(lx, ly + 0.09, z + (r() - 0.5) * 0.1)); }
+      for (const sx of [-1, 1]) bb.add(boxGeo(V(x + sx * w / 2 - 0.05, 0, z - 0.7), V(x + sx * w / 2 + 0.05, 0.9, z + 0.7)), M.beam); };
+    wood(b53, ST_B.plat[1] + 4, 3.2, 6); wood(b53, 40, -4.2, 5);
+    // ---- objetos nas plataformas: barris, caixotes, baús, sacos; placa "TICKETS" na porta ----
+    const ticket = lam("ticketSign24", () => ({ map: ctex("ticket24", 512, 128, (g) => { g.fillStyle = "#24345a"; g.fillRect(0, 0, 512, 128); g.strokeStyle = "#e9d9a8"; g.lineWidth = 8; g.strokeRect(8, 8, 496, 112);
+      g.fillStyle = "#f1e6c4"; g.font = "bold 70px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("TICKETS", 256, 68); }) }));
+    for (const [S2, bb] of [[ST_A, b53], [ST_B, b53], [ST_C, b83]] as [{ x0: number; x1: number; z0: number }, Batch][]) {
+      const cx = (S2.x0 + S2.x1) / 2, rr = rng(Math.round(S2.x0 * 7));
+      bb.add(quad(V(cx + 0.7, 2.62, S2.z0 - 0.1), V(cx - 0.7, 2.62, S2.z0 - 0.1), V(cx - 0.7, 2.97, S2.z0 - 0.1), V(cx + 0.7, 2.97, S2.z0 - 0.1)), ticket);
+      for (let i = 0; i < 5; i++) { const px = S2.x1 + 0.6 + rr() * 2.5, pz = 3.6 + rr() * 1.2;
+        if (i < 2) { bb.add(cyl(0.28, 0.3, 0.85, 18), M.woodDk, at(px, PLAT_Y, pz)); bb.add(new THREE.TorusGeometry(0.3, 0.02, 6, 24).rotateX(Math.PI / 2), M.iron, at(px, PLAT_Y + 0.2, pz)); bb.add(new THREE.TorusGeometry(0.3, 0.02, 6, 24).rotateX(Math.PI / 2), M.iron, at(px, PLAT_Y + 0.65, pz)); }
+        else if (i < 4) bb.add(boxGeo(V(px - 0.3, PLAT_Y, pz - 0.3), V(px + 0.3, PLAT_Y + 0.55 - (i % 2) * 0.15, pz + 0.3), 0.6), M.woodDk, undefined);
+        else { bb.add(boxGeo(V(px - 0.45, PLAT_Y, pz - 0.25), V(px + 0.45, PLAT_Y + 0.42, pz + 0.25)), M.leather); bb.add(boxGeo(V(px - 0.46, PLAT_Y + 0.18, pz - 0.26), V(px + 0.46, PLAT_Y + 0.22, pz + 0.26)), M.brass); } }
+    }
+    // ---- estrada de terra atrás das estações, com sulcos de carroça ----
+    b.add(quad(V(-100, 0.01, 15.5), V(600, 0.01, 15.5), V(600, 0.01, 12.8), V(-100, 0.01, 12.8), 175, 1), M.dirt);
+    // ---- arbustos e flores do campo ----
+    { const r = rng(311), bush = (bb: Batch, x: number, z: number, s2: number, k: number) => { bb.add(new THREE.SphereGeometry(0.7 * s2, 12, 8), this.leaf[k % 3], at(x, 0.4 * s2, z)); bb.add(new THREE.SphereGeometry(0.55 * s2, 12, 8), this.leaf[(k + 1) % 3], at(x + 0.6 * s2, 0.35 * s2, z + 0.2)); };
+      for (let i = 0; i < 160; i++) { const x = -60 + r() * 600, z = (r() < 0.5 ? -1 : 1) * (11.5 + r() * 4); if (z > 0 && ((x > ST_A.x0 - 12 && x < ST_A.x1 + 12) || (x > ST_B.x0 - 12 && x < ST_B.x1 + 12) || (x > ST_C.x0 - 12 && x < ST_C.x1 + 12))) continue; bush(b, x, z, 0.7 + r() * 0.7, i); } }
+    { const flowerTex = ctex("flowers24", 512, 512, (g, r) => { g.clearRect(0, 0, 512, 512);
+        for (let i = 0; i < 26; i++) { const x = 30 + r() * 452, y = 80 + r() * 400, c = ["#fff6e0", "#ffd24a", "#d98ad9", "#ff7a6a", "#a8c8ff"][Math.floor(r() * 5)];
+          g.strokeStyle = "#3e7a34"; g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (r() - 0.5) * 30, y + 60, x + (r() - 0.5) * 20, 512); g.stroke();
+          g.fillStyle = c; for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; g.beginPath(); g.ellipse(x + Math.cos(a) * 11, y + Math.sin(a) * 11, 9, 6, a, 0, 7); g.fill(); }
+          g.fillStyle = "#f0b020"; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); } });
+      const fm = twoTone(new THREE.MeshLambertMaterial({ map: flowerTex, alphaTest: 0.5, side: THREE.DoubleSide }));
+      const g0 = new THREE.PlaneGeometry(0.5, 0.5).translate(0, 0.25, 0), g1 = g0.clone().rotateY(Math.PI / 2);
+      const geo = new THREE.BufferGeometry(); { const a2 = g0.toNonIndexed(), b2 = g1.toNonIndexed(); for (const k of ["position", "normal", "uv"]) { const A2 = a2.attributes[k].array as Float32Array, B2 = b2.attributes[k].array as Float32Array, C2 = new Float32Array(A2.length + B2.length); C2.set(A2); C2.set(B2, A2.length); geo.setAttribute(k, new THREE.BufferAttribute(C2, k === "uv" ? 2 : 3)); } }
+      const pts = TRAVEL24.map(([, p]) => p).filter((p) => p[1] < 6), r = rng(512), n = 5200, im = new THREE.InstancedMesh(geo, fm, n), mm = new THREE.Matrix4(); let c = 0;
+      for (let i = 0; i < n * 3 && c < n; i++) { const p = pts[Math.floor(r() * pts.length)], x = p[0] + (r() - 0.5) * 40, z = p[2] + (r() - 0.5) * 30;
+        if (Math.abs(z) < 3.0 || (z > 1.5 && z < 12 && ((x > ST_A.plat[0] - 1 && x < ST_A.plat[1] + 1) || (x > ST_B.plat[0] - 1 && x < ST_B.plat[1] + 1) || (x > ST_C.plat[0] - 1 && x < ST_C.plat[1] + 1)))) continue;
+        if (z > 12.6 && z < 15.7) continue; const sc = 0.6 + r() * 0.8; mm.makeRotationY(r() * 3).scale(V(sc, sc, sc)).setPosition(x, 0, z); im.setMatrixAt(c++, mm); }
+      im.count = c; im.layers.set(NOINK); R.add(im); }
     b.build(R); b53.build(this.g1853); b83.build(this.g1883);
     R.add(this.g1853, this.g1883, this.gWreck);
     { const pts = TRAVEL24.flatMap(([, p, l]) => [p, l]).filter((p) => p[1] >= 0 && p[1] < 4) as [number, number, number][];
       const keep = (x: number, z: number) => Math.abs(z) > 2.8 && !(z > 1.5 && z < 12 && ((x > ST_A.plat[0] - 1 && x < ST_A.plat[1] + 1) || (x > ST_B.plat[0] - 1 && x < ST_B.plat[1] + 1) || (x > ST_C.plat[0] - 1 && x < ST_C.plat[1] + 1)));
-      tufts(R, pts, keep, tuftMat(), 24, 9, 6000).layers.set(NOINK); }
+      tufts(R, pts, keep, tuftMat(), 24, 14, 16000).layers.set(NOINK); }
     // o mato que cresce em volta do relógio caído (time-lapse dos 30 anos)
-    { const tm = tuftMat(), r = rng(9); for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.16).translate(0, 0.08, 0), tm); const a = r() * 6.28, d = 0.04 + r() * 0.09;
-        m.position.set(221.2 + Math.cos(a) * d, 0.11, -1.38 + Math.sin(a) * d); m.rotation.y = r() * 3; m.scale.setScalar(0.01); m.layers.set(NOINK); R.add(m); this.grow.push(m); } }
+    { const tm = tuftMat(), r = rng(9); for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.09).translate(0, 0.045, 0), tm); const a = r() * 6.28, d = 0.05 + r() * 0.07;
+        m.position.set(222.0 + Math.cos(a) * d, 0.05, -2.25 + Math.sin(a) * d * 0.6); m.rotation.y = r() * 3; m.scale.setScalar(0.01); m.layers.set(NOINK); R.add(m); this.grow.push(m); } }
 
     // ---- os trens ----
     this.trains = [this.makeTrain(S1853, 2, M), this.makeTrain(S1853, 2, M), this.makeTrain(S1883, 3, M)];
@@ -542,9 +631,9 @@ export class World {
     this.poseTrain(this.trains[1], xT2(t), -1, d2, t > 18 && t < 44.0);
     this.poseTrain(this.trains[2], xT3(t), -1, d3, y83 || t > 45.0);
     const [A, B] = this.trains;
-    A.parts.forEach((p, i) => { p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); if (wr) { const k = [1, 0.6, 0.25, 0.1][i] ?? 0; p.rotation.z = 0.13 * k; p.position.y = 0.55 * k; p.position.z = [0.15, -0.35, 0.5, 0.2][i] ?? 0; p.rotation.y = [0.02, -0.08, 0.06, 0.0][i] ?? 0; } });
-    B.parts.forEach((p, i) => { p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); if (wr) { const k = [1, 0.5, 0.2, 0.1][i] ?? 0; p.rotation.z = 0.1 * k; p.rotation.x = 0.06 * k; p.position.y = 0.35 * k; p.position.z = [-0.2, 0.4, -0.45, -0.1][i] ?? 0; p.rotation.y = [-0.05, 0.07, -0.04, 0.0][i] ?? 0; } });
-    if (wr) { A.g.position.x = MEET_X; B.g.position.x = MEET_X + 0.6; }
+    A.parts.forEach((p, i) => { p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); if (wr) { const k = [1, 0.7, 0.35, 0.12][i] ?? 0; p.rotation.z = 0.2 * k; p.rotation.x = [-0.09, 0.05, -0.04, 0][i] ?? 0; p.position.y = 0.85 * k; p.position.z = [0.25, -0.55, 0.7, 0.25][i] ?? 0; p.rotation.y = [0.04, -0.14, 0.1, 0.03][i] ?? 0; } });
+    B.parts.forEach((p, i) => { p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); if (wr) { const k = [1, 0.6, 0.25, 0.1][i] ?? 0; p.rotation.z = 0.12 * k; p.rotation.x = 0.1 * k; p.position.y = 0.5 * k; p.position.z = [-0.45, 0.6, -0.6, -0.15][i] ?? 0; p.rotation.y = [-0.08, 0.1, -0.06, 0.0][i] ?? 0; } });
+    if (wr) { A.g.position.x = MEET_X - 0.4; B.g.position.x = MEET_X + 0.2; }
     // fumaça: cada baforada nasce na chaminé no seu tempo e fica no mundo (o trem anda e deixa o rastro)
     let pi = 0, si = 0;
     const frozen = wr ? 35.5 : t;   // nos destroços a fumaça para (a foto)
@@ -552,10 +641,10 @@ export class World {
     for (let k = 0; k < 3; k++) { if (!live[k]) continue; const em = this.emits[k], life = 3.6;
       for (const te of em) { const age = frozen - te; if (age < 0 || age > life) continue; if (pi >= this.puffs.length) break;
         const xs = trainX[k](te) + dir[k] * this.trains[k].stack.x, u = age / life, sp = speed(trainX[k], te);
-        const m = this.puffs[pi++]; m.visible = true; const sz = 0.7 + 3.6 * Math.sqrt(u) * (1 + sp * 0.03);
-        m.position.set(xs - 0.8 * age - dir[k] * sp * 0.08 * age, this.trains[k].stack.y + 0.2 + 2.6 * Math.sqrt(age) + (wr ? 0.0 : 0), 0.25 * Math.sin(te * 7) - 0.9 * age);
+        const m = this.puffs[pi++]; m.visible = true; const sz = 1.0 + 4.4 * Math.sqrt(u) * (1 + sp * 0.025);
+        m.position.set(xs - 0.8 * age - dir[k] * sp * 0.06 * age, this.trains[k].stack.y + 0.35 + 1.5 * age ** 0.7, 0.25 * Math.sin(te * 7) - 0.7 * age);
         m.quaternion.copy(cam.quaternion); m.rotateZ(te * 3.1); m.scale.setScalar(sz);
-        { const mm = m.material as THREE.MeshBasicMaterial; mm.map = this.puffMat[Math.floor(te * 17) % 2].map; mm.opacity = 0.9 * (1 - u) ** 1.4 * c01(age / 0.15); }
+        { const mm = m.material as THREE.MeshBasicMaterial; mm.map = this.puffMat[Math.floor(te * 17) % 2].map; mm.opacity = Math.min(1, 1.15 * (1 - u) ** 1.2) * c01(age / 0.08); }
         if (age < 0.35 && si < this.sparks.length && Math.floor(te * 13) % 3 === 0 && !wr) { const s = this.sparks[si++]; s.visible = true; s.position.set(xs + (Math.sin(te * 9) * 0.3), this.trains[k].stack.y + 0.3 + age * 3, Math.cos(te * 5) * 0.3); s.quaternion.copy(cam.quaternion); s.scale.setScalar(0.12 * (1 - age / 0.35)); } }
       // vapor das válvulas dos cilindros na partida
       const start = k === 0 ? 15.2 : k === 2 ? 57.8 : -9;
@@ -580,7 +669,7 @@ export class World {
     // relógios do povo (1883)
     this.small.forEach((s, k) => { const p = povoWatch(k); s.position.set(...p); s.rotation.set(0, Math.atan2(cam.position.x - p[0], cam.position.z - p[2]) + Math.PI, 0); s.visible = y83 && t < 60; });
     // o mato crescendo em volta do relógio
-    this.grow.forEach((m, i) => { const u = c01((t - 44.2 - i * 0.08) / 1.8); m.scale.setScalar(0.01 + u * (0.8 + (i % 3) * 0.3)); m.visible = t > 44.1 && t < 47.5; m.quaternion.copy(cam.quaternion); });
+    this.grow.forEach((m, i) => { const u = c01((t - 44.2 - i * 0.08) / 1.8); m.scale.setScalar(0.01 + u * (0.7 + (i % 3) * 0.25)); m.visible = t > 44.1 && t < 47.5; m.rotation.set(0, i * 1.3, 0); });
     // folhas: verão (1853) -> outono (novembro de 1883)
     const a = autumnAt(t), fall = ["#ffb040", "#ff8a30", "#ffd050"];
     this.leaf.forEach((m, i) => m.color.set("#ffffff").lerpHSL(new THREE.Color(fall[i]).multiplyScalar(1.9), a));
