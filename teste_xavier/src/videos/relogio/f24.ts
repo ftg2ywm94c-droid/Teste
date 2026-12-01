@@ -126,13 +126,17 @@ export const TRAVEL24: [number, V3, V3, number][] = [
   [36.9, [213.2, 2.3, -15.4], [MEET_X, 1.9, 0.0], 44],                       // a foto: o fotógrafo na frente
   [38.7, [215.2, 1.85, -12.6], [MEET_X, 1.7, 0.0], 40],                      // por cima do ombro dele, pela câmera
   [40.3, [219.6, 1.5, -6.6], [WATCH_GRAVEL[0], 0.1, WATCH_GRAVEL[2]], 40],    // desce até o cascalho
-  [42.5, [222.05, 0.5, -2.66], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 36],  // o relógio: atrasado
-  [44.0, [222.02, 0.4, -2.56], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 34],  // 30 anos: os ponteiros giram
-  [46.3, [222.0, 0.48, -2.62], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 34],
+  [41.6, [221.7, 0.75, -3.6], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 38],
+  [42.5, [222.05, 0.5, -2.66], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 36],                     // o relógio: atrasado
+  [43.4, [222.04, 0.45, -2.62], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 35],
+  [44.3, [222.02, 0.41, -2.58], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 34],                    // 30 anos: os ponteiros giram
+  [45.4, [222.01, 0.42, -2.6], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 34],
+  [46.3, [222.0, 0.5, -2.66], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 35],
+  [47.0, [222.5, 1.4, -3.7], [224.5, 1.2, 0.5], 42],                         // sobe olhando a linha
   [47.7, [224.5, 3.4, -5.2], [236, 4.0, 6.0], 46],                           // sobe e vira: a estação C, 1883
   [49.7, [237.0, 4.8, 2.2], [CLOCK_C[0] - 0.5, CLOCK_C[1] - 0.3, CLOCK_C[2]], 40],  // o chefe na escada, no relógio
   [51.7, [238.2, 5.5, 2.6], [CLOCK_C[0] - 0.45, CLOCK_C[1] - 0.1, CLOCK_C[2]], 36],  // volta os ponteiros
-  [53.9, [239.6, 1.95, 4.55], [237.6, 1.35, 2.9], 44],                       // o povo na plataforma com os relógios (de costas para a estação)
+  [53.9, [240.4, 2.05, 4.6], [237.9, 1.35, 3.0], 50],                       // o povo na plataforma com os relógios (de costas para a estação)
   [56.0, [237.4, 4.6, 2.3], [CLOCK_C[0] - 0.3, CLOCK_C[1] + 0.25, CLOCK_C[2]], 40],  // meio-dia de novo (o sino)
   [57.9, [221.0, 3.0, -5.6], [229.0, 2.2, 0.0], 44],                         // o trem de 1883 sai (vem para a câmera)
   [59.6, [F3(59.6) - 7, 2.6, -5.4], [F3(59.6) + 2, 2.0, 0.0], 44],           // "time zones": na frente da locomotiva, olhando para ela

@@ -352,7 +352,7 @@ export class World {
       g.build(this.g1883); }
 
     // ---- postes do telégrafo (lado norte), com dois fios ----
-    { const poles: number[] = []; for (let x = -100; x < 600; x += 32) { if (Math.abs(x - POSTS[0]) < 4 || Math.abs(x - 186) < 4) continue; poles.push(x); }
+    { const poles: number[] = []; for (let x = -100; x < 600; x += 32) { if (Math.abs(x - POSTS[0]) < 4 || Math.abs(x - 186) < 4 || (x > 200 && x < 242)) continue; poles.push(x); }   // sem poste na frente da foto do encontro
       const pz = -6.8;   // lado sul, longe da plataforma (os fios não passam na frente dos relógios)
       for (const x of poles) { b.add(cyl(0.11, 0.09, 6.2, 10), M.beam, at(x, 0, pz)); b.add(boxGeo(V(x - 0.04, 5.6, pz - 0.6), V(x + 0.04, 5.72, pz + 0.6)), M.beam);
         for (const s of [-1, 1]) b.add(cyl(0.035, 0.035, 0.12, 8), M.glass, at(x, 5.72, pz + s * 0.5)); }
@@ -457,7 +457,7 @@ export class World {
     b.build(R); b53.build(this.g1853); b83.build(this.g1883);
     R.add(this.g1853, this.g1883, this.gWreck);
     { const pts = TRAVEL24.flatMap(([, p, l]) => [p, l]).filter((p) => p[1] >= 0 && p[1] < 4) as [number, number, number][];
-      const keep = (x: number, z: number) => Math.abs(z) > 2.8 && !(z > 1.5 && z < 12 && ((x > ST_A.plat[0] - 1 && x < ST_A.plat[1] + 1) || (x > ST_B.plat[0] - 1 && x < ST_B.plat[1] + 1) || (x > ST_C.plat[0] - 1 && x < ST_C.plat[1] + 1)));
+      const keep = (x: number, z: number) => Math.abs(z) > 3.3 && !(z > 1.5 && z < 12 && ((x > ST_A.plat[0] - 1 && x < ST_A.plat[1] + 1) || (x > ST_B.plat[0] - 1 && x < ST_B.plat[1] + 1) || (x > ST_C.plat[0] - 1 && x < ST_C.plat[1] + 1)));
       tufts(R, pts, keep, tuftMat(), 24, 14, 16000).layers.set(NOINK); }
     // o mato que cresce em volta do relógio caído (time-lapse dos 30 anos)
     { const tm = tuftMat(), r = rng(9); for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.09).translate(0, 0.045, 0), tm); const a = r() * 6.28, d = 0.05 + r() * 0.07;
@@ -492,7 +492,8 @@ export class World {
       R.add(w);
       // a corrente: da argola até a mão (pendurado) ou enrolada no cascalho (caído)
       this.chain = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(V(0, 0, 0), V(0, 1, 0)), 1, 0.0011, 5), M.gold); R.add(this.chain);
-      { const pts: THREE.Vector3[] = []; for (let i = 0; i <= 40; i++) { const a = i * 0.32, r0 = 0.035 + 0.0015 * i; pts.push(V(Math.cos(a) * r0, 0.0012, 0.03 + Math.sin(a) * r0 * 0.7)); }
+      { const pts: THREE.Vector3[] = []; for (let i = 0; i <= 34; i++) { const a = i * 0.36, r0 = 0.012 + 0.0009 * i; pts.push(V(-0.075 + Math.cos(a) * r0, 0.0012, 0.015 + Math.sin(a) * r0)); }
+        pts.push(V(-0.045, 0.0012, 0.0), V(-0.03, 0.0012, -0.01));   // a corrente enrolada ao lado, até a argola
         this.chainFlat = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.0012, 5), M.gold); R.add(this.chainFlat); }
       // os relógios pequenos do povo (1883)
       for (let k = 0; k < 3; k++) { const s = new THREE.Group(); s.add(mk(new THREE.CylinderGeometry(0.026, 0.026, 0.011, 30).rotateX(Math.PI / 2), M.gold));
