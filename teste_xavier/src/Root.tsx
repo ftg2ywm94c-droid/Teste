@@ -17,6 +17,7 @@ import { Chave2Short, CHAVE2_FRAMES } from "./videos/chave2/Chave2";
 import { FantasmaShort, FANTASMA_FRAMES } from "./videos/fantasma/Fantasma";
 import { Sheet22 } from "./videos/fantasma/Sheet22";
 import { BastoesShort, BASTOES_FRAMES } from "./videos/bastoes/Bastoes";
+import { RelogioShort, RELOGIO_FRAMES } from "./videos/relogio/Relogio";
 import { Onibus2Short, ONIBUS2_FRAMES } from "./videos/onibus2/Onibus2";
 // Cada desenho novo: copie templates/pisa/ para src/videos/<nome>/, renomeie e registre aqui.
 export const Root: React.FC = () => (
@@ -37,6 +38,7 @@ export const Root: React.FC = () => (
     <Composition id="Sheet22" component={Sheet22} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="FantasmaShort" component={FantasmaShort} durationInFrames={FANTASMA_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BastoesShort" component={BastoesShort} durationInFrames={BASTOES_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="RelogioShort" component={RelogioShort} durationInFrames={RELOGIO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Onibus2Short" component={Onibus2Short} durationInFrames={ONIBUS2_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
   </>
