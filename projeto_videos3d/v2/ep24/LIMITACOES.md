@@ -25,4 +25,5 @@
 - 13,3–13,9 s e 16,9–17,7 s: viradas rápidas de câmera (relógio → chaminé; ultrapassa o trem e vira para a estação B). São movimentos contínuos, sem corte.
 - 39,0 s: a parte de cima da câmera do fotógrafo aparece no canto de baixo por alguns quadros.
 - 47,0 s: meio segundo de plataforma sem personagem, na subida para a estação C.
+- Atravessamentos que o pente fino final não pegou (miniaturas pequenas demais, e não havia checagem de contato), apontados pelo usuário: 49–50 s, os paus da escada atravessam o chefe em pé no telhado da estação C; 64–66 s, a alça do carrinho de leite atravessa o leiteiro; 64,3 s, a biela da locomotiva passa pelo homem de cartola. O usuário pediu para não refazer. Regra nova em ESTILO §13 (itens 3 a 5).
 - Personagens são cartões 2D (estilo do canal); a fumaça é de sprites.

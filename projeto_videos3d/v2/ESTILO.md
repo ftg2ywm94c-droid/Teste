@@ -136,4 +136,7 @@ close colado no bastão e 1 s de céu vazio, porque só os trechos alterados for
    - câmera nunca dentro de objeto ou cabeça; nenhum quadro de tela cheia de parede, tábua ou céu vazio (§11: sempre há um sujeito);
    - closes: personagem e objeto inteiros o bastante para ler a ação; nenhum close parado por mais de ~4 s;
    - contato com chão e mãos, direção do andar, sombras e luz coerentes.
-4. Corrigir tudo que foi anotado, gerar as folhas de novo e só então renderizar ou entregar. Registrar no `LIMITACOES.md`.
+   - **nada atravessa nada** (pedido do usuário após o V24, 01/12/2026: personagens atravessando obstáculos). Para cada personagem, listar os objetos que ele toca ou de que chega perto (escada, telhado, carrinho e alças, biela e rodas, poste, banco, parede, trem) e conferir, quadro a quadro nesses trechos, que nenhum pedaço de objeto passa por dentro do corpo e que os pés estão sobre o piso certo, não dentro do telhado ou do trilho.
+4. Folhas grandes o bastante para ver contato: miniatura de no mínimo 360x640 (4 por linha), não 180x320. Nos trechos com personagem perto de objeto, uma folha extra em tamanho cheio (1 a cada 5 quadros).
+5. Conferência numérica antes do render: medir a distância entre o cartão de cada personagem (largura do corpo, mãos incluídas) e a caixa de cada objeto próximo, ao longo do tempo todo. Qualquer valor menor que zero é atravessamento e se corrige antes de qualquer quadro de teste. O `no_collision` do `qc.py` só mede o vídeo 01 (nos outros é `n/a`): não vale como prova.
+6. Corrigir tudo que foi anotado, gerar as folhas de novo e só então renderizar ou entregar. Registrar no `LIMITACOES.md`.

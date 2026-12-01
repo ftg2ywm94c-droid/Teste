@@ -5,6 +5,9 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.34: ESTILO §13 com checagem de atravessamento (2026-12-01)
+- O usuário viu personagens atravessando obstáculos no V24 (escada x chefe, carrinho x leiteiro, biela x homem de cartola). O pente fino passa a exigir folhas de 360x640, folha extra nos trechos de contato e medição numérica de distância entre personagem e objeto antes do render. Registrado no `LIMITACOES.md` do V24 (sem refazer, a pedido do usuário).
+
 ## v0.33: V24 "The Milkman's Watch" (canal You decide 3D), entregue (2026-12-01)
 - Mundo novo `teste_xavier/src/videos/relogio/` (estações 1853 e 1883, locomotiva 4-4-0 com bielas, trilho com perfil I e dormentes, casas, cercas, flores), elenco `cast24.ts`, câmera `f24.ts`.
 - Pente fino §13 na prévia inteira (meia resolução): câmera dentro do condutor na abertura, relógio e trem fora do quadro (9–20 s), tênder atravessado, contorno por cima da fumaça, câmera do fotógrafo, estação C atravessada. Detalhes em `v2/ep24/LIMITACOES.md`.
