@@ -103,8 +103,8 @@ const F3 = (t: number) => xT3(t);
 const RIDE: [number, V3, V3, number][] = Array.from({ length: 13 }, (_, i) => { const t = 21.0 + i * 0.3, u = Math.min(1, Math.max(0, (t - 21.6) / 1.2)), c = C1(t);
   return [t, [c + 2.3 - 1.7 * u, 2.05 - 0.2 * u, -4.9 + 1.6 * u], [c + 0.25 * u, 1.75 + 0.05 * u, -1.6 - 0.2 * u], 40 - 6 * u] as [number, V3, V3, number]; });   // chega perto o bastante para ler o relógio
 export const TRAVEL24: [number, V3, V3, number][] = [
-  [0.0, [27.45, 1.45, 0.25], [27.47, 1.28, 2.7], 36],                         // o relógio pendurado na mão do leiteiro (pente fino: recuado, os dois inteiros)
-  [3.2, [27.5, 1.45, 0.4], [27.5, 1.26, 2.7], 36],                            // passa para a mão do condutor
+  [0.0, [27.45, 1.5, -0.45], [27.47, 1.28, 2.7], 36],                         // o relógio pendurado na mão do leiteiro (pente fino: recuado, os dois inteiros)
+  [3.2, [27.5, 1.5, -0.3], [27.5, 1.26, 2.7], 36],                            // passa para a mão do condutor
   [5.4, [27.5, 1.6, -0.2], [27.45, 1.2, 2.8], 42],                            // os dois na plataforma
   [7.6, [33.5, 2.6, -3.2], [24.5, 1.6, 2.0], 44],                             // recua: o trem de excursão na plataforma
   [9.4, [19.0, 4.4, -3.2], [12.0, 4.6, 4.2], 44],                            // sobe para a estação (por fora da cobertura)
@@ -133,7 +133,7 @@ export const TRAVEL24: [number, V3, V3, number][] = [
   [36.9, [210.4, 2.6, -15.4], [MEET_X, 1.9, 0.0], 44],                       // a foto: o fotógrafo na frente, à esquerda
   [37.8, [211.6, 2.4, -14.4], [MEET_X, 1.8, 0.0], 42],
   [38.7, [212.9, 2.3, -13.2], [MEET_X, 1.7, 0.0], 40],                       // por cima do ombro dele (ele à esquerda, a câmera dele inteira)
-  [39.5, [214.6, 2.2, -9.6], [MEET_X, 1.4, 0.0], 40],                        // passa ao lado dele (a oeste), sem atravessar
+  [39.5, [214.6, 2.9, -9.6], [MEET_X, 1.4, 0.0], 40],                        // passa ao lado dele (a oeste), sem atravessar
   [40.3, [219.6, 1.5, -6.6], [WATCH_GRAVEL[0], 0.1, WATCH_GRAVEL[2]], 40],    // desce até o cascalho
   [41.6, [221.85, 0.62, -3.25], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 37],
   [42.5, [222.05, 0.5, -2.66], [WATCH_GRAVEL[0], WATCH_GRAVEL[1], WATCH_GRAVEL[2]], 36],                     // o relógio: atrasado
