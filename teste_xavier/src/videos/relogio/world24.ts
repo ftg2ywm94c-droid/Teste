@@ -288,7 +288,7 @@ export class World {
       bb.add(boxGeo(V(x1 - 2.2, h, z1 - 2.0), V(x1 - 1.6, h + rh + 1.0, z1 - 1.4), 1), M.brick);
     };
     const platform = (bb: Batch, xa: number, xb: number) => {
-      bb.add(boxGeo(V(xa, 0, 1.75), V(xb, PLAT_Y, 5.2), 0, false), M.deck);
+      bb.add(boxGeo(V(xa, 0, 1.75), V(xb, PLAT_Y, 5.2), 2.2, false), M.deck);
       bb.add(boxGeo(V(xa, PLAT_Y - 0.12, 1.7), V(xb, PLAT_Y + 0.005, 1.8)), M.beam);
       for (let x = xa + 0.5; x < xb; x += 2.0) bb.add(boxGeo(V(x, 0, 1.72), V(x + 0.14, PLAT_Y - 0.1, 1.82)), M.woodDk);
     };

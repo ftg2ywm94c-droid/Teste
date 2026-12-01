@@ -40,8 +40,8 @@ const sideOn = (cam: CamInfo, x: number, z: number, P: V3) => ((P[0] - x) * cam.
 
 // ---------------- o relógio emprestado, pelo tempo ----------------
 export type WatchPose = { visible: boolean; pos: V3; hang: V3 | null; flat: boolean; swing: number };
-const H_MILK: V3 = [MILKMAN[0] + 0.87, PLAT_Y + 1.03, 2.55];                 // a mão do leiteiro estendida, segurando a corrente
-const H_COND: V3 = [CONDUCTOR[0] - 0.73, PLAT_Y + 1.0, 2.5];                   // a mão do condutor
+const H_MILK: V3 = [MILKMAN[0] + 0.48, PLAT_Y + 1.06, 2.6];                 // a mão do leiteiro estendida, segurando a corrente
+const H_COND: V3 = [CONDUCTOR[0] - 0.42, PLAT_Y + 1.02, 2.6];                   // a mão do condutor
 const H_OLD: V3 = [OLDMILK[0] + 0.42, OLDMILK[1] + 1.36, OLDMILK[2] - 0.38];
 const condOnTrain = (t: number): V3 => [xT1(t) + COND_ON.dx, COND_ON.y, COND_ON.z];
 const H_TRAIN = (t: number): V3 => { const c = condOnTrain(t); return [c[0] + 0.2, c[1] + 1.14, c[2] - 0.2]; };

@@ -16,5 +16,5 @@ Regras fixas do usuário:
 - Voz: só ElevenLabs `eleven_v3` (`pt`, ou `en` no canal em inglês). Não gerar outra voz e não mudar a velocidade da narração.
 - Não declarar render nativo 1080x1920 quando for ampliação. Não declarar sucesso sem verificar o arquivo produzido.
 - Não inventar fatos históricos ou científicos. Trabalhar com dados verificados e analisar antes de recomendar.
-- Postagem: mandar em blocos (plataformas, títulos, descrições, hashtags, tags), sem documento de postagem.
+- Postagem: mandar em blocos (plataformas, títulos, descrições, hashtags, tags), sem documento de postagem. TikTok e Instagram: só 5 hashtags (as melhores).
 - Capa = quadro do próprio vídeo. Identidade: 3D toon, Poppins, amarelo, "história de ficção" / "fictional story".

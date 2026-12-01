@@ -32,7 +32,7 @@ export const POSTS: number[] = [205, 190, 175];                        // relóg
 export const POST_Z = -3.0, POST_Y = 3.2;
 export const MEET_X = 225.4;                                         // onde os dois trens se encontram (perto de Valley Falls)
 export const SIDING = { x0: 250, x1: 340, z: -4.2 };                 // o desvio (lá na frente, onde ele queria chegar)
-export const MILKMAN: V3 = [26.55, PLAT_Y, 2.75], CONDUCTOR: V3 = [28.45, PLAT_Y, 2.75];   // na ponta leste da plataforma, na frente da locomotiva
+export const MILKMAN: V3 = [26.95, PLAT_Y, 2.8], CONDUCTOR: V3 = [28.0, PLAT_Y, 2.8];   // na ponta leste da plataforma, na frente da locomotiva (perto o bastante para as mãos se encontrarem)   // na ponta leste da plataforma, na frente da locomotiva
 export const CART_A: V3 = [25.0, PLAT_Y, 3.7];
 export const WATCH_GRAVEL: V3 = [222.0, 0.058, -2.25];   // na encosta do lastro, fora de baixo da locomotiva                 // o relógio caído no cascalho
 export const PHOTOG: V3 = [216.2, 0, -10.4];                         // o fotógrafo (câmera de fole no tripé, mirando o norte)
@@ -100,9 +100,9 @@ export const ZOOM_OUT24 = 1.22;   // o mesmo campo da v23b ("personagem não tã
 const X1 = (t: number) => xT1(t), C1 = (t: number) => X1(t) + COND_ON.dx;   // x do condutor no trem
 const F3 = (t: number) => xT3(t);
 export const TRAVEL24: [number, V3, V3, number][] = [
-  [0.0, [27.46, 1.36, 2.02], [27.42, 1.3, 2.55], 34],                         // o relógio pendurado na mão do leiteiro
-  [3.2, [27.62, 1.42, 1.55], [27.6, 1.27, 2.6], 38],                           // passa para a mão do condutor
-  [5.4, [27.7, 1.6, 0.1], [27.5, 1.25, 2.8], 42],                            // os dois na plataforma
+  [0.0, [27.5, 1.42, 1.5], [27.47, 1.3, 2.55], 34],                         // o relógio pendurado na mão do leiteiro
+  [3.2, [27.56, 1.48, 1.2], [27.5, 1.25, 2.6], 38],                           // passa para a mão do condutor
+  [5.4, [27.5, 1.6, -0.2], [27.45, 1.2, 2.8], 42],                            // os dois na plataforma
   [7.6, [33.5, 2.6, -3.2], [24.5, 1.6, 2.0], 44],                             // recua: o trem de excursão na plataforma
   [9.4, [20.0, 3.6, -2.6], [13.0, 3.2, 3.5], 44],                            // sobe para a estação
   [11.4, [10.1, 5.25, 1.9], [11, 5.85, 4.86], 36],                           // o relógio da estação A
