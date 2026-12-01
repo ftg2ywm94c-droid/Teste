@@ -470,7 +470,7 @@ export class World {
     this.trains.forEach((tr) => R.add(tr.g));
     // fumaça (cartões virados para a câmera) e faíscas
     this.puffMat = [0, 1, 2].map((k) => new THREE.MeshBasicMaterial({ map: smokeTex(k), transparent: true, depthWrite: false, fog: true, opacity: 0.9 }));
-    for (let i = 0; i < 220; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.puffMat[i % 2].map, transparent: true, depthWrite: false, fog: true, opacity: 0.9 })); m.visible = false; m.layers.set(NOINK); m.renderOrder = 2; R.add(m); this.puffs.push(m); }
+    for (let i = 0; i < 220; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.puffMat[i % 2].map, transparent: true, depthWrite: false, fog: false, opacity: 0.9 })); m.visible = false; m.layers.set(NOINK); m.renderOrder = 2; R.add(m); this.puffs.push(m); }
     const spm = new THREE.MeshBasicMaterial({ map: sparkTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(2.2, 1.4, 0.7), fog: false });
     for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), spm); m.visible = false; m.layers.set(NOINK); m.renderOrder = 3; R.add(m); this.sparks.push(m); }
     // as baforadas: quatro por volta da roda motriz (tempos calculados uma vez, sem estado entre quadros)
