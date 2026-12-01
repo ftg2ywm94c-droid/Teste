@@ -44,7 +44,7 @@ const H_MILK: V3 = [MILKMAN[0] + 0.48, PLAT_Y + 1.06, 2.6];                 // a
 const H_COND: V3 = [CONDUCTOR[0] - 0.42, PLAT_Y + 1.02, 2.6];                   // a mão do condutor
 const H_OLD: V3 = [OLDMILK[0] + 0.42, OLDMILK[1] + 1.36, OLDMILK[2] - 0.38];
 const condOnTrain = (t: number): V3 => [xT1(t) + COND_ON.dx, COND_ON.y, COND_ON.z];
-const H_TRAIN = (t: number): V3 => { const c = condOnTrain(t); return [c[0] + 0.34, c[1] + 1.32, c[2] - 0.25]; };   // segura o relógio perto do rosto para ler
+const H_TRAIN = (t: number): V3 => { const c = condOnTrain(t); return [c[0] + 0.44, c[1] + 1.2, c[2] - 0.3]; };   // segura o relógio perto do rosto para ler
 const CHAIN = 0.085;
 export const watchPose = (t: number): WatchPose => {
   const none: WatchPose = { visible: false, pos: [0, -50, 0], hang: null, flat: false, swing: 0 };

@@ -109,9 +109,9 @@ export const TRAVEL24: [number, V3, V3, number][] = [
   [7.6, [33.5, 2.6, -3.2], [24.5, 1.6, 2.0], 44],                             // recua: o trem de excursão na plataforma
   [9.4, [20.0, 3.6, -2.6], [13.0, 3.2, 3.5], 44],                            // sobe para a estação
   [11.4, [10.1, 5.25, 1.9], [11, 5.85, 4.86], 36],                           // o relógio da estação A
-  [13.2, [10.65, 5.6, 2.7], [11, 5.95, 4.86], 34],                           // meio-dia
-  [14.8, [18.5, 3.4, -3.0], [28.0, 17.0, -8.0], 50],                         // olha o sol lá no alto, com a chaminé e a fumaça embaixo
-  [16.0, [24.0, 5.0, -4.5], [34.0, 2.6, 0.0], 48],                           // desce até a locomotiva partindo
+  [13.2, [10.5, 5.45, 1.7], [11, 5.9, 4.86], 36],                           // meio-dia
+  [14.8, [18.5, 3.4, -3.0], [30.0, 10.5, -7.0], 50],                         // olha o sol lá no alto, com a chaminé e a fumaça embaixo
+  [16.0, [31.0, 4.4, -5.0], [22.0, 2.6, 0.0], 46],                           // desce até a locomotiva partindo
   [17.2, [36.0, 5.5, -6.5], [56.0, 3.5, 2.0], 46],                           // vai na frente, pela linha
   [18.5, [68.2, 4.6, -2.6], [70, 5.5, 4.86], 34],                             // o relógio da estação B: outra hora
   [19.9, [64.0, 3.6, -4.4], [52.0, 2.4, 0.0], 44],                           // vira para o trem chegando
@@ -144,7 +144,7 @@ export const TRAVEL24: [number, V3, V3, number][] = [
   [62.7, [199.5, 2.8, -7.6], [190, 2.2, -4.0], 42],                          // o astrônomo e o próximo poste
   [64.3, [181.0, 2.2, -8.6], [ASTRO[0], 1.6, ASTRO[2]], 40],                 // o trem passa atrás dele
   [65.7, [173.6, 1.9, -6.6], [OLDMILK[0] + 0.4, 1.25, OLDMILK[2] - 0.35], 38], // o leiteiro, velho, com o relógio
-  [67.1, [171.7, 1.5, -5.0], [OLDMILK[0] + 0.3, 1.32, OLDMILK[2] - 0.38], 36],
-  [69.0, [171.66, 1.46, -4.8], [OLDMILK[0] + 0.32, 1.3, OLDMILK[2] - 0.38], 35],
+  [67.1, [171.95, 1.6, -5.6], [OLDMILK[0] + 0.3, 1.34, OLDMILK[2] - 0.38], 38],
+  [69.0, [171.85, 1.55, -5.3], [OLDMILK[0] + 0.32, 1.33, OLDMILK[2] - 0.38], 37],
 ];
 export const S0: [V3, V3] = [TRAVEL24[0][1], TRAVEL24[0][2]];

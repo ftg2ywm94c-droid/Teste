@@ -356,7 +356,7 @@ export class World {
       const pz = -6.8;   // lado sul, longe da plataforma (os fios não passam na frente dos relógios)
       for (const x of poles) { b.add(cyl(0.11, 0.09, 6.2, 10), M.beam, at(x, 0, pz)); b.add(boxGeo(V(x - 0.04, 5.6, pz - 0.6), V(x + 0.04, 5.72, pz + 0.6)), M.beam);
         for (const s of [-1, 1]) b.add(cyl(0.035, 0.035, 0.12, 8), M.glass, at(x, 5.72, pz + s * 0.5)); }
-      for (let i = 0; i < poles.length - 1; i++) for (const s of [-1, 1]) { const a = V(poles[i], 5.82, pz + s * 0.5), c = V(poles[i + 1], 5.82, pz + s * 0.5), mid = V((a.x + c.x) / 2, 5.82 - 0.5, a.z);
+      for (let i = 0; i < poles.length - 1; i++) for (const s of [-1, 1]) { if (poles[i + 1] - poles[i] > 40) continue; const a = V(poles[i], 5.82, pz + s * 0.5), c = V(poles[i + 1], 5.82, pz + s * 0.5), mid = V((a.x + c.x) / 2, 5.82 - 0.5, a.z);
         b.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, c), 12, 0.012, 4), M.black); }
     }
     // ---- árvores, bosques e colinas ----
@@ -643,9 +643,10 @@ export class World {
       for (const te of em) { const age = frozen - te; if (age < 0 || age > life) continue; if (pi >= this.puffs.length) break;
         const xs = trainX[k](te) + dir[k] * this.trains[k].stack.x, u = age / life, sp = speed(trainX[k], te);
         const m = this.puffs[pi++]; m.visible = true; const sz = 1.0 + 4.4 * Math.sqrt(u) * (1 + sp * 0.025);
-        m.position.set(xs - 0.8 * age - dir[k] * sp * 0.06 * age, this.trains[k].stack.y + 0.35 + 1.5 * age ** 0.7, 0.25 * Math.sin(te * 7) - 0.7 * age);
+        m.position.set(xs - 0.8 * age - dir[k] * sp * 0.06 * age, this.trains[k].stack.y + 0.35 + 1.5 * age ** 0.7, 0.25 * Math.sin(te * 7) + 0.8 * age);   // o vento leva a fumaça para o norte (a câmera fica ao sul)
         m.quaternion.copy(cam.quaternion); m.rotateZ(te * 3.1); m.scale.setScalar(sz);
-        { const mm = m.material as THREE.MeshBasicMaterial; mm.map = this.puffMat[Math.floor(te * 17) % 2].map; mm.opacity = Math.min(1, 1.15 * (1 - u) ** 1.2) * c01(age / 0.08); }
+        { const mm = m.material as THREE.MeshBasicMaterial; mm.map = this.puffMat[Math.floor(te * 17) % 2].map; const dc = m.position.distanceTo(cam.position) - sz * 0.5;
+          mm.opacity = Math.min(1, 1.15 * (1 - u) ** 1.2) * c01(age / 0.08) * c01((dc - 0.5) / 5); }   // some perto da lente (a câmera passa pela fumaça sem ficar branca)
         if (age < 0.35 && si < this.sparks.length && Math.floor(te * 13) % 3 === 0 && !wr) { const s = this.sparks[si++]; s.visible = true; s.position.set(xs + (Math.sin(te * 9) * 0.3), this.trains[k].stack.y + 0.3 + age * 3, Math.cos(te * 5) * 0.3); s.quaternion.copy(cam.quaternion); s.scale.setScalar(0.12 * (1 - age / 0.35)); } }
       // vapor das válvulas dos cilindros na partida
       const start = k === 0 ? 15.2 : k === 2 ? 57.8 : -9;
