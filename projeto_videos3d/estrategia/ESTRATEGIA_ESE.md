@@ -355,6 +355,35 @@ Os números de receita dependem de dados que não temos (preço por mil visualiz
 
 ---
 
+## ATUALIZAÇÃO 01/12/2026, 20h57: dados do YouTube Studio (gravação de tela enviada pelo usuário, últimos 28 dias)
+Estes números substituem os itens [falta] e corrigem as estimativas acima.
+
+| Indicador | Valor | Leitura |
+|---|---|---|
+| Visualizações / horas / inscritos | 43,4 mil / 389 h / +184 (outra tela: +207) | — |
+| Público mensal (pessoas únicas) | 20,7 mil | — |
+| **Continuaram assistindo vs. deslizaram** | **60,9% / 39,1%** | **O gargalo é o primeiro segundo.** 4 em cada 10 deslizam antes de assistir. Meta: 70% em 30 dias. |
+| Origem dos Shorts | Feed dos Shorts 87,0%, páginas do canal 9,4%, pesquisa 3,2% | Quase tudo vem do feed; busca quase não conta. Títulos ajudam pouco no alcance (ajudam no perfil e no compartilhamento). |
+| Sites externos | WhatsApp 75%, Google 25% | As pessoas compartilham pelo WhatsApp: a chamada "manda pra quem…" funciona. Manter. |
+| Espectadores | novos 99,6%, casuais 0,3%, frequentes < 0,1% | **Quase ninguém volta.** Falta identidade e série que faça a pessoa procurar o próximo. |
+| Tempo de exibição dos inscritos | 0,8% (não inscritos: 99,2%) | Os inscritos quase não veem os vídeos novos: o feed entrega para estranhos. |
+| **Dispositivo (tempo de exibição)** | **TV 66,4%** (covisualização 1,46), celular 30,6%, tablet 2,0%, computador 0,9% | **Inesperado e importante.** A maior parte do tempo é na TV, com mais de uma pessoa vendo (família). Texto e legenda precisam ser grandes e legíveis de longe; o som importa; cenas escuras perdem na TV. |
+| Idade | 13–17: 21,0% · 18–24: 6,7% · 25–34: 27,1% · 35–44: 28,3% · 45–54: 12,1% · 55–64: 3,2% · 65+: 1,5% | **O público é adulto (25–44 = 55%) com um bloco de adolescentes.** Corrige minha estimativa de 16–34. Isso favorece "história real" e "Você decide" adulto (sem infantilizar). |
+| Gênero | masculino 48,6%, feminino 51,4% | Equilibrado. |
+| País | Brasil 96,8%, Portugal 1,4%, Angola 0,3% | — |
+| Legendas | sem legenda/CC 98,9% | As legendas queimadas no vídeo são as que contam. |
+| Horário dos espectadores | concentrado de 12h às 24h, mais forte à noite | Confirma as postagens às 18h. |
+| Parlamento (V23) | 71,3% de porcentagem média assistida; 3º de 10 nas primeiras 9 h | História real segura bem quem fica. |
+
+**O que muda no plano:**
+1. **Prioridade nº 1: o primeiro segundo** (de 60,9% para 70%). Toda abertura com movimento, rosto e ameaça na tela já no quadro 0, e frase-gancho em até 1 s. Nada de tela escura ou parada no início.
+2. **Pensado para TV:** legenda maior (cerca de 8% da altura) e contraste alto; evitar cenas inteiras muito escuras; som de impacto no começo.
+3. **Fazer a pessoa voltar:** série fixa com nome e dia ("Você decide" às terças, "Fatos reais" às quintas), personagem recorrente e chamada para o próximo.
+4. **Compartilhamento:** manter "manda pra quem…", que já leva 75% do tráfego externo pelo WhatsApp.
+5. **Indicadores semanais novos:** "continuaram assistindo" por Short (Studio → Conteúdo → Shorts) e % de tempo na TV.
+
+---
+
 ## Fontes
 - [Visão geral do Programa de Parcerias ampliado (Ajuda do YouTube)](https://support.google.com/youtube/answer/13429240)
 - [Programa de Parcerias do YouTube (pt-BR)](https://www.youtube.com/intl/pt-BR/creators/partner-program/)
