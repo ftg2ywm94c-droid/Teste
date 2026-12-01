@@ -7,7 +7,7 @@ import { Batch, boxGeo, V, lam, Kit, quad, tri } from "./build";
 import { rep, ctex, cloudHD, rng, planksHD, roofHD, beamHD, brick } from "./paint";
 import { LOOK, lightAt, lookAt, todName } from "./lights";
 import { TONE, CHAR, CLOUD, untone, twoTone } from "./shade";
-import { NOINK } from "./ink";
+import { NOINK, SMOKE } from "./ink";
 import { grassHD2, dirtHD2, groundVary, tufts, tuftMat } from "./terrain";
 import { leafHD, plankFloorHD } from "./decor";
 import { Pool, Actor, Fx, stageSetup, Stage } from "./cast";
@@ -470,9 +470,9 @@ export class World {
     this.trains.forEach((tr) => R.add(tr.g));
     // fumaça (cartões virados para a câmera) e faíscas
     this.puffMat = [0, 1, 2].map((k) => new THREE.MeshBasicMaterial({ map: smokeTex(k), transparent: true, depthWrite: false, fog: true, opacity: 0.9 }));
-    for (let i = 0; i < 220; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.puffMat[i % 2].map, transparent: true, depthWrite: false, fog: false, opacity: 0.9 })); m.visible = false; m.layers.set(NOINK); m.renderOrder = 2; R.add(m); this.puffs.push(m); }
+    for (let i = 0; i < 220; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.puffMat[i % 2].map, transparent: true, depthWrite: false, fog: false, opacity: 0.9 })); m.visible = false; m.layers.set(SMOKE); m.renderOrder = 2; R.add(m); this.puffs.push(m); }
     const spm = new THREE.MeshBasicMaterial({ map: sparkTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(2.2, 1.4, 0.7), fog: false });
-    for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), spm); m.visible = false; m.layers.set(NOINK); m.renderOrder = 3; R.add(m); this.sparks.push(m); }
+    for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), spm); m.visible = false; m.layers.set(SMOKE); m.renderOrder = 3; R.add(m); this.sparks.push(m); }
     // as baforadas: quatro por volta da roda motriz (tempos calculados uma vez, sem estado entre quadros)
     const emitTimes = (x: (t: number) => number, t0: number, t1: number, idle: number) => { const out: number[] = []; const q = (Math.PI * R_DRV) / 2; let last = -1e9, acc = 0, px = x(t0);
       for (let t = t0; t < t1; t += 1 / 240) { const nx = x(t); acc += Math.abs(nx - px); px = nx; if (acc >= q) { acc -= q; out.push(t); last = t; } else if (t - last > idle) { out.push(t); last = t; } } return out; };

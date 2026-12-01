@@ -1,4 +1,4 @@
-import { TOTAL24 as TOTAL23, TRAVEL24 as TRAVEL23, ZOOM_OUT24 as ZOOM_OUT23 } from "./f24";
+import { TOTAL24 as TOTAL23, TRAVEL24 as TRAVEL23, ZOOM_OUT24 as ZOOM_OUT23, AIM24 } from "./f24";
 // "A torre que uma guerra salvou": our 15 s short in the flat-characters-in-a-3D-toon-world style.
 // Timeline: 4 shots timed to the narration (estimates until the voice arrives; retime LINES then).
 //   S1 hook, today: leaning tower, tourists posing  | "A torre mais famosa da Itália só tá de pé porque uma guerra parou a obra."
@@ -372,8 +372,24 @@ export const kickAt = (t: number) => {
 /** tremor de vento na câmera (planos externos com vento) */
 /** tremor: vento nos planos de fora; a casa tremendo no banheiro logo depois do estrondo */
 const shake = (_id: number, _t: number) => 0;
+/** pente fino v24: a mira trava no assunto (AIM24); entre trechos, passa de um para o outro por direção (smoothstep) */
+const aimed = (c: Cam, t: number): Cam => {
+  const P = c.pos, dir = (q: V3): [V3, number] => { const d: V3 = [q[0] - P[0], q[1] - P[1], q[2] - P[2]], L = Math.hypot(...d) || 1; return [[d[0] / L, d[1] / L, d[2] / L], L]; };
+  const pt = (k: number): V3 => { const fn = AIM24[k][2]; return fn ? fn(t) : c.look; };
+  let q: V3 | null = null;
+  for (let k = 0; k < AIM24.length; k++) {
+    const [t0, t1] = AIM24[k];
+    if (t >= t0 && t <= t1) { q = pt(k); break; }
+    if (k + 1 < AIM24.length && t > t1 && t < AIM24[k + 1][0]) {
+      const u0 = (t - t1) / (AIM24[k + 1][0] - t1), u = u0 * u0 * (3 - 2 * u0);
+      const [da, la] = dir(pt(k)), [db, lb] = dir(pt(k + 1)), m: V3 = [da[0] + (db[0] - da[0]) * u, da[1] + (db[1] - da[1]) * u, da[2] + (db[2] - da[2]) * u];
+      const n = Math.hypot(...m) || 1, L = la + (lb - la) * u;
+      q = [P[0] + (m[0] / n) * L, P[1] + (m[1] / n) * L, P[2] + (m[2] / n) * L]; break; }
+  }
+  return q ? { ...c, look: q } : c;
+};
 export const camAt = (id: number, f: number): Cam => {
-  const c = run(CAMS[id], f), a = kickAt(f / FPS), w = shake(id, f / FPS);
+  const c = aimed(run(CAMS[id], f), f / FPS), a = kickAt(f / FPS), w = shake(id, f / FPS);
   const sx = w ? w * 0.012 * (Math.sin(f * 0.9) + 0.6 * Math.sin(f * 2.3 + 1)) : 0, sy = w ? w * 0.008 * Math.sin(f * 1.7 + 2) : 0;
   if (!a && !w) return c;
   const d: V3 = [c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]];

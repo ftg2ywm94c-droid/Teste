@@ -27,6 +27,9 @@ import { Pass } from "postprocessing";
 
 /** Layer for things that must never be outlined (camera-facing sprites, sky, clouds, smoke). */
 export const NOINK = 3;
+/** v24: smoke / steam / sparks. Not drawn by the main render; the ink pass draws this layer AFTER the lines,
+ *  depth-tested against the main depth, so lines behind the smoke are hidden by it (no white "ghost" outlines). */
+export const SMOKE = 5;
 
 export type InkOptions = {
   color?: THREE.ColorRepresentation; // sRGB hex of the ink
@@ -363,6 +366,14 @@ export class InkPass extends Pass {
     this.quad.material = this.copyMat;
     renderer.setRenderTarget(this.renderToScreen ? null : inputBuffer);
     renderer.render(this.fsScene, this.fsCam);
+    // 5) v24: smoke on top of the ink, depth-tested against the main render's depth buffer
+    cam.layers.set(SMOKE);
+    scene.background = null;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.render(scene, cam);
+    cam.layers.mask = mask;
+    scene.background = background;
+    renderer.shadowMap.autoUpdate = shadowAuto;
 
     renderer.autoClear = autoClear;
   }
@@ -383,7 +394,7 @@ export function noInkFallback(root: THREE.Object3D) {
   root.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!(m.isMesh || (o as THREE.Sprite).isSprite || (o as THREE.Points).isPoints || (o as THREE.Line).isLine)) return;
-    if (o.layers.mask === 1 << NOINK) return;
+    if (o.layers.mask === 1 << NOINK || o.layers.mask === 1 << SMOKE) return;
     const mats = (Array.isArray(m.material) ? m.material : [m.material]) as THREE.Material[];
     const card = !!m.customDepthMaterial || (o as THREE.Sprite).isSprite || (o as THREE.Points).isPoints || (o as THREE.Line).isLine;
     const noDepth = mats.some((x) => x && x.depthWrite === false);
