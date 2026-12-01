@@ -40,3 +40,12 @@ Conferido 1 quadro a cada 2 s + recortes nos trechos de passagem:
 - Pedido do usuário: "tire um pouco do zoom". Campo de visão × 1,22 (tan) em todo o vídeo; os 6 lotes renderizados de novo.
 - QC 15/15: 2046 quadros, 68,2 s, 1080x1920 nativo, −14,3 LUFS, pico −1,8 dBTP, 0 cortes de cena, nenhum quadro vazio.
 - Capa refeita do quadro 1785 da versão nova. Versão anterior: `out/23_bastoes_1080x1920_v1_zoom_fechado.mp4` e `frames/_antigos/*_zoom1`.
+
+## v23c e v23d — pente fino §13 (2026-11-30 / 12-01)
+- v23c: telhado com as duas faces (`side: DoubleSide`); câmera afastada nos closes (19–22 s, 29–39 s, 47 s, 51 s, 58 s); 61 s olha o telhado em chamas.
+- Pente fino dos quadros finais da v23c (1 a cada 10) achou: bastão na frente do rosto do escrivão (29–41 s), tela cheia de tijolo na fornalha/chaminé (55–57 s), banco colado na lente na saída da grade (58–59 s).
+- v23d: bastão na mesa deslocado 0,27 m para o lado do rosto (`cast23.ts` ON_TABLE) e câmera centrada entre os dois; teto da fornalha com a boca da chaminé, chaminé aberta a oeste (duas barras de ferro) com chamas subindo; câmera passa por fora e entra pelo lado aberto; saída reta pela grade a 1,9 m.
+- Refeito: lotes B3–B6. B1 e B2 sem mudança. Um reinício do contêiner interrompeu o B6 uma vez (refeito inteiro).
+- Pente fino final nos quadros renderizados: sem superfície transparente, sem câmera dentro de personagem, sem céu vazio.
+- O que ainda fica (curto, aceito): ~0,3 s de transição dentro do duto (quadros 1690–1710, tijolo e tábua), 1 quadro de travessia da borda da grade (1750) e ~0,3 s olhando o buraco do telhado por dentro (1800). O close do escrivão (29–41 s) é longo, mas tem órbita lenta e mudança de expressão.
+- QC 15/15: 2046 quadros, 68,2 s, 1080x1920 nativo, −14,3 LUFS, −1,8 dBTP, 0 cortes de cena. Capa: quadro 1785.

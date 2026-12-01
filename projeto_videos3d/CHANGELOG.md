@@ -5,6 +5,13 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.32: V23d entregue, pente fino completo (2026-12-01)
+- v23c: telhado com as duas faces (não fica mais transparente visto de cima); câmera menos colada no bastão (19–22 s), no escrivão (29–39 s), no porão (47 s, 51 s) e no duto (58 s); no fim olha de volta para o telhado em chamas em vez de céu vazio (61 s).
+- v23d (achado no pente fino dos quadros finais da v23c): o bastão ficava na frente do rosto do escrivão por 12 s (29–41 s), agora fica ao lado; a chaminé da fornalha tem o lado oeste aberto e a câmera sobe com o fogo por dentro dela (antes atravessava tijolo, 55–57 s); a câmera sai reto pela abertura da grade, acima dos bancos (58–59 s).
+- QC 15/15: 2046 quadros, 68,2 s, 1080x1920 nativo, −14,3 LUFS, pico −1,8 dBTP, 0 cortes de cena. Capa do quadro 1785.
+- Versões anteriores guardadas: `out/23_bastoes_1080x1920_v23b.mp4`, `out/23_bastoes_1080x1920_v23c.mp4`, `frames/_antigos/*_v23b` e `*_v23c`.
+- ESTILO §13 (pente fino obrigatório antes do render e antes da entrega) criado e incluído no CLAUDE.md.
+
 ## v0.31: V23b entregue, câmera mais aberta (2026-11-30)
 - Entregue: QC 15/15, 2046 quadros, 68,2 s, 1080x1920 nativo, 0 cortes; capa refeita do quadro 1785 da versão nova.
 - Pedido do usuário: "tire um pouco do zoom". Campo de visão aberto em todo o vídeo (tan(fov/2) × 1,22, `ZOOM_OUT23` em `f23.ts`, aplicado em `story.ts`). Testado em 17 quadros: personagens inteiros no quadro e nada novo aparecendo na chaminé, no duto ou na grade.
