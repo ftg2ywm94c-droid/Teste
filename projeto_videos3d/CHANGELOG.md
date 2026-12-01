@@ -5,6 +5,10 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.36: Teste de títulos e V25 Petrov iniciado (2026-12-01)
+- `estrategia/TESTE_TITULOS.md`: 6 títulos novos e 6 de controle, leitura em 16/12. A troca é manual no YouTube Studio (o vidIQ cobra 5 créditos por edição e restam 2).
+- `roteiros/25_petrov.md`: fatos verificados com fontes e narração. Voz Luciano eleven_v3: N1 com 51,3 s (curta para o TikTok, guardada) e N2 com 56,8 s, com três fatos verificados a mais = `narracao/25_narracao.mp3`.
+
 ## v0.35: Estratégia do canal "E se?" (8 prompts) (2026-12-01)
 - `estrategia/ESTRATEGIA_ESE.md` (diagnóstico, nicho, sistema, crescimento, 10 ideias virais com roteiro, 90 dias, monetização, produção), `estrategia/IDEIAS_100.md` e `estrategia/dados_youtube_2026-12-01.csv` (números públicos de 39 Shorts). Fontes: YouTube público, Metricool, ajuda oficial do YouTube.
 
