@@ -145,7 +145,9 @@ export const TRAVEL24: [number, V3, V3, number][] = [
   [47.7, [224.5, 3.4, -5.2], [236, 4.0, 6.0], 46],                           // sobe e vira: a estação C, 1883
   [49.7, [237.0, 4.8, 2.2], [CLOCK_C[0] - 0.5, CLOCK_C[1] - 0.3, CLOCK_C[2]], 40],  // o chefe na escada, no relógio
   [51.7, [238.2, 5.5, 2.6], [CLOCK_C[0] - 0.45, CLOCK_C[1] - 0.1, CLOCK_C[2]], 36],  // volta os ponteiros
-  [53.9, [240.4, 2.05, 4.6], [237.9, 1.35, 3.0], 50],                       // o povo na plataforma com os relógios (de costas para a estação)
+  [52.7, [241.4, 3.4, 2.3], [238.3, 1.6, 3.0], 46],                          // pente fino: desce por fora (não atravessa o chefe, a escada e a parede)
+  [53.9, [240.4, 2.05, 4.6], [237.9, 1.35, 3.0], 50],
+  [55.0, [241.4, 3.4, 2.3], [238.5, 3.5, 4.6], 46],                          // e sobe por fora de volta ao relógio                       // o povo na plataforma com os relógios (de costas para a estação)
   [56.0, [237.4, 4.6, 2.3], [CLOCK_C[0] - 0.3, CLOCK_C[1] + 0.25, CLOCK_C[2]], 40],  // meio-dia de novo (o sino)
   [57.9, [221.0, 3.0, -5.6], [229.0, 2.2, 0.0], 44],                         // o trem de 1883 sai (vem para a câmera)
   [59.6, [F3(59.6) - 7, 2.6, -5.4], [F3(59.6) + 2, 2.0, 0.0], 44],           // "time zones": na frente da locomotiva, olhando para ela
