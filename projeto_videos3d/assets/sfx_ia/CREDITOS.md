@@ -49,3 +49,19 @@ Vídeo 23 (os bastões de contagem): ElevenLabs, efeitos sonoros (prompt_influen
 | fogo_duto.mp3 | fogo correndo por um duto de tijolo (4 s) |
 | incendio_grande.mp3 | prédio grande pegando fogo à noite visto do rio, multidão ao longe (10 s) |
 | brasa_agua.mp3 | brasa boiando na água, chiado (4 s) |
+
+Vídeo 24 (The Milkman's Watch): ElevenLabs, efeitos sonoros (prompt_influence 0,6), 01/12/2026. Pedidos em `gerar_24.py`:
+| estacao_1853.mp3 | estação de madeira de 1850, manhã de verão, locomotiva parada chiando (10 s) |
+| relogio_bolso.mp3 | tique-taque de relógio de bolso, de perto (6 s) |
+| corrente_relogio.mp3 | corrente do relógio passando de uma mão para outra (2 s) |
+| locomotiva_partida.mp3 | locomotiva a lenha partindo: vapor dos cilindros, baforadas acelerando (8 s) |
+| trem_correndo.mp3 | trem a vapor correndo no trilho único: baforadas, rodas nas emendas (10 s) |
+| apito_vapor.mp3 | apito longo de locomotiva do séc. XIX (4 s) |
+| apito_alarme.mp3 | dois apitos curtos de alarme e freio de ferro (4 s) |
+| freio_choque.mp3 | rodas travando e o choque abafado das duas locomotivas, corta para o silêncio (4 s) |
+| camera_antiga.mp3 | câmera de fole de 1850: clique e o "puf" do flash (3 s) |
+| tempo_passando.mp3 | passagem do tempo com relógio acelerando (4 s) |
+| estacao_1883.mp3 | plataforma movimentada de 1880 no outono, ao meio-dia (10 s) |
+| sino_estacao.mp3 | sino de latão da estação batendo meio-dia (5 s) |
+| relogio_ajuste.mp3 | girando os ponteiros de um relógio grande à mão, catraca (3 s) |
+| trem_passa.mp3 | trem a vapor passando rápido perto, e sumindo (6 s) |

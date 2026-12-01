@@ -182,3 +182,8 @@ v2/ep23/out/*.mp4
 v2/ep23/out/*.txt
 v2/ep22/out/frames.txt
 v2/ep22/out/mg.txt
+v2/ep24/frames/
+v2/ep24/mg/
+v2/ep24/out/*.wav
+v2/ep24/out/*.mp4
+v2/ep24/out/*.txt
