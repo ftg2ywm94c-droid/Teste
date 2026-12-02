@@ -50,8 +50,8 @@ export const LAMP: V3 = [5.0, COR.h - 0.05, 2.35];                      // a ún
 export const END_DOOR = { x: COR.x1, z0: 1.85, z1: 2.85, h: 2.1 };     // a porta entreaberta no fim, na parede leste
 /** o hall do 18º (y local 0 = y do mundo 16,5) */
 export const HALL = { x0: -5.0, x1: 5.0, z0: WALL_Z, z1: 9.5, h: 2.9 };
-export const PILLAR = { x: 0.65, z: 3.25, r: 0.22 };                    // o pilar com o interruptor
-export const SWITCH: V3 = [0.65, 1.22, 3.25 - 0.22];                    // o interruptor, na face do pilar virada para o elevador
+export const PILLAR = { x: -0.65, z: 3.25, r: 0.22 };                    // o pilar com o interruptor
+export const SWITCH: V3 = [-0.65, 1.22, 3.25 - 0.22];                    // o interruptor, na face do pilar virada para o elevador
 export const GLASS_Z = 5.6;                                            // a divisória de vidro do escritório
 
 // ---------------- a cabine pelo tempo ----------------
@@ -89,12 +89,14 @@ export const intercomAt = (t: number) => (t > 30.78 && t < 36.2 ? 1 : 0);
 export const arrowAt = (t: number) => (t > 2.75 && t < 3.45 ? "up" : t > 8.0 && t < 11.32 ? "down" : t > 39.5 ? "down" : null);
 /** o escritório: luzes acesas (antes de você sair; a fita volta e elas acendem) */
 export const officeOn = (t: number) => t > 4.15 && t < 4.45;
+/** a porta do fim: entreaberta; no fim do vídeo abre mais um pouco sozinha (radianos) */
+export const endDoorAt = (t: number) => -0.16 - 0.3 * sm((t - 53.4) / 3.6);
 /** a lâmpada do corredor piscando (padrão fixo pelo tempo do vídeo) */
 export const lampAt = (t: number) => { const k = Math.floor(t * 12); const r = Math.sin(k * 12.9898) * 43758.5453; const n = r - Math.floor(r);
   return Math.floor(t * 0.7) % 3 === 2 && n < 0.55 ? 0.08 : n < 0.12 ? 0.25 : 1; };
 
 // ---------------- você, pelo tempo (referencial da cabine/andar: y local 0) ----------------
-const P0: V3 = [0.3, 0, -0.5], P1: V3 = [0.35, 0, 0.0], DOORW: V3 = [0.05, 0, 0.95], MID: V3 = [0.3, 0, 2.0], SWP: V3 = [0.6, 0, 2.72];
+const P0: V3 = [-0.35, 0, -0.55], P1: V3 = [0.5, 0, 0.05], DOORW: V3 = [0.0, 0, 0.95], MID: V3 = [-0.3, 0, 2.0], SWP: V3 = [-0.6, 0, 2.72];
 const along = (pts: V3[], u: number): V3 => {
   const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[2] - pts[i][2])), L = seg.reduce((a, b) => a + b, 0);
   let s = c01(u) * L, i = 0; while (i < seg.length - 1 && s > seg[i]) { s -= seg[i]; i++; }
@@ -126,49 +128,54 @@ const DOOR_FAR: V3 = [END_DOOR.x - 0.02, 1.05, 2.35], DOOR_BOT: V3 = [END_DOOR.x
 const CAB_DOORS: V3 = [0, 1.1, 1.15], FRAME0: V3 = [0, 1.35, 1.25];
 /** um quadro velho na parede sul, entre o elevador e a porta 6 (a câmera passa por ele quando vira) */
 export const PAINTING: V3 = [3.4, 1.55, WALL_Z];
+/** a placa do andar na parede em frente ao elevador */
+export const PLAQUE: V3 = [0.0, 1.6, 3.45];
 export const TRAVEL26: [number, V3, V3, number][] = [
-  [0.0, [1.3, 0.3, 3.3], FRAME0, 62],                 // rente ao carpete, de frente para a porta do elevador (= último quadro)
-  [1.0, [0.9, 0.7, 3.1], [0.1, 1.25, 0.8], 56],
-  [1.9, [0.25, 1.2, 2.6], [0.3, 1.5, -0.5], 50],         // a porta abre: você lá dentro
-  [2.3, [-0.55, 1.52, 0.4], [0.3, 1.5, -0.5], 56],      // entra na cabine pelo seu lado esquerdo
-  [2.75, [-0.6, 1.6, -0.7], [0.98, 1.5, -0.6], 56],      // a fita volta: gira por você e pela parede da direita...
-  [3.15, [-0.7, 1.62, -1.05], [0.5, 1.8, 0.6], 56],      // ...pelo visor (13 → 18)...
-  [3.55, [-0.72, 1.62, -1.12], [0.1, 1.5, 1.8], 56],     // ...até a porta: abre no 18
-  [4.4, [-0.72, 1.62, -1.12], [0.6, 1.3, 2.9], 54],      // você no interruptor do pilar
-  [6.0, [-0.7, 1.62, -1.1], [0.35, 1.45, 0.0], 56],      // você entra
-  [6.9, [-0.68, 1.62, -1.08], [0.75, 1.15, 0.3], 54],    // aperta o térreo
-  [7.9, [-0.35, 1.6, -1.15], [0.2, 1.7, 0.6], 60],       // desce: você e o visor (18, 16, 14...)
-  [11.2, [-0.3, 1.6, -1.0], [0.2, 1.72, 0.6], 58],       // ...e para
-  [12.25, [-0.2, 1.45, 0.45], PANEL_C, 42],               // a botoeira: 12 e 14, sem 13
-  [13.9, [-0.1, 1.42, 0.5], [PANEL.x, 1.42, 0.53], 40],
+  [0.0, [1.3, 0.3, 3.3], FRAME0, 62],                    // rente ao carpete, de frente para a porta do elevador (= último quadro)
+  [1.0, [0.9, 0.7, 3.1], [0.0, 1.25, 0.8], 56],
+  [1.9, [-0.1, 1.2, 2.6], [-0.35, 1.5, -0.55], 50],      // a porta abre: você lá dentro
+  [2.25, [0.5, 1.52, 0.4], [-0.35, 1.5, -0.55], 56],     // entra na cabine pelo seu lado direito
+  [2.85, [0.6, 1.6, -0.7], [-1.0, 1.5, 0.33], 58],       // a fita volta: gira por você e pelo aviso na parede...
+  [3.2, [0.7, 1.62, -1.05], [-0.5, 1.8, 0.6], 58],       // ...pelo visor (13 → 18)...
+  [3.55, [0.72, 1.62, -1.12], [-0.1, 1.5, 1.8], 58],     // ...até a porta: abre no 18
+  [4.4, [0.72, 1.62, -1.12], [-0.6, 1.3, 2.9], 56],      // você no interruptor do pilar
+  [6.0, [0.45, 1.62, -1.15], [0.5, 1.45, 0.05], 58],                 // você entra
+  [6.9, [0.0, 1.62, -1.15], [0.75, 1.15, 0.3], 56],      // aperta o térreo
+  [7.9, [-0.35, 1.6, -1.15], [0.3, 1.65, 0.45], 60],     // desce: você e o visor (18, 16, 14...)
+  [11.2, [-0.45, 1.6, -1.0], [0.3, 1.68, 0.45], 58],      // ...e para
+  [12.25, [-0.5, 1.45, 0.5], PANEL_C, 40],              // a botoeira: 12 e 14, sem 13
+  [13.9, [-0.15, 1.42, 0.5], [PANEL.x, 1.42, 0.53], 40],
   [14.7, [-0.55, 1.55, -0.85], [0, 1.9, 0.87], 54],      // o visor marca 13
-  [16.4, [-0.45, 1.5, -0.75], [0.0, 1.2, 2.5], 54],      // a porta abre
-  [17.3, [-0.2, 1.35, 0.55], [5.0, 1.1, 2.4], 50],
-  [18.3, [0.4, 1.25, 2.2], [8.0, 1.0, 2.35], 46],        // sai para o corredor e vira para o fundo
+  [16.4, [-0.4, 1.5, -0.7], [0.0, 1.3, 2.5], 54],        // a porta abre
+  [17.4, [-0.05, 1.4, 0.7], PLAQUE, 50],                 // sai: a placa "13º ANDAR" em frente ao elevador...
+  [18.4, [0.4, 1.25, 2.2], [8.0, 1.0, 2.35], 46],        // ...que aponta o corredor
   [19.5, [2.0, 0.9, 2.3], [5.0, 0.0, 2.35], 46],         // o carpete vermelho
   [20.6, [3.0, 1.05, 2.3], LAMP, 46],                    // a lâmpada piscando
   [21.9, [3.6, 1.0, 2.35], DOOR_FAR, 44],                // a porta entreaberta no fim
   [23.3, [4.3, 0.8, 2.35], DOOR_FAR, 42],
   [24.4, [4.6, 0.32, 2.4], DOOR_BOT, 38],                // abaixa: a luz saindo por baixo
   [25.2, [4.4, 0.42, 2.4], DOOR_BOT, 38],
-  [26.3, [0.3, 1.45, 2.9], [0.35, 1.5, 0.0], 48],        // volta para você
-  [26.9, [-0.35, 1.5, 0.75], [0.55, 1.3, 0.05], 56],     // aperta o térreo de novo: nada
+  [25.8, [2.6, 1.1, 2.95], PAINTING, 46],                // volta pelo quadro da parede...
+  [26.35, [0.3, 1.45, 2.9], [0.5, 1.45, 0.05], 48],                  // ...para você
+  [26.9, [-0.35, 1.5, 0.75], [0.65, 1.3, -0.05], 56],    // aperta o térreo de novo: nada
   [28.0, [-0.4, 1.5, 0.7], [0.75, 1.2, 0.45], 52],       // aperta para fechar
-  [29.3, [-0.45, 1.45, 0.6], [0.3, 1.2, 0.95], 54],      // a porta ensaia e não fecha
-  [30.6, [-0.3, 1.6, 0.55], GRILLE, 48],                 // o interfone
+  [29.2, [-0.3, 1.5, -0.6], [0.0, 1.25, 1.6], 54],       // a porta ensaia e não fecha (vista de dentro)
+  [30.6, [-0.3, 1.6, 0.45], GRILLE, 48],                 // o interfone
   [33.5, [0.15, 1.75, 0.6], GRILLE, 44],
   [36.2, [0.0, 1.6, 0.6], T, 44],                        // o térreo acende sozinho
   [38.4, [0.2, 1.45, 0.65], T, 42],
   [39.8, [0.25, 1.55, 2.4], DISP_OUT, 46],               // a seta para baixo: alguém chamou
-  [41.4, [0.3, 1.45, 2.85], [0.35, 1.5, 0.0], 46],       // a porta começa a fechar
-  [43.9, [0.4, 1.4, 2.95], [0.35, 1.45, 0.0], 46],
-  [45.2, [1.0, 1.35, 2.7], DOOR_FAR, 44],                // A: o corredor e aquela porta
+  [41.4, [0.35, 1.45, 2.85], [0.5, 1.45, 0.05], 46],                 // a porta começa a fechar
+  [43.9, [0.45, 1.4, 2.95], [0.5, 1.45, 0.05], 46],
+  [44.5, [0.8, 1.4, 2.95], PAINTING, 46],                // vira pelo quadro...
+  [45.3, [1.0, 1.35, 2.7], DOOR_FAR, 44],                // A: o corredor e aquela porta
   [47.3, [1.6, 1.3, 2.9], DOOR_FAR, 42],
-  [48.1, [1.5, 1.35, 3.1], PAINTING, 50],              // vira pelo quadro na parede...
-  [48.8, [1.2, 1.35, 3.2], [0, 1.7, 1.25], 56],          // B: o visor e o térreo           // B: o visor e o térreo
+  [48.1, [1.5, 1.35, 3.1], PAINTING, 50],                // vira pelo quadro na parede...
+  [48.8, [1.2, 1.35, 3.2], [0, 1.7, 1.25], 56],          // B: o visor e o térreo
   [51.0, [1.25, 1.2, 3.25], FRAME0, 58],
-  [55.0, [1.3, 0.75, 3.3], FRAME0, 60],
-  [61.0, [1.3, 0.3, 3.3], FRAME0, 62],               // volta ao quadro 0 (loop)
+  [53.6, [2.0, 1.0, 3.0], DOOR_FAR, 50],                 // a porta do fim abre mais um pouco sozinha
+  [57.2, [2.6, 0.6, 2.9], DOOR_FAR, 46],
+  [61.0, [1.3, 0.3, 3.3], FRAME0, 62],                   // volta ao quadro 0 (loop)
 ];
 export const ZOOM_OUT26 = 1.0;
 /** a mira trava em você enquanto anda no hall (o resto segue a mira das chaves) */

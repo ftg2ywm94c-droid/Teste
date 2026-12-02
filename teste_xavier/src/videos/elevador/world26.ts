@@ -12,7 +12,7 @@ import { Pool, Actor, Fx, stageSetup, Stage } from "./cast";
 import { ep26 } from "./cast26";
 import { FPS, camAt } from "./story";
 import { CAB, DOOR, SHAFT, WALL_Z, LAND_Z, PANEL, GRILLE, DISP_IN, DISP_OUT, FLOORS, btnPos, COR, LAMP, END_DOOR, HALL, PILLAR, SWITCH,
-  GLASS_Z, PAINTING, Y18, FLOOR_H, cyAt, dispAt, doorAt, tLitAt, closePressAt, intercomAt, arrowAt, officeOn, lampAt } from "./f26";
+  GLASS_Z, PAINTING, Y18, FLOOR_H, cyAt, dispAt, doorAt, tLitAt, closePressAt, intercomAt, arrowAt, officeOn, lampAt, endDoorAt, PLAQUE } from "./f26";
 
 export const loadKit = async (): Promise<Kit> => ({});
 
@@ -127,6 +127,7 @@ export class World {
   private cabLight = new THREE.PointLight("#f4f6ff", 0, 6, 1.4); private cabPanel!: THREE.MeshBasicMaterial;
   private tLit!: THREE.Mesh; private clLit!: THREE.Mesh; private grille!: THREE.Mesh; private grLed!: THREE.MeshBasicMaterial;
   private lamp = new THREE.PointLight("#ffe2b0", 0, 9, 1.6); private lampMat!: THREE.MeshBasicMaterial;
+  private endDoor!: THREE.Group;
   private roomL = new THREE.PointLight("#ffb860", 0, 3.4, 1.5);
   private hallL: THREE.PointLight[] = []; private officeL: THREE.PointLight[] = []; private officeMat: THREE.MeshBasicMaterial[] = [];
   private monMat: THREE.MeshLambertMaterial[] = [];
@@ -222,6 +223,11 @@ export class World {
         b.add(quad(V(px - 0.45, py - 0.34, WALL_Z + 0.03), V(px + 0.45, py - 0.34, WALL_Z + 0.03), V(px + 0.45, py + 0.34, WALL_Z + 0.03), V(px - 0.45, py + 0.34, WALL_Z + 0.03)), pt);
         b.add(boxGeo(V(px - 0.47, py - 0.36, WALL_Z), V(px + 0.47, py + 0.36, WALL_Z + 0.028)), M.frame);
         for (const sx of [px - 0.9, px + 0.9]) { b.add(boxGeo(V(sx - 0.05, 1.75, WALL_Z), V(sx + 0.05, 1.95, WALL_Z + 0.04)), M.frame); b.add(new THREE.CylinderGeometry(0.07, 0.04, 0.14, 14), lam("shade26", () => ({ color: "#d9cfae" })), at(sx, 2.0, WALL_Z + 0.12)); } }
+      // a placa do andar em frente ao elevador: "13º ANDAR" e a seta para o corredor (o fim, à direita de quem sai)
+      { const [qx, qy, qz] = PLAQUE, tx = lam("plaque26", () => ({ map: ctex("plaque26", 640, 320, (g) => { g.fillStyle = "#b8963e"; g.fillRect(0, 0, 640, 320); g.strokeStyle = "#5a4418"; g.lineWidth = 14; g.strokeRect(10, 10, 620, 300);
+          g.fillStyle = "#2a1e08"; g.font = "bold 150px Poppins, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("13º", 240, 150);
+          g.beginPath(); g.moveTo(450, 110); g.lineTo(560, 160); g.lineTo(450, 210); g.closePath(); g.fill(); g.font = "bold 44px Poppins, sans-serif"; g.fillText("ANDAR", 240, 262); }) }));
+        b.add(quad(V(qx + 0.4, qy - 0.2, qz - 0.012), V(qx - 0.4, qy - 0.2, qz - 0.012), V(qx - 0.4, qy + 0.2, qz - 0.012), V(qx + 0.4, qy + 0.2, qz - 0.012)), tx); }
       // rodapé
       b.add(boxGeo(V(x0, 0, z1 - 0.03), V(x1, 0.12, z1)), M.base); b.add(boxGeo(V(x0, 0, z0), V(DOOR.x0 - 0.12, 0.12, z0 + 0.03)), M.base); b.add(boxGeo(V(DOOR.x1 + 0.12, 0, z0), V(x1, 0.12, z0 + 0.03)), M.base);
       // a janela do oeste (a cidade lá embaixo)
@@ -236,7 +242,7 @@ export class World {
       // a porta do fim, entreaberta (dobradiça no lado z1, aberta para dentro do quarto), e o quarto aceso atrás
       { const dw = END_DOOR.z1 - END_DOOR.z0, g = new THREE.Group(); g.position.set(x1 + 0.02, 0, END_DOOR.z1);
         const panel = new THREE.Mesh(new THREE.BoxGeometry(0.05, END_DOOR.h - 0.04, dw).translate(0.025, (END_DOOR.h - 0.04) / 2 + 0.035, -dw / 2), M.doorE); panel.castShadow = true;
-        g.add(panel); g.rotation.y = -0.16; R.add(g);
+        g.add(panel); g.rotation.y = -0.16; R.add(g); this.endDoor = g;
         const knob = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), M.rail); knob.position.set(-0.04, 1.0, -dw + 0.1); g.add(knob);
         b.add(boxGeo(V(x1 - 0.03, 0, END_DOOR.z0 - 0.08), V(x1 + 0.03, END_DOOR.h + 0.08, END_DOOR.z0)), M.frame); b.add(boxGeo(V(x1 - 0.03, 0, END_DOOR.z1), V(x1 + 0.03, END_DOOR.h + 0.08, END_DOOR.z1 + 0.08)), M.frame);
         b.add(boxGeo(V(x1 - 0.03, END_DOOR.h, END_DOOR.z0 - 0.08), V(x1 + 0.03, END_DOOR.h + 0.08, END_DOOR.z1 + 0.08)), M.frame);
@@ -322,7 +328,7 @@ export class World {
       // o teto de luz
       this.cabPanel = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.55, 1.65) });
       const lp = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.02, 1.3), this.cabPanel); lp.position.set(0, h - 0.012, -0.15); lp.layers.set(NOINK); this.cab.add(lp);
-      this.cabLight.position.set(0, h - 0.25, -0.15); this.cabLight.castShadow = true; this.cabLight.shadow.mapSize.set(1024, 1024); this.cab.add(this.cabLight);
+      this.cabLight.position.set(0, h - 0.25, -0.15); this.cab.add(this.cabLight);
       c.build(this.cab);
       // o interfone (grade que treme) com o LED
       this.grille = new THREE.Mesh(quad(V(0, -0.09, -0.09), V(0, -0.09, 0.09), V(0, 0.09, 0.09), V(0, 0.09, -0.09)), M.grille); this.grille.rotation.y = 0; this.grille.position.set(GRILLE[0] - 0.006, GRILLE[1], GRILLE[2]);
@@ -360,7 +366,7 @@ export class World {
     this.grLed.color.setRGB(ic ? 2.4 : 0.2, ic ? 0.3 : 0.05, ic ? 0.2 : 0.04);
     this.cabLight.intensity = 3.2; this.cabPanel.color.setRGB(1.5, 1.55, 1.65);
     const la = lampAt(t); this.lamp.intensity = 5.5 * la; this.lampMat.color.setRGB(0.25 + 2.0 * la, 0.22 + 1.7 * la, 0.18 + 1.1 * la);
-    this.roomL.intensity = 5.0;
+    this.roomL.intensity = 5.0 + 3.0 * (-0.16 - endDoorAt(t)) / 0.3; this.endDoor.rotation.y = endDoorAt(t);
     const off = officeOn(t) ? 1 : 0;
     this.officeL.forEach((L) => (L.intensity = 8 * off)); this.officeMat.forEach((m) => m.color.setRGB(0.15 + 1.45 * off, 0.15 + 1.45 * off, 0.16 + 1.5 * off));
     this.monMat.forEach((m) => (m.emissiveIntensity = 0.35 + 0.5 * off));
