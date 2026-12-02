@@ -20,8 +20,18 @@
 - QC aprovado de novo (−14,4 LUFS, narração alinhada, correlação 0,947). Pente fino: as 19 folhas de 360x640 refeitas; as dos trechos novos foram conferidas.
 - v1 recuperável: `out/25_petrov_1080x1920_v1.mp4` (local, fora do git), `frames/_v1/` (parte dos quadros antigos) e o `f25.ts` anterior no git (commit 02246f8).
 
+## v3 (2026-12-02, pedido do usuário: "mergulho de câmera único na órbita")
+- Entrada (42,05–43,22 s): a câmera do bunker anda até a tela do mapa e atravessa. A câmera da órbita é a mesma câmera, levada por uma transformação rígida (`toOrbit`). A tela vira janela para a Terra com uma cortina de cima para baixo em 0,3 s, e a troca de mundo cai no quadro 1297 sem salto.
+- Saída (45,35–46,05 s): a câmera contorna o satélite num arco inclinado e entra pela lente do telescópio. A lente abre como uma íris e mostra o bunker; a câmera do bunker é a da órbita levada por `toBunker`, com escala 4. A troca cai no quadro 1382 sem salto.
+- O telescópio (tubo, tampa e lente) e o feixe de luz da lente foram adicionados ao satélite (`world25.ts`). O DOF é por camada.
+- A mira entre alvos agora usa slerp. Com isso caíram cinco viradas rápidas que já existiam na v1/v2 (1,8–2 s, 14,6 s, 15,2 s, 30 s e 55,2 s; até 83°/quadro), achadas numa varredura de giro quadro a quadro. O pico restante é de cerca de 7,8°/quadro aos 14,45 s.
+- Swishes do som foram para 2,0 / 9,6 / 14,9 / 27,9 / 42,05 / 46,0 / 55,2 s (`audio.py`).
+- QC aprovado (`qc_report_25.json`, 1845 quadros, 61,5 s). Pente fino §13 no MP4 final: 1 a cada 10 em 16 folhas de 360x640 e 1 a cada 1 nos quadros 1260–1307 e 1350–1397. Capa: quadro 720.
+- v2 recuperável: `out/25_petrov_1080x1920_v2.mp4` e `frames/_v2/`.
+
 ## Limitações conhecidas
-- 43,0–43,45 s e 45,75–46,2 s: a passagem do bunker para a órbita e de volta é uma fusão de dois planos através da tela do mapa, não uma câmera única.
+- Por volta de 45,2–45,5 s (quadros 1356–1365), dentro do círculo da lente, aparece no canto inferior direito a cabeça de um oficial do bunker cortada em diagonal, durante cerca de 10 quadros. É o plano de corte da janela da lente; é pequeno e some quando a íris abre.
+- Ainda há viradas de até cerca de 7,8°/quadro (14,45 s), acima do limite de 5,5° da §13 para cenas de ação.
 - A Terra vista da órbita é uma ilustração (textura NASA no traço toon), sem escala real de distância. O brilho no topo das nuvens é um sprite.
 - Personagens são cartões 2D (estilo do canal).
 

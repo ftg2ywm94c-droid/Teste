@@ -5,6 +5,10 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.40: V25 v3, mergulho de câmera único na órbita (2026-12-02)
+- A câmera atravessa a tela do mapa até a órbita e volta pela lente do telescópio do satélite, sem fusão. As duas trocas de mundo são transformações rígidas da mesma câmera (`toOrbit`/`toBunker` em `f25.ts`), com recorte por clip-path (cortina na tela, íris na lente).
+- Slerp na mira: caíram cinco viradas rápidas antigas. QC aprovado; pente fino completo no MP4. v2 guardada. Detalhes em `v2/ep25/LIMITACOES.md`.
+
 ## v0.39: V25 v2, viradas de câmera sem quadro vazio (2026-12-02)
 - Aos 9,6 s e aos 28 s a câmera mostrava só chão ou parede por 3 a 5 quadros. A mira agora passa pelo operador 1 e pela luminária da mesa (`f25.ts`). Foram renderizados de novo só os quadros 266–313 e 712–893; QC aprovado. A v1 continua guardada. Detalhes em `v2/ep25/LIMITACOES.md`.
 
