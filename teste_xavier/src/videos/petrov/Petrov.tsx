@@ -18,7 +18,8 @@ import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor, gradeTod } from "./grade";
 import { Kit } from "./build";
-import { TOTAL, FLASHES, SHOTS, layersAt, dofAt, shotAt, FPS, todAt } from "./story";
+import { TOTAL, FLASHES, SHOTS, layersAt, dofAt, shotAt, FPS, todAt, camAt } from "./story";
+import { PORTAL_IN, PORTAL_OUT, PIN_WIPE, SCREEN, SCREEN_ZP, LENS, TEL_A, LENS_R } from "./f25";
 
 export const PETROV_FRAMES = TOTAL;
 
@@ -78,12 +79,13 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   }, [gl, scene, camera, fx, on]);
   useEffect(() => { composer.setSize(size.width, size.height); }, [composer, size]);
   useEffect(() => () => { composer.removeAllPasses(); }, [composer]);
-  useFrame((_, dt) => { if (nopost) gl.render(scene, camera); else composer.render(dt); }, 1);
+  // v3: as duas camadas dos portais dividem os uniforms globais (TONE/CHAR/CLOUD): cada uma reaplica os seus logo antes de desenhar
+  useFrame((_, dt) => { world.reapply(); gl.clippingPlanes = clipFor(id, camera as THREE.PerspectiveCamera); if (nopost) gl.render(scene, camera); else composer.render(dt); }, 1);
   const cam = camera as THREE.PerspectiveCamera;
   target.copy(world.update(id, f, cam, scene));
   noInkFallback(world.root);
   // thin-lens focus: distance along the view axis to the shot's focus point (default: the camera's look target)
-  const d = dofAt(f);
+  const d = dofAt(f, id);
   cam.getWorldDirection(fwd);
   if (d.focus) fpt.set(...d.focus(f)); else fpt.copy(target);
   fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
@@ -97,10 +99,32 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   );
 };
 
+/** v3: o recorte do portal, em % do quadro. A tela é vista pela câmera do bunker (plano 1); a lente, pela câmera da órbita (plano 2).
+ *  Mesma projeção do three (lookAt com o "para cima" do mundo, 9:16). Na entrada a janela acende de cima para baixo (PIN_WIPE). */
+const pcam = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.01, 10);
+const toPct = (v: THREE.Vector3) => `${(((v.x + 1) / 2) * 100).toFixed(3)}% ${(((1 - v.y) / 2) * 100).toFixed(3)}%`;
+const portalClip = (kind: "screen" | "lens", f: number) => {
+  const c = camAt(kind === "screen" ? 1 : 2, f);
+  pcam.position.set(...c.pos); pcam.up.set(0, 1, 0); pcam.lookAt(...c.look); pcam.rotateZ(c.roll); pcam.fov = c.fov; pcam.updateProjectionMatrix(); pcam.updateMatrixWorld();
+  const pts: THREE.Vector3[] = [];
+  if (kind === "screen") {
+    const u = Math.min(1, (f / FPS - PORTAL_IN[0]) / PIN_WIPE), yb = SCREEN.y1 - (SCREEN.y1 - SCREEN.y0) * u;
+    for (const [x, y] of [[SCREEN.x0, SCREEN.y1], [SCREEN.x1, SCREEN.y1], [SCREEN.x1, yb], [SCREEN.x0, yb]]) pts.push(new THREE.Vector3(x, y, SCREEN_ZP).project(pcam));
+  } else {
+    const a = new THREE.Vector3(...TEL_A), r = new THREE.Vector3().crossVectors(a, new THREE.Vector3(0, 1, 0)).normalize(), q = new THREE.Vector3().crossVectors(r, a);
+    const R = LENS_R * Math.max(0.002, Math.min(1, (f / FPS - PORTAL_OUT[0]) / 0.3));   // a lente "abre" como um diafragma (0,3 s)
+    for (let i = 0; i < 96; i++) { const w = (i / 96) * Math.PI * 2; pts.push(new THREE.Vector3(...LENS).addScaledVector(r, Math.cos(w) * R).addScaledVector(q, Math.sin(w) * R).project(pcam)); }
+  }
+  return `polygon(${pts.map(toPct).join(", ")})`;
+};
+/** v3: a câmera que sai da lente começa atrás da tela (dentro da parede norte): corta tudo o que fica além do plano da tela */
+const CUT_N = [new THREE.Plane(new THREE.Vector3(0, 0, -1), SCREEN_ZP - 0.04)];
+const clipFor = (id: number, cam: THREE.PerspectiveCamera) => (id === 3 && cam.position.z > SCREEN_ZP - 0.3 ? CUT_N : []);
+
 /** test stills only: inputProps `{ post: { dpr: 0.5 } }` forces the WebGL buffer size (R3F clamps dpr to >= 1 by default) */
 const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
-const ShotView: React.FC<{ id: number; kit: Kit; alpha: number }> = ({ id, kit, alpha }) => (
-  <AbsoluteFill style={{ opacity: alpha }}>
+const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; clip?: string }> = ({ id, kit, alpha, clip }) => (
+  <AbsoluteFill style={{ opacity: alpha, ...(clip ? { clipPath: clip, WebkitClipPath: clip } : {}) }}>
     <ThreeCanvas width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows gl={{ alpha: false, antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
       camera={{ fov: 40, near: 0.2, far: 1500 }}>
       <Inner id={id} kit={kit} />
@@ -116,7 +140,7 @@ export const PetrovShort: React.FC = () => {
   const k0 = FLASHES.find((a) => f >= a && f < a + 6), flash = k0 === undefined ? 0 : [0.55, 0.15, 0.45, 0.25, 0.1, 0.04][f - k0];
   return (
     <AbsoluteFill style={{ background: "#000000" }}>
-      {layersAt(f).map((l) => <ShotView key={"shot" + l.id} id={l.id} kit={kit} alpha={l.alpha} />)}
+      {layersAt(f).map((l) => <ShotView key={"shot" + l.id} id={l.id} kit={kit} alpha={l.alpha} clip={l.clip ? portalClip(l.clip, f) : undefined} />)}
     </AbsoluteFill>
   );
 };

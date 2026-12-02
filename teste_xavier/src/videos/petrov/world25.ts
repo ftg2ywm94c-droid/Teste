@@ -12,7 +12,7 @@ import { Pool, Actor, Fx, stageSetup, Stage } from "./cast";
 import { ep25, handsetPos } from "./cast25";
 import { FPS, camAt } from "./story";
 import { ROOM, SCREEN, PLAT, DESK, PHONE, LOGBOOK, SCOPE, CLOCK, ROW_Z, ORB, EARTH_R, EARTH_C, SAT, GLINT, SUN_ORB,
-  alarmOn, missiles, blinkOn, folderAt, beaconAt, E } from "./f25";
+  alarmOn, missiles, blinkOn, folderAt, beaconAt, E, TEL_C, TEL_A, TEL_LEN, LENS, LENS_R, PORTAL_IN } from "./f25";
 
 import terraDia from "./terra25_dia.jpg";
 import terraNuvens from "./terra25_nuvens.jpg";
@@ -206,6 +206,7 @@ export class World {
     M.ceil = lam("ceil25", () => ({ color: "#9a9e92" }));
     M.concrete = lam("concrete25", () => ({ color: "#8a8f82" }));
     M.steel = twoTone(new THREE.MeshPhongMaterial({ color: "#6e7672", specular: "#c8d0cc", shininess: 40 }));
+    M.steelD = twoTone(new THREE.MeshPhongMaterial({ color: "#6e7672", specular: "#c8d0cc", shininess: 40, side: THREE.DoubleSide }));   // v3: o tubo aberto do telescópio
     M.dark = lam("dark25", () => ({ color: "#2b2f2e" }));
     M.console = lam("console25", () => ({ color: "#7b827e" }));
     M.panel = lam("panel25", () => ({ map: panelTex() }));
@@ -345,7 +346,18 @@ export class World {
     { const sb = new Batch(), [sx2, sy2, sz2] = SAT, gold = twoTone(new THREE.MeshPhongMaterial({ color: "#d8a84a", specular: "#fff0c0", shininess: 80 }));
       const sol = lam("solar25", () => ({ map: solarTex() }));
       sb.add(new THREE.CylinderGeometry(0.55, 0.55, 1.8, 24).rotateZ(Math.PI / 2), gold, at(sx2, sy2, sz2));
-      sb.add(new THREE.CylinderGeometry(0.3, 0.42, 0.6, 20).rotateX(-Math.PI / 2 + 0.6), M.steel, at(sx2 + 0.1, sy2 - 0.35, sz2 + 0.6));   // o telescópio, para a Terra
+      // v3: o telescópio aponta para o brilho nas nuvens (TEL_A); a boca larga fica para esse lado, com a lente logo dentro
+      { const qa = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...TEL_A));
+        const tube = new THREE.CylinderGeometry(0.42, 0.3, TEL_LEN, 28, 1, true).applyQuaternion(qa);
+        sb.add(tube, M.steelD, at(...TEL_C));
+        sb.add(new THREE.CylinderGeometry(0.3, 0.3, 0.01, 28).translate(0, -TEL_LEN / 2, 0).applyQuaternion(qa), M.steel, at(...TEL_C));
+        const lens = new THREE.Mesh(new THREE.CircleGeometry(LENS_R + 0.02, 64), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.03, 0.07, 0.14) }));
+        lens.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...TEL_A)); lens.position.set(...LENS); this.orbit.add(lens);
+        // o reflexo do sol, do brilho nas nuvens até a lente (o "sinal" que a câmera segue)
+        const g0 = new THREE.Vector3(...GLINT), l0 = new THREE.Vector3(...LENS), len = g0.distanceTo(l0);
+        const ray = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 2.5, len, 24, 1, true).translate(0, -len / 2, 0),
+          new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.35, 1.05), transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false }));
+        ray.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...TEL_A).negate()); ray.position.copy(l0); ray.layers.set(NOINK); this.orbit.add(ray); }
       for (const s of [-1, 1]) { sb.add(boxGeo(V(sx2 + s * 0.9, sy2 - 0.02, sz2 - 0.05), V(sx2 + s * 1.1, sy2 + 0.02, sz2 + 0.05)), M.steel);
         sb.add(boxGeo(V(Math.min(sx2 + s * 1.1, sx2 + s * 3.9), sy2 - 0.012, sz2 - 0.75), V(Math.max(sx2 + s * 1.1, sx2 + s * 3.9), sy2 + 0.012, sz2 + 0.75)), sol); }
       sb.add(new THREE.CylinderGeometry(0.01, 0.01, 1.4, 6), M.steel, at(sx2 - 0.4, sy2 + 0.5, sz2)); sb.build(this.orbit); }
@@ -362,8 +374,9 @@ export class World {
   /** a tela, as sirenes, o osciloscópio, o relógio, o fone, a pasta, pelo tempo */
   private props(t: number, right: THREE.Vector3) {
     const al = alarmOn(t), n = missiles(t);
-    this.screenMat.map = t > 42.5 && t < 46.4 ? satViewTex() : al ? screenTex("alarm", n, blinkOn(t)) : screenTex("calm", 0, false);
-    this.screenGlow.color.set(al ? "#ff3020" : "#40e0c0"); this.screenGlow.intensity = al ? (blinkOn(t) ? 9 : 4) : 2.5;
+    this.screenMat.map = t > PORTAL_IN[0] && t < 46.4 ? satViewTex() : al ? screenTex("alarm", n, blinkOn(t)) : screenTex("calm", 0, false);
+    const win = t >= PORTAL_IN[0] && t < 46.4;   // v3: a tela vira a janela para a órbita (luz azulada da Terra)
+    this.screenGlow.color.set(al ? "#ff3020" : win ? "#9cc4ff" : "#40e0c0"); this.screenGlow.intensity = al ? (blinkOn(t) ? 9 : 4) : win ? 3.2 : 2.5;
     const bk = beaconAt(t);
     this.beacons.forEach((B, i) => { B.g.rotation.y = t * 5.2 + i * 2.1; B.light.intensity = al ? 26 : 0; B.lamp.color.setRGB(al ? 0.6 + 1.9 * bk : 0.35, al ? 0.08 + 0.2 * bk : 0.05, al ? 0.05 + 0.1 * bk : 0.04); });
     // fluorescentes: fracas no alarme (a sala fica vermelha), normais depois
@@ -386,6 +399,9 @@ export class World {
     void LOGBOOK;
   }
 
+  /** v3: duas camadas (bunker e órbita) desenham no mesmo quadro e dividem os uniforms globais: cada uma repõe os seus */
+  private snap: Record<string, any>[] = [];
+  reapply() { [TONE, CHAR, CLOUD].forEach((U, i) => { const S = this.snap[i]; if (!S) return; for (const [k, u] of Object.entries(U) as [string, { value: any }][]) { if (typeof u.value === "number") u.value = S[k]; else u.value.copy(S[k]); } }); }
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
     const t = f / FPS, orb = id === 2;
     const L = { ...lightAt(2) }, K = lookAt(2);
@@ -452,6 +468,7 @@ export class World {
     this.pool.flush();
     for (const a of used) a.bind();
     for (const e3 of fused) e3.bind();
+    this.snap = [TONE, CHAR, CLOUD].map((U) => Object.fromEntries(Object.entries(U).map(([k, u]) => [k, typeof u.value === "number" ? u.value : u.value.clone()])));
     return focus;
   }
 }

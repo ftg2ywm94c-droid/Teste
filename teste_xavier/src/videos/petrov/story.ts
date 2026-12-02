@@ -1,4 +1,4 @@
-import { TOTAL25 as TOTAL23, TRAVEL_BUNKER, TRAVEL_ORBIT, TRAVEL_BACK, ZOOM_OUT25 as ZOOM_OUT23, AIM25 as AIM24, AIM_ORB, ORB_IN, ORB_OUT } from "./f25";
+import { TOTAL25 as TOTAL23, TRAVEL_BUNKER, TRAVEL_ORBIT, TRAVEL_BACK, ZOOM_OUT25 as ZOOM_OUT23, AIM25 as AIM24, AIM_ORB, ORB_IN, ORB_OUT, PORTAL_IN, PORTAL_OUT, toOrbit, toBunker } from "./f25";
 // vídeo 25 (Petrov): três "mundos da câmera" (1 bunker, 2 órbita, 3 bunker de volta) com dissolvência só dentro da tela cheia
 // "A torre que uma guerra salvou": our 15 s short in the flat-characters-in-a-3D-toon-world style.
 // Timeline: 4 shots timed to the narration (estimates until the voice arrives; retime LINES then).
@@ -151,10 +151,12 @@ export const inBath = (id: number) => BATH.includes(id);
 /** quadro inicial de cada relâmpago */
 export const FLASHES = BOLTS.map((t) => F(t)).filter((f) => { const s = SHOTS.find((x) => f >= x.a && f < x.b); return s && !inBath(s.id); });
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
-export const layersAt = (f: number): { id: number; alpha: number }[] => {
-  const t = f / FPS, fade = (w: readonly [number, number], a: number, b: number) => { const u = smooth((t - w[0]) / (w[1] - w[0])); return [{ id: a, alpha: 1 }, { id: b, alpha: u }]; };
-  if (t >= ORB_IN[0] && t < ORB_IN[1]) return fade(ORB_IN, 1, 2);
-  if (t >= ORB_OUT[0] && t < ORB_OUT[1]) return fade(ORB_OUT, 2, 3);
+/** v3: sem dissolvência. Nas janelas dos portais, a outra câmera é desenhada por cima, recortada pela tela ou pela lente */
+export type Layer = { id: number; alpha: number; clip?: "screen" | "lens" };
+export const layersAt = (f: number): Layer[] => {
+  const t = f / FPS;
+  if (t >= PORTAL_IN[0] && t < PORTAL_IN[1]) return [{ id: 1, alpha: 1 }, { id: 2, alpha: 1, clip: "screen" }];
+  if (t >= PORTAL_OUT[0] && t < PORTAL_OUT[1]) return [{ id: 2, alpha: 1 }, { id: 3, alpha: 1, clip: "lens" }];
   return [{ id: shotAt(f).id, alpha: 1 }];
 };
 
@@ -368,7 +370,8 @@ const TR = spline(TRAVEL2);
 // v23b: "tire um pouco do zoom" (usuário): abre o campo de visão em todos os pontos (tan(fov/2) × ZOOM_OUT23)
 const widen = (keys: Key[], k: number): Key[] => keys.map((key) => ({ ...key, s: (f: number) => { const c = key.s(f);
   return { ...c, fov: (360 / Math.PI) * Math.atan(Math.tan(((c.fov ?? 40) * Math.PI) / 360) * k) }; } }));
-const CAMS: Record<number, Key[]> = { 1: widen(spline(TRAVEL_BUNKER), ZOOM_OUT23), 2: widen(spline(TRAVEL_ORBIT), ZOOM_OUT23), 3: widen(spline(TRAVEL_BACK), ZOOM_OUT23) };
+// v3: 2 e 3 começam com pontos tirados da câmera do outro lado do portal (feitos logo depois de `aimed`, mais abaixo)
+const CAMS: Record<number, Key[]> = { 1: widen(spline(TRAVEL_BUNKER), ZOOM_OUT23) };
 /** impact kicks: flip sign every frame, decay over 7 frames */
 const KICKS: number[] = [];   // vídeo 122: arranco, "hard", soltar, porta batendo e as batidas
 export const kickAt = (t: number) => {
@@ -389,13 +392,23 @@ const aimed = (c: Cam, t: number, AIM24 = AIM_MAIN): Cam => {
     if (t >= t0 && t <= t1) { q = pt(k); break; }
     if (k + 1 < AIM24.length && t > t1 && t < AIM24[k + 1][0]) {
       const u0 = (t - t1) / (AIM24[k + 1][0] - t1), u = u0 * u0 * (3 - 2 * u0);
-      const [da, la] = dir(pt(k)), [db, lb] = dir(pt(k + 1)), m: V3 = [da[0] + (db[0] - da[0]) * u, da[1] + (db[1] - da[1]) * u, da[2] + (db[2] - da[2]) * u];
+      // v3: giro com velocidade angular de verdade (slerp). A média normalizada de antes acelerava no meio: numa virada de
+      // 160° o quadro do meio girava 70–80° (parecia corte). O caminho é o mesmo arco; muda só o ritmo.
+      const [da, la] = dir(pt(k)), [db, lb] = dir(pt(k + 1)), cs = Math.max(-1, Math.min(1, da[0] * db[0] + da[1] * db[1] + da[2] * db[2])), th = Math.acos(cs);
+      const wa = th < 1e-3 ? 1 - u : Math.sin((1 - u) * th) / Math.sin(th), wb = th < 1e-3 ? u : Math.sin(u * th) / Math.sin(th);
+      const m: V3 = [da[0] * wa + db[0] * wb, da[1] * wa + db[1] * wb, da[2] * wa + db[2] * wb];
       const n = Math.hypot(...m) || 1, L = la + (lb - la) * u;
       q = [P[0] + (m[0] / n) * L, P[1] + (m[1] / n) * L, P[2] + (m[2] / n) * L]; break; }
   }
   return q ? { ...c, look: q } : c;
 };
+const mapCam = (c: Cam, m: (p: V3) => V3): Cam => ({ ...c, pos: m(c.pos), look: m(c.look) });
+const unwiden = (fov: number) => (360 / Math.PI) * Math.atan(Math.tan((fov * Math.PI) / 360) / ZOOM_OUT23);
+const keyOf = (t: number, c: Cam): [number, V3, V3, number] => [t, c.pos, c.look, unwiden(c.fov)];
 export const camAt = (id: number, f: number): Cam => {
+  // v3: antes da troca, a câmera do outro lado do portal é a mesma câmera levada pelo portal (a janela mostra o que ela vê)
+  if (id === 2 && f / FPS < PORTAL_IN[1]) return mapCam(camAt(1, f), toOrbit);
+  if (id === 3 && f / FPS < PORTAL_OUT[1]) return mapCam(camAt(2, f), toBunker);
   const c = aimed(run(CAMS[id], f), f / FPS, id === 2 ? AIM_ORB : AIM_MAIN), a = kickAt(f / FPS), w = shake(id, f / FPS);
   const sx = w ? w * 0.012 * (Math.sin(f * 0.9) + 0.6 * Math.sin(f * 2.3 + 1)) : 0, sy = w ? w * 0.008 * Math.sin(f * 1.7 + 2) : 0;
   if (!a && !w) return c;
@@ -404,13 +417,18 @@ export const camAt = (id: number, f: number): Cam => {
   const m = (3 / 640) * Math.tan((c.fov * Math.PI) / 360) * L * a * 2.5;
   return { ...c, look: [c.look[0] - (d[2] / h) * (m + sx * L), c.look[1] + 0.6 * m + sy * L, c.look[2] + (d[0] / h) * (m + sx * L)], roll: c.roll + a * 0.006 + sx * 0.4 };
 };
+// v3: a órbita começa onde a câmera do bunker atravessa a janela; a volta começa onde a câmera da órbita atravessa a lente
+CAMS[2] = widen(spline([0.35, 0].map((d) => keyOf(PORTAL_IN[1] - d, mapCam(camAt(1, (PORTAL_IN[1] - d) * FPS), toOrbit))).concat(TRAVEL_ORBIT)), ZOOM_OUT23);
+CAMS[3] = widen(spline([0.35, 0].map((d) => keyOf(PORTAL_OUT[1] - d, mapCam(camAt(2, (PORTAL_OUT[1] - d) * FPS), toBunker))).concat(TRAVEL_BACK)), ZOOM_OUT23);
 
 // ---------------- lens blur per beat (cInf px at 1080; 0 = sharp) ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 const FOC: Record<number, [number, V3]> = Object.fromEntries(Object.entries(CAMS).map(([k, keys]) => { const c = keys[0].s(0); return [Number(k), [6, c.look]]; }));
 // v25: na órbita (plano 2) quase sem desfoque, a Terra longe não vira borrão
 export const DOF: Dof[] = SHOTS.map((s) => (s.id === 14 ? { f: s.a, cInf: 4, focus: () => SH1[0][2] } : true ? { f: s.a, cInf: s.id === 2 ? 1.2 : 6, focus: (f: number) => camAt(s.id, f).look } : { f: s.a, cInf: FOC[s.id][0], focus: () => FOC[s.id][1] }));   // vídeo 21: o foco anda junto com a mira da câmera
-export const dofAt = (f: number) => {
+export const dofAt = (f: number, id?: number) => {
+  // v3: cada camada usa o foco da sua câmera (nas janelas dos portais há duas camadas no mesmo quadro)
+  if (id) return { cInf: id === 2 ? 1.2 : 6, focus: (ff: number) => camAt(id, ff).look };
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;
   const d = DOF[i], p = DOF[Math.max(0, i - 1)];
   const k = d.dur ? Math.min(1, (f - d.f) / d.dur) : 1;

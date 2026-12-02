@@ -48,7 +48,7 @@ rp = norm(ia('radar_varredura.mp3')); put(rp, 28.3, 0.5, tag='o radar em terra v
 put(norm(ia('telefone_fone.mp3')), 37.3, 0.6, tag='ele tira o fone do gancho'); put(norm(ia('telefone_desliga.mp3')), 41.7, 0.55, tag='devolve o fone ao gancho')
 put(norm(ia('brilho_sol.mp3')), 43.7, 0.5, tag='o brilho do sol nas nuvens')
 put(norm(ia('papel_folhear.mp3')), 48.9, 0.45, tag='o diário de bordo'); put(norm(ia('pasta_fecha.mp3')), 50.6, 0.6, tag='a pasta fecha e o carimbo de SEGREDO')
-for tw in (2.8, 10.2, 15.5, 28.1, 42.6, 46.0, 55.6): put(sw(10), tw, 0.12)
+for tw in (2.0, 9.6, 14.9, 27.9, 42.05, 46.0, 55.2): put(sw(10), tw, 0.12)   # v3: no meio das viradas novas
 EV.append((2.8, 'swishes nas travessias da câmera'))
 # ---- trilha: pad grave e tenso no alarme, abre na órbita, aliviado na bronca, tenso de novo no fim ----
 def pad(freqs, d, gg=0.06):
