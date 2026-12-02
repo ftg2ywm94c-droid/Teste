@@ -1,4 +1,4 @@
-import { TOTAL25 as TOTAL23, TRAVEL_BUNKER, TRAVEL_ORBIT, TRAVEL_BACK, ZOOM_OUT25 as ZOOM_OUT23, AIM25 as AIM24, ORB_IN, ORB_OUT } from "./f25";
+import { TOTAL25 as TOTAL23, TRAVEL_BUNKER, TRAVEL_ORBIT, TRAVEL_BACK, ZOOM_OUT25 as ZOOM_OUT23, AIM25 as AIM24, AIM_ORB, ORB_IN, ORB_OUT } from "./f25";
 // vídeo 25 (Petrov): três "mundos da câmera" (1 bunker, 2 órbita, 3 bunker de volta) com dissolvência só dentro da tela cheia
 // "A torre que uma guerra salvou": our 15 s short in the flat-characters-in-a-3D-toon-world style.
 // Timeline: 4 shots timed to the narration (estimates until the voice arrives; retime LINES then).
@@ -378,8 +378,9 @@ export const kickAt = (t: number) => {
 /** tremor de vento na câmera (planos externos com vento) */
 /** tremor: vento nos planos de fora; a casa tremendo no banheiro logo depois do estrondo */
 const shake = (_id: number, _t: number) => 0;
+const AIM_MAIN = AIM24;
 /** pente fino v24: a mira trava no assunto (AIM24); entre trechos, passa de um para o outro por direção (smoothstep) */
-const aimed = (c: Cam, t: number): Cam => {
+const aimed = (c: Cam, t: number, AIM24 = AIM_MAIN): Cam => {
   const P = c.pos, dir = (q: V3): [V3, number] => { const d: V3 = [q[0] - P[0], q[1] - P[1], q[2] - P[2]], L = Math.hypot(...d) || 1; return [[d[0] / L, d[1] / L, d[2] / L], L]; };
   const pt = (k: number): V3 => { const fn = AIM24[k][2]; return fn ? fn(t) : c.look; };
   let q: V3 | null = null;
@@ -395,7 +396,7 @@ const aimed = (c: Cam, t: number): Cam => {
   return q ? { ...c, look: q } : c;
 };
 export const camAt = (id: number, f: number): Cam => {
-  const c = id === 2 ? run(CAMS[id], f) : aimed(run(CAMS[id], f), f / FPS), a = kickAt(f / FPS), w = shake(id, f / FPS);
+  const c = aimed(run(CAMS[id], f), f / FPS, id === 2 ? AIM_ORB : AIM_MAIN), a = kickAt(f / FPS), w = shake(id, f / FPS);
   const sx = w ? w * 0.012 * (Math.sin(f * 0.9) + 0.6 * Math.sin(f * 2.3 + 1)) : 0, sy = w ? w * 0.008 * Math.sin(f * 1.7 + 2) : 0;
   if (!a && !w) return c;
   const d: V3 = [c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]];
@@ -407,7 +408,8 @@ export const camAt = (id: number, f: number): Cam => {
 // ---------------- lens blur per beat (cInf px at 1080; 0 = sharp) ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 const FOC: Record<number, [number, V3]> = Object.fromEntries(Object.entries(CAMS).map(([k, keys]) => { const c = keys[0].s(0); return [Number(k), [6, c.look]]; }));
-export const DOF: Dof[] = SHOTS.map((s) => (s.id === 14 ? { f: s.a, cInf: 4, focus: () => SH1[0][2] } : true ? { f: s.a, cInf: 6, focus: (f: number) => camAt(s.id, f).look } : { f: s.a, cInf: FOC[s.id][0], focus: () => FOC[s.id][1] }));   // vídeo 21: o foco anda junto com a mira da câmera
+// v25: na órbita (plano 2) quase sem desfoque, a Terra longe não vira borrão
+export const DOF: Dof[] = SHOTS.map((s) => (s.id === 14 ? { f: s.a, cInf: 4, focus: () => SH1[0][2] } : true ? { f: s.a, cInf: s.id === 2 ? 1.2 : 6, focus: (f: number) => camAt(s.id, f).look } : { f: s.a, cInf: FOC[s.id][0], focus: () => FOC[s.id][1] }));   // vídeo 21: o foco anda junto com a mira da câmera
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;
   const d = DOF[i], p = DOF[Math.max(0, i - 1)];

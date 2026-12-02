@@ -132,17 +132,19 @@ const signTex = () => ctex("placa_inscrevase25", 1024, 360, (g, r) => {
   for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(45,58,44,${0.3 + r() * 0.4})`; g.fillRect(r() * W, r() * H, 6 + r() * 24, 2 + r() * 3); }
 });
 // ---- órbita ----
-const earthTex = () => ctex("earth25", 2048, 1024, (g, r) => {
+const earthTex = () => ctex("earth25b", 2048, 1024, (g, r) => {
   const W = 2048, H = 1024, px = (lon: number) => ((lon + 180) / 360) * W, py = (lat: number) => ((90 - lat) / 180) * H;
   const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#14365e"); gr.addColorStop(0.5, "#1c4f86"); gr.addColorStop(1, "#14365e"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  for (const L of LANDS) { g.beginPath(); L.forEach(([lo, la], i) => (i ? g.lineTo(px(lo), py(la)) : g.moveTo(px(lo), py(la)))); g.closePath(); g.fillStyle = "#4f7a3e"; g.fill();
+  for (const L of LANDS) { g.beginPath(); L.forEach(([lo, la], i) => (i ? g.lineTo(px(lo), py(la)) : g.moveTo(px(lo), py(la)))); g.closePath(); g.fillStyle = "#5d7a4a"; g.fill();
     g.save(); g.clip(); for (let i = 0; i < 900; i++) { g.fillStyle = ["#6a8a4a", "#8a7a52", "#3f6a36", "#9a8a5e"][i % 4]; g.globalAlpha = 0.35; g.beginPath(); g.arc(r() * W, r() * H, 6 + r() * 26, 0, 7); g.fill(); } g.restore(); g.globalAlpha = 1; }
   g.fillStyle = "#e8eef4"; g.fillRect(0, 0, W, py(72)); g.fillRect(0, py(-68), W, H);
 });
-const cloudTex = () => ctex("clouds25", 2048, 1024, (g, r) => {
-  g.clearRect(0, 0, 2048, 1024);
-  for (let i = 0; i < 2400; i++) { const x = r() * 2048, y = 120 + r() * 780, rr = 8 + r() * 40, a = 0.18 + r() * 0.35;
-    const gg = g.createRadialGradient(x, y, 0, x, y, rr); gg.addColorStop(0, `rgba(255,255,255,${a})`); gg.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gg; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+const cloudTex = () => ctex("clouds25c", 4096, 2048, (g, r) => {   // pente fino: nuvens em faixas, pequenas e alongadas (as bolhas grandes viravam borrão)
+  g.clearRect(0, 0, 4096, 2048);
+  for (let i = 0; i < 9000; i++) { const lat = (r() - 0.5) * 140 + (r() < 0.5 ? 25 : -25) * r(), x = r() * 4096, y = ((90 - lat) / 180) * 2048;
+    const rx = 8 + r() * 30, ry = 3 + r() * 9, a = 0.18 + r() * 0.45; g.save(); g.translate(x, y); g.rotate((r() - 0.5) * 0.5); g.scale(rx, ry);
+    const gg = g.createRadialGradient(0, 0, 0, 0, 0, 1); gg.addColorStop(0, `rgba(255,255,255,${a})`); gg.addColorStop(0.7, `rgba(255,255,255,${a * 0.5})`); gg.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gg; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); }
 });
 const glowTex = () => ctex("glow25", 256, 256, (g) => { const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.2, "rgba(255,250,235,0.85)"); gr.addColorStop(0.5, "rgba(255,230,190,0.25)"); gr.addColorStop(1, "rgba(255,220,180,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); });
 const solarTex = () => ctex("solar25", 512, 256, (g) => { g.fillStyle = "#1a2a5a"; g.fillRect(0, 0, 512, 256); g.strokeStyle = "#8fa6d8"; g.lineWidth = 3;
@@ -297,12 +299,12 @@ export class World {
       this.sweep = new THREE.Mesh(new THREE.CircleGeometry(0.3, 48), new THREE.MeshBasicMaterial({ map: sweepTex(), transparent: true, depthWrite: false, color: new THREE.Color(1.6, 1.6, 1.6) }));
       this.sweep.position.set(sx + 0.13, sy, sz); this.sweep.rotation.y = Math.PI / 2; this.sweep.layers.set(NOINK); this.bunker.add(this.sweep);
       this.scopeL.position.set(sx + 0.5, sy, sz); this.bunker.add(this.scopeL); }
-    // ---- o relógio de parede (leste, virado para -x) ----
-    { const [cx, cy, cz] = CLOCK;
-      b.add(new THREE.CylinderGeometry(0.5, 0.5, 0.1, 40).rotateZ(Math.PI / 2), M.dark, at(cx - 0.05, cy, cz));
-      const d = new THREE.Mesh(new THREE.CircleGeometry(0.44, 48).rotateY(-Math.PI / 2), M.dial); d.position.set(cx - 0.105, cy, cz); this.bunker.add(d);
-      const hand = (g: THREE.Group, len: number, w: number) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.012, len, w).translate(0, len / 2 - 0.04, 0), M.black); m.castShadow = true; g.add(m); g.position.set(cx - 0.12, cy, cz); this.bunker.add(g); };
-      hand(this.clockH, 0.25, 0.04); hand(this.clockM, 0.38, 0.026); }
+    // ---- o relógio de parede (parede sul, atrás dele, virado para +z) ----
+    { const [cx, cy, cz] = CLOCK, R0 = 0.62;
+      b.add(new THREE.CylinderGeometry(R0 + 0.06, R0 + 0.06, 0.1, 40).rotateX(Math.PI / 2), M.dark, at(cx, cy, cz + 0.05));
+      const d = new THREE.Mesh(new THREE.CircleGeometry(R0, 48), M.dial); d.position.set(cx, cy, cz + 0.105); this.bunker.add(d);
+      const hand = (g: THREE.Group, len: number, w: number) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, len, 0.012).translate(0, len / 2 - 0.05, 0), M.black); m.castShadow = true; g.add(m); g.position.set(cx, cy, cz + 0.12); this.bunker.add(g); };
+      hand(this.clockH, 0.34, 0.05); hand(this.clockM, 0.52, 0.032); }
     // a placa INSCREVA-SE (§12), discreta, na parede leste
     b.add(quad(V(ROOM.x1 - 0.02, 2.2, 5.6), V(ROOM.x1 - 0.02, 2.2, 7.1), V(ROOM.x1 - 0.02, 2.73, 7.1), V(ROOM.x1 - 0.02, 2.73, 5.6)), M.sign);
     // armários de aço, extintor e cabos no chão (detalhes da sala)
@@ -321,10 +323,13 @@ export class World {
 
     // ---- a órbita: Terra, nuvens, atmosfera, estrelas, satélite, o sol ----
     const earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R, 128, 64), lam("earth25", () => ({ map: earthTex() })));
-    earth.position.set(...EARTH_C); earth.rotation.set(0.5, 2.0, 0.25); earth.receiveShadow = true; this.orbit.add(earth);
-    this.clouds = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R + 2.5, 128, 64), twoTone(new THREE.MeshLambertMaterial({ map: cloudTex(), transparent: true, depthWrite: false })));
+    earth.position.set(...EARTH_C); earth.rotation.set(Math.PI / 2 - 0.5, 2.6, 0); earth.receiveShadow = false; this.orbit.add(earth);   // pente fino: a câmera vê latitudes médias (antes, o polo)
+    this.clouds = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R + 6, 128, 64), twoTone(new THREE.MeshLambertMaterial({ map: cloudTex(), transparent: true, depthWrite: false })));
     this.clouds.position.set(...EARTH_C); this.clouds.rotation.copy(earth.rotation); this.clouds.layers.set(NOINK); this.orbit.add(this.clouds);
-    const atm = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R + 14, 96, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.35, 0.6, 1.4), transparent: true, opacity: 0.28, side: THREE.BackSide, depthWrite: false }));
+    const atm = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R + 14, 96, 48), new THREE.ShaderMaterial({   // pente fino: só a borda brilha (fresnel), sem véu branco por cima da Terra
+      vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
+      fragmentShader: "varying vec3 vN; varying vec3 vV; void main(){ float r = pow(1.0 - max(dot(vN, vV), 0.0), 4.0); gl_FragColor = vec4(vec3(0.45, 0.7, 1.6) * r * 1.6, r); }",
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     atm.position.set(...EARTH_C); atm.layers.set(NOINK); this.orbit.add(atm);
     { const n = 2200, pos = new Float32Array(n * 3), r = rng(2501); for (let i = 0; i < n; i++) { const u = r() * 2 - 1, a = r() * Math.PI * 2, s = Math.sqrt(1 - u * u); pos.set([s * Math.cos(a) * 2400, Math.abs(u) * 2400 * 0.9 + 100, s * Math.sin(a) * 2400], i * 3); }
       const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
@@ -336,8 +341,8 @@ export class World {
       for (const s of [-1, 1]) { sb.add(boxGeo(V(sx2 + s * 0.9, sy2 - 0.02, sz2 - 0.05), V(sx2 + s * 1.1, sy2 + 0.02, sz2 + 0.05)), M.steel);
         sb.add(boxGeo(V(Math.min(sx2 + s * 1.1, sx2 + s * 3.9), sy2 - 0.012, sz2 - 0.75), V(Math.max(sx2 + s * 1.1, sx2 + s * 3.9), sy2 + 0.012, sz2 + 0.75)), sol); }
       sb.add(new THREE.CylinderGeometry(0.01, 0.01, 1.4, 6), M.steel, at(sx2 - 0.4, sy2 + 0.5, sz2)); sb.build(this.orbit); }
-    this.glint = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(3.2, 3.0, 2.6), depthWrite: false, fog: false, transparent: true }));
-    this.glint.position.set(...GLINT); this.glint.scale.set(16, 16, 1); this.glint.layers.set(NOINK); this.orbit.add(this.glint);
+    this.glint = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(7.0, 6.4, 5.2), depthWrite: false, fog: false, transparent: true }));
+    this.glint.position.set(...GLINT); this.glint.scale.set(80, 20, 1); this.glint.layers.set(NOINK); this.orbit.add(this.glint);   // brilho achatado sobre o topo das nuvens (reflexo), não uma bola
     this.sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(8, 7.4, 6.0), depthWrite: false, fog: false }));
     this.sunSprite.scale.set(160, 160, 1); this.sunSprite.layers.set(NOINK); this.orbit.add(this.sunSprite);
     void ORB; void E;
@@ -360,7 +365,7 @@ export class World {
     this.sweep.rotation.x = -t * 3.4; this.scopeL.intensity = 1.2;
     // relógio: pouco depois da meia-noite (sem horário exato na fala; o mostrador anda com o vídeo)
     const mn = 14 + t / 60, hr = mn / 60;
-    this.clockM.rotation.x = -(mn / 60) * Math.PI * 2; this.clockH.rotation.x = -(hr / 12) * Math.PI * 2;
+    this.clockM.rotation.z = -(mn / 60) * Math.PI * 2; this.clockH.rotation.z = -(hr / 12) * Math.PI * 2;
     // o fone e o fio
     const hp = handsetPos(t, right); this.handset.position.set(...hp);
     this.handset.rotation.set(0, 0, 0); const hk = c01((hp[1] - PHONE[1] - 0.1) / 0.3); this.handset.rotation.z = 1.35 * hk; this.handset.rotation.y = -0.2 * hk;
@@ -378,13 +383,13 @@ export class World {
     const L = { ...lightAt(2) }, K = lookAt(2);
     const c = camAt(id, f);
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
-    cam.fov = c.fov; cam.near = 0.012; cam.far = 5200; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.fov = c.fov; cam.near = id === 2 ? 0.4 : 0.012; cam.far = 5200;   // órbita: near maior (sem z-fighting nuvem x Terra) cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
     cam.layers.enable(NOINK);
     this.bunker.visible = !orb; this.orbit.visible = orb;
     // luz: no bunker, o "sol" é o teto de fluorescentes (de cima); na órbita, o sol rasante
     const al = alarmOn(t);
-    if (orb) { L.lit = [1.75, 1.6, 1.4]; L.shade = [0.03, 0.035, 0.07]; L.lift = [0.0, 0.0, 0.02]; L.charTint = [1, 1, 1]; L.sunI = 3.0; }
+    if (orb) { L.lit = [1.05, 1.0, 0.95]; L.shade = [0.03, 0.035, 0.07]; L.lift = [0.0, 0.0, 0.02]; L.charTint = [1, 1, 1]; L.sunI = 3.0; }
     else if (al) { L.lit = [0.72, 0.74, 0.86]; L.shade = [0.12, 0.1, 0.14]; L.lift = [0.04, 0.02, 0.03]; L.charTint = [0.9, 0.74, 0.76]; L.sunI = 1.6; }
     else { L.lit = [1.22, 1.2, 1.12]; L.shade = [0.2, 0.2, 0.24]; L.lift = [0.05, 0.05, 0.07]; L.charTint = [1.0, 0.97, 0.95]; L.sunI = 2.2; }
     const sunDir = orb ? V(...SUN_ORB).normalize() : V(0.18, 1, 0.32).normalize();
@@ -394,7 +399,7 @@ export class World {
     const sc = this.sun.shadow.camera; sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 1; sc.far = orb ? 700 : 80; sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
     TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift);
-    TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(0, 0, 0); TONE.uSat.value = K.sat;
+    TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(0, 0, 0); TONE.uSat.value = orb ? 0.95 : K.sat;
     const bk = beaconAt(t);
     CHAR.uCharTint.value.set(L.charTint[0] + (orb ? 0 : 0.25 * bk), L.charTint[1], L.charTint[2]); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad;
     CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
@@ -404,7 +409,7 @@ export class World {
     scene.fog = null; scene.background = new THREE.Color(orb ? "#000004" : "#101210");
     this.sunSprite.position.copy(cam.position).addScaledVector(sunDir, 2000);
     this.stars.position.set(cam.position.x, 0, cam.position.z);
-    this.clouds.rotation.y = 2.0 + t * 0.002;
+    this.clouds.rotation.set(Math.PI / 2 - 0.5, 2.6 + t * 0.0015, 0);
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     this.props(t, right);
     // ---- elenco ----

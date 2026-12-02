@@ -29,8 +29,8 @@ export const DESK = { x0: -1.5, x1: 1.5, z0: 1.55, z1: 2.35, top: PLAT.y + 0.76 
 export const PETROV: V3 = [0.15, PLAT.y, 1.05];                                      // em pé atrás da mesa
 export const PHONE: V3 = [0.85, DESK.top, 1.95];                                     // o telefone (base) na mesa, à direita dele
 export const LOGBOOK: V3 = [-0.55, DESK.top, 1.9];                                   // o diário de bordo, à esquerda
-export const SCOPE: V3 = [-3.05, PLAT.y + 1.2, 2.0];                                 // o osciloscópio do radar em terra (console à esquerda)
-export const CLOCK: V3 = [8.95, 3.6, 2.6];                                           // relógio de parede (parede leste, virado para -x)
+export const SCOPE: V3 = [-1.95, PLAT.y + 1.2, 1.9];                                 // o osciloscópio do radar em terra (console ao lado da mesa: pente fino, perto do rosto dele para a câmera não varrer parede vazia)
+export const CLOCK: V3 = [0.35, 3.6, -3.94];                                          // relógio de parede atrás dele (parede sul, virado para +z): ele e o relógio no mesmo quadro
 export const ROW_Z = 7.2;                                                            // a fileira de consoles dos operadores (nível de baixo)
 export const OPS: V3[] = [[-3.2, 0, 6.35], [2.9, 0, 6.35]];                          // dois operadores, de pé entre a plataforma e os consoles
 export const BOSS: V3 = [-0.8, PLAT.y, 0.8];                                        // o superior (a bronca), do lado do diário
@@ -38,10 +38,10 @@ export const BOSS: V3 = [-0.8, PLAT.y, 0.8];                                    
 // ---------------- a órbita (longe do bunker, no mesmo mundo) ----------------
 export const ORB = { x: 5000, y: 0, z: 0 };
 export const EARTH_R = 1200;
-export const EARTH_C: V3 = [ORB.x, ORB.y - EARTH_R - 60, ORB.z + 380];               // a Terra embaixo e à frente (o limbo curvo no alto do quadro)
+export const EARTH_C: V3 = [ORB.x, ORB.y - EARTH_R - 700, ORB.z + 380];   // pente fino: a câmera ~700 m acima (de perto, os continentes viravam borrão)               // a Terra embaixo e à frente (o limbo curvo no alto do quadro)
 export const SAT: V3 = [ORB.x + 2.0, ORB.y + 1.0, ORB.z + 6.0];                      // o satélite de alerta
-export const GLINT: V3 = [ORB.x - 30, ORB.y - 66, ORB.z + 175];                      // o brilho do sol no topo das nuvens (aproximado: na casca das nuvens)
-export const SUN_ORB: V3 = [-0.62, 0.09, 0.78];                                      // de onde vem o sol na órbita (baixo, rasante)
+export const GLINT: V3 = [ORB.x - 46.8, ORB.y - 695.6, ORB.z + 516.0];   // 10 m acima das nuvens (o sprite não entra na casca)                      // o brilho do sol no topo das nuvens (aproximado: na casca das nuvens)
+export const SUN_ORB: V3 = [-0.3, 0.85, -0.2];   // pente fino: mais alto, para a Terra visível ficar clara                                      // de onde vem o sol na órbita (baixo, rasante)
 
 // ---------------- estados pelo tempo ----------------
 /** alarme ligado (tela vermelha, sirene, luzes vermelhas girando): do quadro 0 até ele relatar a falha; volta no fim (loop) */
@@ -68,15 +68,15 @@ export const beaconAt = (t: number) => (alarmOn(t) ? 0.5 + 0.5 * Math.sin(t * Ma
 
 // ---------------- câmera contínua (t, posição, mira, fov) ----------------
 export const ZOOM_OUT25 = 1.12;
-const SC = SCREEN_C, PH = PHONE, PT = PETROV;
+const SC = SCREEN_C, PH = PHONE, PT = PETROV, OP2: V3 = [OPS[1][0], 1.45, OPS[1][2]];
 const FACE: V3 = [PT[0], PT[1] + 1.55, PT[2]];
 export const TRAVEL_BUNKER: [number, V3, V3, number][] = [
   [0.0, [0.4, 3.4, 8.9], [0.0, 3.6, SC[2]], 52],                              // a tela vermelha: "um míssil foi lançado"
   [1.5, [0.5, 3.1, 7.9], [0.2, 3.3, SC[2]], 54],
   [3.0, [1.2, 2.9, 5.4], [PT[0], PT[1] + 1.2, PT[2]], 50],                    // recua por cima dos consoles e vira: ele na plataforma
-  [4.6, [2.6, 2.6, 4.6], [PT[0], PT[1] + 1.25, PT[2]], 44],                   // 26 de setembro de 1983
-  [6.4, [4.6, 2.9, 3.6], [CLOCK[0], CLOCK[1] - 0.4, CLOCK[2]], 46],           // o relógio: pouco depois da meia-noite
-  [8.3, [4.2, 2.5, 4.6], [PT[0] + 0.4, PT[1] + 1.2, PT[2] + 0.4], 50],        // de plantão
+  [4.6, [1.9, 2.6, 4.8], [PT[0], PT[1] + 1.25, PT[2]], 44],                   // 26 de setembro de 1983
+  [6.4, [0.65, 2.8, 4.5], [CLOCK[0], CLOCK[1] - 0.5, CLOCK[2]], 36],           // sobe o olhar: o relógio atrás dele (pouco depois da meia-noite)
+  [8.3, [2.6, 2.5, 4.6], [PT[0] + 0.4, PT[1] + 1.2, PT[2] + 0.4], 46],        // de plantão
   [10.2, [2.6, 3.4, 5.2], [0.0, 3.0, SC[2]], 56],                             // o bunker que vigia o céu: a sala e a tela
   [11.5, [1.4, 3.0, 4.9], [0.0, 3.3, SC[2]], 52],                             // a tela pisca
   [14.1, [1.0, 2.8, 5.6], [0.0, 3.4, SC[2]], 46],                             // cinco
@@ -86,8 +86,8 @@ export const TRAVEL_BUNKER: [number, V3, V3, number][] = [
   [21.9, [0.9, 2.3, 3.0], [0.4, PT[1] + 1.35, 1.25], 40],                     // armas nucleares
   [23.7, [0.4, 2.35, 2.75], FACE, 38],                                        // não bate (o rosto)
   [26.4, [0.2, 2.35, 2.65], FACE, 36],                                        // só cinco?
-  [28.2, [-1.6, 2.35, 3.0], [SCOPE[0], SCOPE[1], SCOPE[2]], 40],              // o radar em terra
-  [29.8, [-1.95, 2.25, 2.7], [SCOPE[0], SCOPE[1], SCOPE[2]], 36],             // não mostra nada
+  [28.2, [-0.6, 2.3, 3.0], [SCOPE[0], SCOPE[1], SCOPE[2]], 40],               // o radar em terra
+  [29.8, [-0.9, 2.25, 2.65], [SCOPE[0], SCOPE[1], SCOPE[2]], 36],             // não mostra nada
   [30.8, [0.15, 2.4, 2.55], FACE, 34],                                        // você tem segundos
   [31.8, [1.3, 3.0, 3.3], [0.45, DESK.top + 0.2, 1.5], 42],                         // de cima: ele, a mão e o telefone (A ou B)
   [36.6, [1.25, 3.05, 3.25], [0.45, DESK.top + 0.2, 1.5], 40],
@@ -97,10 +97,10 @@ export const TRAVEL_BUNKER: [number, V3, V3, number][] = [
   [43.3, [0.0, 3.5, 11.9], [0.0, 3.5, SC[2] + 1], 40],                        // ...e mergulha nela (a tela enche o quadro)
 ];
 export const TRAVEL_ORBIT: [number, V3, V3, number][] = [
-  [43.0, [ORB.x - 6, ORB.y + 9, ORB.z - 40], [ORB.x - 14, ORB.y - 40, ORB.z + 180], 44],  // sai na órbita: a Terra, as nuvens, o sol rasante
+  [43.0, [ORB.x - 6, ORB.y + 9, ORB.z - 40], [ORB.x - 35, ORB.y - 718, ORB.z + 600], 44],  // sai na órbita: a Terra, as nuvens, o sol rasante
   [44.4, [ORB.x - 2, ORB.y + 5, ORB.z - 18], [GLINT[0], GLINT[1], GLINT[2]], 42],          // o brilho nas nuvens
-  [45.4, [ORB.x + 0.5, ORB.y + 2.2, ORB.z - 1.0], [SAT[0], SAT[1], SAT[2]], 40],          // o satélite enganado
-  [46.2, [ORB.x + 1.6, ORB.y + 1.3, ORB.z + 3.6], [SAT[0], SAT[1], SAT[2]], 36],          // entra no "olho" do satélite
+  [45.4, [ORB.x + 0.8, ORB.y + 5.2, ORB.z - 0.6], [SAT[0], SAT[1], SAT[2]], 40],          // de cima: o satélite com a Terra embaixo          // o satélite enganado
+  [46.2, [ORB.x + 1.6, ORB.y + 3.4, ORB.z + 3.4], [SAT[0], SAT[1], SAT[2]], 36],          // entra no "olho" do satélite
 ];
 export const TRAVEL_BACK: [number, V3, V3, number][] = [
   [45.8, [0.0, 3.5, 12.1], [0.0, 3.5, SC[2] + 1], 40],                        // sai da tela de volta para o bunker
@@ -116,9 +116,13 @@ export const TRAVEL_BACK: [number, V3, V3, number][] = [
 ];
 /** a mira trava no assunto de cada trecho (§11). [início, fim, ponto(t)]; null = mira da spline */
 export const AIM25: [number, number, ((t: number) => V3) | null][] = [
-  [0.0, 1.6, null], [3.4, 5.2, () => [PT[0], PT[1] + 1.2, PT[2]]], [5.9, 6.9, () => [CLOCK[0], CLOCK[1] - 0.4, CLOCK[2]]],
-  [7.6, 9.6, () => [PT[0] + 0.3, PT[1] + 1.2, PT[2] + 0.3]], [10.4, 14.6, null], [16.6, 18.2, () => [PH[0], PH[1] + 0.08, PH[2]]],
-  [18.6, 22.6, null], [23.4, 27.6, () => FACE], [28.6, 30.0, () => SCOPE], [30.5, 31.2, () => FACE], [31.9, 36.6, () => [0.45, DESK.top + 0.25, 1.5]],
-  [37.6, 42.0, () => [PT[0] + 0.05, PT[1] + 1.4, PT[2]]], [42.7, 43.4, null], [45.9, 46.4, null],
-  [46.7, 48.6, () => [-0.33, PT[1] + 1.3, 0.92]], [49.0, 52.3, () => [LOGBOOK[0], LOGBOOK[1] + 0.02, LOGBOOK[2]]], [52.8, 55.0, () => FACE], [55.8, 61.5, null],
+  [0.0, 1.7, () => [0.1, 3.4, SC[2]]], [2.1, 2.35, () => OP2], [2.8, 5.3, () => [PT[0], PT[1] + 1.2, PT[2]]], [5.8, 6.9, () => [CLOCK[0], CLOCK[1] - 0.5, CLOCK[2]]],
+  [7.3, 9.4, () => [PT[0] + 0.3, PT[1] + 1.2, PT[2] + 0.3]], [9.8, 10.0, () => OP2], [10.4, 14.5, null], [14.85, 15.05, () => OP2], [15.4, 18.2, () => [PH[0], PH[1] + 0.08, PH[2]]],
+  [18.6, 22.6, null], [23.4, 27.85, () => FACE], [28.15, 30.0, () => SCOPE], [30.35, 31.2, () => FACE], [31.9, 36.6, () => [0.45, DESK.top + 0.25, 1.5]],
+  [37.6, 42.0, () => [PT[0] + 0.05, PT[1] + 1.4, PT[2]]], [42.25, 43.4, () => [0.0, 3.5, SC[2]]],
+  [46.0, 48.6, () => [-0.33, PT[1] + 1.3, 0.92]], [49.0, 52.3, () => [LOGBOOK[0], LOGBOOK[1] + 0.02, LOGBOOK[2]]], [52.8, 55.0, () => FACE], [55.45, 61.5, () => [0.0, 3.5, SC[2]]],
+];
+/** a órbita: a mira trava no brilho das nuvens e depois no satélite */
+export const AIM_ORB: [number, number, ((t: number) => V3) | null][] = [
+  [43.0, 43.7, null], [44.0, 44.8, () => GLINT], [45.05, 46.3, () => SAT],
 ];
