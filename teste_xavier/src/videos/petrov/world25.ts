@@ -336,8 +336,8 @@ export class World {
       for (const s of [-1, 1]) { sb.add(boxGeo(V(sx2 + s * 0.9, sy2 - 0.02, sz2 - 0.05), V(sx2 + s * 1.1, sy2 + 0.02, sz2 + 0.05)), M.steel);
         sb.add(boxGeo(V(Math.min(sx2 + s * 1.1, sx2 + s * 3.9), sy2 - 0.012, sz2 - 0.75), V(Math.max(sx2 + s * 1.1, sx2 + s * 3.9), sy2 + 0.012, sz2 + 0.75)), sol); }
       sb.add(new THREE.CylinderGeometry(0.01, 0.01, 1.4, 6), M.steel, at(sx2 - 0.4, sy2 + 0.5, sz2)); sb.build(this.orbit); }
-    this.glint = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(5, 4.6, 3.8), depthWrite: false, fog: false, transparent: true }));
-    this.glint.position.set(...GLINT); this.glint.scale.set(70, 70, 1); this.glint.layers.set(NOINK); this.orbit.add(this.glint);
+    this.glint = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(3.2, 3.0, 2.6), depthWrite: false, fog: false, transparent: true }));
+    this.glint.position.set(...GLINT); this.glint.scale.set(16, 16, 1); this.glint.layers.set(NOINK); this.orbit.add(this.glint);
     this.sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(8, 7.4, 6.0), depthWrite: false, fog: false }));
     this.sunSprite.scale.set(160, 160, 1); this.sunSprite.layers.set(NOINK); this.orbit.add(this.sunSprite);
     void ORB; void E;
@@ -347,7 +347,7 @@ export class World {
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
 
   /** a tela, as sirenes, o osciloscópio, o relógio, o fone, a pasta, pelo tempo */
-  private props(t: number) {
+  private props(t: number, right: THREE.Vector3) {
     const al = alarmOn(t), n = missiles(t);
     this.screenMat.map = t > 42.5 && t < 46.4 ? satViewTex() : al ? screenTex("alarm", n, blinkOn(t)) : screenTex("calm", 0, false);
     this.screenGlow.color.set(al ? "#ff3020" : "#40e0c0"); this.screenGlow.intensity = al ? (blinkOn(t) ? 9 : 4) : 2.5;
@@ -362,7 +362,7 @@ export class World {
     const mn = 14 + t / 60, hr = mn / 60;
     this.clockM.rotation.x = -(mn / 60) * Math.PI * 2; this.clockH.rotation.x = -(hr / 12) * Math.PI * 2;
     // o fone e o fio
-    const hp = handsetPos(t); this.handset.position.set(...hp);
+    const hp = handsetPos(t, right); this.handset.position.set(...hp);
     this.handset.rotation.set(0, 0, 0); const hk = c01((hp[1] - PHONE[1] - 0.1) / 0.3); this.handset.rotation.z = 1.35 * hk; this.handset.rotation.y = -0.2 * hk;
     { const a = this.cordBase.clone(), c = V(hp[0] - 0.09 * (1 - hk), hp[1] - 0.03, hp[2]), mid = a.clone().lerp(c, 0.5); mid.y -= 0.12 + 0.1 * hk;
       const g = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, c), 24, 0.006, 5); this.cord.geometry.dispose(); this.cord.geometry = g; }
@@ -405,9 +405,9 @@ export class World {
     this.sunSprite.position.copy(cam.position).addScaledVector(sunDir, 2000);
     this.stars.position.set(cam.position.x, 0, cam.position.z);
     this.clouds.rotation.y = 2.0 + t * 0.002;
-    this.props(t);
-    // ---- elenco ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
+    this.props(t, right);
+    // ---- elenco ----
     const camInfo = { pos: cam.position, right };
     stageSetup("night", camInfo);
     const st: Stage = { places: [], fx: [] };

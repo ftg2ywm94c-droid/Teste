@@ -26,13 +26,16 @@ const sideOn = (cam: CamInfo, x: number, z: number, P: V3) => ((P[0] - x) * cam.
 
 // ---------------- o fone, pelo tempo ----------------
 /** onde o fone (3D) está: no gancho, ou na orelha dele (lado do telefone) */
-export const EAR: V3 = [PETROV[0] + 0.2, PETROV[1] + 1.6, PETROV[2] + 0.08];
+/** a orelha fica na borda da cabeça do cartão, do lado do telefone na tela (o cartão olha para a câmera): pente fino v25b,
+ *  antes o fone ficava na frente da testa */
+export const earOf = (right: { x: number; z: number }): V3 => { const s = (PHONE[0] - PETROV[0]) * right.x + (PHONE[2] - PETROV[2]) * right.z > 0 ? 1 : -1;
+  return [PETROV[0] + s * 0.3 * right.x, PETROV[1] + 1.5, PETROV[2] + s * 0.3 * right.z - 0.04]; };
 const REST: V3 = [PHONE[0], PHONE[1] + 0.1, PHONE[2]];
-export const handsetPos = (t: number): V3 => lerp3(REST, EAR, handsetAt(t));
+export const handsetPos = (t: number, right: { x: number; z: number }): V3 => lerp3(REST, earOf(right), handsetAt(t));
 /** a mão dele: parada perto do corpo, hesita perto do fone, pega o fone */
 const HOVER: V3 = [PHONE[0] - 0.05, PHONE[1] + 0.28, PHONE[2] - 0.1];
-const handTarget = (t: number): V3 | null => {
-  const h = handsetAt(t); if (h > 0) return [handsetPos(t)[0] - 0.02, handsetPos(t)[1] - 0.06, handsetPos(t)[2]];
+const handTarget = (t: number, right: { x: number; z: number }): V3 | null => {
+  const h = handsetAt(t); if (h > 0) { const p = handsetPos(t, right); return [p[0], p[1] - 0.07, p[2]]; }
   const k = hoverAt(t); return k > 0.02 ? lerp3([PETROV[0] + 0.32, PETROV[1] + 0.9, PETROV[2] + 0.1], HOVER, k) : null;
 };
 
@@ -51,7 +54,7 @@ export const ep25 = (cam: CamInfo, t: number, out: Stage) => {
   const pe: Expr = t < E.tela ? "stern" : t < E.botao ? "shock" : t < E.mas ? "nervous" : t < E.segundos ? "stern" : t < E.petrov ? "nervous"
     : t < 42.6 ? "stern" : t < E.premio ? "relief" : t < E.historia ? "dazed" : t < E.voce ? "neutral" : alarmOn(t) ? "shock" : "stern";
   const talking = t > 38.0 && t < 41.5 ? 0.25 + 0.25 * Math.abs(Math.sin(t * 11)) : 0;
-  front(PETROV_W, PETROV[0], PETROV[1], PETROV[2], { expr: pe, look: t < 14.7 || t > 55 ? 0 : 1, talk: talking, ...reachTo(PETROV[0], PETROV[1], PETROV[2], handTarget(t)) });
+  front(PETROV_W, PETROV[0], PETROV[1], PETROV[2], { expr: pe, look: t < 14.7 || t > 55 ? 0 : 1, talk: talking, ...reachTo(PETROV[0], PETROV[1], PETROV[2], handTarget(t, cam.right)) });
   // ---- os operadores (nível de baixo) ----
   OPS.forEach((p, k) => front(OPER[k], p[0], p[1], p[2], { expr: alarmOn(t) ? (k ? "shock" : "nervous") : "neutral", look: k ? -1 : 1 }));
   // ---- o superior: a bronca, apontando o diário de bordo ----

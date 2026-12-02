@@ -33,7 +33,7 @@ export const SCOPE: V3 = [-3.05, PLAT.y + 1.2, 2.0];                            
 export const CLOCK: V3 = [8.95, 3.6, 2.6];                                           // relógio de parede (parede leste, virado para -x)
 export const ROW_Z = 7.2;                                                            // a fileira de consoles dos operadores (nível de baixo)
 export const OPS: V3[] = [[-3.2, 0, 6.35], [2.9, 0, 6.35]];                          // dois operadores, de pé entre a plataforma e os consoles
-export const BOSS: V3 = [-1.3, PLAT.y, 0.85];                                        // o superior (a bronca), do lado do diário
+export const BOSS: V3 = [-0.8, PLAT.y, 0.8];                                        // o superior (a bronca), do lado do diário
 
 // ---------------- a órbita (longe do bunker, no mesmo mundo) ----------------
 export const ORB = { x: 5000, y: 0, z: 0 };
@@ -89,8 +89,8 @@ export const TRAVEL_BUNKER: [number, V3, V3, number][] = [
   [28.2, [-1.6, 2.35, 3.0], [SCOPE[0], SCOPE[1], SCOPE[2]], 40],              // o radar em terra
   [29.8, [-1.95, 2.25, 2.7], [SCOPE[0], SCOPE[1], SCOPE[2]], 36],             // não mostra nada
   [30.8, [0.15, 2.4, 2.55], FACE, 34],                                        // você tem segundos
-  [31.8, [0.9, 4.0, 2.9], [0.45, DESK.top, 1.6], 46],                         // de cima: ele, a mão e o telefone (A ou B)
-  [36.6, [0.85, 4.15, 2.95], [0.45, DESK.top, 1.6], 44],
+  [31.8, [1.3, 3.0, 3.3], [0.45, DESK.top + 0.2, 1.5], 42],                         // de cima: ele, a mão e o telefone (A ou B)
+  [36.6, [1.25, 3.05, 3.25], [0.45, DESK.top + 0.2, 1.5], 40],
   [37.9, [1.3, 2.4, 3.0], [0.4, PT[1] + 1.4, 1.2], 40],                       // ele pega o fone
   [41.3, [0.95, 2.4, 2.75], [0.3, PT[1] + 1.45, 1.1], 37],                    // cinquenta por cento
   [42.4, [0.6, 3.0, 4.0], [0.0, 3.4, SC[2]], 46],                             // vira para a tela...
@@ -104,11 +104,11 @@ export const TRAVEL_ORBIT: [number, V3, V3, number][] = [
 ];
 export const TRAVEL_BACK: [number, V3, V3, number][] = [
   [45.8, [0.0, 3.5, 12.1], [0.0, 3.5, SC[2] + 1], 40],                        // sai da tela de volta para o bunker
-  [46.8, [0.4, 2.9, 4.8], [-0.4, PT[1] + 1.3, 1.0], 48],                      // o prêmio dele?
-  [47.6, [-0.2, 2.5, 3.5], [-0.55, PT[1] + 1.25, 1.0], 44],                   // uma bronca (o superior aponta o diário)
-  [49.1, [-0.2, 2.55, 2.85], [LOGBOOK[0], LOGBOOK[1], LOGBOOK[2]], 40],       // o diário de bordo
-  [50.4, [-0.35, 2.5, 2.6], [LOGBOOK[0], LOGBOOK[1], LOGBOOK[2]], 38],        // segredo: a pasta fecha
-  [52.0, [-0.3, 2.45, 2.55], [LOGBOOK[0], LOGBOOK[1], LOGBOOK[2]], 37],
+  [46.8, [0.0, 2.9, 5.0], [-0.3, PT[1] + 1.3, 1.0], 48],                      // o prêmio dele?
+  [47.6, [-0.2, 2.6, 4.6], [-0.33, PT[1] + 1.25, 0.95], 46],                   // uma bronca (o superior aponta o diário)
+  [49.1, [-0.45, 2.25, 2.8], [LOGBOOK[0], LOGBOOK[1], LOGBOOK[2]], 36],       // o diário de bordo (pente fino: baixo o bastante para a mesa esconder as pernas e a sombra no piso)
+  [50.4, [-0.5, 2.2, 2.75], [LOGBOOK[0], LOGBOOK[1], LOGBOOK[2]], 34],        // segredo: a pasta fecha
+  [52.0, [-0.48, 2.2, 2.75], [LOGBOOK[0], LOGBOOK[1], LOGBOOK[2]], 34],
   [53.0, [0.3, 2.4, 2.9], FACE, 38],                                          // e você...
   [54.6, [0.6, 2.7, 3.9], [0.15, PT[1] + 1.3, 1.1], 44],                      // ...teria apostado o mundo numa falha?
   [56.0, [0.6, 3.1, 5.6], [0.0, 3.5, SC[2]], 50],                             // a tela volta a piscar
@@ -116,8 +116,9 @@ export const TRAVEL_BACK: [number, V3, V3, number][] = [
 ];
 /** a mira trava no assunto de cada trecho (§11). [início, fim, ponto(t)]; null = mira da spline */
 export const AIM25: [number, number, ((t: number) => V3) | null][] = [
-  [0.0, 1.6, null], [3.4, 5.2, () => [PT[0], PT[1] + 1.2, PT[2]]], [6.0, 7.3, () => [CLOCK[0], CLOCK[1] - 0.4, CLOCK[2]]],
-  [8.3, 9.6, () => [PT[0] + 0.3, PT[1] + 1.2, PT[2] + 0.3]], [10.4, 14.6, null], [16.6, 18.2, () => [PH[0], PH[1] + 0.08, PH[2]]],
-  [18.6, 22.6, null], [23.4, 27.6, () => FACE], [28.6, 30.0, () => SCOPE], [30.5, 31.2, () => FACE], [31.9, 36.6, () => [0.45, DESK.top, 1.6]],
-  [37.9, 41.9, null], [42.6, 61.5, null],
+  [0.0, 1.6, null], [3.4, 5.2, () => [PT[0], PT[1] + 1.2, PT[2]]], [5.9, 6.9, () => [CLOCK[0], CLOCK[1] - 0.4, CLOCK[2]]],
+  [7.6, 9.6, () => [PT[0] + 0.3, PT[1] + 1.2, PT[2] + 0.3]], [10.4, 14.6, null], [16.6, 18.2, () => [PH[0], PH[1] + 0.08, PH[2]]],
+  [18.6, 22.6, null], [23.4, 27.6, () => FACE], [28.6, 30.0, () => SCOPE], [30.5, 31.2, () => FACE], [31.9, 36.6, () => [0.45, DESK.top + 0.25, 1.5]],
+  [37.6, 42.0, () => [PT[0] + 0.05, PT[1] + 1.4, PT[2]]], [42.7, 43.4, null], [45.9, 46.4, null],
+  [46.7, 48.6, () => [-0.33, PT[1] + 1.3, 0.92]], [49.0, 52.3, () => [LOGBOOK[0], LOGBOOK[1] + 0.02, LOGBOOK[2]]], [52.8, 55.0, () => FACE], [55.8, 61.5, null],
 ];

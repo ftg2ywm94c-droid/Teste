@@ -42,7 +42,7 @@ A história ficou em segredo por quinze anos.
 E você… teria apostado o mundo numa falha?
 Comenta A ou B.
 
-## Plano de cenário (rascunho; a câmera é simulada antes do render)
+## Base do cenário (rascunho; a câmera é simulada antes do render)
 Um mundo só: bunker de controle → a tela do mapa → através da tela até a órbita (satélite e nuvens com o sol) → de volta ao bunker.
 - **0–2 s:** a câmera já perto da tela vermelha ("СТАРТ", sirene); recua e revela o oficial.
 - **2–9 s:** ela segue o oficial pela sala: consoles, mapa iluminado e relógio na parede depois da meia-noite.

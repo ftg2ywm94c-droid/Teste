@@ -65,3 +65,5 @@ Vídeo 24 (The Milkman's Watch): ElevenLabs, efeitos sonoros (prompt_influence 0
 | sino_estacao.mp3 | sino de latão da estação batendo meio-dia (5 s) |
 | relogio_ajuste.mp3 | girando os ponteiros de um relógio grande à mão, catraca (3 s) |
 | trem_passa.mp3 | trem a vapor passando rápido perto, e sumindo (6 s) |
+
+Vídeo 25 (O alarme dos 5 mísseis): ElevenLabs, efeitos sonoros (prompt_influence 0,6), 02/12/2026. Pedidos em `gerar_25.py`: bunker_ambiente, sirene_alarme, alerta_bipe, contador_clique, telefone_fone, telefone_desliga, radar_varredura, coracao, espaco_ambiente, brilho_sol, pasta_fecha, papel_folhear.
