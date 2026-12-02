@@ -5,6 +5,9 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.39: V25 v2, viradas de câmera sem quadro vazio (2026-12-02)
+- Aos 9,6 s e aos 28 s a câmera mostrava só chão ou parede por 3 a 5 quadros. A mira agora passa pelo operador 1 e pela luminária da mesa (`f25.ts`). Foram renderizados de novo só os quadros 266–313 e 712–893; QC aprovado. A v1 continua guardada. Detalhes em `v2/ep25/LIMITACOES.md`.
+
 ## v0.38: V25 "O alarme dos 5 mísseis" (Petrov), entregue (2026-12-02)
 - Mundo novo `teste_xavier/src/videos/petrov/` (bunker com mapa, radar, relógio, telefone e diário; órbita com a Terra toon de textura NASA, nuvens e satélite), câmera `f25.ts`.
 - Render nativo 1080x1920 em 5 lotes (`teste_xavier/scripts/render_petrov.sh`). QC aprovado; pente fino §13 no MP4 final (19 folhas de 360x640) sem atravessamento. Detalhes e limitações em `v2/ep25/LIMITACOES.md`.

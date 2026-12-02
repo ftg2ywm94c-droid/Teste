@@ -26,7 +26,7 @@ ok /home/user/Teste/projeto_videos3d/v2/ep25/out/25_petrov_1080x1920.mp4 faltand
  "black_segments": 0,
  "freeze_segments": 0,
  "motion": {
-  "mean": 7.327,
+  "mean": 7.513,
   "min": 0.0238,
   "static_frames": 0
  },
