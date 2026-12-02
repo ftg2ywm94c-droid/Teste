@@ -14,7 +14,15 @@ import { FPS, camAt } from "./story";
 import { ROOM, SCREEN, PLAT, DESK, PHONE, LOGBOOK, SCOPE, CLOCK, ROW_Z, ORB, EARTH_R, EARTH_C, SAT, GLINT, SUN_ORB,
   alarmOn, missiles, blinkOn, folderAt, beaconAt, E } from "./f25";
 
-export const loadKit = async (): Promise<Kit> => ({});
+import terraDia from "./terra25_dia.jpg";
+import terraNuvens from "./terra25_nuvens.jpg";
+/** a Terra toon (tools/terra_toon25.py: Solar System Scope, CC BY 4.0, dados da NASA), carregada antes do primeiro quadro */
+let TERRA: { dia: THREE.Texture; nuvens: THREE.Texture } | null = null;
+export const loadKit = async (): Promise<Kit> => {
+  if (!TERRA) { const L = new THREE.TextureLoader(); const [dia, nuvens] = await Promise.all([L.loadAsync(terraDia), L.loadAsync(terraNuvens)]);
+    dia.colorSpace = THREE.SRGBColorSpace; dia.anisotropy = 8; nuvens.anisotropy = 8; TERRA = { dia, nuvens }; }
+  return {};
+};
 
 const at = (x: number, y: number, z: number, ry = 0) => new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z);
 const c01 = (x: number) => Math.max(0, Math.min(1, x));
@@ -322,9 +330,9 @@ export class World {
     b.build(this.bunker);
 
     // ---- a órbita: Terra, nuvens, atmosfera, estrelas, satélite, o sol ----
-    const earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R, 128, 64), lam("earth25", () => ({ map: earthTex() })));
-    earth.position.set(...EARTH_C); earth.rotation.set(Math.PI / 2 - 0.5, 2.6, 0); earth.receiveShadow = false; this.orbit.add(earth);   // pente fino: a câmera vê latitudes médias (antes, o polo)
-    this.clouds = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R + 6, 128, 64), twoTone(new THREE.MeshLambertMaterial({ map: cloudTex(), transparent: true, depthWrite: false })));
+    const earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R, 192, 96), lam("earth25toon", () => ({ map: TERRA ? TERRA.dia : earthTex() })));
+    earth.position.set(...EARTH_C); earth.rotation.set(-2.2516, -0.3899, 3.1261); earth.receiveShadow = false; this.orbit.add(earth);   // Montana (47° N, 110° O) embaixo da câmera, o norte para o fundo
+    this.clouds = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R + 6, 192, 96), twoTone(new THREE.MeshLambertMaterial(TERRA ? { color: "#ffffff", alphaMap: TERRA.nuvens, transparent: true, depthWrite: false } : { map: cloudTex(), transparent: true, depthWrite: false })));
     this.clouds.position.set(...EARTH_C); this.clouds.rotation.copy(earth.rotation); this.clouds.layers.set(NOINK); this.orbit.add(this.clouds);
     const atm = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R + 14, 96, 48), new THREE.ShaderMaterial({   // pente fino: só a borda brilha (fresnel), sem véu branco por cima da Terra
       vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
@@ -383,7 +391,7 @@ export class World {
     const L = { ...lightAt(2) }, K = lookAt(2);
     const c = camAt(id, f);
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
-    cam.fov = c.fov; cam.near = id === 2 ? 0.4 : 0.012; cam.far = 5200;   // órbita: near maior (sem z-fighting nuvem x Terra) cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.fov = c.fov; cam.near = id === 2 ? 0.4 : 0.012; cam.far = 5200; cam.updateProjectionMatrix(); cam.updateMatrixWorld();   // órbita: near maior (sem z-fighting nuvem x Terra)
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
     cam.layers.enable(NOINK);
     this.bunker.visible = !orb; this.orbit.visible = orb;
@@ -409,7 +417,7 @@ export class World {
     scene.fog = null; scene.background = new THREE.Color(orb ? "#000004" : "#101210");
     this.sunSprite.position.copy(cam.position).addScaledVector(sunDir, 2000);
     this.stars.position.set(cam.position.x, 0, cam.position.z);
-    this.clouds.rotation.set(Math.PI / 2 - 0.5, 2.6 + t * 0.0015, 0);
+    this.clouds.rotation.set(-2.2516, -0.3899 + t * 0.0008, 3.1261);
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     this.props(t, right);
     // ---- elenco ----
