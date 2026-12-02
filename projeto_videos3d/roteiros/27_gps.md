@@ -31,7 +31,7 @@ Um mundo só: o carro por dentro (painel, celular no suporte com o GPS, rádio) 
 - **36–46 s:** a câmera segue os faróis até o carro parado no acostamento, que acende os faróis (contraluz).
 - **46–52 s:** "vire agora"; cartões A (a estradinha de terra) e B (o carro parado).
 - **52–60 s:** CTA; loop para a tela do GPS.
-- Convite "INSCREVA-SE" (§12): um outdoor velho na beira da estrada, iluminado pelos faróis.
+- Convite "INSCREVA-SE" (§12): um outdoor velho na beira da estrada (pedido do usuário, 02/12): letras sombrias e gastas (tinta descascada, escorrida), refletores na moldura que piscam e falham, uma lâmpada queimada, zumbido elétrico no som. Clima de suspense, sem susto barato.
 
 ## Na tela
 - Selo "história de ficção" com fade (sem texto no quadro 0).

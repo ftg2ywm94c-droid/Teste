@@ -20,6 +20,7 @@ import { BastoesShort, BASTOES_FRAMES } from "./videos/bastoes/Bastoes";
 import { RelogioShort, RELOGIO_FRAMES } from "./videos/relogio/Relogio";
 import { PetrovShort, PETROV_FRAMES } from "./videos/petrov/Petrov";
 import { ElevadorShort, ELEVADOR_FRAMES } from "./videos/elevador/Elevador";
+import { GpsShort, GPS_FRAMES } from "./videos/gps/Gps";
 import { AvatarToon } from "./videos/avatar/Avatar";
 import { Onibus2Short, ONIBUS2_FRAMES } from "./videos/onibus2/Onibus2";
 // Cada desenho novo: copie templates/pisa/ para src/videos/<nome>/, renomeie e registre aqui.
@@ -44,6 +45,7 @@ export const Root: React.FC = () => (
     <Composition id="RelogioShort" component={RelogioShort} durationInFrames={RELOGIO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PetrovShort" component={PetrovShort} durationInFrames={PETROV_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ElevadorShort" component={ElevadorShort} durationInFrames={ELEVADOR_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="GpsShort" component={GpsShort} durationInFrames={GPS_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="AvatarToon" component={AvatarToon} durationInFrames={1} fps={30} width={1080} height={1080} />
     <Composition id="Onibus2Short" component={Onibus2Short} durationInFrames={ONIBUS2_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
