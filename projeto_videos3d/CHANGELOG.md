@@ -5,6 +5,11 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.38: V25 "O alarme dos 5 mísseis" (Petrov), entregue (2026-12-02)
+- Mundo novo `teste_xavier/src/videos/petrov/` (bunker com mapa, radar, relógio, telefone e diário; órbita com a Terra toon de textura NASA, nuvens e satélite), câmera `f25.ts`.
+- Render nativo 1080x1920 em 5 lotes (`teste_xavier/scripts/render_petrov.sh`). QC aprovado; pente fino §13 no MP4 final (19 folhas de 360x640) sem atravessamento. Detalhes e limitações em `v2/ep25/LIMITACOES.md`.
+- Foto de perfil 3D toon (`thumbnails/perfil_tiktok/perfil_toon_*.png`, composição `AvatarToon`).
+
 ## v0.37: Estratégia atualizada com os dados do YouTube Studio (2026-12-01)
 - Gravação de tela do Studio: 60,9% continuaram assistindo, 87% do feed, 99,6% espectadores novos, TV 66,4% do tempo, público 25–44 = 55%. Seção nova em `estrategia/ESTRATEGIA_ESE.md`.
 
