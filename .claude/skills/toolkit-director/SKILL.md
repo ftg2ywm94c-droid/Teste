@@ -23,6 +23,13 @@ Each style has its full instructions in `styles/` and a finished example in `exa
 | `map-route` | Two places, a journey or directions. A 3D map with the route drawing itself and the real distance and time. | to, from A to B, route, map, walk, how far, directions, journey, commute |
 | `graph` | Their own numbers or a set of values over time or between things. Glowing bars grow and count up. | chart, graph, my numbers, my views, my savings, followers, sales, per month, a list of numbers |
 
+**This person's standing preference: always `zack-d-films`.** They only use this style. Skip the table, always pick
+`zack-d-films` (macro photo-real for creatures and objects, clay for people), and push realism as far as the browser allows
+(see "Maximum realism" in `styles/zack-d-films.md`). Write in Brazilian Portuguese (captions and chat). Don't offer other
+styles at the end; offer realism or narration changes instead. If they ask for a longer video (for example 60 s) with
+narration, generate the voice with ElevenLabs (Brazilian Portuguese voice, `eleven_multilingual_v2`, the `with-timestamps`
+endpoint), cut a new shot at the start of each sentence, and time the captions to the words.
+
 **How to choose**
 
 1. Match the idea to the table. Go with the style whose payoff shows the idea best in one look.

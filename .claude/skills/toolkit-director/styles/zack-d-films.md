@@ -109,3 +109,22 @@ would look the same, fix the timeline first.
 `examples/zack-d-films.html` is a finished example of this style, made for our local frame-by-frame renderer. It loads
 fonts (and three.js, if it's 3D) from local paths, so swap those for the CDN and system fonts. Read it for the look,
 the timing and the craft level. Don't reuse its subject unless the person asks for it.
+
+## Maximum realism (this person's default)
+
+Reference build: `toolkit-picada-abelha-60s.html` in the repository root (bee sting, 60 s, narrated). Reuse its techniques,
+written fresh for each subject:
+
+- Render the scene to a render target (1.5x supersampled, half-float, with a depth texture), then a hand-written post shader:
+  macro depth of field from the depth buffer (40-tap golden-angle gather, focus on the camera's look point), soft bloom on
+  highlights, slight chromatic aberration at the edges, vignette, gentle S-curve contrast, film grain seeded by frame.
+  In r128, tone mapping is applied into the render target, so the post shader does the sRGB gamma itself.
+- Background: a painted, blurred garden or room with bokeh circles, also used as `scene.environment` through
+  `PMREMGenerator.fromEquirectangular` for real reflections. Keep skin `envMapIntensity` low (about 0.3) or colors wash out.
+- Fur and hair: shell layers (12 to 14 slightly larger copies of the body with an alpha-tested strand texture, shared
+  `alphaTest` levels so only a few shaders compile), plus a few hundred thin guard hairs. Hairy sleeves on legs.
+- Glossy chitin and eyes with clearcoat; wings with alpha veins and a thin-film rainbow sheen by view angle.
+- Skin: warm mottled map, diamond creases, pores, fine dark hairs, fresnel warmth. The x-ray adds an inner flesh layer
+  and a translucent dermis so you look into pink tissue, not into the sky.
+- Camera: slow push-ins, hard cuts between shots, a tiny handheld shake.
+- Colors are linear in r128: use `new THREE.Color(hex).convertSRGBToLinear()` for material colors.

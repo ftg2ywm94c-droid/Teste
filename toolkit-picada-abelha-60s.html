@@ -100,6 +100,9 @@ function gardenTex(seed, tint) {
 const bgA = gardenTex(3, ['#e9f0e6', '#b9cfa2', '#7f9c64', '#5c7449']);
 const bgC = gardenTex(9, ['#f1f3e4', '#c8d8a8', '#8aa66c', '#647d4e']);
 scene.background = bgA;
+// reflexos: o próprio jardim vira o ambiente refletido no quitina, olhos e pele
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromEquirectangular(gardenTex(5, ['#f6f7f0', '#c8d8ac', '#88a468', '#4a5a38'])).texture;
 
 const skinMap = ctex(1024, 1024, (g, w, h) => {
   g.fillStyle = '#c98d74'; g.fillRect(0, 0, w, h); const r = rng(11);
@@ -196,7 +199,7 @@ key.target.position.set(0.3, 0.5, 0); scene.add(key); scene.add(key.target);
 const fillA = new THREE.DirectionalLight(0xdbe8f5, 0.4); fillA.position.set(5, 3, 8); scene.add(fillA);
 const fillC = new THREE.DirectionalLight(0xe2ecf5, 0.6); fillC.position.set(6, 4, -7); scene.add(fillC);
 const rim = new THREE.DirectionalLight(0xfff0d8, 1.5); rim.position.set(2, 6, -9); scene.add(rim);
-scene.add(new THREE.HemisphereLight(0xdfeaf0, 0x6a5a40, 0.65));
+scene.add(new THREE.HemisphereLight(0xdfeaf0, 0x6a5a40, 0.35));
 const glowLight = new THREE.PointLight(0xffb050, 0, 2.5, 2); scene.add(glowLight);
 
 // ---------- geometria da cena (abelha, ponto da picada) ----------
@@ -219,7 +222,7 @@ const tearAng = Math.atan2(T.y - tugPw.y, T.x - tugPw.x), tearStr = T.distanceTo
 const armGeo = new THREE.CylinderGeometry(R, R, LEN, 420, 800, true);
 armGeo.rotateZ(-Math.PI / 2); armGeo.translate(0, -R, 0);
 const skinU = { uBite: { value: S0.clone().setY(0) }, uBump: { value: 0 }, uBumpR: { value: 0.3 }, uRed: { value: 0 }, uRedR: { value: 0.6 }, uXray: { value: 0 } };
-const mSkin = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: skinMap, bumpMap: skinBump, bumpScale: 0.22, roughness: 0.58, clearcoat: 0.12, clearcoatRoughness: 0.45, transparent: true });
+const mSkin = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: skinMap, bumpMap: skinBump, bumpScale: 0.22, roughness: 0.6, clearcoat: 0.06, clearcoatRoughness: 0.5, envMapIntensity: 0.3, transparent: true });
 mSkin.onBeforeCompile = (sh) => {
   Object.assign(sh.uniforms, skinU);
   sh.vertexShader = sh.vertexShader
@@ -228,8 +231,8 @@ mSkin.onBeforeCompile = (sh) => {
     .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal*uBump*bg; vSkP = position;');
   sh.fragmentShader = sh.fragmentShader
     .replace('#include <common>', '#include <common>\nuniform vec3 uBite; uniform float uRed; uniform float uRedR; uniform float uXray; varying vec3 vSkP;')
-    .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 rd = vSkP - uBite; float rg = exp(-dot(rd,rd)/(uRedR*uRedR));\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62,0.09,0.08), clamp(uRed*rg,0.0,0.75));\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95,0.5,0.42), uXray*0.55);\ndiffuseColor.a = 1.0 - 0.5*uXray;')
-    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat fres = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0);\ntotalEmissiveRadiance += vec3(0.30,0.07,0.04)*fres + vec3(0.22,0.05,0.03)*fres*uXray + vec3(0.35,0.03,0.02)*uRed*rg;');
+    .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 rd = vSkP - uBite; float rg = exp(-dot(rd,rd)/(uRedR*uRedR));\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42,0.02,0.02), clamp(uRed*rg,0.0,0.9));\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95,0.5,0.42), uXray*0.55);\ndiffuseColor.a = 1.0 - 0.5*uXray;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat fres = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0);\ntotalEmissiveRadiance += vec3(0.16,0.035,0.02)*fres*(1.0 - 0.7*uRed*rg) + vec3(0.22,0.05,0.03)*fres*uXray + vec3(0.18,0.01,0.01)*uRed*rg;');
 };
 const arm = new THREE.Mesh(armGeo, mSkin); arm.receiveShadow = true; arm.renderOrder = 1; scene.add(arm);
 // tecido por baixo da pele (só aparece no raio-x): derme rosada e músculo vermelho mais fundo
@@ -242,10 +245,10 @@ dermis.renderOrder = 0; scene.add(dermis);
 // pelinhos do braço (finos, escuros, deitados)
 const skinHairGeo = new THREE.CylinderGeometry(0.0012, 0.003, 1, 4, 1); skinHairGeo.translate(0, 0.5, 0);
 {
-  const N = 260; const im = new THREE.InstancedMesh(skinHairGeo, new THREE.MeshStandardMaterial({ color: lin(0x4a3428), roughness: 0.5 }), N);
+  const N = 750; const im = new THREE.InstancedMesh(skinHairGeo, new THREE.MeshStandardMaterial({ color: lin(0x4a3428), roughness: 0.5 }), N);
   const r = rng(51);
   for (let i = 0; i < N; i++) {
-    let x, z; do { x = -5 + r() * 11; z = (r() - .5) * 5.2; } while (Math.hypot(x - S0.x, z) < 0.6);
+    let x, z; do { x = -6 + r() * 13; z = (r() - .5) * 5.4; } while (Math.hypot(x - S0.x, z) < 0.6);
     const n = v3(0, Math.sqrt(R * R - z * z), z).normalize();
     const d = n.clone().multiplyScalar(0.12).add(v3(0.9, 0, (r() - .5) * 0.5)).normalize();
     _q.setFromUnitVectors(UP, d); _m.compose(v3(x, skinY(z) - 0.005, z), _q, v3(1, 0.12 + r() * 0.22, 1)); im.setMatrixAt(i, _m);
@@ -428,13 +431,14 @@ const fwS = new THREE.Shape(); fwS.moveTo(0, 0); fwS.bezierCurveTo(0.3, 0.16, 0.
 const hwS = new THREE.Shape(); hwS.moveTo(0, 0); hwS.bezierCurveTo(0.2, 0.1, 0.6, 0.16, 0.88, 0.08); hwS.bezierCurveTo(0.96, 0.0, 0.92, -0.12, 0.78, -0.16); hwS.bezierCurveTo(0.5, -0.2, 0.2, -0.1, 0, 0);
 const fwG = wingGeo(fwS), hwG = wingGeo(hwS);
 const mWing = new THREE.MeshPhysicalMaterial({ color: lin(0xe6e2da), alphaMap: wingAlpha, transparent: true, opacity: 1, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05, side: THREE.DoubleSide, depthWrite: false });
+const wingIri = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat fw = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 1.5);\nvec3 film = 0.5 + 0.5*cos(6.2831*(vec3(0.0,0.33,0.67) + fw*1.6 + vUv.x*0.7));\ntotalEmissiveRadiance += film*0.16*(0.35+fw);'); };
 const wings = [];
 for (const sx of [-1, 1]) for (const [geo, pos, fold, ph] of [[fwG, [-0.3, 1.4, 0.2], 0.12, 0], [hwG, [-0.12, 1.36, 0.2], 0.24, 0.6]]) {
   const piv = new THREE.Group(); piv.position.set(pos[0], pos[1], sx * pos[2]); bee.add(piv);
   const copies = [];
   for (let k = 0; k < 3; k++) {
     const holder = new THREE.Group(); piv.add(holder);
-    const m = new THREE.Mesh(geo, mWing.clone()); m.scale.z = -sx; m.rotation.z = 0.08; m.renderOrder = 5; holder.add(m);
+    const m = new THREE.Mesh(geo, mWing.clone()); m.material.onBeforeCompile = wingIri; m.scale.z = -sx; m.rotation.z = 0.08; m.renderOrder = 5; holder.add(m);
     copies.push({ holder, m });
   }
   wings.push({ sx, fold, ph, copies });
@@ -444,7 +448,8 @@ for (const sx of [-1, 1]) for (const [geo, pos, fold, ph] of [[fwG, [-0.3, 1.4, 
 const mSting = new THREE.MeshPhysicalMaterial({ color: lin(0x2a1a0e), roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 });
 const mSac = new THREE.MeshPhysicalMaterial({ color: lin(0xf0e6cc), roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.55, depthWrite: false, emissive: lin(0x3a2a08), emissiveIntensity: 0.6 });
 const mVenomIn = new THREE.MeshStandardMaterial({ color: lin(0xd8b25a), emissive: lin(0x6a4a10), emissiveIntensity: 0.6, roughness: 0.3 });
-const mMuscle = new THREE.MeshPhysicalMaterial({ color: lin(0xc88a7c), roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.2 });
+const mGland = new THREE.MeshPhysicalMaterial({ color: lin(0xf2ece0), roughness: 0.3, clearcoat: 0.8, transparent: true, opacity: 0.85 });
+const mMuscle = new THREE.MeshPhysicalMaterial({ color: lin(0x9a6a44), roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.2 });
 const sting = new THREE.Group(); scene.add(sting);
 sting.quaternion.setFromUnitVectors(UP, D.clone().negate()); // y local negativo = direção do ferrão
 const shaftGeo = new THREE.CylinderGeometry(0.028, 0.002, 1, 14, 1); shaftGeo.translate(0, -0.5, 0);
@@ -456,8 +461,10 @@ const bulb = cast(new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 14), mSting
 const sac = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 30), mSac); sac.position.set(0, 0.19, 0); sac.renderOrder = 4; sting.add(sac);
 const venomIn = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), mVenomIn); venomIn.position.copy(sac.position); sting.add(venomIn);
 const muscles = [-1, 1].map((s) => { const m = cast(new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), mMuscle)); m.position.set(s * 0.06, 0.08, 0.02); m.rotation.z = s * 0.4; sting.add(m); return m; });
-const strand = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([v3(0, 0.3, 0), v3(-0.04, 0.38, 0.03), v3(0.02, 0.46, 0.0), v3(-0.02, 0.53, -0.02)]), 20, 0.006, 6, false), mMuscle);
+const strand = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([v3(0, 0.3, 0), v3(-0.04, 0.38, 0.03), v3(0.02, 0.46, 0.0), v3(-0.02, 0.53, -0.02)]), 20, 0.006, 6, false), mGland);
 sting.add(strand);
+const strand2 = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([v3(0.01, 0.3, 0), v3(0.05, 0.37, -0.02), v3(0.02, 0.44, 0.03), v3(0.06, 0.5, 0.01)]), 20, 0.005, 6, false), mGland);
+strand.add(strand2);
 
 // gotas de veneno
 const NV = 46;
@@ -492,8 +499,13 @@ const post = new THREE.ShaderMaterial({
     '      float w = smoothstep(r - 1.5, r + 0.5, cs); float l = dot(s, vec3(0.299,0.587,0.114)); w *= 1.0 + 3.0*smoothstep(0.7, 1.0, l);',
     '      col += s*w; ws += w; }',
     '    col /= ws; }',
+    '  vec3 bl = vec3(0.0); for (int i = 0; i < 24; i++) { float fi = float(i) + 0.5; float r = sqrt(fi/24.0)*28.0; float a = fi*2.39996323; bl += max(texture2D(tColor, vUv + vec2(cos(a), sin(a))*r*px).rgb - 0.9, 0.0); }',
+    '  col += bl/24.0*1.1;',
+    '  vec2 dc = (vUv - 0.5)*0.004; float ca = smoothstep(0.15, 0.6, length(vUv - 0.5));',
+    '  col.r = mix(col.r, texture2D(tColor, vUv + dc).r, 0.45*ca); col.b = mix(col.b, texture2D(tColor, vUv - dc).b, 0.45*ca);',
     '  vec2 q = vUv - 0.5; q.x *= 0.62; col *= 1.0 - 0.3*smoothstep(0.2, 0.75, length(q));',
     '  col = pow(max(col, 0.0), vec3(1.0/2.2));',
+    '  col = clamp(col, 0.0, 1.0); col = mix(col, col*col*(3.0 - 2.0*col), 0.45);',
     '  col = mix(col, col*vec3(1.03,1.0,0.95), 0.6);',
     '  col += (hash(floor(vUv*uOut)) - 0.5)*0.035;',
     '  gl_FragColor = vec4(col, 1.0);',
@@ -541,7 +553,7 @@ window.seek = function (tt) {
   const xray = 0.85 * sstep(4.4, 5.4, t) * (1 - 0.9 * sstep(47.8, 49.5, t)); // raio-x em "pousa na sua pele"; sai em "o corpo reage"
   const curl = easeIO((t - 5.8) / 2.2);                                  // "e curva o abdômen"
   const e = 0.15 * easeIO((t - 8.6) / 2.0) + 0.85 * easeIO((t - 13.7) / 1.4); // ferrão aparece, depois "atravessa a pele"
-  const glowK = sstep(15.0, 15.3, t) * (0.6 + 0.4 * easeOut((t - 15.3) / 1.2)) * (1 + 0.05 * Math.sin(t * 14));
+  let glowK = sstep(15.0, 15.3, t) * (0.6 + 0.4 * easeOut((t - 15.3) / 1.2)) * (1 + 0.05 * Math.sin(t * 14));
   const venom = sstep(15.4, 16.5, t);                                    // "começa a injetar veneno"
   const tug = sstep(17.8, 18.6, t) * (1 - torn);                         // "tenta ir embora"
   if (!torn) { bx = -0.08 * tug; by += 0.16 * tug + 0.022 * Math.sin(t * 2 * Math.PI * 9) * tug; }
@@ -597,8 +609,8 @@ window.seek = function (tt) {
   barbs.instanceMatrix.needsUpdate = true;
   const em = torn ? easeOut(f / 0.3) : 0;
   bulb.visible = sac.visible = venomIn.visible = strand.visible = torn === 1;
-  muscles.forEach((m) => { m.visible = torn === 1; m.scale.set(0.03 * em, 0.07 * em * (1 - 0.1 * pulse), 0.03 * em); });
-  sac.scale.set(0.1 * em * (1 - 0.16 * pulse), 0.13 * em * (1 - 0.1 * pulse), 0.1 * em * (1 - 0.16 * pulse));
+  muscles.forEach((m) => { m.visible = torn === 1; m.scale.set(0.055 * em, 0.075 * em * (1 - 0.1 * pulse), 0.012 * em); });
+  sac.scale.set(0.09 * em * (1 - 0.16 * pulse), 0.15 * em * (1 - 0.1 * pulse), 0.09 * em * (1 - 0.16 * pulse));
   venomIn.scale.copy(sac.scale).multiplyScalar(0.72);
   strand.scale.setScalar(Math.max(em, 0.001));
   mVenomIn.emissiveIntensity = 0.4 + 0.6 * pulse;
@@ -606,15 +618,16 @@ window.seek = function (tt) {
 
   // brilho do veneno
   const gs = !torn ? 0.1 + 0.15 * glowK : 0.22 * (1 + 0.15 * pulse);
+  glowK *= 1 - 0.85 * sstep(47.8, 49.5, t);
   glowCore.visible = glowHalo.visible = glowK > 0;
   glowCore.position.copy(tip); glowCore.scale.set(gs, gs, 1); glowCore.material.opacity = clamp(glowK);
   glowHalo.position.copy(tip); glowHalo.scale.set(gs * 2.2, gs * 2.2, 1); glowHalo.material.opacity = 0.6 * clamp(glowK);
   cloud.visible = venom > 0;
   const cs = (0.3 + 0.75 * sstep(16, 48, t)) * (1 + 0.08 * pulse);
-  cloud.position.copy(tip); cloud.scale.set(cs, cs * 0.75, 1); cloud.material.opacity = (0.3 + 0.12 * pulse) * venom;
+  cloud.position.copy(tip); cloud.scale.set(cs, cs * 0.75, 1); cloud.material.opacity = (0.3 + 0.12 * pulse) * venom * (1 - 0.85 * sstep(47.8, 49.5, t));
   glowLight.position.copy(tip).add(v3(0, 0.25, 0)); glowLight.intensity = 2.0 * glowK * (!torn ? 1 : 0.8 + 0.4 * pulse);
 
-  ven.visible = venom > 0;
+  ven.visible = venom > 0 && t < 49.5;
   if (venom > 0) {
     const spreadK = lerp(0.4, 1.2, sstep(16, 40, t));
     vDefs.forEach((d, i) => {
@@ -641,6 +654,7 @@ window.seek = function (tt) {
   const u = clamp((t - sh[0]) / (sh[1] - sh[0])); const k = 0.5 * u + 0.5 * u * u * (3 - 2 * u);
   const focus = camLerp(sh[2], sh[3], sh[4], sh[5], k, lerp(sh[6], sh[7], k));
   camera.rotateZ(sh[2].z > 0 ? 0.03 : -0.04);
+  camera.rotateX(0.0016 * Math.sin(t * 1.7) + 0.0008 * Math.sin(t * 4.3)); camera.rotateY(0.0013 * Math.sin(t * 1.3 + 1.0) + 0.0007 * Math.sin(t * 3.7));
   scene.background = sh[2].z > 0 ? bgA : bgC;
   camera.updateProjectionMatrix();
   post.uniforms.uFocus.value = focus;
