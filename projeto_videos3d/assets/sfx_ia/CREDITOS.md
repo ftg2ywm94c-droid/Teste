@@ -67,3 +67,5 @@ Vídeo 24 (The Milkman's Watch): ElevenLabs, efeitos sonoros (prompt_influence 0
 | trem_passa.mp3 | trem a vapor passando rápido perto, e sumindo (6 s) |
 
 Vídeo 25 (O alarme dos 5 mísseis): ElevenLabs, efeitos sonoros (prompt_influence 0,6), 02/12/2026. Pedidos em `gerar_25.py`: bunker_ambiente, sirene_alarme, alerta_bipe, contador_clique, telefone_fone, telefone_desliga, radar_varredura, coracao, espaco_ambiente, brilho_sol, pasta_fecha, papel_folhear.
+
+Vídeo 26 (O 13º andar): ElevenLabs, efeitos sonoros (prompt_influence 0,6), 02/12/2026. Pedidos em `gerar_26.py`: cabine_ambiente, elevador_motor, elevador_para, elevador_ding, porta_abre, porta_fecha, porta_trava, botao_clique, interruptor, fita_volta, corredor_ambiente, lampada_pisca, interfone_chiado (coracao reaproveitado do 25).
