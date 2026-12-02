@@ -27,8 +27,13 @@ Each style has its full instructions in `styles/` and a finished example in `exa
 `zack-d-films` (macro photo-real for creatures and objects, clay for people), and push realism as far as the browser allows
 (see "Maximum realism" in `styles/zack-d-films.md`). Write in Brazilian Portuguese (captions and chat). Don't offer other
 styles at the end; offer realism or narration changes instead. If they ask for a longer video (for example 60 s) with
-narration, generate the voice with ElevenLabs (Brazilian Portuguese voice, `eleven_multilingual_v2`, the `with-timestamps`
-endpoint), cut a new shot at the start of each sentence, and time the captions to the words.
+narration, generate the voice with ElevenLabs **`eleven_v3`** (never v2: it sounds artificial; avoid pricier newer models),
+`language_code: "pt"`, the `with-timestamps` endpoint, normal speed (fit length by trimming text or at most a 7% `atempo`
+speed-up, never by slowing the voice). Default voice: "Caio Henrique - Para videos curtos" (`V5oJ127WWIhqttTL85mI`).
+Write the script the way Zack D. Films talks: casual, second person, short punchy sentences ("Isso é o que acontece
+quando...", "Aí...", "Só que..."), not documentary narration. Time the captions to the words.
+**Camera, like Zack D. Films:** few or no cuts. One camera that travels through the scene, flies into the body or
+object, and glides on to the next beat, continuous from start to end (at most one or two cuts in a 60 s video).
 
 **How to choose**
 
