@@ -5,6 +5,10 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.41: V26 "O 13º andar", entregue (2026-12-02)
+- Mundo novo `teste_xavier/src/videos/elevador/`: cabine que se move com a câmera dentro, poço, corredor do 13º com a porta entreaberta e o hall do 18º. Câmera única `f26.ts`, em coordenadas da cabine.
+- Render nativo 1080x1920 em 5 lotes (`teste_xavier/scripts/render_elevador.sh`). QC aprovado; pente fino §13 no MP4 final (16 folhas de 360x640 e uma folha densa). Detalhes e limitações em `v2/ep26/LIMITACOES.md`.
+
 ## v0.40: V25 v3, mergulho de câmera único na órbita (2026-12-02)
 - A câmera atravessa a tela do mapa até a órbita e volta pela lente do telescópio do satélite, sem fusão. As duas trocas de mundo são transformações rígidas da mesma câmera (`toOrbit`/`toBunker` em `f25.ts`), com recorte por clip-path (cortina na tela, íris na lente).
 - Slerp na mira: caíram cinco viradas rápidas antigas. QC aprovado; pente fino completo no MP4. v2 guardada. Detalhes em `v2/ep25/LIMITACOES.md`.
