@@ -5,6 +5,14 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.42: V27 "Vire à direita", visual realista e correções do pente fino (2026-12-02)
+- Visual §14: carro do Blender (`blender/carro27.py` → `public/gps/carro27.glb`), PBR com HDRI, texturas Poly Haven (CC0), vegetação por impostores (`blender/impostor27.py`).
+- Pente fino dos lotes L1/L2 achou 3 defeitos; render interrompido e refeito do zero:
+  - carro sem colunas (teto flutuando): a cabine oca era uma caixa mais larga que a estufa; agora é um prisma que afunila com ela (versão anterior em `blender/carro27_v1.py`);
+  - nuca do personagem em close parecia um rosto vazio: cabeça na contraluz e câmera que passa por trás pelo vão entre os encostos (chaves 7,6/8,3/8,9 s), longe da nuca;
+  - 18,6 s: a câmera passava rente ao painel e via o celular de lado; agora fica de frente para a tela.
+- Quadros antigos guardados em `v2/ep27/frames_v1/` (fora do git).
+
 ## v0.41: V26 "O 13º andar", entregue (2026-12-02)
 - Mundo novo `teste_xavier/src/videos/elevador/`: cabine que se move com a câmera dentro, poço, corredor do 13º com a porta entreaberta e o hall do 18º. Câmera única `f26.ts`, em coordenadas da cabine.
 - Render nativo 1080x1920 em 5 lotes (`teste_xavier/scripts/render_elevador.sh`). QC aprovado; pente fino §13 no MP4 final (16 folhas de 360x640 e uma folha densa). Detalhes e limitações em `v2/ep26/LIMITACOES.md`.

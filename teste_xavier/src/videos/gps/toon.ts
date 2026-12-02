@@ -818,6 +818,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
   if (opts.back) {   // a nuca: as orelhas dos lados e uma dobra de pele em cima do pescoço
+    // v2 (02/12): visto por trás a cabeça fica na contraluz da tela: miolo na sombra e só a borda acesa (não lê como rosto vazio)
+    const hin = hp.map(([x, y]) => [300 + (x - 300) * 0.86, hc + 0.03 * HH + (y - hc) * 0.88] as P2);
+    p.shadedFill(hin, shade(mul(skin, SH_SKIN), 0.62), shade(mul(skin, SH_SKIN), 0.45), light, H.a);
     for (const sd of [-1, 1]) p.ell(300 + sd * 0.95 * H.a, hc + 0.06 * HH, 0.075 * W, 0.12 * W, mul(skin, SH_SKIN), 2.4 * u);
     p.stroke([[300 - 0.16 * W, hc + 0.36 * HH], [300, hc + 0.39 * HH], [300 + 0.16 * W, hc + 0.36 * HH]], 1.8 * u, INK);
   } else faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", talk, o.mask);

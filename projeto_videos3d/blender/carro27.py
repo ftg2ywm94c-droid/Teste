@@ -63,7 +63,13 @@ GH = [(-1.52, 0.86, 0.84, 0.9, 0.98), (-1.42, 0.86, 0.8, 0.9, 1.06), (-0.95, 0.8
 gh = loft([ring(y, wb, zb, zt, 6.0, wt=wt) for y, wb, wt, zb, zt in GH], "gh", "paint"); subsurf(gh, 2)
 boolean(body, gh, "UNION")
 # ---------------- a cabine oca, os vãos das janelas e das rodas ----------------
-boolean(body, box(-0.82, 0.82, -1.4, 0.84, 0.36, 1.37))
+def prism_y(poly_xz, y0, y1, name="cut", m="trim"):   # polígono no plano x-z, extrudado em y
+    bm = bmesh.new(); A = [bm.verts.new((x, y0, z)) for x, z in poly_xz]; B = [bm.verts.new((x, y1, z)) for x, z in poly_xz]; n = len(A)
+    bm.faces.new(A); bm.faces.new(list(reversed(B)))
+    for i in range(n): bm.faces.new((A[i], B[i], B[(i + 1) % n], A[(i + 1) % n]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return obj_from_bm(bm, name, m)
+# a cabine oca acompanha o afunilamento da estufa: as colunas e as laterais do teto ficam (v2, 02/12)
+boolean(body, prism_y([(-0.82, 0.36), (0.82, 0.36), (0.82, 0.99), (0.74, 1.1), (0.62, 1.37), (-0.62, 1.37), (-0.74, 1.1), (-0.82, 0.99)], -1.4, 0.84))
 for s in (-1, 1):
     xa, xb = (0.55, 1.2) if s > 0 else (-1.2, -0.55)
     boolean(body, prism([(-0.30, 0.99), (0.74, 0.99), (0.2, 1.355), (-0.30, 1.355)], xa, xb))      # janela da frente

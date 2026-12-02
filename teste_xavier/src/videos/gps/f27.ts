@@ -116,15 +116,16 @@ export const TRAVEL27: [number, V3, V3, number][] = [
   [3.3, [0.55, 1.6, -3.4], [3.6, 0.6, -24], 56],               // sai pelo vidro: a estrada à noite, mato à direita
   [5.3, [0.1, 1.45, -4.3], HEAD, 50],                          // vira e olha você pelo para-brisa (a luz azul da tela)
   [6.6, [-2.6, 1.35, -2.4], [0.0, 0.85, -0.4], 52],            // "volta sozinho pela estrada": o carro inteiro, de lado
-  [7.6, [-2.2, 1.55, 1.6], [0.2, 0.95, -1.6], 54],             // passa por trás...
-  [8.9, [0.45, 1.3, 0.95], PH, 46],                            // ...e entra pelo vidro de trás: "a única voz no carro"
+  [7.6, [-1.8, 1.7, 2.6], [0.2, 0.95, -1.6], 54],             // passa por trás e por cima (v2: longe da nuca)...
+  [8.3, [0.0, 1.15, 1.8], PH, 48],                             // (v2) atrás do vidro de trás, no meio: entra pelo vão entre os encostos
+  [8.9, [0.02, 1.25, 0.7], PH, 46],                            // ...e entra pelo vidro de trás: "a única voz no carro"
   [10.0, PH_NEAR, PH, 40],                                     // "na tela, a linha azul segue reto"
   [12.6, FRAME0_POS, PH, 38],                                  // "aí ela muda": vire à direita
   [14.4, PH_NEAR, PH, 40],
   [15.3, [-0.05, 1.22, 0.15], [2.0, 1.05, -0.8], 50],          // "você olha": a câmera segue o seu olhar pela janela direita
   [16.4, [1.4, 1.25, -0.3], [7.0, 0.7, -2.5], 52],             // sai pela janela: "só mato e escuridão"
   [17.1, [2.3, 1.35, -0.6], [8.0, 0.5, -1.0], 52],
-  [18.6, [0.55, 1.15, -0.35], PH, 46],                         // volta pela janela: "no mapa, nenhuma rua"
+  [18.6, [0.1, 1.2, -0.12], PH, 46],                           // volta pela janela e fica de frente para a tela: "no mapa, nenhuma rua" (v2: antes rente ao painel)
   [19.7, PH_NEAR, PH, 40],                                     // "mas a seta insiste"
   [20.4, [0.9, 1.9, 1.2], [0.0, 1.0, -2.0], 52],               // sobe pelo teto: "você passa reto"
   [21.2, [2.4, 3.0, 4.6], [0.5, 0.6, -6], 56],                 // por trás e de cima: o lugar sem rua fica para trás
