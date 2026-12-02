@@ -70,6 +70,10 @@ export const beaconAt = (t: number) => (alarmOn(t) ? 0.5 + 0.5 * Math.sin(t * Ma
 export const ZOOM_OUT25 = 1.12;
 const SC = SCREEN_C, PH = PHONE, PT = PETROV, OP2: V3 = [OPS[1][0], 1.45, OPS[1][2]];
 const FACE: V3 = [PT[0], PT[1] + 1.55, PT[2]];
+const OP1: V3 = [OPS[0][0], 1.45, OPS[0][2]];
+const LAMP: V3 = [-1.15, DESK.top + 0.42, 1.96];   // a luminária de mesa (world25.ts)
+const bez3 = (a: V3, c: V3, b: V3, u: number): V3 => [0, 1, 2].map((i) => (1 - u) * (1 - u) * a[i] + 2 * u * (1 - u) * c[i] + u * u * b[i]) as V3;
+const LAMP_C: V3 = [0, 1, 2].map((i) => 2 * LAMP[i] - (FACE[i] + SCOPE[i]) / 2) as V3;   // controle da curva: em u=0,5 a mira passa na luminária
 export const TRAVEL_BUNKER: [number, V3, V3, number][] = [
   [0.0, [0.4, 3.4, 8.9], [0.0, 3.6, SC[2]], 52],                              // a tela vermelha: "um míssil foi lançado"
   [1.5, [0.5, 3.1, 7.9], [0.2, 3.3, SC[2]], 54],
@@ -86,6 +90,7 @@ export const TRAVEL_BUNKER: [number, V3, V3, number][] = [
   [21.9, [0.9, 2.3, 3.0], [0.4, PT[1] + 1.35, 1.25], 40],                     // armas nucleares
   [23.7, [0.4, 2.35, 2.75], FACE, 38],                                        // não bate (o rosto)
   [26.4, [0.2, 2.35, 2.65], FACE, 36],                                        // só cinco?
+  [27.8, [-0.35, 2.4, 3.35], [-1.15, DESK.top + 0.42, 1.96], 42],             // v2: recua um pouco na virada (rosto, luminária, radar)
   [28.2, [-0.6, 2.3, 3.0], [SCOPE[0], SCOPE[1], SCOPE[2]], 40],               // o radar em terra
   [29.8, [-0.9, 2.25, 2.65], [SCOPE[0], SCOPE[1], SCOPE[2]], 36],             // não mostra nada
   [30.8, [0.15, 2.4, 2.55], FACE, 34],                                        // você tem segundos
@@ -117,8 +122,12 @@ export const TRAVEL_BACK: [number, V3, V3, number][] = [
 /** a mira trava no assunto de cada trecho (§11). [início, fim, ponto(t)]; null = mira da spline */
 export const AIM25: [number, number, ((t: number) => V3) | null][] = [
   [0.0, 1.7, () => [0.1, 3.4, SC[2]]], [2.1, 2.35, () => OP2], [2.8, 5.3, () => [PT[0], PT[1] + 1.2, PT[2]]], [5.8, 6.9, () => [CLOCK[0], CLOCK[1] - 0.5, CLOCK[2]]],
-  [7.3, 9.4, () => [PT[0] + 0.3, PT[1] + 1.2, PT[2] + 0.3]], [9.8, 10.0, () => OP2], [10.4, 14.5, null], [14.85, 15.05, () => OP2], [15.4, 18.2, () => [PH[0], PH[1] + 0.08, PH[2]]],
-  [18.6, 22.6, null], [23.4, 27.85, () => FACE], [28.15, 30.0, () => SCOPE], [30.35, 31.2, () => FACE], [31.9, 36.6, () => [0.45, DESK.top + 0.25, 1.5]],
+  // v2 (pente fino da entrega): a virada de 9,6 s passava pelo chão (o operador 2 fica logo abaixo da câmera).
+  // Agora vai dele para o operador 1, do outro lado da sala, e daí para a tela: a sala inteira passa no quadro.
+  [7.3, 8.85, () => [PT[0] + 0.3, PT[1] + 1.2, PT[2] + 0.3]], [9.5, 9.75, () => OP1], [10.45, 14.5, null], [14.85, 15.05, () => OP2], [15.4, 18.2, () => [PH[0], PH[1] + 0.08, PH[2]]],
+  [18.6, 22.6, null], [23.4, 27.35, () => FACE],
+  // v2: a mira desliza do rosto até o radar passando pela luminária da mesa (curva pelo meio dela), em vez de virar em 0,3 s e mostrar parede
+  [27.35, 28.45, (t: number) => bez3(FACE, LAMP_C, SCOPE, sm((t - 27.35) / 1.1))], [28.45, 30.0, () => SCOPE], [30.35, 31.2, () => FACE], [31.9, 36.6, () => [0.45, DESK.top + 0.25, 1.5]],
   [37.6, 42.0, () => [PT[0] + 0.05, PT[1] + 1.4, PT[2]]], [42.25, 43.4, () => [0.0, 3.5, SC[2]]],
   [46.0, 48.6, () => [-0.33, PT[1] + 1.3, 0.92]], [49.0, 52.3, () => [LOGBOOK[0], LOGBOOK[1] + 0.02, LOGBOOK[2]]], [52.8, 55.0, () => FACE], [55.45, 61.5, () => [0.0, 3.5, SC[2]]],
 ];
