@@ -9,6 +9,8 @@ Leia antes de qualquer vídeo novo: `projeto_videos3d/v2/ESTILO.md`. A **§10** 
 
 A **§11** vale junto: a câmera sempre segue um personagem ou objeto (transição = passagem de bastão, nunca câmera solta em cenário vazio nem corte seco) e a física é conferida nos quadros (contato com o chão e as mãos, direção do andar, acessórios no cartão, sombras e luz coerentes).
 
+A **§14** (visual realista, modelo: V27) vale para os temas novos: objetos modelados no Blender, materiais PBR com HDRI, texturas de foto e vegetação por impostores; só o personagem continua desenhado.
+
 A **§13** também vale sempre: pente fino do vídeo inteiro (1 quadro a cada 10, em folhas) antes do render e de novo antes da entrega, com a lista de checagem da §13. Nunca conferir só o trecho alterado.
 
 Regras fixas do usuário:

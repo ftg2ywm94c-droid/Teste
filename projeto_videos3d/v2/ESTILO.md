@@ -140,3 +140,13 @@ close colado no bastão e 1 s de céu vazio, porque só os trechos alterados for
 4. Folhas grandes o bastante para ver contato: miniatura de no mínimo 360x640 (4 por linha), não 180x320. Nos trechos com personagem perto de objeto, uma folha extra em tamanho cheio (1 a cada 5 quadros).
 5. Conferência numérica antes do render: medir a distância entre o cartão de cada personagem (largura do corpo, mãos incluídas) e a caixa de cada objeto próximo, ao longo do tempo todo. Qualquer valor menor que zero é atravessamento e se corrige antes de qualquer quadro de teste. O `no_collision` do `qc.py` só mede o vídeo 01 (nos outros é `n/a`): não vale como prova.
 6. Corrigir tudo que foi anotado, gerar as folhas de novo e só então renderizar ou entregar. Registrar no `LIMITACOES.md`.
+
+## 14. Visual realista (pedido do usuário no V27, 02/12/2026; referência: os carros e a estrada do canal BruuunoBC)
+O modelo a seguir é o V27 ("Vire à direita"). O personagem continua desenhado (cartão 3D toon, Poppins, amarelo); o mundo é realista.
+- **Objetos principais modelados no Blender** (script em `blender/`, exportado em GLB): carroceria por seções + subdivisão, vãos por booleana, peças separadas (faróis, grade, retrovisores, rodas). Nada de caixa primitiva no que aparece de perto.
+- **Materiais PBR**: pintura com verniz (MeshPhysical clearcoat), cromados metálicos, pneu fosco, vidro com reflexo. Reflexo e luz ambiente por HDRI do Poly Haven (CC0), por exemplo `narrow_moonlit_road`.
+- **Chão e asfalto com textura de foto** (Poly Haven 1k: cor + normal + rugosidade), com as faixas pintadas por cima.
+- **Vegetação**: modelos completos do Poly Haven renderizados no Blender como "impostores" (PNG com alfa) e postos em planos cruzados instanciados (`blender/impostor27.py`). Nunca decimar folhas: a redução de malha arranca troncos e copas.
+- **Contorno de tinta só no personagem**: o mundo realista vai na camada NOINK.
+- **Céu**: céu próprio, controlado (lua, estrelas); o HDRI fica só para reflexos e luz ambiente (o céu HDRI estoura no horizonte).
+- Assets pesados ficam fora do git (`public/gps/ph/`), com o script que os baixa. Verificar o tamanho antes de copiar: um modelo de árvore tinha 914 MB.

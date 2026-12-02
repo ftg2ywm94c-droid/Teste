@@ -5,6 +5,8 @@
 // com refletores que piscam e uma lâmpada queimada (pedido do usuário).
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { staticFile } from "remotion";
 import { Batch, boxGeo, V, lam, Kit, quad } from "./build";
 import { ctex, rng } from "./paint";
@@ -17,11 +19,29 @@ import { FPS, camAt } from "./story";
 import { ROAD, LANE_X, DIRT, SIGN, PARKED, BILLBOARD, BB_YAW, CAR, WHEEL_R, WHEEL, PHONE, PHONE_YAW, RADIO, Z_TURN1,
   carZ, wheelRot, gpsAt, GpsState, radioAt, parkedLightsAt, bbLampAt, carSpeed } from "./f27";
 
-/** o sedã modelado no Blender (projeto_videos3d/blender/carro27.py -> public/gps/carro27.glb): nós "carro" e "roda" */
+/** os assets carregados: o sedã do Blender (public/gps/carro27.glb), a vegetação reduzida (public/gps/env/*.glb), as texturas PBR e os HDRIs
+ *  (public/gps/ph, CC0 do Poly Haven; tools/fetch_polyhaven27.py e blender/reduzir27.py) */
+type Tex = { map: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture };
+type Imp = { tex: THREE.Texture; w: number; h: number; base: number };
+let ASSETS: { imp: Record<string, Imp>; tex: Record<string, Tex>; env: THREE.Texture; sky: THREE.Texture } | null = null;
+const ENVM = ["fir_tree_01", "island_tree_02", "tree_small_02", "shrub_01", "shrub_03", "grass_medium_01", "grass_medium_02", "fern_02", "dead_tree_trunk", "boulder_01"];
+const TEXS = ["asphalt_02", "rocky_trail", "aerial_grass_rock", "forrest_ground_01", "brown_mud_leaves_01"];
 let kitP: Promise<Kit> | null = null;
 export const loadKit = () => {
-  if (!kitP) kitP = new GLTFLoader().loadAsync(staticFile("gps/carro27.glb")).then((g) => {
-    const k: Kit = {}; g.scene.traverse((o) => { if (o.name === "carro" || o.name === "roda") k[o.name] = o; }); return k; });
+  if (!kitP) {
+    const gl = new GLTFLoader(), tl = new THREE.TextureLoader(), hl = new HDRLoader();
+    const tex = (f: string, srgb: boolean) => tl.loadAsync(staticFile(f)).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; });
+    const hdr = (f: string) => hl.loadAsync(staticFile(f)).then((t) => { t.mapping = THREE.EquirectangularReflectionMapping; return t; });
+    kitP = Promise.all([
+      gl.loadAsync(staticFile("gps/carro27.glb")),
+      fetch(staticFile("gps/env/impostores.json")).then((r) => r.json() as Promise<Record<string, { w: number; h: number; base: number }>>).then((meta) =>
+        Promise.all(Object.entries(meta).map(([n, m]) => tl.loadAsync(staticFile(`gps/env/${n}.png`)).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return [n, { tex: t, ...m }] as const; })))),
+      Promise.all(TEXS.map((n) => Promise.all([tex(`gps/ph/${n}/${n}_diff_1k.jpg`, true), tex(`gps/ph/${n}/${n}_nor_gl_1k.jpg`, false), tex(`gps/ph/${n}/${n}_rough_1k.jpg`, false)]).then(([map, nor, rough]) => [n, { map, nor, rough }] as const))),
+      hdr("gps/ph/narrow_moonlit_road/narrow_moonlit_road_2k.hdr"), hdr("gps/ph/qwantani_night_puresky/qwantani_night_puresky_2k.hdr"),
+    ]).then(([car, ms, ts, env, sky]) => {
+      ASSETS = { imp: Object.fromEntries(ms), tex: Object.fromEntries(ts), env, sky };
+      const k: Kit = {}; car.scene.traverse((o) => { if (o.name === "carro" || o.name === "roda") k[o.name] = o; }); return k; });
+  }
   return kitP;
 };
 
@@ -168,62 +188,77 @@ export class World {
     this.sun = new THREE.DirectionalLight("#b9c8ff", 0.6); this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096);
     R.add(this.hemi, this.sun, this.sun.target);
 
-    const M: Record<string, THREE.Material> = {};
-    M.road = lam("road27", () => ({ map: roadTex() }));
-    M.shoulder = lam("shoulder27", () => ({ map: shoulderTex() }));
-    M.ground = lam("ground27", () => ({ map: groundTex() }));
-    M.dirt = lam("dirt27", () => ({ map: dirtTex() }));
-    M.grass = lam("grass27", () => ({ color: "#2c3d24" })); M.grass2 = lam("grass27b", () => ({ color: "#3a4a2a" })); M.bush = lam("bush27", () => ({ color: "#22331e" }));
-    M.leaf = lam("leaf27", () => ({ color: "#1a2a1a" })); M.leaf2 = lam("leaf27b", () => ({ color: "#24361f" })); M.bark = lam("bark27", () => ({ color: "#2e241c" }));
-    M.post = lam("post27", () => ({ color: "#5a4a38" })); M.wire = lam("wire27", () => ({ color: "#2a2a2a" }));
-    M.white = lam("white27", () => ({ color: "#d9d9d2" })); M.metal = lam("metal27", () => ({ color: "#6a6e72" })); M.rust = lam("rust27", () => ({ color: "#5a3a26" }));
-    M.hill = lam("hill27", () => ({ color: "#0d1410" }));
-    M.sign = lam("sign27", () => ({ map: signTex() }));
-    M.bb = lam("bb27", () => ({ map: billboardTex() }));
+    // materiais realistas (PBR, texturas CC0 do Poly Haven); o personagem continua desenhado (cartão)
+    const A = ASSETS!, M: Record<string, THREE.Material> = {};
+    const pbr = (key: string, ex: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ map: A.tex[key].map, normalMap: A.tex[key].nor, roughnessMap: A.tex[key].rough, roughness: 1, normalScale: new THREE.Vector2(1, 1), ...ex });
+    M.road = pbr("asphalt_02", { color: new THREE.Color(0.72, 0.72, 0.74) });
+    M.shoulder = pbr("rocky_trail", { color: new THREE.Color(0.6, 0.58, 0.55) });
+    M.ground = pbr("aerial_grass_rock", { color: new THREE.Color(0.55, 0.6, 0.5) });
+    M.ground2 = pbr("forrest_ground_01", { color: new THREE.Color(0.6, 0.6, 0.55) });
+    M.dirt = pbr("brown_mud_leaves_01", { color: new THREE.Color(0.75, 0.7, 0.62) });
+    M.lineW = new THREE.MeshStandardMaterial({ color: "#d8d8d0", roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 });
+    M.lineY = new THREE.MeshStandardMaterial({ color: "#d9a92a", roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 });
+    M.post = new THREE.MeshStandardMaterial({ color: "#5a4a38", roughness: 0.95 }); M.wire = new THREE.MeshStandardMaterial({ color: "#3a3a3a", roughness: 0.6, metalness: 0.6 });
+    M.white = new THREE.MeshStandardMaterial({ color: "#d9d9d2", roughness: 0.6 }); M.metal = new THREE.MeshStandardMaterial({ color: "#6a6e72", roughness: 0.45, metalness: 0.8 });
+    M.rust = new THREE.MeshStandardMaterial({ color: "#5a3a26", roughness: 0.85, metalness: 0.4 });
+    M.hill = new THREE.MeshStandardMaterial({ color: "#070a0c", roughness: 1 });
+    M.sign = new THREE.MeshStandardMaterial({ map: signTex(), roughness: 0.75, metalness: 0.25 });
+    M.bb = new THREE.MeshStandardMaterial({ map: billboardTex(), roughness: 0.9 });
     M.reflector = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.0, 0.3) });
 
     const b = new Batch();
-    // ---- chão, rodovia, acostamentos, estradinha ----
+    // ---- chão, rodovia (faixas pintadas por cima), acostamentos, estradinha ----
     const { half, shoulder, z0, z1 } = ROAD;
-    b.add(quad(V(-260, -0.03, z1 + 300), V(260, -0.03, z1 + 300), V(260, -0.03, z0 - 300), V(-260, -0.03, z0 - 300), 520 / 6, (z1 - z0 + 600) / 6), M.ground);
-    b.add(quad(V(-half, 0, z1), V(half, 0, z1), V(half, 0, z0), V(-half, 0, z0), 1, (z1 - z0) / 20), M.road);
-    for (const s of [-1, 1]) { const a = s * half, c = s * shoulder; b.add(quad(V(Math.min(a, c), -0.005, z1), V(Math.max(a, c), -0.005, z1), V(Math.max(a, c), -0.005, z0), V(Math.min(a, c), -0.005, z0), 1, (z1 - z0) / 4), M.shoulder); }
+    b.add(quad(V(-260, -0.03, z1 + 300), V(260, -0.03, z1 + 300), V(260, -0.03, z0 - 300), V(-260, -0.03, z0 - 300), 520 / 5, (z1 - z0 + 600) / 5), M.ground);
+    for (const s of [-1, 1]) { const xa = s * shoulder, xb = s * (shoulder + 7); b.add(quad(V(Math.min(xa, xb), -0.012, z1), V(Math.max(xa, xb), -0.012, z1), V(Math.max(xa, xb), -0.012, z0), V(Math.min(xa, xb), -0.012, z0), 2, (z1 - z0) / 3.5), M.ground2); }
+    b.add(quad(V(-half, 0, z1), V(half, 0, z1), V(half, 0, z0), V(-half, 0, z0), 2, (z1 - z0) / 3.5), M.road);
+    for (const s of [-1, 1]) { const a = s * half, c = s * shoulder; b.add(quad(V(Math.min(a, c), -0.005, z1), V(Math.max(a, c), -0.005, z1), V(Math.max(a, c), -0.005, z0), V(Math.min(a, c), -0.005, z0), 1, (z1 - z0) / 2.5), M.shoulder); }
+    for (const s of [-1, 1]) b.add(quad(V(s * (half - 0.25) - 0.06, 0.004, z1), V(s * (half - 0.25) + 0.06, 0.004, z1), V(s * (half - 0.25) + 0.06, 0.004, z0), V(s * (half - 0.25) - 0.06, 0.004, z0)), M.lineW);
+    for (let z = z0; z < z1; z += 10) b.add(quad(V(-0.06, 0.004, z + 4), V(0.06, 0.004, z + 4), V(0.06, 0.004, z), V(-0.06, 0.004, z)), M.lineY);
     { const w = DIRT.w / 2; b.add(quad(V(DIRT.x0, 0.0, DIRT.z + w), V(DIRT.x1, 0.0, DIRT.z + w), V(DIRT.x1, 0.0, DIRT.z - w), V(DIRT.x0, 0.0, DIRT.z - w), (DIRT.x1 - DIRT.x0) / 3.4, 1), M.dirt);
-      // a boca da estradinha alarga no acostamento
       b.add(quad(V(half, -0.002, DIRT.z + w + 1.6), V(DIRT.x0, -0.001, DIRT.z + w), V(DIRT.x0, -0.001, DIRT.z - w), V(half, -0.002, DIRT.z - w - 1.6), 0.8, 1.6), M.dirt); }
-    // ---- vegetação e postes, por sementes fixas ----
+    // ---- cerca, balizadores ----
     const r = rng(2727);
-    const nearDirt = (x: number, z: number) => x > shoulder - 0.5 && Math.abs(z - DIRT.z) < DIRT.w / 2 + 1.2;
-    const nearBB = (x: number, z: number) => Math.hypot(x - BILLBOARD[0], z - BILLBOARD[2]) < 5;
+    const nearDirt = (x: number, z: number) => x > shoulder - 0.8 && Math.abs(z - DIRT.z) < DIRT.w / 2 + 1.5;
+    const nearBB = (x: number, z: number) => Math.hypot(x - BILLBOARD[0], z - BILLBOARD[2]) < 5.5;
     const nearPark = (x: number, z: number) => x > 2 && x < 8 && Math.abs(z - PARKED[2]) < 3.5;
-    const clump = (x: number, z: number, h: number) => { const mat = r() < 0.5 ? M.grass : M.grass2; for (let k = 0; k < 5; k++) { const a = r() * 6.28, d = r() * 0.25, hh = h * (0.6 + r() * 0.5);
-      b.add(new THREE.ConeGeometry(0.05 + r() * 0.05, hh, 4), mat, new THREE.Matrix4().makeRotationZ((r() - 0.5) * 0.5).setPosition(x + Math.cos(a) * d, hh / 2, z + Math.sin(a) * d)); } };
-    for (let z = z0; z < z1; z += 0.9) for (const s of [-1, 1]) {
-      // mato alto logo depois do acostamento
-      for (let k = 0; k < 2; k++) { const x = s * (shoulder + 0.4 + r() * 9), zz = z + r() * 0.9; if (nearDirt(x, zz) || nearBB(x, zz) || nearPark(x, zz)) continue; clump(x, zz, 0.5 + r() * 0.9); }
-      if (r() < 0.35) { const x = s * (shoulder + 1.5 + r() * 14), zz = z + r(); if (!nearDirt(x, zz) && !nearBB(x, zz)) b.add(new THREE.IcosahedronGeometry(0.5 + r() * 0.7, 1).scale(1.2, 0.75, 1.1), M.bush, at(x, 0.3, zz)); }
-    }
-    for (let z = z0; z < z1; z += 3.2) for (const s of [-1, 1]) {
-      if (r() < 0.55) { const x = s * (14 + r() * 50), zz = z + r() * 3; if (nearDirt(x, zz)) continue; const h = 6 + r() * 8, kind = r();
-        b.add(new THREE.CylinderGeometry(0.12, 0.2, h * 0.45, 6), M.bark, at(x, h * 0.22, zz));
-        if (kind < 0.5) for (let k = 0; k < 3; k++) b.add(new THREE.ConeGeometry(1.6 - k * 0.4, h * 0.4, 7), k % 2 ? M.leaf : M.leaf2, at(x, h * (0.42 + k * 0.17), zz));
-        else b.add(new THREE.IcosahedronGeometry(1.6 + r() * 1.4, 1).scale(1.2, 0.9, 1.2), r() < 0.5 ? M.leaf : M.leaf2, at(x, h * 0.62, zz)); }
-    }
-    // árvores fechando a estradinha (o "túnel" escuro)
-    for (let x = DIRT.x0 + 3; x < DIRT.x1; x += 2.4) for (const s of [-1, 1]) { const zz = DIRT.z + s * (DIRT.w / 2 + 1.2 + r() * 2.5), h = 7 + r() * 5;
-      b.add(new THREE.CylinderGeometry(0.14, 0.22, h * 0.5, 6), M.bark, at(x + r(), h * 0.25, zz)); b.add(new THREE.IcosahedronGeometry(2.0 + r(), 1).scale(1.1, 0.9, 1.1), r() < 0.5 ? M.leaf : M.leaf2, at(x + r(), h * 0.66, zz - s * 0.8)); }
-    for (let x = DIRT.x0 + 0.5; x < DIRT.x1; x += 0.8) for (const s of [-1, 1]) clump(x + r() * 0.6, DIRT.z + s * (DIRT.w / 2 + 0.2 + r() * 1.0), 0.4 + r() * 0.6);
-    // cerca de arame dos dois lados (interrompida na estradinha), balizadores brancos com refletor no acostamento
+    const nearSign = (x: number, z: number) => Math.hypot(x - SIGN[0], z - SIGN[2]) < 1.6;
     for (let z = z0; z < z1; z += 3.5) for (const s of [-1, 1]) { const x = s * 9.0; if (s > 0 && Math.abs(z - DIRT.z) < 3) continue; b.add(new THREE.CylinderGeometry(0.05, 0.06, 1.3, 6), M.post, at(x, 0.62, z)); }
     for (const s of [-1, 1]) for (const y of [0.55, 0.95]) { const x = s * 9.0;
-      if (s > 0) { b.add(boxGeo(V(x - 0.01, y, DIRT.z + 3), V(x + 0.01, y + 0.012, z1)), M.wire); b.add(boxGeo(V(x - 0.01, y, z0), V(x + 0.01, y + 0.012, DIRT.z - 3)), M.wire); }
-      else b.add(boxGeo(V(x - 0.01, y, z0), V(x + 0.01, y + 0.012, z1)), M.wire); }
+      if (s > 0) { b.add(boxGeo(V(x - 0.006, y, DIRT.z + 3), V(x + 0.006, y + 0.008, z1)), M.wire); b.add(boxGeo(V(x - 0.006, y, z0), V(x + 0.006, y + 0.008, DIRT.z - 3)), M.wire); }
+      else b.add(boxGeo(V(x - 0.006, y, z0), V(x + 0.006, y + 0.008, z1)), M.wire); }
     for (let z = z0; z < z1; z += 25) for (const s of [-1, 1]) { const x = s * (shoulder + 0.25); if (nearDirt(x, z)) continue;
       b.add(boxGeo(V(x - 0.06, 0, z - 0.06), V(x + 0.06, 1.0, z + 0.06)), M.white); b.add(boxGeo(V(x - 0.065, 0.78, z - 0.02), V(x + 0.065, 0.9, z + 0.065)), M.reflector); }
-    // o lugar onde o GPS mandou virar a primeira vez: só mato, e um balizador torto
     b.add(boxGeo(V(-0.06, 0, -0.06), V(0.06, 1.0, 0.06)), M.white, new THREE.Matrix4().makeRotationZ(0.25).setPosition(shoulder + 0.4, 0, Z_TURN1));
-    // morros ao longe
-    for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, d = 1150 + r() * 150, h = 60 + r() * 110; b.add(new THREE.ConeGeometry(160 + r() * 140, h, 7), M.hill, at(Math.cos(a) * d, h / 2 - 6, 300 + Math.sin(a) * d)); }
+    // ---- vegetação de verdade (modelos do Poly Haven, instanciados por trechos de 40 m: só os trechos na tela são desenhados) ----
+    { const place: Record<string, THREE.Matrix4[]> = {};
+      // escala por tipo [largura, altura]: os modelos do Poly Haven vêm pequenos para uma beira de estrada (capim de 35 cm, árvore de 3,5 m)
+      const KS: Record<string, [number, number]> = { grass_medium_01: [0.55, 2.0], grass_medium_02: [1.4, 2.0], fern_02: [1.3, 1.8], shrub_01: [1.6, 2.8], shrub_03: [1.8, 2.8],
+        dead_tree_trunk: [1, 1], island_tree_02: [2.2, 2.6], tree_small_02: [1.9, 2.1], fir_tree_01: [0.75, 0.75], boulder_01: [1, 1] };
+      const put = (k: string, x: number, z: number, sc: number) => { if (nearDirt(x, z) || nearBB(x, z) || nearPark(x, z) || nearSign(x, z)) return; const [kw, kh] = KS[k] ?? [1, 1];
+        (place[k] ??= []).push(new THREE.Matrix4().compose(V(x, 0, z), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), r() * 6.28), V(sc * kw, sc * kh * (0.85 + r() * 0.3), sc * kw))); };
+      for (let z = z0; z < z1; z += 0.8) for (const s of [-1, 1]) {
+        put(r() < 0.35 ? "grass_medium_01" : "grass_medium_02", s * (shoulder + 0.2 + r() * 6), z + r() * 0.8, 0.9 + r() * 0.6);
+        if (r() < 0.6) put("grass_medium_02", s * (shoulder + 0.1 + r() * 1.5), z + r() * 0.8, 0.8 + r() * 0.5);
+        if (r() < 0.12) put("fern_02", s * (shoulder + 1 + r() * 7), z + r(), 0.8 + r() * 0.5);
+        if (r() < 0.22) put(r() < 0.5 ? "shrub_01" : "shrub_03", s * (shoulder + 2 + r() * 12), z + r(), 0.7 + r() * 0.6); }
+      for (let z = z0; z < z1; z += 3.4) for (const s of [-1, 1]) { if (r() < 0.6) { const x = s * (12 + r() * 45), kind = r(); put(kind < 0.55 ? "fir_tree_01" : kind < 0.8 ? "island_tree_02" : "tree_small_02", x, z + r() * 3.4, 0.8 + r() * 0.5); }
+        if (r() < 0.04) put("dead_tree_trunk", s * (8 + r() * 10), z, 0.8 + r() * 0.4); if (r() < 0.05) put("boulder_01", s * (7 + r() * 12), z, 0.5 + r() * 0.7); }
+      for (let x = DIRT.x0 + 3; x < DIRT.x1; x += 2.2) for (const s of [-1, 1]) { const zz = DIRT.z + s * (DIRT.w / 2 + 1.0 + r() * 2.5);
+        (place["fir_tree_01"] ??= []).push(new THREE.Matrix4().compose(V(x + r(), 0, zz), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), r() * 6.28), V(0.7, 0.7 + r() * 0.2, 0.7)));
+        (place["grass_medium_02"] ??= []).push(new THREE.Matrix4().compose(V(x + r(), 0, DIRT.z + s * (DIRT.w / 2 + 0.3 + r() * 0.6)), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), r() * 6.28), V(1.4, 2.0, 1.4))); }
+      // dois planos cruzados por planta, com a imagem renderizada no Blender; normais inclinadas para cima (a luz da lua e dos
+      // faróis acende as duas faces por igual) e corte por alfa
+      const CH = 40, up = V(0, 1, 0);
+      for (const [k, list] of Object.entries(place)) { const im0 = A.imp[k]; if (!im0) continue;
+        const parts: THREE.BufferGeometry[] = [];
+        for (const rot of [0, Math.PI / 2]) { const pg = new THREE.PlaneGeometry(im0.w, im0.h).translate(0, im0.h / 2 + im0.base, 0).rotateY(rot); const nn = pg.attributes.normal;
+          for (let i = 0; i < nn.count; i++) { const v = V(nn.getX(i), nn.getY(i), nn.getZ(i)).multiplyScalar(0.45).addScaledVector(up, 0.9).normalize(); nn.setXYZ(i, v.x, v.y, v.z); } parts.push(pg); }
+        const geo = mergeGeometries(parts, false)!;
+        const mat = new THREE.MeshStandardMaterial({ map: im0.tex, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.95, color: new THREE.Color(0.75, 0.8, 0.75) });
+        const chunks = new Map<number, THREE.Matrix4[]>(); for (const m of list) { const e = m.elements, key = Math.floor(e[14] / CH) * 1000 + Math.floor(e[12] / CH); (chunks.get(key) ?? chunks.set(key, []).get(key)!).push(m); }
+        for (const mats of chunks.values()) { const im = new THREE.InstancedMesh(geo, mat, mats.length); mats.forEach((m, i) => im.setMatrixAt(i, m)); im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere();
+          im.castShadow = k.includes("tree"); im.receiveShadow = false; im.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: im0.tex, alphaTest: 0.42 }); R.add(im); } } }
 
     // ---- a placa velha sem nome ----
     { const [sx, , sz] = SIGN, yaw = -0.25;
@@ -248,6 +283,8 @@ export class World {
       b.add(boxGeo(V(-2.3, 7.0, 0.6), V(2.3, 7.015, 0.615)), M.wire, T(0, 0, 0).multiply(new THREE.Matrix4().makeTranslation(0, -7.0, 0)).multiply(new THREE.Matrix4().makeTranslation(0, 7.0, 0)));
     }
     b.build(R);
+    // o contorno de tinta só no personagem (cartão): o mundo realista fica sem linha
+    R.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.layers.set(NOINK); });
 
     // ---- o céu (esfera grande, sem tinta) ----
     { this.sky = new THREE.Mesh(new THREE.SphereGeometry(2200, 48, 24), new THREE.MeshBasicMaterial({ map: skyTex(), side: THREE.BackSide, fog: false, color: new THREE.Color(0.9, 0.9, 0.95) }));
@@ -257,6 +294,7 @@ export class World {
     this.me = this.makeCar("#8a2a2e", true); R.add(this.me.g);
     this.other = this.makeCar("#1f2124", false); R.add(this.other.g);
     this.other.g.position.set(PARKED[0], 0, PARKED[2]); this.other.g.rotation.y = Math.PI; this.other.spots.forEach((L) => (L.distance = 70));   // de frente para +z (para você)
+    R.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.layers.set(NOINK); });   // os carros também sem linha
     void rng;
   }
 
@@ -265,18 +303,16 @@ export class World {
     // o sedã do Blender (carroceria, estufa, vidros, faróis, grade, para-choques, retrovisores); os materiais são trocados pelos do
     // mundo (tom do desenho, tinta da carroceria por carro, faróis e lanternas acesos pelo tempo, vidro sem tinta)
     const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-    const env = nightEnv(), paint = new THREE.MeshPhysicalMaterial({ color, metalness: 0.35, roughness: 0.38, clearcoat: 1.0, clearcoatRoughness: 0.06, envMap: env, envMapIntensity: 1.4 });
-    const dark = lam(`cardark27${interior ? 1 : 0}`, () => ({ color: "#17181b", side: THREE.DoubleSide }));
-    const seat = lam("seat27", () => ({ color: "#2b2d33" })), dash = lam("dash27", () => ({ color: "#1d1f23" })), chrome = new THREE.MeshPhysicalMaterial({ color: "#d4d8de", metalness: 1.0, roughness: 0.12, envMap: nightEnv(), envMapIntensity: 1.6 });
-    const trim = lam("cartrim27", () => ({ color: "#0e0f11", side: THREE.DoubleSide }));
-    const glass = new THREE.MeshBasicMaterial({ map: ctex("glass27", 256, 256, (gg) => { gg.fillStyle = "rgba(120,150,190,0.35)"; gg.fillRect(0, 0, 256, 256);
-      gg.fillStyle = "rgba(220,235,255,0.55)"; for (const [xa, w] of [[40, 26], [92, 10], [180, 18]]) { gg.beginPath(); gg.moveTo(xa, 256); gg.lineTo(xa + w, 256); gg.lineTo(xa + w + 90, 0); gg.lineTo(xa + 90, 0); gg.closePath(); gg.fill(); } }),
-      color: new THREE.Color(0.9, 0.95, 1.05), transparent: true, opacity: interior ? 0.3 : 0.7, depthWrite: false, side: THREE.DoubleSide });
+    const env = ASSETS!.env, paint = new THREE.MeshPhysicalMaterial({ color, metalness: 0.4, roughness: 0.35, clearcoat: 1.0, clearcoatRoughness: 0.05, envMap: env, envMapIntensity: 1.4, side: THREE.DoubleSide });
+    const dark = new THREE.MeshStandardMaterial({ color: "#141518", roughness: 0.7, side: THREE.DoubleSide });
+    const seat = new THREE.MeshStandardMaterial({ color: "#222326", roughness: 0.95, envMapIntensity: 0.15 }), dash = new THREE.MeshStandardMaterial({ color: "#18191c", roughness: 0.6, metalness: 0.05 }), chrome = new THREE.MeshPhysicalMaterial({ color: "#d4d8de", metalness: 1.0, roughness: 0.12, envMap: ASSETS!.env, envMapIntensity: 1.6 });
+    const trim = new THREE.MeshStandardMaterial({ color: "#0c0d0f", roughness: 0.5, side: THREE.DoubleSide });
+    const glass = new THREE.MeshPhysicalMaterial({ color: "#1a2330", metalness: 0, roughness: 0.04, envMap: ASSETS!.env, envMapIntensity: 2.2, transparent: true, opacity: interior ? 0.42 : 0.82, depthWrite: false, side: THREE.DoubleSide });
     const heads = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 0.25, 0.22) });
     const tail = new THREE.MeshBasicMaterial({ color: new THREE.Color(interior ? 1.7 : 0.25, interior ? 0.1 : 0.03, interior ? 0.08 : 0.03) });
     const MAP: Record<string, THREE.Material> = { paint, trim: new THREE.MeshPhysicalMaterial({ color: "#0b0c0e", roughness: 0.55, metalness: 0.0, clearcoat: 0.3, envMap: env, envMapIntensity: 0.6 }), chrome, glass, lens_front: heads, lens_rear: tail,
       plate: lam("plate27", () => ({ color: "#e8e8e2" })), tire: new THREE.MeshStandardMaterial({ color: "#121214", roughness: 0.92, envMap: env, envMapIntensity: 0.3 }),
-      rim: new THREE.MeshPhysicalMaterial({ color: "#b8bec6", metalness: 1.0, roughness: 0.22, envMap: env, envMapIntensity: 1.4 }),
+      rim: new THREE.MeshPhysicalMaterial({ color: "#7d838b", metalness: 1.0, roughness: 0.3, envMap: env, envMapIntensity: 1.0 }),
       liner: lam("liner27", () => ({ color: "#08090a", side: THREE.DoubleSide })) };
     const dress = (src: THREE.Object3D) => { const o = src.clone(true); o.traverse((m) => { const me = m as THREE.Mesh; if (!me.isMesh) return;
       const mats = (Array.isArray(me.material) ? me.material : [me.material]).map((mm) => MAP[mm.name] ?? MAP.trim);
@@ -356,7 +392,7 @@ export class World {
     const lp = V(cam.position.x - LANE_X, cam.position.y, cam.position.z - carZ(t));
     const inCar = lp.x > CAR.x0 && lp.x < CAR.x1 && lp.z > -0.9 && lp.z < 1.6 && lp.y < CAR.roof && lp.y > 0.3;
     if (inCar) { L.lit = [0.62, 0.68, 0.86]; L.shade = [0.07, 0.08, 0.13]; L.lift = [0.03, 0.035, 0.06]; L.charTint = [0.82, 0.88, 1.06]; L.sunI = 0.5; }
-    else { L.lit = [0.66, 0.7, 0.86]; L.shade = [0.06, 0.07, 0.11]; L.lift = [0.025, 0.03, 0.05]; L.charTint = [0.84, 0.88, 1.02]; L.sunI = 0.85; }
+    else { L.lit = [0.66, 0.7, 0.86]; L.shade = [0.06, 0.07, 0.11]; L.lift = [0.025, 0.03, 0.05]; L.charTint = [0.84, 0.88, 1.02]; L.sunI = 0.42; }
     // a lua: luz alta e fria, de lado (sombras longas); a caixa de sombra segue o foco
     const sunDir = V(-0.45, 0.75, -0.5).normalize();
     this.hemi.intensity = 0.25; this.sun.intensity = L.sunI;
@@ -368,7 +404,8 @@ export class World {
     TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(0, 0, 0); TONE.uSat.value = K.sat;
     CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad;
     CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
-    scene.fog = new THREE.Fog(NIGHT, 40, 900); scene.background = new THREE.Color(NIGHT);
+    scene.fog = new THREE.Fog("#06080d", 45, 330); scene.background = new THREE.Color("#05070c");
+    scene.environment = ASSETS!.env; scene.environmentIntensity = 0.18; scene.environmentRotation.set(0, 0.6, 0);
     this.sky.position.set(cam.position.x, 0, cam.position.z);
     this.props(t);
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);

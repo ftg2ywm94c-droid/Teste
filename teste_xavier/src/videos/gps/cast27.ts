@@ -19,7 +19,7 @@ const handPt = (cam: CamInfo, x: number, y: number, z: number, P: V3, sc: number
 };
 
 /** altura do assento acima do chão do carro (m) e a escala do cartão dentro do carro (cabeça de ~0,53 m) */
-const SEAT_H = 0.25, SC = 0.82;
+const SEAT_H = 0.22, SC = 0.72;
 
 export const ep27 = (cam: CamInfo, t: number, out: Stage) => {
   const [x, y, z] = carToWorld(SEAT_D, t);
