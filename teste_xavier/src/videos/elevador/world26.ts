@@ -12,7 +12,7 @@ import { Pool, Actor, Fx, stageSetup, Stage } from "./cast";
 import { ep26 } from "./cast26";
 import { FPS, camAt } from "./story";
 import { CAB, DOOR, SHAFT, WALL_Z, LAND_Z, PANEL, GRILLE, DISP_IN, DISP_OUT, FLOORS, btnPos, COR, LAMP, END_DOOR, HALL, PILLAR, SWITCH,
-  GLASS_Z, PAINTING, Y18, FLOOR_H, cyAt, dispAt, doorAt, tLitAt, closePressAt, intercomAt, arrowAt, officeOn, lampAt, endDoorAt, PLAQUE } from "./f26";
+  GLASS_Z, PAINTING, Y18, FLOOR_H, cyAt, dispAt, doorAt, tLitAt, closePressAt, intercomAt, arrowAt, officeOn, lampAt, endDoorAt, PLAQUE, CABINET } from "./f26";
 
 export const loadKit = async (): Promise<Kit> => ({});
 
@@ -228,6 +228,12 @@ export class World {
           g.fillStyle = "#2a1e08"; g.font = "bold 150px Poppins, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("13º", 240, 150);
           g.beginPath(); g.moveTo(450, 110); g.lineTo(560, 160); g.lineTo(450, 210); g.closePath(); g.fill(); g.font = "bold 44px Poppins, sans-serif"; g.fillText("ANDAR", 240, 262); }) }));
         b.add(quad(V(qx + 0.4, qy - 0.2, qz - 0.012), V(qx - 0.4, qy - 0.2, qz - 0.012), V(qx - 0.4, qy + 0.2, qz - 0.012), V(qx + 0.4, qy + 0.2, qz - 0.012)), tx); }
+      // o armário de incêndio (caixa vermelha com vidro, a mangueira enrolada e a plaquinha)
+      { const [cx, cyy] = CABINET, red = lam("fire26", () => ({ color: "#a81c1c" })), hose = lam("hose26", () => ({ color: "#d9cfb8" }));
+        b.add(boxGeo(V(cx - 0.36, cyy - 0.42, WALL_Z), V(cx + 0.36, cyy + 0.42, WALL_Z + 0.14)), red);
+        b.add(new THREE.TorusGeometry(0.17, 0.045, 10, 28), hose, at(cx, cyy - 0.02, WALL_Z + 0.15));
+        b.add(quad(V(cx - 0.3, cyy + 0.47, WALL_Z + 0.005), V(cx + 0.3, cyy + 0.47, WALL_Z + 0.005), V(cx + 0.3, cyy + 0.62, WALL_Z + 0.005), V(cx - 0.3, cyy + 0.62, WALL_Z + 0.005)),
+          lam("firesign26", () => ({ map: ctex("firesign26", 512, 128, (g) => { g.fillStyle = "#b01818"; g.fillRect(0, 0, 512, 128); g.fillStyle = "#fff"; g.font = "bold 70px Poppins, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("INCÊNDIO", 256, 68); }) }))); }
       // rodapé
       b.add(boxGeo(V(x0, 0, z1 - 0.03), V(x1, 0.12, z1)), M.base); b.add(boxGeo(V(x0, 0, z0), V(DOOR.x0 - 0.12, 0.12, z0 + 0.03)), M.base); b.add(boxGeo(V(DOOR.x1 + 0.12, 0, z0), V(x1, 0.12, z0 + 0.03)), M.base);
       // a janela do oeste (a cidade lá embaixo)
@@ -251,7 +257,7 @@ export class World {
         const strip = new THREE.Mesh(quad(V(x1 - 0.6, 0.004, END_DOOR.z1 - 0.05), V(x1 + 0.02, 0.004, END_DOOR.z1 - 0.05), V(x1 + 0.02, 0.004, END_DOOR.z0 + 0.05), V(x1 - 0.6, 0.004, END_DOOR.z0 + 0.05)),
           new THREE.MeshBasicMaterial({ map: ctex("spill26", 256, 64, (gg) => { const gr = gg.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, "rgba(255,180,90,0)"); gr.addColorStop(1, "rgba(255,190,110,0.75)"); gg.fillStyle = gr; gg.fillRect(0, 0, 256, 64); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
         strip.layers.set(NOINK); R.add(strip);
-        this.roomL.position.set(x1 + 0.25, 0.12, 2.35); R.add(this.roomL); }
+        this.roomL.position.set(x1 + 0.7, 0.35, 2.35); R.add(this.roomL); }
     }
 
     // ---- o hall do 18º ----
@@ -322,7 +328,7 @@ export class World {
       for (const sx of [x0 + 0.15, x1 - 0.15]) c.add(new THREE.CylinderGeometry(0.012, 0.012, 0.07, 8).rotateX(Math.PI / 2), M.rail, at(sx, 0.92, z0 + 0.035));
       c.add(boxGeo(V(x0, 0, z0), V(x1, 0.08, z0 + 0.012)), M.dark);
       // a botoeira (na parede direita, virada para −x), o interfone e o aviso colado na parede esquerda
-      c.add(quad(V(PANEL.x - 0.004, PANEL.y0, PANEL.z0), V(PANEL.x - 0.004, PANEL.y0, PANEL.z1), V(PANEL.x - 0.004, PANEL.y1, PANEL.z1), V(PANEL.x - 0.004, PANEL.y1, PANEL.z0)), M.panel);
+      c.add(quad(V(PANEL.x - 0.007, PANEL.y0, PANEL.z0), V(PANEL.x - 0.007, PANEL.y0, PANEL.z1), V(PANEL.x - 0.007, PANEL.y1, PANEL.z1), V(PANEL.x - 0.007, PANEL.y1, PANEL.z0)), M.panel);
       c.add(boxGeo(V(PANEL.x - 0.004, PANEL.y0 - 0.02, PANEL.z0 - 0.02), V(PANEL.x, PANEL.y1 + 0.02, PANEL.z1 + 0.02)), M.steelP);
       c.add(quad(V(CAB.x0 + 0.004, 1.15, 0.6), V(CAB.x0 + 0.004, 1.15, 0.05), V(CAB.x0 + 0.004, 1.92, 0.05), V(CAB.x0 + 0.004, 1.92, 0.6)), M.notice);
       // o teto de luz
@@ -337,8 +343,8 @@ export class World {
       const led = new THREE.Mesh(new THREE.CircleGeometry(0.012, 12).rotateY(-Math.PI / 2), this.grLed); led.position.set(GRILLE[0] - 0.008, GRILLE[1] - 0.12, GRILLE[2]); led.layers.set(NOINK); this.cab.add(led);
       // os anéis acesos (térreo e fechar)
       const ring = () => { const m = new THREE.Mesh(new THREE.RingGeometry(0.0185, 0.024, 28).rotateY(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.4, 0.4) })); m.layers.set(NOINK); this.cab.add(m); return m; };
-      this.tLit = ring(); { const p = btnPos("T"); this.tLit.position.set(p[0] - 0.006, p[1], p[2]); }
-      this.clLit = ring(); { const p = btnPos("><"); this.clLit.position.set(p[0] - 0.006, p[1], p[2]); }
+      this.tLit = ring(); { const p = btnPos("T"); this.tLit.position.set(p[0] - 0.01, p[1], p[2]); }
+      this.clLit = ring(); { const p = btnPos("><"); this.clLit.position.set(p[0] - 0.01, p[1], p[2]); }
       // o visor de dentro (em cima da porta, virado para −z)
       this.dispIn = new THREE.MeshBasicMaterial({ map: dispTex(13, null), color: new THREE.Color(1.4, 1.4, 1.4) });
       const di = new THREE.Mesh(quad(V(DISP_IN[0] + 0.2, DISP_IN[1] - 0.1, DISP_IN[2]), V(DISP_IN[0] - 0.2, DISP_IN[1] - 0.1, DISP_IN[2]), V(DISP_IN[0] - 0.2, DISP_IN[1] + 0.1, DISP_IN[2]), V(DISP_IN[0] + 0.2, DISP_IN[1] + 0.1, DISP_IN[2])), this.dispIn);
@@ -366,7 +372,7 @@ export class World {
     this.grLed.color.setRGB(ic ? 2.4 : 0.2, ic ? 0.3 : 0.05, ic ? 0.2 : 0.04);
     this.cabLight.intensity = 3.2; this.cabPanel.color.setRGB(1.5, 1.55, 1.65);
     const la = lampAt(t); this.lamp.intensity = 5.5 * la; this.lampMat.color.setRGB(0.25 + 2.0 * la, 0.22 + 1.7 * la, 0.18 + 1.1 * la);
-    this.roomL.intensity = 5.0 + 3.0 * (-0.16 - endDoorAt(t)) / 0.3; this.endDoor.rotation.y = endDoorAt(t);
+    this.roomL.intensity = 5.0 + 1.5 * (-0.16 - endDoorAt(t)) / 0.3; this.endDoor.rotation.y = endDoorAt(t);
     const off = officeOn(t) ? 1 : 0;
     this.officeL.forEach((L) => (L.intensity = 8 * off)); this.officeMat.forEach((m) => m.color.setRGB(0.15 + 1.45 * off, 0.15 + 1.45 * off, 0.16 + 1.5 * off));
     this.monMat.forEach((m) => (m.emissiveIntensity = 0.35 + 0.5 * off));

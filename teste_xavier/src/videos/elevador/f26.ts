@@ -96,7 +96,7 @@ export const lampAt = (t: number) => { const k = Math.floor(t * 12); const r = M
   return Math.floor(t * 0.7) % 3 === 2 && n < 0.55 ? 0.08 : n < 0.12 ? 0.25 : 1; };
 
 // ---------------- você, pelo tempo (referencial da cabine/andar: y local 0) ----------------
-const P0: V3 = [-0.35, 0, -0.55], P1: V3 = [0.5, 0, 0.05], DOORW: V3 = [0.0, 0, 0.95], MID: V3 = [-0.3, 0, 2.0], SWP: V3 = [-0.6, 0, 2.72];
+const P0: V3 = [-0.35, 0, -0.55], P1: V3 = [0.5, 0, 0.05], DOORW: V3 = [0.0, 0, 0.95], MID: V3 = [-0.3, 0, 2.0], SWP: V3 = [-0.6, 0, 2.72], P2: V3 = [0.3, 0, -0.8];
 const along = (pts: V3[], u: number): V3 => {
   const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[2] - pts[i][2])), L = seg.reduce((a, b) => a + b, 0);
   let s = c01(u) * L, i = 0; while (i < seg.length - 1 && s > seg[i]) { s -= seg[i]; i++; }
@@ -109,7 +109,10 @@ export const youAt = (t: number): { p: V3; walk: boolean; phase: number; rewind:
   if (t < 4.15) { const u = (t - 3.6) / 0.55; return { p: along([P0, DOORW, MID, SWP], u), walk: true, phase: -u * 6, rewind: true }; }
   if (t < 4.55) return { p: SWP, walk: false, phase: 0, rewind: false };
   if (t < 6.0) { const u = sm((t - 4.55) / 1.45); return { p: along([SWP, MID, DOORW, P1], u), walk: u < 0.98, phase: (t - 4.55) * 2.2, rewind: false }; }
-  return { p: P1, walk: false, phase: 0, rewind: false };
+  if (t < 30.9) return { p: P1, walk: false, phase: 0, rewind: false };
+  // o interfone chia: você recua até o fundo da cabine (de costas, sem tirar o olho do alto-falante)
+  if (t < 31.8) { const u = sm((t - 30.9) / 0.9); return { p: along([P1, P2], u), walk: u < 0.98, phase: -(t - 30.9) * 1.6, rewind: false }; }
+  return { p: P2, walk: false, phase: 0, rewind: false };
 };
 export const youHead = (t: number): V3 => { const y = youAt(t).p; return [y[0], 1.5, y[2]]; };
 /** a mão vai até um ponto (local) ou fica parada */
@@ -130,6 +133,8 @@ const CAB_DOORS: V3 = [0, 1.1, 1.15], FRAME0: V3 = [0, 1.35, 1.25];
 export const PAINTING: V3 = [3.4, 1.55, WALL_Z];
 /** a placa do andar na parede em frente ao elevador */
 export const PLAQUE: V3 = [0.0, 1.6, 3.45];
+/** o armário de incêndio na parede sul, entre o elevador e o quadro */
+export const CABINET: V3 = [1.85, 1.3, WALL_Z];
 export const TRAVEL26: [number, V3, V3, number][] = [
   [0.0, [1.3, 0.3, 3.3], FRAME0, 62],                    // rente ao carpete, de frente para a porta do elevador (= último quadro)
   [1.0, [0.9, 0.7, 3.1], [0.0, 1.25, 0.8], 56],
@@ -165,16 +170,18 @@ export const TRAVEL26: [number, V3, V3, number][] = [
   [36.2, [0.0, 1.6, 0.6], T, 44],                        // o térreo acende sozinho
   [38.4, [0.2, 1.45, 0.65], T, 42],
   [39.8, [0.25, 1.55, 2.4], DISP_OUT, 46],               // a seta para baixo: alguém chamou
-  [41.4, [0.35, 1.45, 2.85], [0.5, 1.45, 0.05], 46],                 // a porta começa a fechar
-  [43.9, [0.45, 1.4, 2.95], [0.5, 1.45, 0.05], 46],
-  [44.5, [0.8, 1.4, 2.95], PAINTING, 46],                // vira pelo quadro...
+  [41.4, [0.3, 1.45, 2.85], [0.3, 1.45, -0.8], 46],                 // a porta começa a fechar
+  [43.9, [0.35, 1.4, 2.95], [0.3, 1.45, -0.8], 46],
+  [44.5, [0.8, 1.4, 3.0], CABINET, 54],                  // vira pelo armário de incêndio...                // vira pelo quadro...
   [45.3, [1.0, 1.35, 2.7], DOOR_FAR, 44],                // A: o corredor e aquela porta
   [47.3, [1.6, 1.3, 2.9], DOOR_FAR, 42],
-  [48.1, [1.5, 1.35, 3.1], PAINTING, 50],                // vira pelo quadro na parede...
+  [48.1, [1.5, 1.35, 3.1], CABINET, 54],                // vira pelo quadro na parede...
   [48.8, [1.2, 1.35, 3.2], [0, 1.7, 1.25], 56],          // B: o visor e o térreo
-  [51.0, [1.25, 1.2, 3.25], FRAME0, 58],
-  [53.6, [2.0, 1.0, 3.0], DOOR_FAR, 50],                 // a porta do fim abre mais um pouco sozinha
-  [57.2, [2.6, 0.6, 2.9], DOOR_FAR, 46],
+  [51.0, [1.25, 1.2, 3.2], FRAME0, 58],
+  [52.3, [1.6, 1.1, 3.05], CABINET, 56],
+  [53.6, [2.0, 1.0, 2.8], DOOR_FAR, 50],                 // a porta do fim abre mais um pouco sozinha
+  [57.2, [2.5, 0.6, 2.7], DOOR_FAR, 46],
+  [58.9, [2.0, 0.5, 2.9], PAINTING, 54],
   [61.0, [1.3, 0.3, 3.3], FRAME0, 62],                   // volta ao quadro 0 (loop)
 ];
 export const ZOOM_OUT26 = 1.0;
