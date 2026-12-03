@@ -32,6 +32,10 @@ narration, generate the voice with ElevenLabs **`eleven_v3`** (never v2: it soun
 speed-up, never by slowing the voice). Default voice: "Caio Henrique - Para videos curtos" (`V5oJ127WWIhqttTL85mI`).
 Write the script the way Zack D. Films talks: casual, second person, short punchy sentences ("Isso é o que acontece
 quando...", "Aí...", "Só que..."), not documentary narration. Time the captions to the words.
+**Sound effects (always, in every narrated video):** generate short SFX with the ElevenLabs `v1/sound-generation`
+endpoint (one per key beat: whoosh on camera moves, impacts, zaps, sprays, glass, explosions, engine, light ambience).
+Keep them LOW so the narration stays in front: mix SFX around -22 to -26 dB under the voice (ambience even lower),
+duck them further while the narrator speaks, never let one peak over the voice, and finish the master near -14 LUFS.
 **Camera, like Zack D. Films:** few or no cuts. One camera that travels through the scene, flies into the body or
 object, and glides on to the next beat, continuous from start to end (at most one or two cuts in a 60 s video).
 
