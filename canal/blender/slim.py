@@ -22,6 +22,10 @@ for im in j['images']:
             m2 = (a[..., 0] > a[..., 1] + 0.12); l = a.mean(2, keepdims=True); a = np.where(m2[..., None], l * 0.5, a)
         if mode == 'orange':
             m = (a[..., 2] > a[..., 0] + 0.06) & (sat > 0.15); l = a.mean(2, keepdims=True); a = np.where(m[..., None], np.clip(l * 1.55 * np.array([1.0, 0.42, 0.12]) + 0.02, 0, 1), a)
+        if mode == 'police':   # farda azul-marinho: toda a roupa vira azul escuro, mantendo dobras e costuras
+            l = a.mean(2, keepdims=True); a = np.clip(l * 0.85 * np.array([0.36, 0.45, 0.78]) + 0.01, 0, 1)
+        if mode == 'black':    # roupa preta/grafite
+            l = a.mean(2, keepdims=True); a = np.clip(l * 0.42 * np.array([1.0, 1.0, 1.04]) + 0.012, 0, 1)
         I = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
     if im['name'].endswith('_eye'):
         import numpy as np
