@@ -19,7 +19,15 @@ for im in j['images']:
             g = np.clip(mx * 1.35 + 0.2 + nz, 0, 1)[..., None] * np.array([0.98, 0.99, 1.02]); a = np.where(m[..., None], g, a)
         if mode == 'darkjeans':
             m = (a[..., 2] > a[..., 0] + 0.06) & (sat > 0.18); l = a.mean(2, keepdims=True); a = np.where(m[..., None], l * 0.38 * np.array([1.0, 1.02, 1.08]), a)
+            m2 = (a[..., 0] > a[..., 1] + 0.12); l = a.mean(2, keepdims=True); a = np.where(m2[..., None], l * 0.5, a)
         I = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+    if im['name'].endswith('_eye'):
+        import numpy as np
+        rgba = np.asarray(I.convert('RGBA')).astype(np.float32) / 255; a = rgba[..., :3]; mx = a.max(2); mn = a.min(2); sat = (mx - mn) / np.maximum(mx, 1e-4)
+        tint = np.array([0.45, 0.56, 0.66]) if mode == 'darkjeans' else np.array([0.66, 0.47, 0.32])
+        l = a.mean(2, keepdims=True); k = np.clip((sat - 0.25) / 0.2, 0, 1)[..., None]
+        rgba[..., :3] = a * (1 - k) + np.clip(l * tint * 1.7, 0, 1) * k
+        I = Image.fromarray((np.clip(rgba, 0, 1) * 255).astype(np.uint8), 'RGBA')
     out = io.BytesIO(); alpha = I.mode in ('RGBA', 'LA') and I.getextrema()[-1][0] < 250
     (I.convert('RGBA') if alpha else I.convert('RGB')).save(out, 'WEBP', quality=86, method=5)
     views[im['bufferView']] = out.getvalue(); im['mimeType'] = 'image/webp'
