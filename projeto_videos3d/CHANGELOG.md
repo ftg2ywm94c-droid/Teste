@@ -11,7 +11,8 @@
   - carro sem colunas (teto flutuando): a cabine oca era uma caixa mais larga que a estufa; agora é um prisma que afunila com ela (versão anterior em `blender/carro27_v1.py`);
   - nuca do personagem em close parecia um rosto vazio: cabeça na contraluz e câmera que passa por trás pelo vão entre os encostos (chaves 7,6/8,3/8,9 s), longe da nuca;
   - 18,6 s: a câmera passava rente ao painel e via o celular de lado; agora fica de frente para a tela.
-- Quadros antigos guardados em `v2/ep27/frames_v1/` (fora do git).
+  - 28–30 s: a revelação da estradinha mostrava só troncos no escuro; agora a câmera sai de cima do capô, à direita, com a mira na boca da estradinha no facho, e a terra é batida clara (`rocky_trail`), não folhas.
+- Quadros antigos guardados em `v2/ep27/frames_v1/` (fora do git). O ambiente reiniciou duas vezes durante o render; os lotes são retomáveis.
 
 ## v0.41: V26 "O 13º andar", entregue (2026-12-02)
 - Mundo novo `teste_xavier/src/videos/elevador/`: cabine que se move com a câmera dentro, poço, corredor do 13º com a porta entreaberta e o hall do 18º. Câmera única `f26.ts`, em coordenadas da cabine.

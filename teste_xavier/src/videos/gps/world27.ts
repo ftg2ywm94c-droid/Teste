@@ -195,7 +195,7 @@ export class World {
     M.shoulder = pbr("rocky_trail", { color: new THREE.Color(0.6, 0.58, 0.55) });
     M.ground = pbr("aerial_grass_rock", { color: new THREE.Color(0.55, 0.6, 0.5) });
     M.ground2 = pbr("forrest_ground_01", { color: new THREE.Color(0.6, 0.6, 0.55) });
-    M.dirt = pbr("brown_mud_leaves_01", { color: new THREE.Color(0.75, 0.7, 0.62) });
+    M.dirt = pbr("rocky_trail", { color: new THREE.Color(0.95, 0.8, 0.62) });   // v2: terra batida clara (a de folhas sumia no mato à noite)
     M.lineW = new THREE.MeshStandardMaterial({ color: "#d8d8d0", roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 });
     M.lineY = new THREE.MeshStandardMaterial({ color: "#d9a92a", roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 });
     M.post = new THREE.MeshStandardMaterial({ color: "#5a4a38", roughness: 0.95 }); M.wire = new THREE.MeshStandardMaterial({ color: "#3a3a3a", roughness: 0.6, metalness: 0.6 });

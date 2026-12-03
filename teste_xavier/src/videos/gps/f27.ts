@@ -134,8 +134,8 @@ export const TRAVEL27: [number, V3, V3, number][] = [
   [24.6, [0.2, 1.3, -0.75], [1.2, 0.6, -20], 50],              // os faróis: pelo para-brisa
   [25.7, [0.9, 1.05, -3.6], [4.0, 1.2, -30], 50],              // sai rente ao capô, no facho dos faróis
   [27.0, [1.8, 1.4, -6.5], [5.0, 1.8, -12], 48],               // a placa velha sem nome (a mira trava nela)
-  [28.6, [3.2, 1.6, -7.5], [12, 0.4, -9], 48],                 // "atrás do mato, uma estradinha de terra"
-  [30.0, [3.6, 1.55, -6.2], [14, 0.3, -7], 48],                // (o carro parou: troca de referencial)
+  [28.6, [1.3, 1.85, -2.9], [12, 0.4, -9], 50],                // (v2) de cima do capô, à direita: a placa e a boca da estradinha no facho                 // "atrás do mato, uma estradinha de terra"
+  [30.0, [1.7, 1.8, -3.4], [5.8, 0.7, -7], 50],                // (o carro parou: troca de referencial)
   // ---- referencial da parada (o carro parado em z = 0 até 37,5 s; depois anda 3 m) ----
   [31.0, n2(PHONE_YAW, 0.3, PHONE), PH, 40],                   // "o sinal do celular some"
   [32.3, [0.1, 0.99, -0.22], RADIO, 46],                      // "o rádio só chia"
@@ -163,7 +163,7 @@ export const TRAVEL27: [number, V3, V3, number][] = [
 export const ZOOM_OUT27 = 1.0;
 /** a mira trava em pontos do mundo enquanto o carro anda (a placa e a estradinha); null = mira das chaves */
 export const AIM27: [number, number, ((t: number) => V3) | null][] = [
-  [0, 26.3, null], [26.7, 27.6, (t) => W2L([SIGN[0], 1.9, SIGN[2]], t)], [28.3, 29.9, (t) => W2L([13, 0.3, DIRT.z], t)], [30.4, 60, null],
+  [0, 26.3, null], [26.7, 27.6, (t) => W2L([SIGN[0], 1.9, SIGN[2]], t)], [28.3, 29.9, (t) => W2L([7.5, 0.7, DIRT.z], t)], [30.4, 60, null],
 ];
 /** trancos da câmera: o carro freia forte no fim da parada */
 export const KICKS27: number[] = [];
