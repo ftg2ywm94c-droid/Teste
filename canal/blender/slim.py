@@ -20,6 +20,8 @@ for im in j['images']:
         if mode == 'darkjeans':
             m = (a[..., 2] > a[..., 0] + 0.06) & (sat > 0.18); l = a.mean(2, keepdims=True); a = np.where(m[..., None], l * 0.38 * np.array([1.0, 1.02, 1.08]), a)
             m2 = (a[..., 0] > a[..., 1] + 0.12); l = a.mean(2, keepdims=True); a = np.where(m2[..., None], l * 0.5, a)
+        if mode == 'orange':
+            m = (a[..., 2] > a[..., 0] + 0.06) & (sat > 0.15); l = a.mean(2, keepdims=True); a = np.where(m[..., None], np.clip(l * 1.55 * np.array([1.0, 0.42, 0.12]) + 0.02, 0, 1), a)
         I = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
     if im['name'].endswith('_eye'):
         import numpy as np
