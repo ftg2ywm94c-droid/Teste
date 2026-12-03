@@ -14,6 +14,8 @@ if not args.get('nohead'):
     add('eyes/high-poly/high-poly.mhclo', 'Eyes')
     add('eyebrows/%s/%s.mhclo' % (args['brow'], args['brow']), 'Eyebrows')
     add('eyelashes/eyelashes01/eyelashes01.mhclo', 'Eyelashes')
+if args.get('teeth'):
+    add('teeth/teeth_base/teeth_base.mhclo', 'Teeth'); add('tongue/tongue01/tongue01.mhclo', 'Tongue')
 if args.get('hair'): add('hair/%s/%s.mhclo' % (args['hair'], args['hair']), 'Hair')
 for c in args['clothes']: add('clothes/%s/%s.mhclo' % (c, c), 'Clothes')
 if args.get('nohead') and False:
@@ -22,12 +24,57 @@ if args.get('nohead') and False:
     me = bm.data; b = bmesh.new(); b.from_mesh(me); dl = b.verts.layers.deform.active
     kill = [v for v in b.verts if v[dl].get(gi, 0) > 0.35]
     bmesh.ops.delete(b, geom=kill, context='VERTS'); b.to_mesh(me); b.free(); print('DELETED', len(kill))
+EXPR = args.get('expr', {})
+if EXPR:
+    from bl_ext.user_default.mpfb.services.targetservice import TargetService
+    from bl_ext.user_default.mpfb.services.clothesservice import ClothesService
+    import numpy as np
+    TD = '/root/.config/blender/4.2/extensions/user_default/mpfb/data/targets/expression/units/%s/' % args.get('erace', 'caucasian')
+    units = sorted({u for v in EXPR.values() for u in v})
+    for u in units: TargetService.load_target(bm, TD + u + '.target.gz', weight=0.0, name='EX_' + u)
+    kb = bm.data.shape_keys.key_blocks
+    prox = [o for o in bpy.data.objects if o.type == 'MESH' and o != bm and any(k in o.name for k in ('eyebrow', 'eyelash', 'teeth', 'tongue'))]
+    def cos(ob):
+        a = np.zeros(len(ob.data.vertices) * 3, np.float32); ob.data.vertices.foreach_get('co', a); return a
+    def mixed():
+        dg = bpy.context.evaluated_depsgraph_get(); bpy.context.view_layer.update()
+        k = bm.shape_key_add(name='TMP', from_mix=True); a = np.zeros(len(bm.data.vertices) * 3, np.float32); k.data.foreach_get('co', a); bm.shape_key_remove(k); return a
+    for u in units: kb['EX_' + u].value = 0
+    base_b = mixed(); base_p = {p.name: cos(p) for p in prox}
+    res = {}
+    for en, us in EXPR.items():
+        for u, w in us.items(): kb['EX_' + u].value = w
+        bpy.context.view_layer.update()
+        rb = mixed(); rp = {}
+        for p in prox: ClothesService.fit_clothes_to_human(p, bm, set_parent=False); rp[p.name] = cos(p)
+        res[en] = (rb, rp)
+        for u in units: kb['EX_' + u].value = 0
+    for p in prox: ClothesService.fit_clothes_to_human(p, bm, set_parent=False)
+    bpy.context.view_layer.objects.active = bm; bm.select_set(True)
+    bpy.ops.object.shape_key_remove(all=True, apply_mix=True); bm.select_set(False)
+    bm.data.vertices.foreach_set('co', base_b); bm.data.update()
+    at = bm.data.attributes.new('oidx', 'INT', 'POINT'); at.data.foreach_set('value', np.arange(len(bm.data.vertices), dtype=np.int32))
+    bpy.context.view_layer.objects.active = bm
+    for m in list(bm.modifiers):
+        if m.type != 'ARMATURE': bpy.ops.object.modifier_apply(modifier=m.name)
+    oi = np.zeros(len(bm.data.vertices), np.int32); bm.data.attributes['oidx'].data.foreach_get('value', oi); bm.data.attributes.remove(bm.data.attributes['oidx'])
+    sel = (oi[:, None] * 3 + np.arange(3)).ravel()
+    base_b = base_b[sel]; res = {e: (r[0][sel], r[1]) for e, r in res.items()}
+    print('APPLIED', len(oi))
+    def addkeys(ob, base, get):
+        ob.shape_key_add(name='Basis', from_mix=False)
+        for en in EXPR:
+            k = ob.shape_key_add(name=en, from_mix=False); k.data.foreach_set('co', get(en)); k.value = 0
+    addkeys(bm, base_b, lambda en: res[en][0])
+    for p in prox:
+        if p.data.shape_keys: p.shape_key_clear()
+        p.data.vertices.foreach_set('co', base_p[p.name]); p.data.update()
+        addkeys(p, base_p[p.name], lambda en, p=p: res[en][1][p.name])
+    print('EXPR', list(EXPR), [float(np.abs(res[e][0] - base_b).max()) for e in EXPR])
 def shell(name, keep_fn, off, hole=None):
     import bmesh
     ob = bm.copy(); ob.data = bm.data.copy(); ob.name = name; bpy.context.scene.collection.objects.link(ob)
-    if ob.data.shape_keys:
-        bpy.context.view_layer.objects.active = ob; ob.select_set(True)
-        bpy.ops.object.shape_key_remove(all=True, apply_mix=True); ob.select_set(False)
+    if ob.data.shape_keys: ob.shape_key_clear()
     for m in list(ob.modifiers):
         if m.type != 'ARMATURE': ob.modifiers.remove(m)
     names = {g.index: g.name for g in ob.vertex_groups}
@@ -64,6 +111,7 @@ if args.get('balaclava'):
 if args.get('gloves'):
     def keepG(w): return sum(x for k, x in w.items() if any(k.startswith(p) for p in ('hand', 'index', 'middle', 'ring', 'pinky', 'thumb'))) > 0.3
     shell('gloves', keepG, lambda co: 0.0022)
+for o in bpy.data.objects: print('MODS', o.name, [m.type for m in o.modifiers] if o.type=='MESH' else '')
 for o in bpy.data.objects: print('OBJ', o.type, o.name, len(o.data.vertices) if o.type == 'MESH' else '', [m.name for m in o.material_slots] if o.type == 'MESH' else '')
-bpy.ops.export_scene.gltf(filepath=args['out'], export_format='GLB', export_skins=True, export_apply=True, export_animations=False, export_morph=False, export_yup=True, export_tangents=False)
+bpy.ops.export_scene.gltf(filepath=args['out'], export_format='GLB', export_skins=True, export_apply=False, export_animations=False, export_morph=True, export_morph_normal=False, export_yup=True, export_tangents=False)
 print('EXPORTED', args['out'], os.path.getsize(args['out']))
