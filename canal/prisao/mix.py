@@ -29,3 +29,4 @@ fl.append('[sfx][v1]sidechaincompress=threshold=0.03:ratio=5:attack=20:release=3
 fl.append('[v2][duck]amix=inputs=2:normalize=0,atrim=0:%g,loudnorm=I=-14:TP=-1.5:LRA=11[out]' % D)
 subprocess.run(['ffmpeg', '-y', '-hide_banner', '-v', 'error'] + inp + ['-filter_complex', ';'.join(fl), '-map', '[out]', '-ar', '44100', 'final.wav'], check=True)
 print('final', lufs('final.wav'), 'events', len(EV))
+subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', 'final.wav', '-b:a', '160k', 'final.mp3'], check=True)
