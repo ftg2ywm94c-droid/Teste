@@ -389,3 +389,19 @@ Estes números substituem os itens [falta] e corrigem as estimativas acima.
 - [Programa de Parcerias do YouTube (pt-BR)](https://www.youtube.com/intl/pt-BR/creators/partner-program/)
 - [Como ganhar dinheiro no YouTube (Ajuda do YouTube)](https://support.google.com/youtube/answer/72857)
 - [TikTok Creator Rewards: Metricool](https://metricool.com/tiktok-creator-fund/) · [Buffer](https://buffer.com/resources/tiktok-creativity-program/) (requisitos variam; conferir no app)
+
+## Referências de vídeos parecidos (pesquisa de 03/12/2026, views públicas do YouTube)
+O Metricool só analisa concorrentes cadastrados na marca, e a marca não tinha nenhum. Os dados abaixo foram lidos nas abas de Shorts dos canais, abertas num navegador.
+- Biel do Zero (6,5 mil inscritos, animação):
+  - títulos de premissa de mundo, "Nesta cidade, …" + emoji: 455 mil ("cada passo custa R$2"), 427 mil ("sua energia é a bateria do celular") e 118 mil;
+  - episódios com "Você decide: A ou B?" no título: 3,8 mil a 7 mil.
+- Souzeira (79,8 mil inscritos, terror animado): as maiores dos últimos Shorts são aviso ou regra em segunda pessoa.
+  - "Perguntei o nome do dinossauro do meu irmão… e ELA OUVIU 😨", série: 86 mil;
+  - "E se o anticristo for você?": 49 mil;
+  - "Se o seu irmão olhar por um binóculo e começar a sorrir… CORRE 😨": 42 mil.
+- Padrão adotado a partir do V27:
+  - o título é a premissa ou um aviso ("Se X… NÃO FAÇA Y 😨"), com uma palavra em maiúsculas e um emoji no fim;
+  - o "A ou B" fica na descrição e no comentário fixado, não no título;
+  - no título do YouTube vão 2 ou 3 hashtags do tema e do formato (#gps #terror #animacao);
+  - TikTok e Instagram levam as 5 hashtags com #terror e #historiadeterror.
+- Amostra pequena (2 canais, só views; CTR e retenção não são públicos). Conferir com os números do próprio canal depois de cada postagem.
