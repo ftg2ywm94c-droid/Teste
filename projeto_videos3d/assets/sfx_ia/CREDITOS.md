@@ -69,3 +69,5 @@ Vídeo 24 (The Milkman's Watch): ElevenLabs, efeitos sonoros (prompt_influence 0
 Vídeo 25 (O alarme dos 5 mísseis): ElevenLabs, efeitos sonoros (prompt_influence 0,6), 02/12/2026. Pedidos em `gerar_25.py`: bunker_ambiente, sirene_alarme, alerta_bipe, contador_clique, telefone_fone, telefone_desliga, radar_varredura, coracao, espaco_ambiente, brilho_sol, pasta_fecha, papel_folhear.
 
 Vídeo 26 (O 13º andar): ElevenLabs, efeitos sonoros (prompt_influence 0,6), 02/12/2026. Pedidos em `gerar_26.py`: cabine_ambiente, elevador_motor, elevador_para, elevador_ding, porta_abre, porta_fecha, porta_trava, botao_clique, interruptor, fita_volta, corredor_ambiente, lampada_pisca, interfone_chiado (coracao reaproveitado do 25).
+
+Vídeo 27 (Vire à direita): ElevenLabs, efeitos sonoros (prompt_influence 0,6), 02/12/2026. Pedidos em `gerar_27.py`: carro_interior, carro_externo, noite_mato, gps_aviso, recalculando, freada, cascalho, motor_marcha_lenta, radio_chiado, sinal_perdido, farol_acende, outdoor_zumbido.

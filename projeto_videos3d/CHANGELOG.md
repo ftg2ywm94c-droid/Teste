@@ -5,7 +5,7 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
-## v0.42: V27 "Vire à direita", visual realista e correções do pente fino (2026-12-02)
+## v0.42: V27 "Vire à direita", visual realista, entregue (2026-12-03)
 - Visual §14: carro do Blender (`blender/carro27.py` → `public/gps/carro27.glb`), PBR com HDRI, texturas Poly Haven (CC0), vegetação por impostores (`blender/impostor27.py`).
 - Pente fino dos lotes L1/L2 achou 3 defeitos; render interrompido e refeito do zero:
   - carro sem colunas (teto flutuando): a cabine oca era uma caixa mais larga que a estufa; agora é um prisma que afunila com ela (versão anterior em `blender/carro27_v1.py`);
