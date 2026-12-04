@@ -118,11 +118,11 @@ export const TRAVEL28: [number, V3, V3, number][] = [
   [11.6, [1.4, 0.4, -12.0], [1.4, -2.2, -15.6], 52],
   [13.0, [1.4, -1.8, -15.6], [2.4, -3.4, -18.4], 52],          // "até essa água": o patamar
   [14.4, [2.2, -2.7, -18.5], [3.7, -3.4, -20.8], 50],          // você chega na grade
-  [15.2, [4.0, -2.9, -18.9], [0.0, -2.0, -46], 54],            // "explosão de vapor": por cima do seu ombro, as rachaduras acesas
-  [17.0, [3.1, -2.75, -19.6], VL(0), 50],                      // "abrir as válvulas": por cima do ombro, o cano e as válvulas
-  [18.8, [3.1, -2.8, -19.7], VL(1), 46],
-  [21.0, [3.2, -3.1, -19.5], [6.0, -5.9, -29], 50],            // "lá embaixo, no porão alagado": a água por cima do ombro
-  [23.4, [4.2, -3.0, -19.3], [1.0, -6.0, -30], 52],            // "água radioativa, escuro total"
+  [15.2, [4.4, -2.7, -18.4], [0.0, -2.0, -46], 54],            // "explosão de vapor": você de perfil na grade; as rachaduras acesas
+  [17.0, [2.6, -2.75, -18.6], VL(0), 50],                      // "abrir as válvulas": o cano e as válvulas, você em primeiro plano
+  [18.8, [2.9, -2.75, -18.5], VL(1), 46],
+  [21.0, [3.4, -2.9, -18.6], [6.0, -5.9, -29], 50],            // "lá embaixo, no porão alagado": a água
+  [23.4, [4.9, -2.8, -18.6], [1.0, -6.0, -30], 52],            // "água radioativa, escuro total"
   [25.4, [2.6, -4.0, -24.0], [2.2, -3.4, -19.8], 50],          // "precisam de voluntários": de frente para o grupo
   [27.0, [4.4, -3.2, -22.6], HEAD(YOU_AT, 1.35), 46],          // "e você trabalha na usina"
   [29.0, [4.0, -3.1, -22.0], HEAD(YOU_AT, 1.45), 42],          // A: você levanta a mão
@@ -136,15 +136,17 @@ export const TRAVEL28: [number, V3, V3, number][] = [
   [41.3, [2.2, -4.3, -28.4], [PIPE_X - 0.6, PIPE_Y + 0.1, -26.8], 48],     // "até a luz bater num cano"
   [42.8, [3.0, -4.3, -29.4], VL(1), 46],                       // "o cano levava às válvulas"
   [44.2, [3.6, -4.2, -29.8], VL(1), 44],                       // "eles abriram"
-  [46.0, [1.6, -2.7, -17.4], [1.8, -4.4, -24.0], 52],          // "a internet diz": recua até o pé da escada; você vem vindo
-  [47.6, [1.4, -1.4, -14.4], [1.4, -3.3, -18.6], 52],          // "mentira": sobe na frente de você
-  [49.2, [1.4, 0.4, -10.6], [1.4, -1.2, -13.6], 52],           // Baranov 2005
-  [50.6, [1.0, 1.8, -6.8], [1.4, 0.6, -10.4], 52],             // Ananenko 2019: a sala, o cartaz na parede
-  [52.0, [0.6, 1.9, -2.6], [0.6, 1.1, -6.4], 52],
-  [53.4, [0.4, 2.0, 1.8], [0.1, 1.1, -1.6], 52],               // "eu não sou herói": sai pela porta de costas, você vindo
-  [54.6, [1.6, 3.2, 6.8], [0.4, 1.2, 1.6], 52],
-  [55.8, [7.0, 10.0, 30.0], [-2, 28, -30], 52],                // "e você, teria levantado a mão?": sobe pela fachada
-  [57.4, [40, 18, 72], [-6, 26, -28], 48],                     // "comenta A ou B"
+  [46.0, [2.6, -3.4, -23.4], [1.8, -3.3, -18.5], 52],          // "a internet diz": vira das válvulas para você, que vai para a escada
+  [47.6, [2.0, -3.0, -20.6], [1.4, -3.1, -15.7], 52],
+  [48.4, [1.5, -2.75, -18.6], [1.4, -2.3, -14.2], 52],          // "mentira": atrás de você, subindo
+  [49.2, [1.4, -1.9, -16.6], [1.4, -1.5, -12.5], 52],          // Baranov 2005
+  [50.6, [1.4, 0.9, -12.6], [1.4, 1.0, -10.0], 52],            // Ananenko 2019: a sala, o cartaz na parede
+  [52.0, [1.2, 1.8, -9.0], [0.5, 1.1, -5.7], 52],
+  [53.4, [0.6, 1.9, -5.0], [0.1, 1.1, -1.6], 52],              // "eu não sou herói": você vai para a porta
+  [54.6, [0.5, 1.9, -1.2], [0.5, 1.1, 2.0], 52],
+  [55.4, [0.7, 2.0, 0.8], [2.4, 1.1, 4.0], 52],                // passa a porta atrás de você
+  [56.4, [4.6, 3.2, 2.0], [4.4, 1.0, 6.0], 52],                // "teria levantado a mão?": você no pátio; a câmera abre e sobe
+  [57.4, [9.5, 4.5, 5.5], [5.0, 1.0, 6.5], 50],               // contorna você
   [59.5, FRAME0_POS, FRAME0_LOOK, 50],                         // = quadro 0 (loop)
 ];
 export const ZOOM_OUT28 = 1.0;
@@ -152,6 +154,6 @@ export const ZOOM_OUT28 = 1.0;
 export const AIM28: [number, number, ((t: number) => V3) | null][] = [
   [0, 1.6, null], [2.8, 14.4, YH], [15.2, 37.7, null],
   [38.3, 40.4, (t) => { const p = threeAt(1, t).p; return [p[0], p[1] + 1.1, p[2]]; }], [41.0, 45.4, null],
-  [46.4, 54.4, YH], [55.8, 60, null],
+  [46.4, 56.0, YH], [56.6, 60, null],
 ];
 export const KICKS28: number[] = [];

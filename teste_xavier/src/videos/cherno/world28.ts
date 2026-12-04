@@ -145,7 +145,11 @@ export class World {
     const b = new Batch();
     const slab = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m: THREE.Material, tile = 2) => b.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1), tile), m);
     // ---- o pátio (exterior): asfalto, meio-fio, postes com refletores, cerca, entulho ----
-    b.add(quad(V(-260, -0.02, 160), V(260, -0.02, 160), V(260, -0.02, -260), V(-260, -0.02, -260), 520 / 4, 420 / 4), M.yard);
+    // v2: o asfalto não passa por baixo do bloco da frente (cobria o poço da escada, visto de cima)
+    b.add(quad(V(-260, -0.02, 160), V(260, -0.02, 160), V(260, -0.02, 0), V(-260, -0.02, 0), 520 / 4, 160 / 4), M.yard);
+    b.add(quad(V(-260, -0.02, 0), V(-40, -0.02, 0), V(-40, -0.02, -260), V(-260, -0.02, -260), 220 / 4, 260 / 4), M.yard);
+    b.add(quad(V(40, -0.02, 0), V(260, -0.02, 0), V(260, -0.02, -260), V(40, -0.02, -260), 220 / 4, 260 / 4), M.yard);
+    b.add(quad(V(-40, -0.02, -24), V(40, -0.02, -24), V(40, -0.02, -260), V(-40, -0.02, -260), 80 / 4, 236 / 4), M.yard);
     slab(-40, -0.02, 0, 40, 0.18, 1.6, M.floor, 2);                     // a calçada junto à fachada
     const r = rng(2828);
     for (let i = 0; i < 70; i++) { const x = (r() - 0.5) * 110, z = 8 + r() * 60; if (Math.abs(x) < 6 && z < 30) continue; const d = 0.2 + r() * 0.8;
