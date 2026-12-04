@@ -1,0 +1,69 @@
+// ---------- anatomia do raio-x (presa às juntas do esqueleto-guia) ----------
+const AN = { list: [] };
+const anM = (c, e, k = 1) => { const m = new THREE.MeshStandardMaterial({ color: lin(c), emissive: lin(e), emissiveIntensity: k, roughness: 0.45, transparent: true, opacity: 0, depthWrite: false }); m.userData.k = k; AN.list.push(m); return m; };
+const organ = (par, geo, m, x, y, z, sx, sy, sz) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.renderOrder = 9; o.userData.s0 = o.scale.clone(); par.add(o); return o; };
+const SPH = new THREE.SphereGeometry(1, 28, 20), CYL = new THREE.CylinderGeometry(1, 1, 1, 14, 1);
+const lungM = anM('#e07a84', '#ff5f70', 0.25), heartM = anM('#c81e2a', '#ff2030', 0.6), brainM = anM('#e89aa6', '#ff8fb0', 0.15), trM = anM('#e8c8c4', '#ffb0b0', 0.2);
+const H2O = anM('#2a7fff', '#3a9cff', 1.4);
+const LUNG = [1, -1].map(s => organ(man.j.spine, SPH, lungM, s * 0.056, 0.3, 0.0, 0.052, 0.098, 0.048));
+const HEART = organ(man.j.spine, SPH, heartM, 0.02, 0.26, 0.035, 0.03, 0.038, 0.028); HEART.rotation.z = -0.35;
+const BRAIN = organ(man.j.head, SPH, brainM, 0, 0.1, 0.0, 0.056, 0.045, 0.066);
+const TRACH = organ(man.j.spine, CYL, trM, 0, 0.42, 0.03, 0.009, 0.16, 0.009);
+const TRW = organ(man.j.spine, CYL, H2O, 0, 0.42, 0.03, 0.0125, 0.16, 0.0125);   // água entrando (escala em y = quanto entrou)
+const LUNGW = [1, -1].map(s => organ(man.j.spine, SPH, H2O, s * 0.056, 0.24, 0.0, 0.04, 0.025, 0.036));
+// músculos dos braços e das pernas: esfriam da ponta para o tronco
+const musM = (i) => anM('#c43a3a', '#ff4a3a', 0.45);
+const MUS = [];
+for (const K of ['L', 'R']) {
+  MUS.push({ o: organ(man.j['sh' + K], CYL, musM(), 0, -0.14, 0, 0.032, 0.22, 0.034), d: 0.55 }, { o: organ(man.j['el' + K], CYL, musM(), 0, -0.13, 0, 0.026, 0.21, 0.028), d: 0.8 });
+  MUS.push({ o: organ(man.j['hp' + K], CYL, musM(), 0, -0.21, 0.01, 0.05, 0.34, 0.052), d: 0.45 }, { o: organ(man.j['kn' + K], CYL, musM(), 0, -0.2, -0.015, 0.036, 0.32, 0.038), d: 0.75 });
+}
+MUS.forEach(m => { m.o.material = m.o.material.clone(); AN.list.push(m.o.material); m.o.material.userData.k = 0.35; m.o.material.userData.op = 0.55; });
+// núcleo quente do corpo (some com a hipotermia)
+const coreM = new THREE.SpriteMaterial({ map: glowT, color: lin('#ff8a3a'), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+const CORE = new THREE.Sprite(coreM); CORE.position.set(0, 0.15, 0.02); CORE.scale.set(0.55, 0.7, 1); CORE.renderOrder = 9; man.j.spine.add(CORE);
+// nervos e vasos: linhas recalculadas a cada quadro pelas juntas
+const ROUTES = [['wrL', 'elL', 'shL', 'neck', 'head'], ['wrR', 'elR', 'shR', 'neck', 'head'], ['anL', 'knL', 'hpL', 'spine', 'neck', 'head'], ['anR', 'knR', 'hpR', 'spine', 'neck', 'head']];
+const lineGeo = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(400 * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(400 * 3), 3)); return g; };
+const nervL = new THREE.LineSegments(lineGeo(), new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); nervL.frustumCulled = false; nervL.renderOrder = 10; scene.add(nervL);
+const vesL = new THREE.LineSegments(lineGeo(), new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); vesL.frustumCulled = false; vesL.renderOrder = 10; scene.add(vesL);
+const jp = (k) => man.j[k].getWorldPosition(v3(0, 0, 0));
+function routePts(r, off) { const pts = r.map(k => jp(k)); if (r[r.length - 1] === 'head') pts[pts.length - 1].add(v3(0, 0.08, 0)); if (off) pts.forEach(p => p.add(off)); return pts; }
+// sensores de frio na pele: pontos ao redor dos segmentos dos membros e do tronco
+const RECEPT = []; { const R = rng(55); const segs = [['shL', 'elL', 0.05], ['elL', 'wrL', 0.04], ['shR', 'elR', 0.05], ['elR', 'wrR', 0.04], ['hpL', 'knL', 0.075], ['knL', 'anL', 0.055], ['hpR', 'knR', 0.075], ['knR', 'anR', 0.055], ['spine', 'neck', 0.15]];
+  for (let i = 0; i < 260; i++) { const s = segs[Math.floor(R() * segs.length)]; RECEPT.push({ a: s[0], b: s[1], r: s[2], u: R(), ang: R() * TAU, ph: R() }); } }
+function anatomyAt(t, k, P) {
+  AN.list.forEach(m => { m.opacity = k * (m.userData.op || 0.8); m.emissiveIntensity = m.userData.k * (0.6 + 0.4 * k); });
+  [...LUNG, HEART, BRAIN, TRACH, CORE].forEach(o => o.visible = k > 0.01); MUS.forEach(m => m.o.visible = k > 0.01);
+  nervL.material.opacity = k * P.nerve; vesL.material.opacity = k * P.vessel; coreM.opacity = k * P.core;
+  coreM.color.setRGB(lerp(1.0, 0.25, P.cool), lerp(0.42, 0.45, P.cool), lerp(0.12, 1.0, P.cool));
+  CORE.scale.set(0.55 * (1 - 0.55 * P.cool), 0.7 * (1 - 0.55 * P.cool), 1);
+  LUNG.forEach((o, i) => o.scale.copy(o.userData.s0).multiply(v3(0.82 + 0.3 * P.breath, 0.8 + 0.32 * P.breath, 0.82 + 0.3 * P.breath)));
+  const beat = Math.pow(Math.max(0, Math.sin(P.beatPh)), 6); HEART.scale.copy(HEART.userData.s0).multiplyScalar(1 + 0.18 * beat);
+  heartM.emissiveIntensity = (0.4 + 1.6 * beat * P.heartGlow) * k;
+  brainM.emissiveIntensity = (0.15 + 2.2 * P.brain) * k;
+  TRW.visible = k > 0.01 && P.water > 0.001; TRW.scale.set(0.0125, 0.16 * P.water, 0.0125); TRW.position.y = 0.42 + 0.08 * (1 - P.water);
+  LUNGW.forEach(o => { o.visible = k > 0.01 && P.water > 0.6; o.scale.copy(o.userData.s0).multiplyScalar(sstep(0.6, 1, P.water)); });
+  MUS.forEach(m => { const c = sstep(m.d - 0.35, m.d, P.muscleCold * 1.3); m.o.material.color.setRGB(lerp(0.55, 0.12, c), lerp(0.05, 0.25, c), lerp(0.05, 0.6, c)); m.o.material.emissive.setRGB(lerp(1, 0.15, c), lerp(0.22, 0.45, c), lerp(0.15, 1, c)); });
+  // nervos (azul-gelo) com pulsos que sobem até o cérebro; vasos (vermelho) com pulso do coração
+  const fill = (L, routes, colA, colB, wave, speed, off) => { const P_ = L.geometry.attributes.position.array, C = L.geometry.attributes.color.array; let n = 0;
+    for (const r of routes) { const pts = routePts(r, off); let acc = 0; const tot = pts.slice(1).reduce((a, p, i) => a + p.distanceTo(pts[i]), 0);
+      for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], L2 = a.distanceTo(b), st = Math.max(2, Math.ceil(L2 / 0.03));
+        for (let s = 0; s < st; s++) { const u0 = s / st, u1 = (s + 1) / st; const p0 = a.clone().lerp(b, u0), p1 = a.clone().lerp(b, u1);
+          const d = (acc + L2 * u0) / tot; const w = wave(d); if (n + 2 > 400) break;
+          for (const p of [p0, p1]) { P_[n * 3] = p.x; P_[n * 3 + 1] = p.y; P_[n * 3 + 2] = p.z; C[n * 3] = lerp(colA[0], colB[0], w); C[n * 3 + 1] = lerp(colA[1], colB[1], w); C[n * 3 + 2] = lerp(colA[2], colB[2], w); n++; } }
+        acc += L2; } }
+    L.geometry.setDrawRange(0, n); L.geometry.attributes.position.needsUpdate = L.geometry.attributes.color.needsUpdate = true; };
+  if (k > 0.01) {
+    fill(nervL, ROUTES, [0.1, 0.35, 0.7], [0.8, 0.95, 1.0], (d) => P.nervePulse > 0 ? Math.max(0, 1 - Math.abs(d - P.nervePulse) * 6) : 0, 1, null);
+    fill(vesL, ROUTES.slice(0, 2).concat([['spine', 'neck', 'head']]), [0.35, 0.02, 0.03], [1.0, 0.25, 0.2], (d) => Math.pow(Math.max(0, Math.sin(P.beatPh - d * 6)), 4) * P.heartGlow, 1, v3(0.012, 0, 0.01));
+    // pontos de frio na pele piscando
+    for (const R of RECEPT) { const a = jp(R.a), b = jp(R.b); const p = a.clone().lerp(b, R.u); const ax = b.clone().sub(a).normalize(); const pr = v3(0, 1, 0).cross(ax); if (pr.lengthSq() < 1e-4) pr.set(1, 0, 0); pr.normalize(); const pr2 = ax.clone().cross(pr);
+      p.addScaledVector(pr, Math.cos(R.ang) * R.r).addScaledVector(pr2, Math.sin(R.ang) * R.r);
+      const fl = P.recept * (0.5 + 0.5 * Math.sin(t * 9 + R.ph * 20)); pGlow.add(p.x, p.y, p.z, 0.03 + 0.03 * fl, 0, 0.5 * fl * k, 0.85 * fl * k, 1.0 * fl * k, 1); }
+  }
+}
+// rótulos flutuantes ("≈ 0 °C", "1 min", "10 min", "1 h")
+function label(txt, col) { const tx = ctex(512, 192, (g, w, h) => { g.font = 'bold 120px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 14; g.strokeStyle = 'rgba(10,20,40,0.85)'; g.strokeText(txt, w / 2, h / 2 + 6); g.fillStyle = col; g.fillText(txt, w / 2, h / 2 + 6); }, true);
+  const m = new THREE.SpriteMaterial({ map: tx, transparent: true, opacity: 0, depthTest: false, depthWrite: false }); const s = new THREE.Sprite(m); s.scale.set(0.6, 0.225, 1); s.renderOrder = 20; scene.add(s); return s; }
+const LB = { temp: label('≈ 0 °C', '#bfe4ff'), m1: label('1 min', '#ffffff'), m10: label('10 min', '#ffe08a'), h1: label('1 h', '#ff9a7a'), rule: label('1 · 10 · 1', '#ffffff') };
