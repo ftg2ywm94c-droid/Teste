@@ -66,6 +66,37 @@ for y in (6.5, 12.5, 18.5):
 parts.append(box("cornija", -40.5, 25.6, -24.5, 40.5, 26.4, 0.6, "concreto2"))
 # a marquise da porta
 parts.append(box("marquise", -2.2, 2.9, 0, 2.2, 3.1, 1.4, "concreto2"))
+# v2 (pente fino: fachada lisa demais): rodapé, caixilhos nas faixas de janela, duas portas de carga de enrolar, a tubulação
+# horizontal em consolos, venezianas de ventilação e casas de máquinas na cobertura
+parts.append(box("rodapeE", -40.2, 0, -0.05, -1.5, 1.1, 0.22, "concreto2")); parts.append(box("rodapeD", 1.5, 0, -0.05, 40.2, 1.1, 0.22, "concreto2"))
+for y in (6.5, 12.5, 18.5):
+    for k in range(-29, 30):
+        x = k * 1.3
+        if abs(x) < 3.3: continue
+        parts.append(box(f"cx{y}{k}", x - 0.05, y, 0.0, x + 0.05, y + 1.6, 0.14, "concreto2"))
+    parts.append(box(f"peit{y}", -38, y - 0.12, -0.05, 38, y, 0.2, "concreto2"))
+for xc in (-15.0, 15.0):
+    parts.append(box(f"pcq{xc}", xc - 2.6, 0, 0, xc + 2.6, 4.7, 0.3, "concreto2"))
+    parts.append(box(f"pcr{xc}", xc - 2.25, 0.02, 0.28, xc + 2.25, 4.3, 0.34, "metal"))
+    for k in range(28):
+        parts.append(box(f"pcs{xc}{k}", xc - 2.25, 0.1 + k * 0.15, 0.34, xc + 2.25, 0.13 + k * 0.15, 0.37, "ferrugem"))
+    parts.append(box(f"pct{xc}", xc - 2.5, 4.3, 0.3, xc + 2.5, 4.75, 0.75, "metal"))
+def tubo(name, x0, x1, y, z, r, m):
+    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=x1 - x0, vertices=16); o = bpy.context.object; o.name = name
+    o.rotation_euler = (0, math.pi / 2, 0); o.location = T((x0 + x1) / 2, y, z); o.data.materials.append(M[m]); return o
+for side in (-1, 1):
+    x0, x1 = (3.6, 39.5) if side > 0 else (-39.5, -3.6)
+    for j, (y, r) in enumerate(((4.9, 0.22), (5.35, 0.14))):
+        parts.append(tubo(f"tb{side}{j}", x0, x1, y, 0.75 + j * 0.1, r, "ferrugem"))
+    for k in range(int((x1 - x0) / 3) + 1):
+        x = x0 + k * 3
+        parts.append(box(f"cons{side}{k}", x - 0.06, 4.55, 0.0, x + 0.06, 4.65, 1.05, "metal"))
+for xc in (-27.0, -9.0, 9.0, 27.0):
+    parts.append(box(f"vq{xc}", xc - 1.4, 9.0, -0.02, xc + 1.4, 11.2, 0.12, "concreto2"))
+    for k in range(9):
+        parts.append(box(f"vl{xc}{k}", xc - 1.3, 9.15 + k * 0.22, 0.1, xc + 1.3, 9.23 + k * 0.22, 0.26, "metal"))
+for i, (x, z, w, h) in enumerate(((-30, -8, 6, 3), (-12, -16, 4, 2.4), (14, -6, 8, 3.6), (31, -14, 5, 2.6))):
+    parts.append(box(f"cm{i}", x - w / 2, 26.4, z - 2, x + w / 2, 26.4 + h, z + 2, "concreto2"))
 # ---- o salão do reator: 36 × 32 m, até 62 m, com o topo destruído e o brilho por dentro ----
 hall = box("salao", -18, 0, -56, 18, 62, -24, "concreto")
 bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.subdivide(number_cuts=14); bpy.ops.object.mode_set(mode="OBJECT")

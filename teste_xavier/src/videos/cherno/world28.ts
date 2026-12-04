@@ -110,7 +110,7 @@ export class World {
     M.conc2 = pbr("concrete_wall_004", { color: new THREE.Color(0.62, 0.62, 0.6) });
     M.rough = pbr("rough_concrete", { color: new THREE.Color(0.55, 0.55, 0.52) });
     M.floor = pbr("concrete_floor_worn_001", { color: new THREE.Color(0.7, 0.7, 0.68) });
-    M.paintG = pbr("rough_concrete", { color: new THREE.Color(0.2, 0.3, 0.21) });   // a meia parede verde das salas da época
+    M.paintG = pbr("concrete_wall_004", { map: null, color: new THREE.Color(0.045, 0.07, 0.04), roughness: 0.55, envMapIntensity: 0.2 });   // tinta a óleo verde (só o relevo do reboco)   // a meia parede verde das salas da época
     M.paintW = pbr("concrete_wall_004", { color: new THREE.Color(0.5, 0.48, 0.41) });
     M.locker = pbr("metal_plate", { metalness: 0.55, color: new THREE.Color(0.26, 0.33, 0.3) });
     M.dark = new THREE.MeshStandardMaterial({ color: "#121212", roughness: 0.6 });
@@ -270,7 +270,18 @@ export class World {
     for (const [dx, dy, dz, k] of [[0, 0, 0, 1], [-8, -4, 6, 0.7], [8, -2, -6, 0.7]] as [number, number, number, number][]) { const L = new THREE.PointLight("#ff8a3a", 0, 70, 2); L.position.set(BREACH[0] + dx, BREACH[1] + dy, BREACH[2] + dz); L.userData.k = k; R.add(L); this.glowL.push(L); }
     const bulb = (x: number, y: number, z: number, col: string, I: number, d: number) => { const L = new THREE.PointLight(col, I, d, 1.6); L.position.set(x, y, z); R.add(L);
       const m = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.6, 1.8) })); m.position.set(x, y + 0.08, z); m.layers.set(NOINK); R.add(m); return L; };
-    bulb(0, ROOM.h - 0.35, -4.5, "#ffd9a0", 4, 9); bulb(2.65, -1.0, -13.5, "#ffd9a0", 1.6, 6); bulb(6.4, -3.0, -28.0, "#ffd2a0", 2.2, 9);
+    bulb(0, ROOM.h - 0.35, -4.5, "#ffd9a0", 1.2, 6);
+    // v2: as calhas de lâmpada tubular acendem de verdade (luz de cima, com sombra): poça de luz no piso, cantos escuros
+    for (const z of [-2.6, -7.0]) { const L = new THREE.SpotLight("#e4f0de", 8, 11, 1.15, 0.85, 1.7); L.position.set(-1.1, ROOM.h - 0.16, z); L.target.position.set(-0.6, 0, z - 0.3);
+      if (z < -5) { L.castShadow = true; L.shadow.mapSize.set(1024, 1024); L.shadow.bias = -0.0008; } R.add(L, L.target); }
+    // manchas de umidade escorrendo nas paredes da sala
+    { const st = ctex("mancha28", 256, 512, (g, r) => { for (let i = 0; i < 26; i++) { const x = r() * 256, w = 6 + r() * 30, y0 = r() * 120, q = g.createLinearGradient(0, y0, 0, 512);
+        q.addColorStop(0, "rgba(60,45,25,0.0)"); q.addColorStop(0.15, `rgba(60,45,25,${0.12 + r() * 0.2})`); q.addColorStop(1, "rgba(60,45,25,0)"); g.fillStyle = q; g.fillRect(x, y0, w, 512 - y0); } });
+      const sm = new THREE.MeshStandardMaterial({ map: st, transparent: true, depthWrite: false, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 });
+      const add = (g: THREE.PlaneGeometry, x: number, y: number, z: number, ry: number) => { const m = new THREE.Mesh(g, sm); m.position.set(x, y, z); m.rotation.y = ry; m.layers.set(NOINK); R.add(m); };
+      for (const x of [-3.8, -1.2, 3.6]) add(new THREE.PlaneGeometry(1.6, 2.0), x, 2.3, ROOM.z0 + 0.01, 0);
+      for (const z of [-2.2, -8.6]) add(new THREE.PlaneGeometry(1.8, 2.0), ROOM.x1 - 0.01, 2.3, z, -Math.PI / 2);
+      add(new THREE.PlaneGeometry(1.8, 2.0), ROOM.x0 + 0.01, 2.3, -3.0, Math.PI / 2); } bulb(2.65, -1.0, -13.5, "#ffd9a0", 1.6, 6); bulb(6.4, -3.0, -28.0, "#ffd2a0", 2.2, 9);
     { const L = new THREE.PointLight("#ffc890", 26, 16, 1.6); L.position.set(0, 3.35, 0.7); R.add(L);   // a lâmpada de grade sobre a porta de serviço (por fora)
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.16, 0.22), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.4, 1.5) })); m.position.set(0, 3.32, 0.18); m.layers.set(NOINK); R.add(m); }
     this.emerg = new THREE.PointLight("#ff4a2a", 2.4, 10, 1.6); this.emerg.position.set(-1.6, LAND.y + 2.6, -18.4); R.add(this.emerg);

@@ -146,14 +146,14 @@ export const TRAVEL28: [number, V3, V3, number][] = [
   [54.6, [0.5, 1.9, -1.2], [0.5, 1.1, 2.0], 52],
   [55.4, [0.7, 2.0, 0.8], [2.4, 1.1, 4.0], 52],                // passa a porta atrás de você
   [56.4, [4.6, 3.2, 2.0], [4.4, 1.0, 6.0], 52],                // "teria levantado a mão?": você no pátio; a câmera abre e sobe
-  [57.4, [9.5, 4.5, 5.5], [5.0, 1.0, 6.5], 50],               // contorna você
+  [57.5, [9.5, 4.6, 5.0], [6.4, 1.0, 7.4], 50],               // contorna você
   [59.5, FRAME0_POS, FRAME0_LOOK, 50],                         // = quadro 0 (loop)
 ];
 export const ZOOM_OUT28 = 1.0;
 /** a mira trava nos três enquanto andam na água (a câmera segue quem anda) */
 export const AIM28: [number, number, ((t: number) => V3) | null][] = [
   [0, 1.6, null], [2.8, 14.4, YH], [15.2, 37.7, null],
-  [38.3, 40.4, (t) => { const p = threeAt(1, t).p; return [p[0], p[1] + 1.1, p[2]]; }], [41.0, 45.4, null],
-  [46.4, 56.0, YH], [56.6, 60, null],
+  [38.3, 40.4, (t) => { const p = threeAt(1, t).p; return [p[0], p[1] + 1.1, p[2]]; }], [41.0, 44.6, null],
+  [45.4, 56.6, YH], [57.3, 60, null],
 ];
 export const KICKS28: number[] = [];
