@@ -31,7 +31,7 @@ export const ep28 = (cam: CamInfo, t: number, out: Stage) => {
         { mode: "stroll", phase: st.phase, expr: ex, blink: lidAt(t, YOU_W.i) }, { mode: "march", phase: st.phase, expr: ex, blink: lidAt(t, YOU_W.i), stride: 0.7 * v.fs }, SC));
     } else if (t > 14.6 && t < 24.8) {
       // na grade, olhando a água (de perfil, de costas para o grupo): a câmera olha junto, por trás
-      const mirror = 0 * cam.right.x + -1 * cam.right.z < 0;
+      const fx = t < 16.6 || t > 22.4 ? -0.3 : 0.5, mirror = fx * cam.right.x + -1 * cam.right.z < 0;   // olha para a piscina (esq.) ou para as válvulas (dir.)
       out.places.push(person(cam, YOU_W, x, y, z, { side: true, mirror }, {}, { mode: "stand", expr: ex, blink: lidAt(t, YOU_W.i) }, SC));
     } else {
       out.places.push(person(cam, YOU_W, x, y, z, { side: false, mirror: false },

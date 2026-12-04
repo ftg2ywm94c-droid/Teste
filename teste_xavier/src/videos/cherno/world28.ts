@@ -224,7 +224,7 @@ export class World {
       // a parede da piscina, com a abertura larga
       slab(a0, floor, b0 - T, POOL.gap[0], ceil, b0, M.wet, 2); slab(POOL.gap[1], floor, b0 - T, a1, ceil, b0, M.wet, 2); slab(POOL.gap[0], -3.6, b0 - T, POOL.gap[1], ceil, b0, M.wet, 2);
       // pilares
-      for (const x of [-5.6, 5.6]) for (const z of [-23, -31.2]) slab(x - 0.35, floor, z - 0.35, x + 0.35, ceil, z + 0.35, M.wet, 1);
+      for (const x of [-5.6, 5.6]) for (const z of [-19.0, -31.2]) slab(x - 0.35, floor, z - 0.35, x + 0.35, ceil, z + 0.35, M.wet, 1);
       // a placa de radiação
       b.add(quad(V(0, -0.25, 0.25), V(0, -0.25, -0.25), V(0, 0.25, -0.25), V(0, 0.25, 0.25)), M.rad, new THREE.Matrix4().makeRotationY(Math.PI).setPosition(a1 - 0.02, -3.9, -22.2));
       // canos: o principal junto à parede da direita (com as válvulas), dois no teto
@@ -233,7 +233,7 @@ export class World {
       for (let z = b0 + 1; z < b1; z += 2.5) slab(PIPE_X - 0.3, PIPE_Y - 0.75, z - 0.05, PIPE_X + 0.3, PIPE_Y - 0.18, z + 0.05, M.rust, 0.5);   // suportes
       for (let z = b0 + 1.2; z < b1; z += 3) b.add(new THREE.CylinderGeometry(0.2, 0.2, 0.05, 16).rotateX(Math.PI / 2), M.pipe, at(PIPE_X, PIPE_Y, z));   // flanges
       // lâmpadas de grade apagadas no teto
-      for (const z of [-21, -26, -31]) b.add(new THREE.SphereGeometry(0.12, 10, 8), M.glass, at(0, ceil - 0.15, z)); }
+      for (const z of [-21, -26, -31]) { b.add(new THREE.CylinderGeometry(0.03, 0.03, 0.3, 8), M.pipe, at(0, ceil - 0.15, z)); b.add(new THREE.CylinderGeometry(0.06, 0.22, 0.14, 14, 1, true), M.pipe, at(0, ceil - 0.36, z)); } }   // v2: luminárias apagadas com cúpula (a esfera de vidro parecia bolha)
     // ---- a piscina embaixo do reator ----
     { const { x0: a0, x1: a1, z0: b0, z1: b1, floor, ceil } = POOL;
       slab(a0, floor - 0.4, b0, a1, floor, b1, M.wet, 3);

@@ -118,11 +118,11 @@ export const TRAVEL28: [number, V3, V3, number][] = [
   [11.6, [1.4, 0.4, -12.0], [1.4, -2.2, -15.6], 52],
   [13.0, [1.4, -1.8, -15.6], [2.4, -3.4, -18.4], 52],          // "até essa água": o patamar
   [14.4, [2.2, -2.7, -18.5], [3.7, -3.4, -20.8], 50],          // você chega na grade
-  [15.2, [4.4, -2.7, -18.4], [0.0, -2.0, -46], 54],            // "explosão de vapor": você de perfil na grade; as rachaduras acesas
-  [17.0, [2.6, -2.75, -18.6], VL(0), 50],                      // "abrir as válvulas": o cano e as válvulas, você em primeiro plano
-  [18.8, [2.9, -2.75, -18.5], VL(1), 46],
-  [21.0, [3.4, -2.9, -18.6], [6.0, -5.9, -29], 50],            // "lá embaixo, no porão alagado": a água
-  [23.4, [4.9, -2.8, -18.6], [1.0, -6.0, -30], 52],            // "água radioativa, escuro total"
+  [15.2, [4.4, -2.45, -18.15], [0.0, -2.6, -46], 58],            // "explosão de vapor": você de perfil na grade; as rachaduras acesas
+  [17.0, [2.5, -2.45, -18.15], VL(0), 56],                      // "abrir as válvulas": o cano e as válvulas, você em primeiro plano
+  [18.8, [2.8, -2.45, -18.15], VL(1), 54],
+  [21.0, [3.3, -2.5, -18.15], [5.0, -5.9, -29], 56],            // "lá embaixo, no porão alagado": a água
+  [23.4, [4.6, -2.5, -18.15], [0.4, -6.0, -30], 58],            // "água radioativa, escuro total"
   [25.4, [2.6, -4.0, -24.0], [2.2, -3.4, -19.8], 50],          // "precisam de voluntários": de frente para o grupo
   [27.0, [4.4, -3.2, -22.6], HEAD(YOU_AT, 1.35), 46],          // "e você trabalha na usina"
   [29.0, [4.0, -3.1, -22.0], HEAD(YOU_AT, 1.45), 42],          // A: você levanta a mão
