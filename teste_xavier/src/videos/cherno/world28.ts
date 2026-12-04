@@ -110,8 +110,18 @@ export class World {
     M.conc2 = pbr("concrete_wall_004", { color: new THREE.Color(0.62, 0.62, 0.6) });
     M.rough = pbr("rough_concrete", { color: new THREE.Color(0.55, 0.55, 0.52) });
     M.floor = pbr("concrete_floor_worn_001", { color: new THREE.Color(0.7, 0.7, 0.68) });
-    M.paintG = pbr("painted_concrete", { map: null, color: new THREE.Color(0.26, 0.36, 0.24) });   // a meia parede verde das salas da época
-    M.paintW = pbr("painted_concrete", { map: null, color: new THREE.Color(0.56, 0.56, 0.52) });
+    M.paintG = pbr("rough_concrete", { color: new THREE.Color(0.2, 0.3, 0.21) });   // a meia parede verde das salas da época
+    M.paintW = pbr("concrete_wall_004", { color: new THREE.Color(0.5, 0.48, 0.41) });
+    M.locker = pbr("metal_plate", { metalness: 0.55, color: new THREE.Color(0.26, 0.33, 0.3) });
+    M.dark = new THREE.MeshStandardMaterial({ color: "#121212", roughness: 0.6 });
+    M.dosi = pbr("metal_plate", { metalness: 0.3, color: new THREE.Color(0.42, 0.44, 0.33) });
+    M.dial = new THREE.MeshStandardMaterial({ color: "#e8e4d6", roughness: 0.4 });
+    M.paper = new THREE.MeshStandardMaterial({ color: "#d8d2c0", roughness: 0.95 });
+    M.wood = pbr("rough_concrete", { color: new THREE.Color(0.36, 0.22, 0.12) });
+    M.ledG = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 1.6, 0.4) });
+    M.ledR = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 0.2, 0.1) });
+    M.ledA = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.0, 0.2) });
+    M.tube = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.55, 1.35) });
     M.wet = pbr("concrete_wall_008", { color: new THREE.Color(0.32, 0.33, 0.31), roughness: 0.5 });   // o porão úmido
     M.pipe = pbr("rusty_metal_02", { metalness: 0.25, color: new THREE.Color(0.55, 0.5, 0.47) });
     M.metal = pbr("metal_plate", { metalness: 0.85, color: new THREE.Color(0.7, 0.7, 0.72) });
@@ -160,7 +170,28 @@ export class World {
     // a porta de chapa, aberta para dentro
     b.add(boxGeo(V(0, 0, -0.03), V(1.2, 2.6, 0.03), 1), M.iron, new THREE.Matrix4().makeRotationY(-1.9).setPosition(DOOR.x0 + 0.05, 0, -0.4));
     // armário de chapa, bancada, capacetes no gancho
-    slab(-4.9, 0, -9.6, -3.6, 2.0, -8.0, M.metal, 1); slab(2.8, 0, -3.2, 4.9, 0.9, -1.6, M.metal, 1);
+    // v2 (pente fino: sala crua): fileira de armários de chapa com frestas e grelhas, mesa com o dosímetro, o telefone e papéis,
+    // cadeira, o painel de controle com mostradores e lâmpadas, canos e calha de cabos no teto, calhas de lâmpada tubular, rodapé
+    for (let i = 0; i < 6; i++) { const z0 = -9.6 + i * 0.56;
+      slab(-4.98, 0.08, z0 + 0.01, -4.42, 1.95, z0 + 0.54, M.locker, 1);
+      for (let k = 0; k < 4; k++) slab(-4.43, 1.55 + k * 0.06, z0 + 0.12, -4.415, 1.58 + k * 0.06, z0 + 0.42, M.dark, 1);
+      slab(-4.43, 1.0, z0 + 0.44, -4.40, 1.12, z0 + 0.47, M.metal, 1); }
+    slab(-4.98, 1.95, -9.6, -4.42, 2.0, -6.22, M.locker, 1);
+    slab(2.8, 0.74, -3.4, 4.9, 0.8, -1.4, M.wood, 1); for (const [x, z] of [[2.9, -3.3], [4.8, -3.3], [2.9, -1.5], [4.8, -1.5]] as [number, number][]) slab(x - 0.03, 0, z - 0.03, x + 0.03, 0.74, z + 0.03, M.metal, 1);
+    slab(3.2, 0.8, -2.9, 3.6, 1.0, -2.6, M.dosi, 1);                                                   // o dosímetro (caixa)
+    b.add(new THREE.CylinderGeometry(0.07, 0.07, 0.01, 20), M.dial, at(3.4, 1.005, -2.75)); b.add(new THREE.CylinderGeometry(0.012, 0.012, 0.35, 6).rotateZ(1.4), M.dark, at(3.75, 0.9, -2.75));
+    slab(4.1, 0.8, -2.2, 4.35, 0.88, -1.95, M.red, 1);                                                  // o telefone
+    for (let i = 0; i < 4; i++) b.add(new THREE.PlaneGeometry(0.22, 0.3).rotateX(-Math.PI / 2).rotateY(0.3 * i - 0.4), M.paper, at(3.0 + i * 0.18, 0.805 + i * 0.002, -1.9 - (i % 2) * 0.2));
+    slab(3.3, 0.44, -1.2, 3.75, 0.48, -0.8, M.wood, 1); slab(3.3, 0.48, -0.84, 3.75, 0.95, -0.8, M.wood, 1); for (const [x, z] of [[3.33, -1.17], [3.72, -1.17], [3.33, -0.83], [3.72, -0.83]] as [number, number][]) slab(x - 0.02, 0, z - 0.02, x + 0.02, 0.44, z + 0.02, M.metal, 1);
+    slab(4.55, 0.6, -9.4, 4.98, 2.3, -5.8, M.locker, 1); slab(4.3, 0.6, -9.4, 4.98, 1.0, -5.8, M.locker, 1);   // o painel
+    for (let i = 0; i < 5; i++) for (let k = 0; k < 2; k++) { const z = -9.0 + i * 0.7, y = 1.55 + k * 0.45;
+      b.add(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 20).rotateZ(Math.PI / 2), M.dial, at(4.54, y, z));
+      b.add(new THREE.BoxGeometry(0.01, 0.1, 0.008).rotateX(0.5 * (i - k)), M.dark, at(4.528, y + 0.03, z)); }
+    for (let i = 0; i < 12; i++) b.add(new THREE.SphereGeometry(0.025, 8, 6), [M.ledG, M.ledR, M.ledA][i % 3 === 1 && i > 5 ? 1 : i % 3 === 2 ? 2 : 0], at(4.3, 1.0, -9.2 + i * 0.29));
+    for (const x of [-3.9, -3.5]) b.add(new THREE.CylinderGeometry(0.07, 0.07, 9.6, 10).rotateX(Math.PI / 2), M.pipe, at(x, h - 0.25, -5.2));
+    slab(2.0, h - 0.18, -9.9, 2.4, h - 0.14, -0.4, M.metal, 1);                                           // a calha de cabos
+    for (const z of [-2.6, -7.0]) { slab(-1.6, h - 0.1, z - 0.7, -0.6, h - 0.02, z + 0.7, M.metal, 1); b.add(new THREE.CylinderGeometry(0.025, 0.025, 1.3, 8).rotateX(Math.PI / 2), M.tube, at(-1.1, h - 0.12, z)); }
+    slab(x0, 0, z0, x0 + 0.04, 0.12, z1, M.dark, 1); slab(x1 - 0.04, 0, z0, x1, 0.12, z1, M.dark, 1);
     for (let i = 0; i < 5; i++) b.add(new THREE.SphereGeometry(0.16, 12, 8, 0, 6.29, 0, 1.6), M.white, at(4.92 - 0.2, 1.7, -4.4 - i * 0.45));
     // o cartaz do "INSCREVA-SE"
     b.add(quad(V(0, -0.6, 0.42), V(0, -0.6, -0.42), V(0, 0.6, -0.42), V(0, 0.6, 0.42)), M.poster, at(POSTER[0] + 0.03, POSTER[1], POSTER[2]));

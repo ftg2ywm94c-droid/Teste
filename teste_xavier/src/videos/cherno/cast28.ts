@@ -3,7 +3,7 @@
 // lanternas. Na água, o cartão é cortado pela superfície (a água no joelho esconde as canelas).
 import { Outfit, Expr } from "./toon";
 import { CamInfo, Stage, Who, person, lidAt, viewOf, blob } from "./cast";
-import { E, YOU_AT, MATES, youHandAt, matesHandAt, threeAt, torchAim, LAND } from "./f28";
+import { E, MATES, youHandAt, matesHandAt, threeAt, torchAim, LAND, youAt } from "./f28";
 
 const o = (x: Outfit) => x;
 const YOU_W: Who = { i: 2701, o: o({ jacket: "#5b6b4e", pants: "#2c2f38", boots: "#1d1b1e", hat: null, hair: "#2a1d16", skin: "#f3dcc4", collar: true }), okey: "voce28" };
@@ -20,13 +20,19 @@ export const CAST28 = (): Who[] => [YOU_W, ...MATE_W];
 const SC = 0.86;
 
 export const ep28 = (cam: CamInfo, t: number, out: Stage) => {
-  // ---- você, no patamar ----
-  if (t < 46) {
-    const [x, y, z] = YOU_AT;
+  // ---- você: o fio da câmera (chega pelo pátio, desce até o patamar, escolhe, sobe e sai pela porta) ----
+  {
+    const st = youAt(t), [x, y, z] = st.p;
     const hand = youHandAt(t);
-    const ex: Expr = t < E.A ? "nervous" : t < E.B ? "stern" : t < E.tres ? "nervous" : "shock";
-    out.places.push(person(cam, YOU_W, x, y, z, { side: false, mirror: false },
-      { mode: "stand", expr: ex, blink: lidAt(t, YOU_W.i), ...(hand > 0.02 ? { wave: hand } : {}) }, {}, SC));
+    const ex: Expr = t < E.precisam ? "nervous" : t < E.A ? "nervous" : t < E.B ? "stern" : t < E.tres ? "nervous" : t < E.mentira ? "shock" : "stern";
+    if (st.walk) {
+      const v = viewOf(cam, x, z, st.dir[0], st.dir[2]);
+      out.places.push(person(cam, YOU_W, x, y, z, v.side ? { side: true, mirror: v.mirror } : { side: false, mirror: false },
+        { mode: "stroll", phase: st.phase, expr: ex, blink: lidAt(t, YOU_W.i) }, { mode: "march", phase: st.phase, expr: ex, blink: lidAt(t, YOU_W.i), stride: 0.7 * v.fs }, SC));
+    } else {
+      out.places.push(person(cam, YOU_W, x, y, z, { side: false, mirror: false },
+        { mode: "stand", expr: ex, blink: lidAt(t, YOU_W.i), ...(hand > 0.02 ? { wave: hand } : {}) }, {}, SC));
+    }
     blob(out, x, y, z, SC);
   }
   // ---- os colegas: os três voluntários (andam para a água) e o quarto, que fica ----
