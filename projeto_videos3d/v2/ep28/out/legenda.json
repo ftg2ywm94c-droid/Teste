@@ -1,0 +1,1332 @@
+{
+"diffs": [
+[
+"replace",
+"lá",
+"aí"
+]
+],
+"words": [
+{
+"w": "Embaixo",
+"s": 0.0,
+"e": 0.56,
+"key": false
+},
+{
+"w": "de",
+"s": 0.56,
+"e": 0.7,
+"key": false
+},
+{
+"w": "um",
+"s": 0.7,
+"e": 0.84,
+"key": false
+},
+{
+"w": "reator",
+"s": 0.84,
+"e": 1.2,
+"key": false
+},
+{
+"w": "nuclear",
+"s": 1.2,
+"e": 1.64,
+"key": false
+},
+{
+"w": "que",
+"s": 1.64,
+"e": 1.88,
+"key": false
+},
+{
+"w": "ainda",
+"s": 1.88,
+"e": 2.08,
+"key": true
+},
+{
+"w": "está",
+"s": 2.08,
+"e": 2.28,
+"key": true
+},
+{
+"w": "queimando,",
+"s": 2.28,
+"e": 2.84,
+"key": true
+},
+{
+"w": "tem",
+"s": 2.84,
+"e": 3.02,
+"key": false
+},
+{
+"w": "uma",
+"s": 3.02,
+"e": 3.26,
+"key": true
+},
+{
+"w": "piscina.",
+"s": 3.26,
+"e": 3.68,
+"key": true
+},
+{
+"w": "E",
+"s": 3.84,
+"e": 3.96,
+"key": false
+},
+{
+"w": "alguém",
+"s": 3.96,
+"e": 4.24,
+"key": false
+},
+{
+"w": "precisa",
+"s": 4.24,
+"e": 4.6,
+"key": false
+},
+{
+"w": "entrar",
+"s": 4.6,
+"e": 4.92,
+"key": false
+},
+{
+"w": "nela.",
+"s": 4.92,
+"e": 5.38,
+"key": false
+},
+{
+"w": "Chernobyl.",
+"s": 5.64,
+"e": 6.12,
+"key": false
+},
+{
+"w": "Maio",
+"s": 6.36,
+"e": 6.58,
+"key": false
+},
+{
+"w": "de",
+"s": 6.58,
+"e": 6.76,
+"key": false
+},
+{
+"w": "1986.",
+"s": 6.76,
+"e": 8.36,
+"key": false
+},
+{
+"w": "Dias",
+"s": 8.64,
+"e": 8.76,
+"key": false
+},
+{
+"w": "depois",
+"s": 8.76,
+"e": 9.14,
+"key": false
+},
+{
+"w": "da",
+"s": 9.14,
+"e": 9.32,
+"key": false
+},
+{
+"w": "explosão.",
+"s": 9.32,
+"e": 9.84,
+"key": false
+},
+{
+"w": "O",
+"s": 10.06,
+"e": 10.12,
+"key": false
+},
+{
+"w": "medo",
+"s": 10.12,
+"e": 10.3,
+"key": false
+},
+{
+"w": "é",
+"s": 10.3,
+"e": 10.42,
+"key": false
+},
+{
+"w": "que",
+"s": 10.42,
+"e": 10.48,
+"key": false
+},
+{
+"w": "o",
+"s": 10.48,
+"e": 10.64,
+"key": false
+},
+{
+"w": "material",
+"s": 10.64,
+"e": 10.92,
+"key": false
+},
+{
+"w": "derretido",
+"s": 10.92,
+"e": 11.58,
+"key": false
+},
+{
+"w": "desça",
+"s": 11.58,
+"e": 11.88,
+"key": false
+},
+{
+"w": "até",
+"s": 11.88,
+"e": 12.14,
+"key": false
+},
+{
+"w": "essa",
+"s": 12.14,
+"e": 12.38,
+"key": false
+},
+{
+"w": "água.",
+"s": 12.38,
+"e": 12.68,
+"key": false
+},
+{
+"w": "Se",
+"s": 12.94,
+"e": 13.08,
+"key": false
+},
+{
+"w": "encontrar",
+"s": 13.08,
+"e": 13.52,
+"key": false
+},
+{
+"w": "a",
+"s": 13.52,
+"e": 13.78,
+"key": false
+},
+{
+"w": "água…",
+"s": 13.78,
+"e": 13.98,
+"key": false
+},
+{
+"w": "pode",
+"s": 14.22,
+"e": 14.3,
+"key": false
+},
+{
+"w": "vir",
+"s": 14.3,
+"e": 14.46,
+"key": false
+},
+{
+"w": "uma",
+"s": 14.46,
+"e": 14.68,
+"key": false
+},
+{
+"w": "explosão",
+"s": 14.68,
+"e": 15.16,
+"key": true
+},
+{
+"w": "de",
+"s": 15.16,
+"e": 15.32,
+"key": true
+},
+{
+"w": "vapor.",
+"s": 15.32,
+"e": 15.64,
+"key": true
+},
+{
+"w": "A",
+"s": 15.84,
+"e": 16.02,
+"key": false
+},
+{
+"w": "saída:",
+"s": 16.02,
+"e": 16.4,
+"key": false
+},
+{
+"w": "abrir",
+"s": 16.6,
+"e": 16.88,
+"key": true
+},
+{
+"w": "as",
+"s": 16.88,
+"e": 17.14,
+"key": true
+},
+{
+"w": "válvulas",
+"s": 17.14,
+"e": 17.56,
+"key": true
+},
+{
+"w": "e",
+"s": 17.56,
+"e": 17.76,
+"key": false
+},
+{
+"w": "esvaziar",
+"s": 17.76,
+"e": 18.2,
+"key": false
+},
+{
+"w": "a",
+"s": 18.2,
+"e": 18.4,
+"key": false
+},
+{
+"w": "piscina.",
+"s": 18.4,
+"e": 18.76,
+"key": false
+},
+{
+"w": "Só",
+"s": 18.9,
+"e": 19.06,
+"key": false
+},
+{
+"w": "que",
+"s": 19.06,
+"e": 19.18,
+"key": false
+},
+{
+"w": "as",
+"s": 19.18,
+"e": 19.36,
+"key": false
+},
+{
+"w": "válvulas",
+"s": 19.36,
+"e": 19.8,
+"key": false
+},
+{
+"w": "ficam",
+"s": 19.8,
+"e": 20.12,
+"key": false
+},
+{
+"w": "lá",
+"s": 20.12,
+"e": 20.38,
+"key": false
+},
+{
+"w": "embaixo,",
+"s": 20.38,
+"e": 20.7,
+"key": false
+},
+{
+"w": "no",
+"s": 20.9,
+"e": 21.02,
+"key": false
+},
+{
+"w": "porão",
+"s": 21.02,
+"e": 21.36,
+"key": true
+},
+{
+"w": "alagado.",
+"s": 21.36,
+"e": 21.92,
+"key": true
+},
+{
+"w": "Água",
+"s": 22.1,
+"e": 22.36,
+"key": false
+},
+{
+"w": "radioativa.",
+"s": 22.36,
+"e": 23.16,
+"key": false
+},
+{
+"w": "Escuro",
+"s": 23.58,
+"e": 23.84,
+"key": true
+},
+{
+"w": "total.",
+"s": 23.84,
+"e": 24.26,
+"key": true
+},
+{
+"w": "Precisam",
+"s": 24.58,
+"e": 24.84,
+"key": false
+},
+{
+"w": "de",
+"s": 24.84,
+"e": 25.06,
+"key": false
+},
+{
+"w": "voluntários.",
+"s": 25.06,
+"e": 25.7,
+"key": true
+},
+{
+"w": "E",
+"s": 25.9,
+"e": 26.06,
+"key": false
+},
+{
+"w": "você",
+"s": 26.06,
+"e": 26.4,
+"key": false
+},
+{
+"w": "trabalha",
+"s": 26.4,
+"e": 26.82,
+"key": false
+},
+{
+"w": "na",
+"s": 26.82,
+"e": 26.96,
+"key": false
+},
+{
+"w": "usina.",
+"s": 26.96,
+"e": 27.32,
+"key": false
+},
+{
+"w": "A:",
+"s": 27.5,
+"e": 27.86,
+"key": false
+},
+{
+"w": "você",
+"s": 27.86,
+"e": 28.22,
+"key": false
+},
+{
+"w": "levanta",
+"s": 28.22,
+"e": 28.54,
+"key": true
+},
+{
+"w": "a",
+"s": 28.54,
+"e": 28.66,
+"key": true
+},
+{
+"w": "mão",
+"s": 28.66,
+"e": 28.76,
+"key": true
+},
+{
+"w": "e",
+"s": 28.76,
+"e": 28.96,
+"key": false
+},
+{
+"w": "desce.",
+"s": 28.96,
+"e": 29.24,
+"key": false
+},
+{
+"w": "B:",
+"s": 29.24,
+"e": 29.66,
+"key": false
+},
+{
+"w": "você",
+"s": 29.82,
+"e": 30.12,
+"key": false
+},
+{
+"w": "fica.",
+"s": 30.12,
+"e": 30.48,
+"key": false
+},
+{
+"w": "Ninguém",
+"s": 30.82,
+"e": 31.04,
+"key": false
+},
+{
+"w": "vai",
+"s": 31.04,
+"e": 31.24,
+"key": false
+},
+{
+"w": "te",
+"s": 31.24,
+"e": 31.36,
+"key": false
+},
+{
+"w": "culpar.",
+"s": 31.36,
+"e": 31.78,
+"key": false
+},
+{
+"w": "Três",
+"s": 31.92,
+"e": 32.18,
+"key": false
+},
+{
+"w": "homens",
+"s": 32.18,
+"e": 32.48,
+"key": false
+},
+{
+"w": "levantaram",
+"s": 32.48,
+"e": 32.96,
+"key": false
+},
+{
+"w": "a",
+"s": 32.96,
+"e": 33.14,
+"key": false
+},
+{
+"w": "mão.",
+"s": 33.14,
+"e": 33.3,
+"key": false
+},
+{
+"w": "Alexei",
+"s": 33.58,
+"e": 33.92,
+"key": false
+},
+{
+"w": "Ananenko,",
+"s": 33.92,
+"e": 34.4,
+"key": false
+},
+{
+"w": "Valeri",
+"s": 34.8,
+"e": 35.06,
+"key": false
+},
+{
+"w": "Bespalov",
+"s": 35.06,
+"e": 35.74,
+"key": false
+},
+{
+"w": "e",
+"s": 35.74,
+"e": 36.02,
+"key": false
+},
+{
+"w": "Boris",
+"s": 36.02,
+"e": 36.38,
+"key": false
+},
+{
+"w": "Baranov.",
+"s": 36.38,
+"e": 36.9,
+"key": false
+},
+{
+"w": "Com",
+"s": 37.08,
+"e": 37.32,
+"key": false
+},
+{
+"w": "água",
+"s": 37.32,
+"e": 37.52,
+"key": true
+},
+{
+"w": "no",
+"s": 37.52,
+"e": 37.7,
+"key": true
+},
+{
+"w": "joelho,",
+"s": 37.7,
+"e": 38.16,
+"key": true
+},
+{
+"w": "eles",
+"s": 38.28,
+"e": 38.5,
+"key": false
+},
+{
+"w": "varreram",
+"s": 38.5,
+"e": 38.9,
+"key": false
+},
+{
+"w": "o",
+"s": 38.9,
+"e": 39.12,
+"key": false
+},
+{
+"w": "escuro",
+"s": 39.12,
+"e": 39.3,
+"key": false
+},
+{
+"w": "com",
+"s": 39.3,
+"e": 39.48,
+"key": false
+},
+{
+"w": "a",
+"s": 39.48,
+"e": 39.58,
+"key": false
+},
+{
+"w": "lanterna…",
+"s": 39.58,
+"e": 40.1,
+"key": false
+},
+{
+"w": "até",
+"s": 40.3,
+"e": 40.5,
+"key": false
+},
+{
+"w": "a",
+"s": 40.5,
+"e": 40.66,
+"key": false
+},
+{
+"w": "luz",
+"s": 40.66,
+"e": 40.8,
+"key": false
+},
+{
+"w": "bater",
+"s": 40.8,
+"e": 41.1,
+"key": false
+},
+{
+"w": "num",
+"s": 41.1,
+"e": 41.36,
+"key": true
+},
+{
+"w": "cano.",
+"s": 41.36,
+"e": 41.7,
+"key": true
+},
+{
+"w": "O",
+"s": 41.8,
+"e": 42.06,
+"key": false
+},
+{
+"w": "cano",
+"s": 42.06,
+"e": 42.3,
+"key": false
+},
+{
+"w": "levava",
+"s": 42.3,
+"e": 42.64,
+"key": false
+},
+{
+"w": "às",
+"s": 42.64,
+"e": 42.84,
+"key": false
+},
+{
+"w": "válvulas.",
+"s": 42.84,
+"e": 43.24,
+"key": false
+},
+{
+"w": "Eles",
+"s": 43.48,
+"e": 43.76,
+"key": false
+},
+{
+"w": "abriram.",
+"s": 43.76,
+"e": 44.18,
+"key": false
+},
+{
+"w": "A",
+"s": 44.34,
+"e": 44.54,
+"key": false
+},
+{
+"w": "internet",
+"s": 44.54,
+"e": 44.88,
+"key": false
+},
+{
+"w": "diz",
+"s": 44.88,
+"e": 45.28,
+"key": false
+},
+{
+"w": "que",
+"s": 45.28,
+"e": 45.42,
+"key": false
+},
+{
+"w": "os",
+"s": 45.42,
+"e": 45.58,
+"key": false
+},
+{
+"w": "três",
+"s": 45.58,
+"e": 45.72,
+"key": false
+},
+{
+"w": "morreram",
+"s": 45.72,
+"e": 46.16,
+"key": false
+},
+{
+"w": "dias",
+"s": 46.16,
+"e": 46.4,
+"key": false
+},
+{
+"w": "depois.",
+"s": 46.4,
+"e": 46.94,
+"key": false
+},
+{
+"w": "Mentira.",
+"s": 47.24,
+"e": 47.72,
+"key": false
+},
+{
+"w": "Baranov",
+"s": 47.96,
+"e": 48.44,
+"key": false
+},
+{
+"w": "viveu",
+"s": 48.44,
+"e": 48.84,
+"key": false
+},
+{
+"w": "até",
+"s": 48.84,
+"e": 49.02,
+"key": false
+},
+{
+"w": "2005.",
+"s": 49.02,
+"e": 49.76,
+"key": false
+},
+{
+"w": "Ananenko",
+"s": 50.0,
+"e": 50.52,
+"key": false
+},
+{
+"w": "ainda",
+"s": 50.52,
+"e": 50.78,
+"key": false
+},
+{
+"w": "dava",
+"s": 50.78,
+"e": 51.0,
+"key": false
+},
+{
+"w": "entrevista",
+"s": 51.0,
+"e": 51.48,
+"key": false
+},
+{
+"w": "em",
+"s": 51.48,
+"e": 51.64,
+"key": false
+},
+{
+"w": "2019.",
+"s": 51.64,
+"e": 52.28,
+"key": false
+},
+{
+"w": "E",
+"s": 52.72,
+"e": 52.88,
+"key": false
+},
+{
+"w": "dizia:",
+"s": 52.88,
+"e": 53.22,
+"key": false
+},
+{
+"w": "\"eu",
+"s": 53.34,
+"e": 53.5,
+"key": true
+},
+{
+"w": "não",
+"s": 53.5,
+"e": 53.76,
+"key": true
+},
+{
+"w": "sou",
+"s": 53.76,
+"e": 53.96,
+"key": true
+},
+{
+"w": "herói\".",
+"s": 53.96,
+"e": 54.3,
+"key": true
+},
+{
+"w": "E",
+"s": 54.38,
+"e": 54.52,
+"key": false
+},
+{
+"w": "você…",
+"s": 54.52,
+"e": 54.92,
+"key": false
+},
+{
+"w": "teria",
+"s": 55.14,
+"e": 55.34,
+"key": false
+},
+{
+"w": "levantado",
+"s": 55.34,
+"e": 55.82,
+"key": false
+},
+{
+"w": "a",
+"s": 55.82,
+"e": 55.94,
+"key": false
+},
+{
+"w": "mão?",
+"s": 55.94,
+"e": 56.04,
+"key": false
+},
+{
+"w": "Comenta",
+"s": 56.42,
+"e": 56.78,
+"key": false
+},
+{
+"w": "A",
+"s": 56.78,
+"e": 57.22,
+"key": false
+},
+{
+"w": "ou",
+"s": 57.22,
+"e": 57.46,
+"key": false
+},
+{
+"w": "B.",
+"s": 57.46,
+"e": 57.66,
+"key": false
+}
+],
+"chunks": [
+{
+"s": 0.0,
+"e": 0.56,
+"t": "EMBAIXO"
+},
+{
+"s": 0.56,
+"e": 1.2,
+"t": "DE UM REATOR"
+},
+{
+"s": 1.2,
+"e": 1.64,
+"t": "NUCLEAR"
+},
+{
+"s": 1.64,
+"e": 2.28,
+"t": "QUE {\\c&H0028D7FF&}AINDA{\\c&HFFFFFF&} {\\c&H0028D7FF&}ESTÁ{\\c&HFFFFFF&}"
+},
+{
+"s": 2.28,
+"e": 2.84,
+"t": "{\\c&H0028D7FF&}QUEIMANDO,{\\c&HFFFFFF&}"
+},
+{
+"s": 2.84,
+"e": 3.68,
+"t": "TEM {\\c&H0028D7FF&}UMA{\\c&HFFFFFF&} {\\c&H0028D7FF&}PISCINA.{\\c&HFFFFFF&}"
+},
+{
+"s": 3.84,
+"e": 4.6,
+"t": "E ALGUÉM PRECISA"
+},
+{
+"s": 4.6,
+"e": 5.38,
+"t": "ENTRAR NELA."
+},
+{
+"s": 5.64,
+"e": 6.12,
+"t": "CHERNOBYL."
+},
+{
+"s": 6.36,
+"e": 7.66,
+"t": "MAIO DE 1986."
+},
+{
+"s": 8.64,
+"e": 9.14,
+"t": "DIAS DEPOIS"
+},
+{
+"s": 9.14,
+"e": 9.84,
+"t": "DA EXPLOSÃO."
+},
+{
+"s": 10.06,
+"e": 10.42,
+"t": "O MEDO É"
+},
+{
+"s": 10.42,
+"e": 10.92,
+"t": "QUE O MATERIAL"
+},
+{
+"s": 10.92,
+"e": 11.88,
+"t": "DERRETIDO DESÇA"
+},
+{
+"s": 11.88,
+"e": 12.68,
+"t": "ATÉ ESSA ÁGUA."
+},
+{
+"s": 12.94,
+"e": 13.52,
+"t": "SE ENCONTRAR"
+},
+{
+"s": 13.52,
+"e": 13.98,
+"t": "A ÁGUA…"
+},
+{
+"s": 14.22,
+"e": 14.68,
+"t": "PODE VIR UMA"
+},
+{
+"s": 14.68,
+"e": 15.64,
+"t": "{\\c&H0028D7FF&}EXPLOSÃO{\\c&HFFFFFF&} {\\c&H0028D7FF&}DE{\\c&HFFFFFF&} {\\c&H0028D7FF&}VAPOR.{\\c&HFFFFFF&}"
+},
+{
+"s": 15.84,
+"e": 16.4,
+"t": "A SAÍDA:"
+},
+{
+"s": 16.6,
+"e": 17.56,
+"t": "{\\c&H0028D7FF&}ABRIR{\\c&HFFFFFF&} {\\c&H0028D7FF&}AS{\\c&HFFFFFF&} {\\c&H0028D7FF&}VÁLVULAS{\\c&HFFFFFF&}"
+},
+{
+"s": 17.56,
+"e": 18.2,
+"t": "E ESVAZIAR"
+},
+{
+"s": 18.2,
+"e": 18.9,
+"t": "A PISCINA."
+},
+{
+"s": 18.9,
+"e": 19.06,
+"t": "SÓ"
+},
+{
+"s": 19.06,
+"e": 19.8,
+"t": "QUE AS VÁLVULAS"
+},
+{
+"s": 19.8,
+"e": 20.12,
+"t": "FICAM"
+},
+{
+"s": 20.12,
+"e": 20.7,
+"t": "LÁ EMBAIXO,"
+},
+{
+"s": 20.9,
+"e": 21.92,
+"t": "NO {\\c&H0028D7FF&}PORÃO{\\c&HFFFFFF&} {\\c&H0028D7FF&}ALAGADO.{\\c&HFFFFFF&}"
+},
+{
+"s": 22.1,
+"e": 23.16,
+"t": "ÁGUA RADIOATIVA."
+},
+{
+"s": 23.58,
+"e": 24.26,
+"t": "{\\c&H0028D7FF&}ESCURO{\\c&HFFFFFF&} {\\c&H0028D7FF&}TOTAL.{\\c&HFFFFFF&}"
+},
+{
+"s": 24.58,
+"e": 25.7,
+"t": "PRECISAM DE {\\c&H0028D7FF&}VOLUNTÁRIOS.{\\c&HFFFFFF&}"
+},
+{
+"s": 25.9,
+"e": 26.82,
+"t": "E VOCÊ TRABALHA"
+},
+{
+"s": 26.82,
+"e": 27.32,
+"t": "NA USINA."
+},
+{
+"s": 27.5,
+"e": 28.22,
+"t": "A: VOCÊ"
+},
+{
+"s": 28.22,
+"e": 29.24,
+"t": "{\\c&H0028D7FF&}LEVANTA{\\c&HFFFFFF&} {\\c&H0028D7FF&}A{\\c&HFFFFFF&} {\\c&H0028D7FF&}MÃO{\\c&HFFFFFF&} E DESCE."
+},
+{
+"s": 29.24,
+"e": 30.48,
+"t": "B: VOCÊ FICA."
+},
+{
+"s": 30.82,
+"e": 31.04,
+"t": "NINGUÉM"
+},
+{
+"s": 31.04,
+"e": 31.92,
+"t": "VAI TE CULPAR."
+},
+{
+"s": 31.92,
+"e": 32.48,
+"t": "TRÊS HOMENS"
+},
+{
+"s": 32.48,
+"e": 32.96,
+"t": "LEVANTARAM"
+},
+{
+"s": 32.96,
+"e": 33.3,
+"t": "A MÃO."
+},
+{
+"s": 33.58,
+"e": 34.4,
+"t": "ALEXEI ANANENKO,"
+},
+{
+"s": 34.8,
+"e": 35.74,
+"t": "VALERI BESPALOV"
+},
+{
+"s": 35.74,
+"e": 36.9,
+"t": "E BORIS BARANOV."
+},
+{
+"s": 37.08,
+"e": 38.28,
+"t": "COM {\\c&H0028D7FF&}ÁGUA{\\c&HFFFFFF&} {\\c&H0028D7FF&}NO{\\c&HFFFFFF&} {\\c&H0028D7FF&}JOELHO,{\\c&HFFFFFF&}"
+},
+{
+"s": 38.28,
+"e": 38.9,
+"t": "ELES VARRERAM"
+},
+{
+"s": 38.9,
+"e": 39.3,
+"t": "O ESCURO"
+},
+{
+"s": 39.3,
+"e": 40.1,
+"t": "COM A LANTERNA…"
+},
+{
+"s": 40.3,
+"e": 41.8,
+"t": "ATÉ A LUZ BATER {\\c&H0028D7FF&}NUM{\\c&HFFFFFF&} {\\c&H0028D7FF&}CANO.{\\c&HFFFFFF&}"
+},
+{
+"s": 41.8,
+"e": 42.64,
+"t": "O CANO LEVAVA"
+},
+{
+"s": 42.64,
+"e": 43.24,
+"t": "ÀS VÁLVULAS."
+},
+{
+"s": 43.48,
+"e": 44.18,
+"t": "ELES ABRIRAM."
+},
+{
+"s": 44.34,
+"e": 44.88,
+"t": "A INTERNET"
+},
+{
+"s": 44.88,
+"e": 45.72,
+"t": "DIZ QUE OS TRÊS"
+},
+{
+"s": 45.72,
+"e": 46.16,
+"t": "MORRERAM"
+},
+{
+"s": 46.16,
+"e": 46.94,
+"t": "DIAS DEPOIS."
+},
+{
+"s": 47.24,
+"e": 47.72,
+"t": "MENTIRA."
+},
+{
+"s": 47.96,
+"e": 48.84,
+"t": "BARANOV VIVEU"
+},
+{
+"s": 48.84,
+"e": 49.76,
+"t": "ATÉ 2005."
+},
+{
+"s": 50.0,
+"e": 50.78,
+"t": "ANANENKO AINDA"
+},
+{
+"s": 50.78,
+"e": 51.48,
+"t": "DAVA ENTREVISTA"
+},
+{
+"s": 51.48,
+"e": 52.28,
+"t": "EM 2019."
+},
+{
+"s": 52.72,
+"e": 53.34,
+"t": "E DIZIA:"
+},
+{
+"s": 53.34,
+"e": 54.38,
+"t": "{\\c&H0028D7FF&}\"EU{\\c&HFFFFFF&} {\\c&H0028D7FF&}NÃO{\\c&HFFFFFF&} {\\c&H0028D7FF&}SOU{\\c&HFFFFFF&} {\\c&H0028D7FF&}HERÓI\".{\\c&HFFFFFF&}"
+},
+{
+"s": 54.38,
+"e": 54.92,
+"t": "E VOCÊ…"
+},
+{
+"s": 55.14,
+"e": 55.82,
+"t": "TERIA LEVANTADO"
+},
+{
+"s": 55.82,
+"e": 56.07,
+"t": "A MÃO?"
+}
+],
+"hud": []
+}

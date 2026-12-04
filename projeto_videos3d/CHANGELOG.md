@@ -5,6 +5,17 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.43: V28 "A piscina embaixo do reator" (Chernobyl), Você decide + fato real, entregue (2026-12-04)
+- Mundo novo `teste_xavier/src/videos/cherno/`: usina em chamas, sala de controle, escada e porão alagado. Câmera única `f28.ts`, visual §14 (`blender/usina28.py`, texturas e HDRIs Poly Haven).
+- Antes do render, o pente fino corrigiu três pontos:
+  - asfalto vazio no fim do vídeo;
+  - parede da escada na frente de você;
+  - colega cortado na borda.
+- Render nativo 1080x1920 em 5 lotes (`teste_xavier/scripts/render_cherno.sh`). QC aprovado.
+- O pente fino no MP4 achou a legenda sobre os rostos. Ela foi reposicionada por trecho (`LEG_MV`), e a legenda duplicada do cartão final foi tirada.
+- `v2/captions.py` ganhou `LEG_HIDE`, opcional: trechos sem legenda. Episódios antigos não mudam.
+- Detalhes em `v2/ep28/LIMITACOES.md`.
+
 ## v0.42: V27 "Vire à direita", visual realista, entregue (2026-12-03)
 - Visual §14: carro do Blender (`blender/carro27.py` → `public/gps/carro27.glb`), PBR com HDRI, texturas Poly Haven (CC0), vegetação por impostores (`blender/impostor27.py`).
 - Pente fino dos lotes L1/L2 achou 3 defeitos; render interrompido e refeito do zero:

@@ -2,7 +2,7 @@
 # Uso: python3 v2/ep28/capa.py [quadro]   (rodar de projeto_videos3d/)
 import glob, sys
 from PIL import Image, ImageDraw, ImageFont
-F = int(sys.argv[1]) if len(sys.argv) > 1 else 870
+F = int(sys.argv[1]) if len(sys.argv) > 1 else 40
 m = {int(p.split('/')[-1][:4]): p for p in glob.glob('v2/ep28/frames/L*/*.jpg')}
 im = Image.open(m[F]).convert('RGB'); d = ImageDraw.Draw(im)
 font = lambda s: ImageFont.truetype('fonts/Poppins-Bold.ttf', s)
