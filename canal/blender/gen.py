@@ -108,6 +108,12 @@ if args.get('balaclava'):
     EZ, EY, RX, RZ = ez, ey, 0.066, 0.0175
     def holeE(c): return c.y < ey + 0.03 and ((abs(c.x) / RX) ** 2 + ((c.z - ez + 0.002) / RZ) ** 2) < 1
     shell('balaclava', keepH, lambda co: 0.0045 + 0.004 * max(0, min(1, (co.z - ez - 0.03) / 0.08)), holeE)
+if args.get('beanie'):
+    eyes = [o for o in bpy.data.objects if o.name.endswith('high-poly')][0]
+    ezb = sum((eyes.matrix_world @ v.co).z for v in eyes.data.vertices) / len(eyes.data.vertices)
+    if not args.get('balaclava'): EZ, EY, RX, RZ = -9, -9, 1, 1
+    def keepB(w): return w.get('head', 0) > 0.5
+    shell('beanie', keepB, lambda co: 0.0 if co.z < ezb + 0.045 else 0.012 + 0.006 * max(0, min(1, (co.z - ezb - 0.06) / 0.1)), lambda c: c.z < ezb + 0.045)
 if args.get('gloves'):
     def keepG(w): return sum(x for k, x in w.items() if any(k.startswith(p) for p in ('hand', 'index', 'middle', 'ring', 'pinky', 'thumb'))) > 0.3
     shell('gloves', keepG, lambda co: 0.0022)
