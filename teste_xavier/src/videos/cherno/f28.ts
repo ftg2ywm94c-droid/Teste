@@ -54,9 +54,9 @@ export const MATES: V3[] = [[0.0, LAND.y, -19.9], [1.1, LAND.y, -19.5], [2.2, LA
 export const YOU_SPOT: V3 = [3.7, LAND.y, -20.9];
 const YOU_PATH: [number, V3][] = [
   [1.0, [5.0, 0, 6.5]], [4.6, [1.0, 0, 1.6]], [5.2, [0.4, 0, -0.6]], [6.9, [0.9, 0, -5.0]], [8.6, [1.4, 0, -9.6]],
-  [12.8, [1.4, LAND.y, -18.2]], [13.7, [3.6, LAND.y, -18.6]], [14.6, YOU_SPOT], [24.8, YOU_SPOT], [26.0, YOU_AT],
+  [12.8, [1.4, LAND.y, -18.2]], [13.4, [1.7, LAND.y, -18.75]], [14.0, [3.4, LAND.y, -18.95]], [14.6, YOU_SPOT], [24.8, YOU_SPOT], [26.0, YOU_AT],
   [45.0, YOU_AT], [46.2, [1.4, LAND.y, -18.3]], [50.7, [1.4, 0, -9.8]], [52.2, [0.4, 0, -5.2]], [53.6, [0.0, 0, -1.0]],
-  [54.6, [0.5, 0, 2.0]], [57.0, [5.0, 0, 6.5]],
+  [54.6, [0.5, 0, 2.0]], [57.0, [5.0, 0, 6.5]], [58.0, [6.2, 0, 8.9]],
 ];
 export const youAt = (t: number): { p: V3; walk: boolean; phase: number; dir: V3 } => {
   const P = YOU_PATH;
@@ -123,7 +123,8 @@ export const TRAVEL28: [number, V3, V3, number][] = [
   [18.8, [2.8, -2.45, -18.15], VL(1), 54],
   [21.0, [3.3, -2.5, -18.15], [5.0, -5.9, -29], 56],            // "lá embaixo, no porão alagado": a água
   [23.4, [4.6, -2.5, -18.15], [0.4, -6.0, -30], 58],            // "água radioativa, escuro total"
-  [25.4, [2.6, -4.0, -24.0], [2.2, -3.4, -19.8], 50],          // "precisam de voluntários": de frente para o grupo
+  [24.5, [5.6, -2.9, -21.5], [3.4, -3.4, -21.2], 54],          // contorna você pela direita (sem passar por cima)
+  [25.9, [2.8, -3.9, -24.2], [2.2, -3.4, -19.8], 50],          // "precisam de voluntários": de frente para o grupo
   [27.0, [4.4, -3.2, -22.6], HEAD(YOU_AT, 1.35), 46],          // "e você trabalha na usina"
   [29.0, [4.0, -3.1, -22.0], HEAD(YOU_AT, 1.45), 42],          // A: você levanta a mão
   [31.2, [4.6, -3.1, -22.4], HEAD(YOU_AT, 1.3), 44],           // B: você fica
@@ -146,14 +147,16 @@ export const TRAVEL28: [number, V3, V3, number][] = [
   [54.6, [0.5, 1.9, -1.2], [0.5, 1.1, 2.0], 52],
   [55.4, [0.7, 2.0, 0.8], [2.4, 1.1, 4.0], 52],                // passa a porta atrás de você
   [56.4, [4.6, 3.2, 2.0], [4.4, 1.0, 6.0], 52],                // "teria levantado a mão?": você no pátio; a câmera abre e sobe
-  [57.5, [9.5, 4.6, 5.0], [6.4, 1.0, 7.4], 50],               // contorna você
+  [57.2, [9.8, 3.4, 6.2], [5.6, 1.1, 7.6], 50],               // contorna você pelo lado
+  [58.0, [8.8, 3.2, 13.6], [6.0, 1.4, 8.0], 50],              // na frente: a usina atrás de você
+  [58.6, [13.5, 5.5, 22.0], [4.0, 4.0, 2.0], 50],             // recua: você embaixo, a usina e o reator em cima
   [59.5, FRAME0_POS, FRAME0_LOOK, 50],                         // = quadro 0 (loop)
 ];
 export const ZOOM_OUT28 = 1.0;
 /** a mira trava nos três enquanto andam na água (a câmera segue quem anda) */
 export const AIM28: [number, number, ((t: number) => V3) | null][] = [
-  [0, 1.6, null], [2.8, 14.4, YH], [15.2, 37.7, null],
+  [0, 1.6, null], [2.8, 14.4, YH], [15.2, 23.2, null], [23.9, 26.2, YH], [26.9, 37.7, null],
   [38.3, 40.4, (t) => { const p = threeAt(1, t).p; return [p[0], p[1] + 1.1, p[2]]; }], [41.0, 44.6, null],
-  [45.4, 56.6, YH], [57.3, 60, null],
+  [45.4, 58.0, YH], [58.7, 60, null],
 ];
 export const KICKS28: number[] = [];
