@@ -16,7 +16,7 @@ import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stageSetup, Stage } from "./cast";
 import { fxGlow } from "./cast";
 import { ep30, wallTop9, handStone9 } from "./cast30";
-import { FPS, A, B, YAW_A, YAW_B, SET_A, SET_B, SUN_EL, sceneAt, cam30, stone1, dustAt, LAMP, PILE, WALL_Z, lay9, N, type V3 } from "./f30";
+import { FPS, A, B, YAW_A, SUN_DIR, YAW_B, SET_A, SET_B, SUN_EL, sceneAt, cam30, stone1, dustAt, LAMP, PILE, WALL_Z, lay9, N, type V3 } from "./f30";
 
 type Tex = { map: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture };
 type Imp = { tex: THREE.Texture; w: number; h: number; base: number };
@@ -85,6 +85,7 @@ export class World {
   private lampL = new THREE.PointLight("#ffae58", 5, 9, 1.6); private lampFlame!: THREE.MeshBasicMaterial;
   private stone!: THREE.Mesh; private hand9!: THREE.Mesh; private wallLaid: THREE.Mesh[] = [];
   private motes: { p: THREE.Vector3; ph: number; s: number }[] = [];
+  private sunDisc = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(10, 6.5, 3.2), transparent: true, depthWrite: false, fog: false }));
 
   constructor(_kit: Kit) {
     const Aa = ASSETS!, R = this.root;
@@ -130,13 +131,16 @@ export class World {
       const put = (k: string, x: number, z: number, sc: number) => (place[k] ??= []).push(M4(SET_A, YAW_A, x, 0, z, r() * 6.28, [sc, sc * (0.9 + r() * 0.2), sc]));
       for (let z = 4; z > -90; z -= 5 + r() * 7) for (const side of [-1, 1]) { if (r() < 0.45) continue; put(r() < 0.55 ? "tree_small_02" : "island_tree_02", side * (4.2 + r() * 5), z, 1.0 + r() * 0.6); }
       for (let i = 0; i < 40; i++) put(r() < 0.5 ? "shrub_01" : "shrub_03", (r() < 0.5 ? -1 : 1) * (2.0 + r() * 0.5), 3 - r() * 40, 0.5 + r() * 0.6);
-      for (let i = 0; i < 160; i++) put("grass_medium_02", (r() < 0.5 ? -1 : 1) * (1.55 + r() * 0.9), 4 - r() * 34, 0.5 + r() * 0.7);
+      for (let i = 0; i < 160; i++) put("grass_medium_02", (r() < 0.5 ? -1 : 1) * (1.55 + r() * 0.9), 1.5 - r() * 32, 0.5 + r() * 0.7);
       this.impostors(G, place, new THREE.Color(0.95, 0.85, 0.62));
       // a pedra estranha (quem se mexe é ela: posição pelo tempo)
       this.stone = new THREE.Mesh(oddStoneGeo(), pbr("rock_face_03", 0.6, { color: new THREE.Color(1.15, 0.86, 0.55) })); this.stone.castShadow = true; this.stone.receiveShadow = true; this.stone.layers.set(NOINK); G.add(this.stone);
       // luzes: sol baixo de contraluz (com sombra longa) + céu azul-roxo para as sombras
       this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.02;
       G.add(this.sun, this.sun.target, this.hemiA);
+      // correção 3: o disco do sol (pequeno, quente, com halo pelo bloom), sempre a 1,5 km na direção do sol do HDRI
+      (this.sunDisc.material as THREE.MeshBasicMaterial).map = ctex("sol30", 256, 256, (g) => { const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.22, "rgba(255,250,235,1)"); gr.addColorStop(0.3, "rgba(255,210,150,0.45)"); gr.addColorStop(1, "rgba(255,160,90,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); });
+      this.sunDisc.scale.setScalar(150); this.sunDisc.layers.set(NOINK); this.sunDisc.renderOrder = -1; G.add(this.sunDisc);
       for (let i = 0; i < 70; i++) this.motes.push({ p: V((r() - 0.5) * 3, 0.2 + r() * 1.8, -r() * 4), ph: r() * 6.28, s: 0.006 + r() * 0.012 });
     }
 
@@ -144,7 +148,8 @@ export class World {
     {
       const G = this.setB, add = (geo: THREE.BufferGeometry, m: THREE.Material, mat: THREE.Matrix4, shadow = true) => { const me = new THREE.Mesh(geo, m); me.applyMatrix4(mat); me.receiveShadow = true; me.castShadow = shadow; G.add(me); return me; };
       const Mground = pbr("aerial_grass_rock", 10, { color: new THREE.Color(0.9, 0.8, 0.62) });
-      const Mrock = pbr("rock_face_03", 1, { color: new THREE.Color(0.86, 0.8, 0.74) });
+      const Mrock = pbr("rock_face_03", 1, { color: new THREE.Color(0.66, 0.6, 0.56) });   // correção 2: muro mais escuro
+      const Mnew = pbr("rock_face_03", 0.7, { color: new THREE.Color(1.35, 1.22, 1.02), emissive: new THREE.Color(0.16, 0.11, 0.06) });   // a pedra nova: clara, destaca do muro
       const Mhouse = pbr("castle_wall_slates", 1.2, { color: new THREE.Color(0.95, 0.84, 0.7) });
       const Mroof = pbr("clay_roof_tiles_02", 1.5, {});
       add(new THREE.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), Mground, M4(SET_B, YAW_B, 0, -0.005, 0), false);
@@ -154,12 +159,12 @@ export class World {
         g.rotateY((r() - 0.5) * 0.5).translate(x + s, y, WALL_Z + (r() - 0.5) * 0.06); wallRocks.push(g); x += s * 2.3; } }
       add(mergeGeometries(wallRocks, false)!, Mrock, M4(SET_B, YAW_B, 0, 0, 0));
       // as pedras que ele assenta nesta cena (aparecem uma a uma)
-      for (let i = 0; i < 8; i++) { const g = rockGeo(900 + i, 0.085, [1.3, 0.62, 0.85], 0.22, 1); const me = add(g, Mrock, M4(SET_B, YAW_B, 0.47 + ((i % 4) - 1.5) * 0.2, 0.62 + 0.045 * Math.floor(i / 4), WALL_Z + 0.02, r())); me.visible = false; this.wallLaid.push(me); }
+      for (let i = 0; i < 8; i++) { const g = rockGeo(900 + i, 0.085, [1.3, 0.62, 0.85], 0.22, 1); const me = add(g, Mnew, M4(SET_B, YAW_B, 0.47 + ((i % 4) - 1.5) * 0.2, 0.62 + 0.045 * Math.floor(i / 4), WALL_Z + 0.02, r())); me.visible = false; this.wallLaid.push(me); }
       // o monte de pedras aos pés dele e outros montes pelo jardim
       for (const [cx, cz, n] of [[PILE[0], PILE[2], 14], [-2.6, 1.4, 22], [2.4, -1.8, 18]] as [number, number, number][]) for (let i = 0; i < n; i++) { const s = 0.06 + r() * 0.07, a = r() * 6.28, d = r() * 0.32 * Math.sqrt(n / 14);
         add(rockGeo(1200 + i + n * 7, s, [1.2, 0.7, 0.9], 0.25, 1), Mrock, M4(SET_B, YAW_B, cx + Math.cos(a) * d, s * 0.4 + (d < 0.12 ? 0.06 : 0), cz + Math.sin(a) * d, r() * 6)); }
       // a pedra nas mãos
-      this.hand9 = add(rockGeo(1999, 0.09, [1.3, 0.65, 0.9], 0.22, 2), Mrock, new THREE.Matrix4());
+      this.hand9 = add(rockGeo(1999, 0.09, [1.3, 0.65, 0.9], 0.22, 2), Mnew, new THREE.Matrix4()); this.hand9.layers.set(NOINK);
       // a casa ao fundo, com a janela acesa (quente)
       add(new THREE.BoxGeometry(7, 4.2, 5).translate(0, 2.1, 0), Mhouse, M4(SET_B, YAW_B, -2.5, 0, -14, 0.12));
       add(new THREE.ConeGeometry(4.6, 1.8, 4).rotateY(Math.PI / 4).scale(1.0, 1, 0.72).translate(0, 5.1, 0), Mroof, M4(SET_B, YAW_B, -2.5, 0, -14, 0.12));
@@ -212,12 +217,12 @@ export class World {
     const L = lightAt(night ? 2 : 1);
     if (!night) {
       // sol do HDRI (contraluz) e o céu azul-roxo nas sombras
-      const sd = V(-Math.sin(YAW_A) * -1, 0, -Math.cos(YAW_A)); // -z local no mundo
-      const sunDir = V(-Math.sin(YAW_A), 0, -Math.cos(YAW_A)).multiplyScalar(Math.cos(SUN_EL)).setY(Math.sin(SUN_EL) + 0.06).normalize(); void sd;
+      const sunDir = V(...SUN_DIR).multiplyScalar(Math.cos(SUN_EL)).setY(Math.sin(SUN_EL) + 0.06).normalize();   // o sol do HDRI
+      this.sunDisc.position.copy(cam.position).addScaledVector(V(...SUN_DIR).multiplyScalar(Math.cos(SUN_EL)).setY(Math.sin(SUN_EL)).normalize(), 1500); this.sunDisc.quaternion.copy(cam.quaternion);
       this.sun.position.copy(focus).addScaledVector(sunDir, 60); this.sun.target.position.copy(focus);
       const s = this.sun.shadow.camera, Rr = 9; s.left = -Rr; s.right = Rr; s.top = Rr; s.bottom = -Rr; s.near = 1; s.far = 140; s.updateProjectionMatrix();
-      scene.background = ASSETS!.dusk; scene.backgroundIntensity = 0.75; scene.environment = ASSETS!.dusk; scene.environmentIntensity = 0.55;
-      scene.fog = new THREE.Fog("#e8a878", 30, 260);
+      scene.background = ASSETS!.dusk; scene.backgroundIntensity = 0.48; scene.environment = ASSETS!.dusk; scene.environmentIntensity = 0.55;
+      scene.fog = new THREE.Fog("#c98f6a", 40, 300);
       CHAR.uCharTint.value.set(1.0, 0.86, 0.72); CHAR.uCharShade.value = 0.94; CHAR.uGrad.value = 0.1; CHAR.uBodyGrad.value = 0.22; CHAR.uSideTint.value.set(0.88, 0.84, 0.96);
       const st = stone1(t); this.stone.position.set(...A(st.p)); this.stone.rotation.set(0.15, YAW_A + st.ry, 0.1);
     } else {

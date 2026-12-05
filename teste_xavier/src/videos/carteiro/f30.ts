@@ -15,7 +15,8 @@ export const N = { pedra: 1.1, castelo: 2.8, fimHook: 3.5, noite: 32.9, lanterna
 // sol do HDRI de entardecer (qwantani_dusk_2): u 0,608, elevação 10,5° -> direção horizontal (0,788, 0,616) no mundo
 const SUN_H: [number, number] = [0.788, 0.616];
 /** giro do SET_A para o -z local apontar para o sol */
-export const YAW_A = Math.atan2(-SUN_H[0], -SUN_H[1]);
+export const YAW_A = Math.atan2(-SUN_H[0], -SUN_H[1]);   // o sol no eixo: a câmera, deslocada 0,7 m e mirando a estrada, o vê ~5° à direita da cabeça dele
+export const SUN_DIR: V3 = [SUN_H[0], 0, SUN_H[1]];
 export const SUN_EL = 10.5 * Math.PI / 180;
 export const SET_A: V3 = [0, 0, 0], SET_B: V3 = [400, 0, 0];
 export const YAW_B = 0;
@@ -32,7 +33,7 @@ export const WALK_V = 1.05;
 /** posição do carteiro (local A) e o que ele faz */
 export const postman1 = (t: number): { p: V3; mode: "stroll" | "fall" | "stand"; phase: number; tilt: number } => {
   if (t < N.pedra) return { p: [0, 0, -WALK_V * (N.pedra - t)], mode: "stroll", phase: t * 1.55, tilt: 0 };
-  if (t < 1.55) { const u = smooth((t - N.pedra) / 0.25) * (1 - smooth((t - 1.3) / 0.25)); return { p: [0, 0, 0.12 * smooth((t - N.pedra) / 0.3)], mode: "fall", phase: 0, tilt: 0.22 * u }; }
+  if (t < 1.55) { const u = smooth((t - N.pedra) / 0.12) * (1 - smooth((t - 1.35) / 0.2)); return { p: [0, 0, 0.18 * smooth((t - N.pedra) / 0.3)], mode: "stroll", phase: 0.42, tilt: 0.16 * u * Math.sin(1 + (t - N.pedra) * 9) }; }
   // dá um passo de lado, na direção da pedra
   const k = smooth((t - 1.75) / 0.4);
   return { p: [0.12 * k, 0, 0.12 - 0.02 * k], mode: t > 1.75 && t < 2.15 ? "stroll" : "stand", phase: t * 1.55, tilt: 0 };
@@ -84,5 +85,6 @@ const along = (ks: Key[], t: number) => {
 export type Cam = { pos: V3; look: V3; fov: number };
 export const cam30 = (t: number): Cam => {
   if (sceneAt(t) === 9) { const c = along(K9, t); return { pos: B(c.pos), look: B(c.look), fov: c.fov }; }
-  const c = along(K1, t); return { pos: A(c.pos), look: A(c.look), fov: c.fov };
+  const c = along(K1, t), k = Math.max(0, 1 - Math.abs(t - N.pedra - 0.08) / 0.25), sh = 0.025 * k * Math.sin(t * 70);
+  return { pos: A([c.pos[0] + sh, c.pos[1] + 0.6 * sh, c.pos[2]]), look: A(c.look), fov: c.fov };
 };

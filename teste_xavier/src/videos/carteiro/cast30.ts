@@ -25,10 +25,11 @@ export const ep30 = (cam: CamInfo, t: number, out: Stage) => {
   if (sceneAt(t) === 1) {
     const s = postman1(t), [x, y, z] = A(s.p);
     const ex = t < N.pedra ? "whistle" : t < 1.75 ? "shock" : t < N.castelo ? "dazed" : "grin";
-    const st = stone1(t), hold = t > 2.05;
+    const st = stone1(t), hold = t > 2.05, trip = t >= N.pedra && t < 1.55;
+    const flail = trip ? { reachR: [545 + 25 * Math.sin(t * 30), 470] as [number, number], reachL: [45, 610 + 25 * Math.sin(t * 30 + 1)] as [number, number] } : {};
     const sp = st.p, l = A([sp[0] - 0.09, sp[1] + 0.02, sp[2]]), r = A([sp[0] + 0.09, sp[1] + 0.02, sp[2]]);
     out.places.push(person(cam, CARTEIRO, x, y, z, { side: false, mirror: false },
-      { mode: s.mode, phase: s.phase, tilt: s.tilt, expr: ex, blink: lidAt(t, CARTEIRO.i), look: t > 1.55 && t < 2.1 ? 1 : 0, ...(hold ? hands(cam, x, y, z, l, r) : {}) }, {}, 1));
+      { mode: s.mode, phase: s.phase, tilt: s.tilt, expr: ex, blink: lidAt(t, CARTEIRO.i), look: t > 1.55 && t < 2.1 ? 1 : 0, ...(hold ? hands(cam, x, y, z, l, r) : flail) }, {}, 1));
     blob(out, x, y, z);
     return;
   }
