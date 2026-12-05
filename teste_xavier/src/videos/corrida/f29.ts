@@ -194,7 +194,7 @@ export const TRAVEL29: [number, V3, V3, number][] = [
   [6.8, [2.4, 1.25, 4.4], [0.4, 0.8, 9.0], 46],
   [8.7, [2.2, 1.3, 3.4], [0.4, 0.8, 9.0], 44],
   // cena 3 (8,7–12 s) "Aquele era o seu. O homem no volante...": por cima do seu ombro, desliza até o retrovisor (os olhos)
-  [8.7, [0.25, 1.3, 1.75], [0.0, 1.2, -0.24], 50],
+  [8.7, [0.04, 1.3, 1.6], [0.0, 1.2, -0.24], 50],   /* pente fino: antes [0.25,1.3,1.75] = sua cabeça tapava meia tela 8,7–9,7 s */
   [10.5, [0.15, 1.3, 1.2], MIRROR, 44],
   [12.0, [0.08, 1.3, 0.45], MIRROR, 36],
   // cena 4 (12–19,3 s) o dilema: você de frente (atrás do cartão A/B desfocado), push-in lento
