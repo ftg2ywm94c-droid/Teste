@@ -1,4 +1,4 @@
-import { TOTAL29 as TOTAL23, TRAVEL29 as TRAVEL26, AIM29 as AIM24, KICKS29 as KICKS26, toWorld, TW } from "./f29";
+import { TOTAL29 as TOTAL23, TRAVEL29 as TRAVEL26, AIM29 as AIM24, KICKS29 as KICKS26, CUTS29, toWorld, TW } from "./f29";
 const ZOOM_OUT23 = 1.0;
 // vídeo 25 (Petrov): três "mundos da câmera" (1 bunker, 2 órbita, 3 bunker de volta) com dissolvência só dentro da tela cheia
 // "A torre que uma guerra salvou": our 15 s short in the flat-characters-in-a-3D-toon-world style.
@@ -374,6 +374,15 @@ const widen = (keys: Key[], k: number): Key[] => keys.map((key) => ({ ...key, s:
   return { ...c, fov: (360 / Math.PI) * Math.atan(Math.tan(((c.fov ?? 40) * Math.PI) / 360) * k) }; } }));
 // v3: 2 e 3 começam com pontos tirados da câmera do outro lado do portal (feitos logo depois de `aimed`, mais abaixo)
 const CAMS: Record<number, Key[]> = { 1: widen(spline(TRAVEL26), ZOOM_OUT23) };
+/** teste de luz v2: os trechos entre cortes (CUTS29). Na lista de chaves, um corte é uma chave repetida no mesmo tempo: a primeira fecha
+ *  o trecho anterior, a segunda abre o próximo. Cada trecho tem a sua spline (sem passar pelo corte). */
+const SEG29: { a: number; keys: Key[] }[] = (() => {
+  const g: [number, V3, V3, number][][] = [[TRAVEL26[0]]];
+  for (let i = 1; i < TRAVEL26.length; i++) { if (Math.abs(TRAVEL26[i][0] - TRAVEL26[i - 1][0]) < 1e-6) g.push([]); g[g.length - 1].push(TRAVEL26[i]); }
+  if (g.length !== CUTS29.length + 1) throw new Error(`cortes: ${g.length - 1} na lista de chaves, ${CUTS29.length} em CUTS29`);
+  return g.map((k, i) => { if (k.length < 2) throw new Error(`trecho ${i} com 1 chave`); return { a: i ? CUTS29[i - 1] : -1, keys: widen(spline(k), ZOOM_OUT23) }; });
+})();
+const segOf = (t: number) => { let i = 0; while (i + 1 < SEG29.length && t >= SEG29[i + 1].a - 1e-6) i++; return i; };
 /** impact kicks: flip sign every frame, decay over 7 frames */
 const KICKS: number[] = KICKS26;   // vídeo 122: arranco, "hard", soltar, porta batendo e as batidas
 export const kickAt = (t: number) => {
@@ -418,10 +427,11 @@ const limDirs = () => {
   if (LIMDIR) return LIMDIR;
   const N = TOTAL + 1, D: number[][] = [];
   for (let f = 0; f < N; f++) { const c = camRaw(1, f), d = [c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]], L = Math.hypot(d[0], d[1], d[2]) || 1; D.push(d.map((x) => x / L)); }
-  const F = [D[0]]; for (let f = 1; f < N; f++) F.push(rotToward(F[f - 1], D[f], MAX_TURN));
-  const B = F.slice(); for (let f = N - 2; f >= 0; f--) B[f] = rotToward(B[f + 1], F[f], MAX_TURN);
+  const sg = Array.from({ length: N }, (_, f) => segOf(f / FPS));   // o limite de giro não atravessa um corte
+  const F = [D[0]]; for (let f = 1; f < N; f++) F.push(sg[f] !== sg[f - 1] ? D[f] : rotToward(F[f - 1], D[f], MAX_TURN));
+  const B = F.slice(); for (let f = N - 2; f >= 0; f--) B[f] = sg[f] !== sg[f + 1] ? F[f] : rotToward(B[f + 1], F[f], MAX_TURN);
   const out = new Float64Array(N * 3);
-  for (let f = 0; f < N; f++) { const m = [0, 0, 0]; for (let k = -3; k <= 3; k++) { const q = B[Math.max(0, Math.min(N - 1, f + k))], w = 4 - Math.abs(k); m[0] += q[0] * w; m[1] += q[1] * w; m[2] += q[2] * w; }
+  for (let f = 0; f < N; f++) { const m = [0, 0, 0]; for (let k = -3; k <= 3; k++) { const ff = Math.max(0, Math.min(N - 1, f + k)); if (sg[ff] !== sg[f]) continue; const q = B[ff], w = 4 - Math.abs(k); m[0] += q[0] * w; m[1] += q[1] * w; m[2] += q[2] * w; }
     const n = Math.hypot(m[0], m[1], m[2]) || 1; out[3 * f] = m[0] / n; out[3 * f + 1] = m[1] / n; out[3 * f + 2] = m[2] / n; }
   LIMDIR = out; return out;
 };
@@ -433,7 +443,7 @@ export const camAt = (id: number, f: number): Cam => {
 export const camRaw = (id: number, f: number): Cam => {
   // vídeo 27: as chaves estão no referencial do carro (até 30 s) ou da parada (depois); frameOff soma o deslocamento
   // storyboard v2: as chaves e a mira estão no tempo novo; o referencial do carro anda no tempo da cena (f29.TW)
-  const t = f / FPS, ts = TW(t), c = aimed(run(CAMS[id], f), t, AIM_MAIN), a = kickAt(t);
+  const t = f / FPS, ts = TW(t), c = aimed(run(id === 1 ? SEG29[segOf(t)].keys : CAMS[id], f), t, AIM_MAIN), a = kickAt(t);
   const up = (q: V3): V3 => toWorld(q, ts);   // vídeo 29: as chaves vivem no referencial do carro (posição e rotação)
   if (!a) return { ...c, pos: up(c.pos), look: up(c.look) };
   const d: V3 = [c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]];

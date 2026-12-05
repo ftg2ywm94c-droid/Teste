@@ -463,7 +463,7 @@ export class World {
     const sq = silverPose(t), parked = t >= T_SILVER_BACK, svel = parked ? 0 : (sSilver(t + 0.05) - sSilver(t - 0.05)) / 0.1;
     this.poseCar(this.silver, sq, parked ? 0 : sSilver(t), svel, t);
     // storyboard cenas 6 e 7: o prata de farol apagado fica recortado por uma luz azul de cima e de lado (nunca uma mancha preta)
-    { const rim = TN > 26.6 && TN < 36.4 ? 1 : 0; this.silRim.intensity = 60 * rim; const p = L2W([2.2, 4.2, 2.5], sq), q2 = L2W([0, 0.9, 0], sq);
+    { const rim = TN > 26.6 && TN < 36.4 ? 1 : 0; this.silRim.intensity = 14 * rim; const p = L2W([2.2, 4.2, 2.5], sq), q2 = L2W([0, 0.9, 0], sq);
       this.silRim.position.set(p[0], p[1], p[2]); this.silRim.target.position.set(q2[0], q2[1], q2[2]); if (!this.silRim.parent) this.root.add(this.silRim, this.silRim.target); }
     // a porta e o velocímetro
     { const d = doorAtN(TN); this.door.visible = d > 0.005; this.doorHole.visible = d > 0.005; this.door.rotation.y = 1.05 * d;
