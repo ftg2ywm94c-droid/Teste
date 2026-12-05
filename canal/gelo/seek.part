@@ -1,0 +1,196 @@
+// ---------- câmera: um movimento só (Blender: [t, pos, alvo, fov]) ----------
+const CK = [
+  [0.0, [-4.6, 5.6, 5.2], [2.6, -3.0, 0.7], 44], [3.2, [-1.7, 2.7, 1.9], [0.9, -1.0, 1.0], 42], [4.6, [-1.35, 1.55, 1.35], [0.05, -0.05, 1.05], 40],
+  [5.9, [-2.1, 2.4, 1.15], [0.02, -0.03, 0.72], 46], [6.9, [-1.8, 2.0, 1.35], [0.0, 0.0, 0.2], 44], [9.6, [-1.25, 1.45, 0.7], [0.0, 0.0, 0.3], 38],
+  [11.0, [-0.85, 0.98, 0.55], [0.0, 0.0, 0.28], 34], [13.6, [-0.78, 0.88, 0.45], [0.0, 0.0, 0.3], 32], [15.4, [-0.95, 1.05, 0.85], [0.0, 0.0, -0.4], 36],
+  [18.0, [-0.82, 0.92, 0.72], [0.0, 0.0, -0.38], 34], [20.4, [-0.82, 0.95, 0.45], [0.0, 0.0, 0.25], 32], [24.5, [-0.95, 1.1, 0.55], [0.0, 0.0, 0.25], 34],
+  [26.6, [-3.0, 3.8, 2.4], [0.0, 0.0, 0.2], 40], [29.0, [-1.0, 1.25, 0.7], [0.0, 0.0, 0.3], 34], [31.5, [-1.15, 1.35, 0.62], [0.0, 0.0, 0.1], 40],
+  [35.5, [-1.25, 1.2, 0.6], [0.0, 0.0, 0.1], 40], [37.5, [-1.0, 1.3, 0.62], [0.0, 0.0, 0.22], 36], [40.2, [-1.3, 1.6, 1.15], [0.0, 0.0, 0.3], 40],
+  [43.0, [-1.4, 1.7, 1.6], [2.6, -3.0, 0.0], 42], [46.2, [2.25, 0.55, 0.75], [0.75, -0.9, 0.05], 40], [49.2, [3.2, 0.9, 1.35], [1.0, -1.5, 0.05], 44],
+  [52.4, [3.4, -4.4, 2.0], [0.4, -2.2, 0.1], 44], [DUR, [3.8, -5.4, 3.6], [-0.3, -1.4, 0.2], 46],
+];
+function herm(t, get) {
+  let i = 0; while (i < CK.length - 2 && t > CK[i + 1][0]) i++;
+  const k0 = CK[Math.max(0, i - 1)], k1 = CK[i], k2 = CK[i + 1], k3 = CK[Math.min(CK.length - 1, i + 2)];
+  const t1 = k1[0], t2 = k2[0], h = t2 - t1, s = clamp((t - t1) / h);
+  const p1 = get(k1), p2 = get(k2), p0 = get(k0), p3 = get(k3); const out = [];
+  for (let c = 0; c < p1.length; c++) { const d = p2[c] - p1[c];
+    let m1 = i > 0 ? (p2[c] - p0[c]) / (t2 - k0[0]) * h : d, m2 = i + 2 < CK.length ? (p3[c] - p1[c]) / (k3[0] - t1) * h : d;
+    if (d * (p1[c] - p0[c]) <= 0 || Math.abs(d) < 1e-6) m1 = 0; if (d * (p3[c] - p2[c]) <= 0 || Math.abs(d) < 1e-6) m2 = 0;
+    const lim = 3 * Math.abs(d); m1 = clamp(m1, -lim, lim); m2 = clamp(m2, -lim, lim); const s2 = s * s, s3 = s2 * s;
+    out.push((2 * s3 - 3 * s2 + 1) * p1[c] + (s3 - 2 * s2 + s) * m1 + (-2 * s3 + 3 * s2) * p2[c] + (s3 - s2) * m2); }
+  return out;
+}
+// ---------- respiração: frequência ao longo do tempo (fase integrada) ----------
+const breathRate = (t) => t < T_IN ? 0.28 : t < T_GASP - 0.3 ? 0.75 : t < T_DUNK ? 0.6 : t < T_UP ? 0 : t < T_HYPER ? 0.9 : t < T_1M ? 1.25 : t < T_10M ? lerp(0.6, 0.2, sstep(T_1M, T_1M + 1.5, t)) : 0.3;
+const BRT = []; { let ph = 0; for (let i = 0; i <= DUR * 60 + 2; i++) { BRT.push(ph); ph += TAU * breathRate(i / 60) / 60; } }
+const breathPh = (t) => { const f = clamp(t * 60, 0, BRT.length - 2), i = Math.floor(f); return BRT[i] + (BRT[i + 1] - BRT[i]) * (f - i); };
+function breathAt(t) { let b = 0.5 - 0.5 * Math.cos(breathPh(t));
+  const g = t - T_GASP; if (g > 0 && g < 1.6) b = Math.max(b, g < 0.35 ? sstep(0, 0.35, g) : 1 - 0.7 * sstep(0.6, 1.6, g));   // o suspiro reflexo: puxa tudo de uma vez
+  return b; }
+// ---------- queda na água: queda livre até o peito encostar, depois empuxo + arrasto (oscilação amortecida) ----------
+const Y_FLOAT = -0.28;
+function fallY(t) { const s = t - T_BRK; if (s <= 0) return 1.0; const s1 = Math.sqrt(2 * 0.75 / 9.81);
+  if (s < s1) return 1.0 - 0.5 * 9.81 * s * s; const u = s - s1, x0 = 0.25 - Y_FLOAT, v0 = -9.81 * s1, a = 3.4, w = 4.2; return Y_FLOAT + Math.exp(-a * u) * (x0 * Math.cos(w * u) + (v0 + a * x0) / w * Math.sin(w * u)); }
+const T_SPLASH = T_BRK + Math.sqrt(2 * 0.75 / 9.81);
+// gotas do impacto (balísticas) e pontos de marola
+const DROPS = []; { const R = rng(31); for (let i = 0; i < 220; i++) { const a = R() * TAU, r = 0.2 + R() * 0.35, up = 1.4 + R() * 3.2, out = 0.6 + R() * 2.2; DROPS.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, vx: Math.cos(a) * out, vz: Math.sin(a) * out, vy: up, t0: T_SPLASH + R() * 0.12, s: 0.012 + R() * 0.03 }); } }
+// direção de onde ele veio (para virar e sair)
+// passos novos dele: uma pegada a cada contato do calcanhar (fase da passada), deslocada para o lado do pé
+const MYSTEPS = []; { let last = null; for (let t = 0; t < T_STOP + 0.4; t += 1 / 120) { const p = motionAt(MT_T, t); const st = Math.floor(p.ph / PI); if (last === null) { last = st; continue; }
+  if (st > last) { last = st; const sd = st % 2 ? -1 : 1; const rg = v3(Math.cos(p.r), 0, -Math.sin(p.r)); MYSTEPS.push({ p: B(p.x, p.y, 0).addScaledVector(rg, sd * 0.1), r: p.r, t }); } } }
+const BACK = v3(3.6 - HOLE[0], 0, -(-4.2 - HOLE[1])).normalize();   // em coordenadas three (x, z)
+const EDGE_R = 1.32;
+window.seek = function (tt) {
+  const t = clamp(tt, 0, DUR - 1e-3);
+  // ----- câmera -----
+  const cpB = herm(t, k => k[1]), ctB = herm(t, k => k[2]), cf = herm(t, k => [k[3]])[0];
+  const cp = B(cpB[0], cpB[1], cpB[2]), ct = B(ctB[0], ctB[1], ctB[2]);
+  const shake = 0.02 * win(t, T_BRK, T_BRK + 0.05, T_SPLASH + 0.1, T_SPLASH + 0.8) + 0.006 * win(t, T_CRK, T_CRK + 0.05, T_BRK, T_BRK + 0.1);
+  camera.position.set(cp.x + shake * Math.sin(t * 83), Math.max(cp.y + shake * Math.sin(t * 71 + 1), WL + 0.06), cp.z);
+  camera.lookAt(ct); camera.fov = cf; camera.updateProjectionMatrix();
+  post.uniforms.uFocus.value = cp.distanceTo(ct); post.uniforms.uSeed.value = (t * 30) % 97;
+
+  // ----- raio-x -----
+  const kX = Math.max(win(t, 10.25, 10.8, 25.6, 26.2), win(t, 28.6, 29.1, 39.8, 40.4), 0.75 * win(t, 46.9, 47.4, 48.9, 49.4));
+  XB.uX.value = kX; GHOSTABLE.forEach(m => { m.depthWrite = kX < 0.35; }); waterM.opacity = lerp(0.9, 0.5, kX); xrL.intensity = 0;
+  // ----- personagem -----
+  const pa = motionAt(MT_T, t);
+  let mp = gait(pa.ph, pa.sp, t, 1.3);
+  let yaw = pa.r, rootY = 1.0;
+  let pos = B(pa.x, pa.y, 0);
+  const inW = t > T_SPLASH - 0.05;                               // dentro d'água
+  const br = breathAt(t);
+  // olha para o gelo, depois congela de susto e abre os braços para se equilibrar
+  mp = layer(mp, { neck: [0.38, 0, 0], head: [0.28, 0, 0], spine: [0.08, 0, 0] }, t, 3.9, 4.5, T_CRK, T_CRK + 0.25);
+  mp = layer(mp, { spine: [0.15, 0, 0], neck: [0.3, 0, 0], head: [0.35, 0, 0], shL: [0.1, 0, 0.75], shR: [0.1, 0, -0.75], elL: [-0.45, 0, 0], elR: [-0.45, 0, 0], knL: [0.28, 0, 0], knR: [0.28, 0, 0], hpL: [-0.18, 0, 0.05], hpR: [-0.18, 0, -0.05], anL: [-0.12, 0, 0], anR: [-0.12, 0, 0] }, t, T_CRK, T_CRK + 0.3, T_BRK, T_BRK + 0.12, 0.12);
+  if (t < T_BRK + 0.1) rootY -= 0.05 * win(t, T_CRK, T_CRK + 0.3, T_BRK, T_BRK + 0.1);
+  // queda: braços sobem, joelhos dobram
+  mp = layer(mp, { shL: [-1.6, 0, 1.0], shR: [-1.6, 0, -1.0], elL: [-0.5, 0, 0], elR: [-0.5, 0, 0], hpL: [-0.5, 0, 0.1], hpR: [-0.3, 0, -0.1], knL: [0.8, 0, 0], knR: [0.6, 0, 0], spine: [-0.1, 0, 0], neck: [-0.1, 0, 0], head: [0.2, 0, 0] }, t, T_BRK, T_BRK + 0.18, T_SPLASH + 0.2, T_SPLASH + 0.9, 0.1);
+  let surprise = Math.max(win(t, T_CRK + 0.05, T_CRK + 0.2, T_SPLASH + 1.0, T_SPLASH + 2.2), win(t, T_GASP - 0.05, T_GASP + 0.12, T_GASP + 0.8, T_GASP + 1.4), win(t, T_UP - 0.1, T_UP + 0.1, T_UP + 0.8, T_UP + 1.6) * 0.8, 0.5 * win(t, T_HYPER, T_HYPER + 0.5, T_RULE, T_RULE + 0.8));
+  let lid = 0;
+  // ----- na água: pernadas tipo batedeira, braços remando na superfície -----
+  let dunk = 0, swimTo = null, pitch = 0, spin = 0;
+  if (inW) {
+    rootY = fallY(t);
+    const calm = sstep(T_1M, T_1M + 1.5, t), panic = Math.max(win(t, T_SPLASH, T_SPLASH + 0.3, T_COLD - 0.5, T_COLD + 0.5), win(t, T_UP, T_UP + 0.3, T_1M, T_1M + 1.5));
+    const f = lerp(1.6, 0.9, calm) + 0.9 * panic; const ph = t * f * TAU;
+    const tread = { hpL: [-0.45 - 0.35 * Math.sin(ph), 0, 0.25], hpR: [-0.45 - 0.35 * Math.sin(ph + PI), 0, -0.25], knL: [0.9 + 0.5 * Math.sin(ph + 1.2), 0, 0], knR: [0.9 + 0.5 * Math.sin(ph + PI + 1.2), 0, 0],
+      anL: [0.25, 0, 0], anR: [0.25, 0, 0], shL: [-0.25 + 0.25 * Math.sin(ph * 0.5), 0.3 * Math.sin(ph * 0.5 + 1), 1.05 + 0.12 * Math.sin(ph * 0.5)], shR: [-0.25 + 0.25 * Math.sin(ph * 0.5 + PI), -0.3 * Math.sin(ph * 0.5 + 1 + PI), -1.05 - 0.12 * Math.sin(ph * 0.5 + PI)],
+      elL: [-0.55 - 0.2 * Math.sin(ph * 0.5 + 0.5), 0, 0], elR: [-0.55 - 0.2 * Math.sin(ph * 0.5 + 0.5 + PI), 0, 0], wrL: [0.2 * Math.sin(ph * 0.5 + 1.5), 0, 0], wrR: [0.2 * Math.sin(ph * 0.5 + 1.5 + PI), 0, 0],
+      spine: [0.05 + 0.05 * panic, 0.05 * Math.sin(ph * 0.5), 0], neck: [-0.12 - 0.1 * panic, 0.25 * panic * Math.sin(t * 1.3), 0], head: [-0.05, 0.15 * panic * Math.sin(t * 0.9 + 1), 0] };
+    mp = layer(mp, tread, t, T_SPLASH + 0.15, T_SPLASH + 0.8, 99, 100, 0.05);
+    rootY += 0.035 * Math.sin(ph * 0.5) * (1 - calm * 0.5) + 0.03 * br - 0.015;
+    // o suspiro reflexo: cabeça para trás, peito estufa, ombros sobem
+    mp = layer(mp, { spine: [-0.18, 0, 0], neck: [-0.35, 0, 0], head: [-0.2, 0, 0], shL: [-0.5, 0, 1.25], shR: [-0.5, 0, -1.25] }, t, T_GASP - 0.08, T_GASP + 0.25, T_GASP + 0.7, T_GASP + 1.5, 0.15);
+    // cabeça vai para baixo d'água (afunda e se debate), sobe tossindo
+    dunk = win(t, T_DUNK, T_DUNK + 0.7, T_UP - 0.6, T_UP);
+    rootY -= 0.72 * dunk;
+    mp = layer(mp, { shL: [-2.4, 0, 0.6], shR: [-2.2, 0, -0.6], elL: [-0.3, 0, 0], elR: [-0.4, 0, 0], neck: [-0.25, 0, 0] }, t, T_DUNK + 0.3, T_DUNK + 0.9, T_UP - 0.8, T_UP - 0.2, 0.1);
+    mp = layer(mp, { spine: [0.35, 0, 0], neck: [0.3, 0, 0], head: [0.2, 0, 0] }, t, T_UP, T_UP + 0.15, T_UP + 1.6, T_UP + 2.4, 0.15);
+    if (t > T_UP && t < T_UP + 2.4) { const c = Math.max(0, Math.sin((t - T_UP) * 14)) * win(t, T_UP, T_UP + 0.1, T_UP + 1.8, T_UP + 2.4); mp.spine[0] += 0.12 * c; mp.neck[0] += 0.08 * c; }   // tosse
+    // calma: olhos fechados, respiração longa
+    lid = 0.85 * win(t, T_1M + 0.4, T_1M + 0.9, T_10M - 0.4, T_10M + 0.2);
+    // mãos ficando duras e tremendo; calafrio da hipotermia
+    const stiff = sstep(T_10M + 1, T_1H - 0.5, t) * (1 - sstep(T_ARMS - 0.5, T_ARMS, t)); const shiver = sstep(T_1H, T_1H + 1.5, t) * (1 - 0.6 * sstep(T_ARMS, T_ARMS + 1, t));
+    mp.curlL = lerp(-0.45, -1.25, stiff) + 0.08 * Math.sin(t * 31) * stiff; mp.curlR = lerp(-0.45, -1.25, stiff) + 0.08 * Math.sin(t * 29 + 1) * stiff;
+    for (const k of ['spine', 'shL', 'shR', 'neck']) mp[k] = mp[k].map((v, i) => v + (i === 0 ? 0.025 * shiver * Math.sin(t * 47 + k.length) : 0));
+    // vira para o lado de onde veio e nada até a borda
+    const turn = sstep(T_TURN, T_TURN + 2.2, t); yaw = lerp(HDG_IN, HDG_IN + PI, easeIO(turn)) ;
+    mp = layer(mp, { spine: [0.05, 0.25, 0], neck: [0, 0.35, 0] }, t, T_TURN - 0.2, T_TURN + 0.6, T_TURN + 1.6, T_TURN + 2.4, 0.05);
+    const go = sstep(T_TURN + 1.0, T_ARMS, t); const p0 = B(HOLE[0], HOLE[1], 0);
+    pos = p0.clone().addScaledVector(BACK, 0.95 * go);
+    // ----- saída: antebraços no gelo, pernas na horizontal batendo, desliza e rola -----
+    const arms = sstep(T_ARMS, T_ARMS + 0.9, t), kick = sstep(T_KICK, T_OUT, t), out = sstep(T_OUT - 0.2, T_ROLL, t);
+    if (arms > 0) {
+      pitch = lerp(0, 1.1, sstep(T_KICK - 0.2, T_OUT + 0.2, t)) + (PI / 2 - 1.1) * out;
+      pos.addScaledVector(BACK, 0.25 * kick + 1.05 * out);
+      rootY = lerp(rootY, lerp(-0.2, -0.06, kick), arms); rootY = lerp(rootY, 0.14, out);
+      const fk = t * 2.8 * TAU, kA = kick * (1 - out);
+      mp = layer(mp, { hpL: [-0.2 + 0.4 * Math.sin(fk) * kA, 0, 0.06], hpR: [-0.2 + 0.4 * Math.sin(fk + PI) * kA, 0, -0.06], knL: [0.25 + 0.3 * Math.max(0, Math.sin(fk + 0.6)) * kA, 0, 0], knR: [0.25 + 0.3 * Math.max(0, Math.sin(fk + PI + 0.6)) * kA, 0, 0],
+        anL: [0.45, 0, 0], anR: [0.45, 0, 0], spine: [0.1, 0, 0], neck: [-0.12 * (1 - out) - 0.05, 0, 0], head: [-0.05, 0, 0] }, t, T_ARMS, T_ARMS + 0.6, 99, 100, 0.05);
+    }
+    // rolar deitado, de lado, para longe do buraco, sem ficar de pé
+    if (t > T_ROLL - 0.3) { const r = sstep(T_ROLL, T_ROLLEND, t); spin = -r * TAU * 1.5; const side = v3(BACK.z, 0, -BACK.x);
+      pos.addScaledVector(side, -r * 1.42); rootY = 0.14 + 0.03 * Math.abs(Math.sin(spin));
+      mp = layer(mp, { shL: [-2.9, 0, 0.15], shR: [-2.9, 0, -0.15], elL: [-0.15, 0, 0], elR: [-0.15, 0, 0], hpL: [0, 0, 0.03], hpR: [0, 0, -0.03], knL: [0.08, 0, 0], knR: [0.08, 0, 0], anL: [0.5, 0, 0], anR: [0.5, 0, 0], spine: [0, 0, 0], neck: [0, 0, 0], head: [-0.1, 0, 0] }, t, T_ROLL - 0.4, T_ROLL + 0.1, 99, 100, 0);
+    }
+    if (t > T_ROLLEND) { mp.neck[0] -= 0.4 * sstep(T_ROLLEND, T_ROLLEND + 0.8, t); }
+  }
+  mp.lid = lid; mp.rootPitch = pitch; mp.rootSpin = spin;
+  placeRig(man, mp, pos, yaw, rootY);
+  // ----- contato das mãos com a borda do gelo (antebraços apoiados, palma na superfície) -----
+  const gik = (P, k, pt, pole, off = 0.075) => { P.j['sh' + k].parent.updateMatrixWorld(true); const S = P.j['sh' + k].getWorldPosition(v3(0, 0, 0)); const d = pt.clone().sub(S).normalize(); const tg = pt.clone().addScaledVector(d, -off);
+    for (let i = 0; i < 4; i++) { ik(P, k, tg, pole); const w = P.j['wr' + k]; w.updateMatrixWorld(true); const palm = w.localToWorld(v3(0, -0.08, 0.012)); tg.add(pt.clone().sub(palm)); } };
+  if (inW && t > T_ARMS && t < T_ROLL - 0.1) {
+    const a = sstep(T_ARMS, T_ARMS + 0.9, t) * (1 - sstep(T_OUT - 0.3, T_ROLL - 0.1, t)); const side = v3(BACK.z, 0, -BACK.x);
+    const hp = B(HOLE[0], HOLE[1], 0).addScaledVector(BACK, EDGE_R + 0.28 + 0.05 * sstep(T_KICK, T_OUT, t)); hp.y = 0.012;
+    for (const [K, sg] of [['L', 1], ['R', -1]]) { const tgt = hp.clone().addScaledVector(side, sg * 0.22); const hang = man.j['sh' + K].localToWorld(v3(0, -0.5, 0.15));
+      const pole = man.root.localToWorld(v3(-sg * 0.7, -0.3, -0.2)); gik(man, K, hang.lerp(tgt, a), pole, 0.075); }
+    mp.curlL = mp.curlR = -0.25;
+  }
+  setExpr(man.G, 'surprise', clamp(surprise)); solveMPFB(man, t);
+  // ----- anatomia -----
+  const beatRate = t < T_HEART ? 1.25 : lerp(1.25, 2.7, sstep(T_HEART, T_HEART + 1.5, t)) * (1 - 0.45 * sstep(T_1M, T_1M + 2, t));
+  const P = { breath: br, beatPh: t * beatRate * TAU, heartGlow: lerp(0.5, 1, win(t, T_HEART, T_HEART + 0.6, T_RULE, T_RULE + 1)),
+    nerve: win(t, T_NERVE - 0.4, T_NERVE, T_GASP + 0.6, T_GASP + 1.2), nervePulse: t > T_NERVE && t < T_NERVE + 1.6 ? ((t - T_NERVE) / 0.9) % 1.2 : 0,
+    vessel: win(t, T_HEART - 0.3, T_HEART + 0.3, T_RULE, T_RULE + 0.6), brain: win(t, T_NERVE + 0.8, T_NERVE + 1.0, T_GASP + 0.2, T_GASP + 0.8),
+    recept: win(t, T_COLD, T_COLD + 0.4, T_NERVE + 1.2, T_NERVE + 2), water: sstep(T_WATER, T_WATER + 1.1, t) * (1 - sstep(T_UP + 1.0, T_UP + 3.0, t)),
+    muscleCold: sstep(T_10M + 0.5, T_1H - 0.4, t), core: win(t, T_1H - 0.2, T_1H + 0.4, 40.0, 40.4), cool: sstep(T_1H + 0.3, 39.6, t) };
+  anatomyAt(t, kX, P);
+  XB.uCold.value = 0.5 * sstep(T_10M, T_1H + 2, t) * (1 - 0.6 * sstep(T_ROLLEND, DUR, t));
+  // ----- fantasma: "quem levanta, cai de novo" -----
+  { const gk = sstep(T_GHOST, T_GHOST + 0.3, t); ghost.root.visible = gk > 0.01; ghostMat.uniforms.uK.value = gk * (1 - sstep(T_GHOST + 1.7, DUR, t) * 0.5);
+    if (gk > 0.01) { const up = sstep(T_GHOST + 0.05, T_GHOST + 0.65, t); const drop = sstep(T_GHOST + 1.1, T_GHOST + 1.65, t);
+      let g = gait(0, 0, t, 7); g = layer(g, { spine: [0.5, 0, 0], hpL: [-1.3, 0, 0.1], knL: [1.9, 0, 0], hpR: [-1.1, 0, -0.1], knR: [1.7, 0, 0], shL: [-0.6, 0, 0.3], shR: [-0.6, 0, -0.3] }, t, -2, -1, T_GHOST + 0.1, T_GHOST + 0.9, 0.06);
+      g = layer(g, { shL: [-1.5, 0, 1.0], shR: [-1.5, 0, -1.0], knL: [0.6, 0, 0], knR: [0.6, 0, 0] }, t, T_GHOST + 1.2, T_GHOST + 1.4, 99, 100, 0.1);
+      const gy = lerp(0.62, 1.0, up) - 1.5 * drop * drop; g.lid = 0;
+      placeRig(ghost, g, GH_POS, HDG_BACK, gy); setExpr(ghost.G, 'surprise', drop); solveMPFB(ghost, t); } }
+  // ----- gelo: rachaduras, placas -----
+  CRK.uniforms.uT.value = t; CRK2.uniforms.uT.value = t; CRK2.uniforms.uA.value = 0.9;
+  SH.forEach(s => { const S = shardAt(s, t); const o = s.o; o.position.copy(s.p0).addScaledVector(s.dir, S.out); o.position.y = s.p0.y + (t > T_BRK + s.delay ? S.y - (-0.045) : S.y);
+    o.quaternion.setFromAxisAngle(s.axis, -S.th).multiply(_q1.setFromAxisAngle(v3(0, 1, 0), S.yaw)).multiply(s.q0); });
+  // ----- água: anéis -----
+  { const src = []; const lp = (p) => [p.x - water.position.x, p.z - water.position.z];
+    if (t > T_SPLASH) src.push([...lp(B(HOLE[0], HOLE[1], 0)), T_SPLASH, 0.09]);
+    const chest = man.j.spine.getWorldPosition(v3(0, 0, 0));
+    for (let k = 0; k < 6; k++) { const t0 = Math.floor(t / 0.7 - k) * 0.7; if (t0 > T_SPLASH + 0.6 && t0 < T_ROLL) src.push([...lp(chest), t0, 0.012 + 0.01 * (t0 > T_KICK && t0 < T_OUT ? 1 : 0)]); }
+    if (t > T_DUNK + 0.4) src.push([...lp(chest), T_DUNK + 0.4, 0.035]); if (t > T_UP - 0.2) src.push([...lp(chest), T_UP - 0.2, 0.04]);
+    waterAt(t, src); }
+  // gotas do impacto
+  for (const d of DROPS) { const s = t - d.t0; if (s < 0 || s > 1.6) continue; const y = WL + d.vy * s - 4.9 * s * s; if (y < WL) continue; const c = B(HOLE[0], HOLE[1], 0);
+    pDrop.add(c.x + d.x + d.vx * s, y, c.z + d.z + d.vz * s, d.s, 0, 0.85, 0.92, 0.98, 0.85); }
+  if (t > T_SPLASH && t < T_SPLASH + 2.5) { const c = B(HOLE[0], HOLE[1], 0); for (let i = 0; i < 14; i++) { const a = t - T_SPLASH - i * 0.03; if (a < 0) continue; const an = hsh(i, 5) * TAU;
+    pSmoke.add(c.x + Math.cos(an) * (0.3 + a * 0.5), 0.15 + a * 0.35, c.z + Math.sin(an) * (0.3 + a * 0.5), 0.35 + a * 0.6, an, 0.9, 0.95, 1, 0.3 * Math.exp(-a * 1.8)); } }
+  // ----- vapor da respiração (exala) e bolhas quando a cabeça está submersa -----
+  { const mouth = man.j.head.localToWorld(v3(0, 0.02, 0.11)); const under = mouth.y < WL + 0.02;
+    for (let k = 1; k <= 38; k++) { const tau = t - k / 15; if (tau < 0) break; const e = Math.sin(breathPh(tau)); if (e > -0.1 && !(tau > T_GASP + 0.4 && tau < T_GASP + 1.3)) continue; const a = t - tau;
+      if (tau > T_DUNK + 0.3 && tau < T_UP) continue;
+      const fw = v3(Math.sin(yaw), 0, Math.cos(yaw)); const q = (1 - a / 2.5);
+      pSmoke.add(mouth.x + fw.x * (0.1 + 0.25 * a) + 0.12 * a, mouth.y + 0.12 * a, mouth.z + fw.z * (0.1 + 0.25 * a), 0.06 + 0.25 * a, k * 0.7, 0.95, 0.96, 1.0, 0.07 * q * q * sstep(0.05, 0.3, a) * (under ? 0 : 1)); }
+    if (dunk > 0.5) for (let i = 0; i < 40; i++) { const per = 0.5 + hsh(i, 2) * 0.6; const a = ((t + hsh(i, 1) * per) % per) / per; const p = mouth.clone().add(v3((hsh(i, 3) - 0.5) * 0.12 + 0.03 * Math.sin(t * 9 + i), a * (WL - mouth.y), (hsh(i, 4) - 0.5) * 0.12));
+      pDrop.add(p.x, p.y, p.z, 0.008 + 0.012 * hsh(i, 5), 0, 0.8, 0.9, 1, 0.7); } }
+  // ----- pegadas (rastro de onde veio brilha quando é hora de voltar) -----
+  { let np = 0; const glow = win(t, T_TURN + 0.6, T_TURN + 1.2, T_ARMS + 0.5, T_ARMS + 1.5); printM.emissiveIntensity = 2.2 * glow; printM.opacity = 0.55 + 0.4 * glow;
+    const all = PRN.concat(MYSTEPS); all.forEach(p => { if (t < p.t) return; _dm.position.copy(p.p); _dm.position.y = 0.0015; _dm.rotation.set(-PI / 2, 0, p.r + PI); _dm.updateMatrix(); prints.setMatrixAt(np++, _dm.matrix); });
+    prints.count = np; prints.instanceMatrix.needsUpdate = true; }
+  // ----- rótulos -----
+  { const at = (s, k, p) => { s.material.opacity = k; s.visible = k > 0.01; s.position.copy(p); };
+    const head = man.j.head.getWorldPosition(v3(0, 0, 0)); const camR = v3(0, 0, 0).subVectors(ct, cp).cross(v3(0, 1, 0)).normalize();
+    at(LB.temp, win(t, 8.0, 8.4, 10.0, 10.4), head.clone().add(v3(0, 0.36, 0)));
+    at(LB.rule, win(t, 26.9, 27.2, 28.6, 28.9), head.clone().add(v3(0, 0.45, 0)));
+    at(LB.m1, win(t, 28.8, 29.1, 30.8, 31.1), head.clone().add(v3(0, 0.36, 0)));
+    at(LB.m10, win(t, 31.2, 31.5, 36.3, 36.6), head.clone().add(v3(0, 0.36, 0)));
+    at(LB.h1, win(t, 36.8, 37.1, 39.8, 40.1), head.clone().add(v3(0, 0.36, 0))); }
+  // ----- luz e atmosfera -----
+  const focus = ct.clone(); focus.y = 0; sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(SUN_DIR, 40);
+  fog.color.set(lin('#b4b6c4')); fog.density = 0.0055;
+  post.uniforms.uFlash.value = 0; post.uniforms.uTint.value.set(0, 0.004 * kX, 0.012 * kX);
+  pSmoke.flush(true); pGlow.flush(false); pDrop.flush(true);
+  setCap(t);
+  renderer.setRenderTarget(rt); renderer.render(scene, camera);
+  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+};
+const _dm = new THREE.Object3D();
+window.__dbg = { N, man, ghost, scene, camera, post };
+window.__render = () => { renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam); };

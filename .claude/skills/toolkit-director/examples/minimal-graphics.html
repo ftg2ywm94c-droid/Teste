@@ -1,0 +1,208 @@
+<!-- Example for the minimal-graphics skill: our own clip, built for a local frame-by-frame renderer (fonts load from local paths here; use system fonts instead.) -->
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>habit</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#fafafa}
+canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// /minimal-graphics: "How 1% better every day adds up"
+// White page, heavy black title, a big multiplier, a grid of outline circles (one dot = 1x where you started),
+// a black pill timeline "day 1 ... day 365" with a sliding knob.
+// Timed to the ref's compound-interest beat (clip t = ref reel t - 7.433, measured frame by frame 1 Dec):
+// 0-1.267     title, "1.00x", one black dot in the middle, pill with the knob at day 1 (ref: $1,000 + dot hold).
+// 1.267-1.40  the outline grid opens out from the dot (ref f262-f266); legend fades in 1.30-1.40 (ref f263-f266).
+// 1.40-1.967  hold (ref holds until f283).
+// 1.967-2.667 day 1 -> 365, number + knob move together (ref: count starts f283 $1,163, ends f304 $16,000).
+//             Value = 1.01^day exactly; dots fill like a clock. Lands on 37.8x (1.01^365 = 37.78) at 2.667.
+// 2.50-2.667  second line lands with the final number: "vs 1% worse: 0.03x" (0.99^365 = 0.0255).
+// 2.8-6       dots breathe in a slow wave, knob glows (ref: small pulse ~2.87-3.0, then hold to 3.667).
+window.DURATION = 6.0;
+const W = 1080, H = 1920;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const easeOut = (k) => 1 - Math.pow(1 - clamp(k), 3);
+const easeIO = (k) => (k = clamp(k), k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+
+const INK = '#111111', GREY = '#8f8f8f', RING = '#d5d5d5', BG = '#fafafa';
+const FONT = 'Inter';
+
+// layout
+const DY = 110; // safe-zone shift: title top below y 300
+const TITLE_Y = 236 + DY, SUB_Y = 316 + DY, NUM_Y = 478 + DY, VS_Y = 584 + DY;
+const COLS = 8, ROWS = 5, PITCH = 82, DIAM = 64;
+const GRID_CY = 838 + DY;
+const LEGEND_Y = 1086 + DY;
+const PILL = { x: 200, y: 1160 + DY, w: 680, h: 158 }; // right edge 880, out of the IG rail
+const TRACK = { x0: 350, x1: 668, y: 1280 + DY };
+
+const cells = [];
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+  cells.push({ x: W / 2 + (c - (COLS - 1) / 2) * PITCH, y: GRID_CY + (r - (ROWS - 1) / 2) * PITCH, c, r });
+}
+// fill order: centre out (ties broken left-right, top-bottom so it reads tidy)
+const order = cells.slice().sort((a, b) => {
+  const da = Math.hypot(a.x - W / 2, (a.y - GRID_CY) * 1.15), db = Math.hypot(b.x - W / 2, (b.y - GRID_CY) * 1.15);
+  return Math.abs(da - db) > 1 ? da - db : (a.r - b.r) || (a.c - b.c);
+});
+
+const T_GRID = 1.267, T_SLIDE0 = 1.967, T_SLIDE1 = 2.667, T_VS = 2.5;
+// progress keyed to the ref's own count (log of his value / log of final, per frame): f283 0, f284 .15,
+// f288 .25 ($2k), f293 .50 ($4k), f297 .74 ($7.9k), f302 .97 ($15.4k), f304 1 ($16k). Day is linear in that,
+// so 1.01^day grows exponentially in time like his doubling dots.
+const DAY_KEYS = [[1.967, 0], [2.0, 0.15], [2.133, 0.25], [2.3, 0.5], [2.433, 0.74], [2.6, 0.97], [2.667, 1]];
+function dayAt(t) {
+  if (t <= DAY_KEYS[0][0]) return 0;
+  for (let i = 1; i < DAY_KEYS.length; i++) {
+    const [t1, v1] = DAY_KEYS[i], [t0, v0] = DAY_KEYS[i - 1];
+    if (t <= t1) return 365 * lerp(v0, v1, (t - t0) / (t1 - t0));
+  }
+  return 365;
+}
+
+function fmtX(v) { return (v < 10 ? v.toFixed(2) : v.toFixed(1)) + 'x'; }
+
+// draw a string centred at cx with tabular digits (fixed advance) so the number doesn't wobble while counting
+function drawTabular(str, cx, cy, size, weight) {
+  ctx.font = `${weight} ${size}px ${FONT}`;
+  const dw = Math.max(...'0123456789'.split('').map(d => ctx.measureText(d).width));
+  const adv = (ch) => (/[0-9]/.test(ch) ? dw : ctx.measureText(ch).width) - size * 0.05;
+  let total = 0; for (const ch of str) total += adv(ch);
+  let x = cx - total / 2;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const ch of str) { const a = adv(ch); ctx.fillText(ch, x + a / 2, cy); x += a; }
+}
+function text(str, cx, cy, size, weight, color, ls = 0) {
+  ctx.font = `${weight} ${size}px ${FONT}`;
+  ctx.letterSpacing = ls + 'px';
+  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(str, cx, cy);
+  ctx.letterSpacing = '0px';
+}
+function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
+
+function draw(t) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+
+  const day = dayAt(t);
+  const value = Math.pow(1.01, day);
+
+  // title + subtitle
+  text('1% better', W / 2, TITLE_Y, 90, 800, INK, -2);
+  text('every day, for a year', W / 2, SUB_Y, 42, 600, GREY, -0.6);
+
+  // big number
+  ctx.fillStyle = INK;
+  drawTabular(fmtX(t < T_SLIDE0 ? 1 : value), W / 2, NUM_Y, 168, 800);
+
+  // second line
+  const kv = easeOut((t - T_VS) / 0.167);
+  if (kv > 0) {
+    ctx.globalAlpha = kv;
+    ctx.font = `600 42px ${FONT}`;
+    const a = 'vs 1% worse: ', b = '0.03x';
+    const wa = ctx.measureText(a).width, wb = (ctx.font = `800 42px ${FONT}`, ctx.measureText(b).width);
+    const x0 = W / 2 - (wa + wb) / 2, y = VS_Y + (1 - kv) * 16;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = `600 42px ${FONT}`; ctx.fillStyle = GREY; ctx.fillText(a, x0, y);
+    ctx.font = `800 42px ${FONT}`; ctx.fillStyle = '#c23a2b'; ctx.fillText(b, x0 + wa, y);
+    ctx.globalAlpha = 1;
+  }
+
+  // grid of outline circles, opening out from the centre
+  const R = DIAM / 2;
+  order.forEach((c, i) => {
+    const d = Math.hypot(c.x - W / 2, c.y - GRID_CY);
+    const k = easeOut((t - T_GRID - d / 420 * 0.04) / 0.1);
+    if (k <= 0) return;
+    const x = lerp(W / 2, c.x, k), y = lerp(GRID_CY, c.y, k);
+    ctx.globalAlpha = k;
+    ctx.strokeStyle = RING; ctx.lineWidth = 3.2;
+    circle(x, y, R * lerp(0.6, 1, k)); ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+
+  // breathing wave (gentle) used before the grid and after the count
+  const breathe = (cx, cy, phase) => {
+    const pre = 1 - sstep(1.12, 1.267, t);
+    const post = sstep(2.8, 3.2, t);
+    const s1 = 0.035 * Math.sin(t * 3.4) * pre;
+    const s2 = 0.05 * Math.sin(t * 3.0 - phase) * post;
+    return 1 + s1 + s2;
+  };
+
+  // dots. dot 1 is the starting dot: big in the middle, then drops into the first cell.
+  const k1 = easeIO((t - T_GRID) / 0.133);
+  {
+    const c = order[0];
+    const x = lerp(W / 2, c.x, k1), y = lerp(GRID_CY, c.y, k1);
+    const r = lerp(47, R, k1) * breathe(x, y, 0);
+    ctx.fillStyle = INK; circle(x, y, r); ctx.fill();
+  }
+  // dots 2..38 fill like a clock as the value passes them
+  for (let i = 1; i < order.length; i++) {
+    const f = clamp(value - i);
+    if (f <= 0 || t < T_SLIDE0) break;
+    const c = order[i];
+    const phase = Math.hypot(c.x - W / 2, c.y - GRID_CY) / 90;
+    const r = R * breathe(c.x, c.y, phase);
+    ctx.fillStyle = INK;
+    if (f >= 1) { circle(c.x, c.y, r); ctx.fill(); }
+    else {
+      ctx.beginPath(); ctx.moveTo(c.x, c.y);
+      ctx.arc(c.x, c.y, r, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  // legend
+  {
+    const k = sstep(1.30, 1.40, t);
+    ctx.globalAlpha = k;
+    ctx.font = `600 42px ${FONT}`;
+    const s = '= 1x';
+    const tw = ctx.measureText(s).width, dot = 30, gap = 16;
+    const x0 = W / 2 - (dot + gap + tw) / 2;
+    ctx.fillStyle = INK; circle(x0 + dot / 2, LEGEND_Y, dot / 2); ctx.fill();
+    ctx.fillStyle = GREY; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(s, x0 + dot + gap, LEGEND_Y + 1);
+    ctx.globalAlpha = 1;
+  }
+
+  // pill timeline
+  ctx.fillStyle = INK;
+  ctx.beginPath(); ctx.roundRect(PILL.x, PILL.y, PILL.w, PILL.h, PILL.h / 2); ctx.fill();
+  const dShown = Math.max(1, Math.round(day));
+  ctx.fillStyle = '#fff';
+  drawTabular('Day ' + dShown, W / 2, PILL.y + 58, 54, 800);
+  text('day 1', 284, TRACK.y, 34, 700, '#fff', -0.5);
+  text('day 365', 770, TRACK.y, 34, 700, '#fff', -0.5);
+  const p = clamp(day / 365);
+  const kx = lerp(TRACK.x0, TRACK.x1, p);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#4a4a4a'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(TRACK.x0, TRACK.y); ctx.lineTo(TRACK.x1, TRACK.y); ctx.stroke();
+  ctx.strokeStyle = '#fff';
+  ctx.beginPath(); ctx.moveTo(TRACK.x0, TRACK.y); ctx.lineTo(kx, TRACK.y); ctx.stroke();
+  for (let q = 1; q < 4; q++) {
+    const x = lerp(TRACK.x0, TRACK.x1, q / 4);
+    ctx.fillStyle = x <= kx ? '#fff' : '#6a6a6a'; circle(x, TRACK.y, 6); ctx.fill();
+  }
+  const kr = lerp(13, 19, sstep(2.55, 2.75, t)) * (1 + 0.08 * Math.sin(t * 4) * (sstep(0, 0.3, t) - sstep(1.8, 1.967, t) + sstep(2.8, 3.2, t)));
+  ctx.fillStyle = '#fff'; circle(kx, TRACK.y, kr); ctx.fill();
+}
+
+window.seek = async (t) => { draw(t); };
+(async () => {
+  await document.fonts.load('800 92px Inter'); await document.fonts.load('600 42px Inter');
+  await document.fonts.ready;
+  draw(0);
+  window.__ready = true;
+})();
+</script>
+</body></html>
