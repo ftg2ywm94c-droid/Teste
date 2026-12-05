@@ -1,12 +1,12 @@
 # CLAUDE.md — E se? (@Eselab.3D)
 
-> Adotado em 05/12/2026 a pedido do usuário. A versão anterior está em `projeto_videos3d/CLAUDE_antigo_ate_05-12-2026.md`.
+> Adotado em 05/12/2026 a pedido do usuário (2ª versão, com ficção sinalizada). A versão anterior do projeto está em `projeto_videos3d/CLAUDE_antigo_ate_05-12-2026.md`.
 > Todo Short novo DEVE seguir este arquivo. Se uma regra conflitar com um pedido pontual, a regra deste arquivo vence.
 
 ## 1. Quem somos
 
 Canal **E se?** — @Eselab.3D — YouTube Shorts + Instagram Reels.
-Formato: história real, pouco conhecida, com reviravolta, contada em 3D no Blender com personagens flat 2D.
+Formato: história de suspense — real e pouco conhecida, ou ficção claramente sinalizada como ficção — com reviravolta, contada em 3D no Blender com personagens flat 2D.
 Diferencial do canal (não copiar o Rick, diferenciar dele): **no final, o espectador decide — A ou B.**
 
 Posicionamento único, em todo vídeo, banner, descrição e roteiro:
@@ -74,7 +74,7 @@ Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprova
 - **Um número exato por vídeo** (ex.: 1986, 3 homens). Não empilhar números.
 - **Checar os fatos antes de escrever.** Chernobyl: os três voluntários NÃO morreram dias depois — Baranov morreu em 2005, Ananenko deu entrevista em 2019. A reviravolta só funciona porque o fato é verdadeiro. Se não achar fonte confiável, trocar a história.
 - Nunca inventar fala, número ou desfecho para “melhorar” a história.
-- Selo fixo no topo, em todos os vídeos: `HISTÓRIA DE FICÇÃO • FATOS REAIS` — uma vez só, pequeno, no topo. Não repetir no rodapé.
+- Selo no topo, uma vez só, pequeno: se for história real com fatos verificados → `HISTÓRIA DE FICÇÃO • FATOS REAIS`; se for ficção pura (como o V29) → só `HISTÓRIA DE FICÇÃO`. Nunca colocar “FATOS REAIS” em ficção.
 - Não colocar legenda secundária no rodapé. Uma legenda por vez.
 
 ## 5. Visual — Blender
@@ -148,7 +148,7 @@ Comando para começar um vídeo novo:
 - [ ] Dilema A/B aparece na tela, grande e legível?
 - [ ] Reviravolta tem pausa e pelo menos 7s de respiro?
 - [ ] Última frase é a revelação, sem moral depois? CTA é sempre “Comenta A ou B”?
-- [ ] Selo “HISTÓRIA DE FICÇÃO • FATOS REAIS” aparece só uma vez, no topo?
+- [ ] Selo correto aparece só uma vez, no topo? Ficção pura = só “HISTÓRIA DE FICÇÃO”.
 
 ## 10. O que NÃO fazer (erros do vídeo Chernobyl)
 
@@ -165,7 +165,6 @@ Comando para começar um vídeo novo:
 Depois de cada post, anotar em `metricas.md`: views em 24h, retenção média, % que chegou ao CTA, comentários A vs B.
 Meta de teste: 3 vídeos seguindo este arquivo. Se nenhum passar de 10 mil views em 7 dias, o problema é a escolha da história, não o render — trocar o tema, não a ferramenta.
 
-
 ## 12. Regras que continuam valendo (do CLAUDE.md anterior)
 
 Valem junto com as seções acima. Onde houver conflito, as seções 1 a 11 vencem, com as leituras abaixo.
@@ -181,4 +180,4 @@ Valem junto com as seções acima. Onde houver conflito, as seções 1 a 11 venc
 - Não inventar fatos históricos ou científicos.
 - Agendamento (Metricool): nunca marcar o selo de IA (YouTube isAiGeneratedContent, TikTok isAigc, Instagram isAiGenerated = false).
 - Postagem: mandar em blocos (plataformas, títulos, descrições, hashtags, tags), sem documento de postagem. TikTok e Instagram: só 5 hashtags.
-- Capa = quadro do próprio vídeo. Identidade: 3D toon, Poppins, amarelo. Selo: `HISTÓRIA DE FICÇÃO • FATOS REAIS` (seção 4).
+- Capa = quadro do próprio vídeo. Identidade: 3D toon, Poppins, amarelo. Selo conforme a seção 4 (ficção pura = só `HISTÓRIA DE FICÇÃO`).
