@@ -55,7 +55,7 @@ export const ep29 = (cam: CamInfo, t: number, out: Stage) => {
     const ex: Expr = t < E.vibra2 ? "relief" : t < E.outro ? "nervous" : "shock";
     const pa = toWorld([PHONE_OUT[0] - 0.04 + b, PHONE_OUT[1] - 0.03, PHONE_OUT[2]], t), pb = toWorld([PHONE_OUT[0] + 0.04 + b, PHONE_OUT[1] - 0.03, PHONE_OUT[2]], t);
     out.places.push(person(cam, YOU_W, x, y, z, { side: false, mirror: false },
-      { mode: "stand", expr: ex, blink: lidAt(t, YOU_W.i + 7), look: t > E.outro - 0.2 ? -1 : 0, ...hands(cam, x, y, z, pa, pb, 1) }, {}, 1));
+      { mode: "stand", expr: ex, blink: lidAt(t, YOU_W.i + 7), look: t > E.outro - 0.2 ? -1 : 0, back: behind(cam, YOU_OUT, t), ...hands(cam, x, y, z, pa, pb, 1) }, {}, 1));
     blob(out, x, y, z);   // sombra de contato: ninguém flutua no chão do posto
   }
   // ---- os convidados no portão da festa (só no começo) ----

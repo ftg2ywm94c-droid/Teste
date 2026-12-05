@@ -174,8 +174,9 @@ export const TRAVEL29: [number, V3, V3, number][] = [
   [12.5, [0.55, 1.14, -0.05], [-0.4, 1.13, 0.36], 56],
   [13.9, [0.12, 1.24, -0.32], [0.8, 0.95, -14], 52],           // pelo para-brisa: "entra na sua rua"
   [14.9, [0.25, 1.24, 0.1], [3.0, 1.0, -6], 50],
-  [15.7, [0.62, 1.16, 1.2], [6.0, 1.6, 1.0], 62],              // "passa direto pela sua casa" (a mira trava nela)
-  [16.4, [0.66, 1.14, 1.15], [6.0, 1.4, 6.0], 60],
+  [15.7, [-0.35, 1.25, 1.15], [6.0, 1.6, 1.0], 60],   // do banco do meio: você em primeiro plano, a casa pela sua janela              // "passa direto pela sua casa" (a mira trava nela)
+  [16.4, [-0.3, 1.24, 1.1], [6.0, 1.4, 6.0], 60],
+  [16.9, [0.2, 1.15, 0.92], PIN, 46],
   [17.3, [0.6, 1.08, 1.02], PIN, 40],                          // "as travas descem": o pino da sua porta
   [17.9, [0.62, 1.07, 1.06], PIN, 36],
   [18.6, [0.64, 1.1, 1.12], PH, 42],
@@ -184,7 +185,7 @@ export const TRAVEL29: [number, V3, V3, number][] = [
   [22.9, [0.15, 1.2, 1.3], [0.25, 1.0, 9.0], 46],              // "você vira"
   [23.8, [0.12, 1.17, 1.86], [0.1, 0.9, 8.0], 40],             // no vidro de trás: o prata colado (a mira trava nele)
   [24.9, [0.1, 1.18, 1.95], [0.1, 0.85, 8.0], 34],             // "com o farol apagado"
-  [25.8, [-0.1, 1.24, 1.5], [0.4, 1.05, 1.38], 46],            // gira para a frente passando por você (o susto)...
+  [25.8, [-0.15, 1.24, 0.95], [0.4, 1.05, 1.38], 50],            // gira para a frente passando por você (o susto)...
   [26.6, [0.18, 1.27, 0.6], MIRROR, 34],                       // ..."no retrovisor"
   [27.3, [0.08, 1.29, 0.24], MIRROR, 30],                      // os olhos dele (o espelho enche o quadro)
   [30.8, [0.06, 1.3, 0.12], MIRROR, 28],
@@ -206,10 +207,10 @@ export const TRAVEL29: [number, V3, V3, number][] = [
   [45.5, [3.1, 1.45, 0.3], [1.42, 1.05, 1.75], 44],            // "respira"
   [46.6, n2(PHONE_OUT, 0.32, PHONE_OUT_TILT), PHo, 42],         // "o celular vibra de novo"
   [48.0, n2(PHONE_OUT, 0.26, PHONE_OUT_TILT), PHo, 40],         // "seu motorista chegou"
-  [48.7, [2.5, 1.6, 0.9], [1.42, 1.3, 1.75], 46],              // recua: o seu rosto ("do outro lado da rua")
+  [48.7, [1.75, 1.85, 2.45], PHo, 46],                         // sobe por cima do seu ombro (você de costas, a tela na mão)
   [49.6, [2.95, 1.8, 2.65], [-6, 1.0, -3], 34],                // recua por trás do seu ombro: "do outro lado da rua" (a mira trava no prata)
   [51.0, [2.9, 1.78, 2.6], [-6, 1.0, -3], 30],                 // "pisca o farol"
-  [51.5, [2.35, 1.6, 0.6], PHo, 44],                          // contorna pela frente e desce para a tela...
+  [51.6, [1.75, 1.82, 2.4], PHo, 44],                          // volta por cima do ombro e desce para a tela...
   [52.5, n2(PHONE_OUT, 0.24, PHONE_OUT_TILT), PHo, 40],         // ...= quadro 0 (loop)
 ];
 /** pose do referencial no tempo t (o carro; congela quando para) */
