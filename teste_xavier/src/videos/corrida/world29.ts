@@ -368,7 +368,7 @@ export class World {
   /** o sedã do Blender com os materiais do mundo; o seu tem o interior (bancos, painel, volante, travas, retrovisor, o celular) */
   private makeCar(color: string, interior: boolean): CarParts {
     const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-    const env = ASSETS!.env, paint = new THREE.MeshPhysicalMaterial({ color, metalness: color === "#b9bdc4" ? 0.75 : 0.4, roughness: 0.32, clearcoat: 1.0, clearcoatRoughness: 0.05, envMap: env, envMapIntensity: 1.3, side: THREE.DoubleSide });
+    const env = ASSETS!.env, paint = new THREE.MeshPhysicalMaterial({ color, metalness: color === "#b9bdc4" ? 0.75 : 0.4, roughness: 0.32, clearcoat: 1.0, clearcoatRoughness: 0.05, envMap: env, envMapIntensity: color === "#b9bdc4" ? 0.55 : 1.3, side: THREE.DoubleSide });
     const dark = new THREE.MeshStandardMaterial({ color: "#141518", roughness: 0.7, side: THREE.DoubleSide });
     const seat = new THREE.MeshStandardMaterial({ color: "#26272b", roughness: 0.95 }), dash = new THREE.MeshStandardMaterial({ color: "#18191c", roughness: 0.6 }), chrome = new THREE.MeshPhysicalMaterial({ color: "#d4d8de", metalness: 1.0, roughness: 0.12, envMap: env, envMapIntensity: 1.6 });
     const trim = new THREE.MeshStandardMaterial({ color: "#0c0d0f", roughness: 0.5, side: THREE.DoubleSide });

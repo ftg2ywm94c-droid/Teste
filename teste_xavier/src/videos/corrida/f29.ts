@@ -185,8 +185,8 @@ export const FRAME0_POS: V3 = n2(PHONE_IN, 0.24);
 export const CUTS29: number[] = [3.5, 8.7, 12.0, 19.3, 22.6, 24.0, 27.14, 30.4, 36.2, 41.4, 43.0, 48.7, 50.0, 52.9];
 export const TRAVEL29: [number, V3, V3, number][] = [
   // cena 1 (0–3,5 s) "Seu motorista chegou...": de dentro, entre os bancos da frente; você no banco de trás, o motorista em silhueta no canto
-  [0.0, [0.02, 1.24, 0.18], [0.3, 1.08, 1.38], 50],
-  [3.5, [0.12, 1.22, 0.42], [0.36, 1.08, 1.38], 44],
+  [0.0, [-0.04, 1.32, 0.72], [0.4, 1.06, 1.38], 56],
+  [3.5, [0.02, 1.3, 0.86], [0.4, 1.07, 1.38], 48],
   // cena 2 (3,5–8,7 s) a festa: a calçada, os convidados e a luz da festa; depois vira para o prata, que pisca
   [3.5, [2.6, 1.3, 7.2], [4.5, 1.4, 13.0], 50],
   [4.6, [2.6, 1.3, 6.5], [4.5, 1.4, 12.5], 50],
@@ -198,14 +198,14 @@ export const TRAVEL29: [number, V3, V3, number][] = [
   [10.5, [0.15, 1.3, 1.2], MIRROR, 44],
   [12.0, [0.08, 1.3, 0.45], MIRROR, 36],
   // cena 4 (12–19,3 s) o dilema: você de frente (atrás do cartão A/B desfocado), push-in lento
-  [12.0, [0.04, 1.23, 0.22], [0.36, 1.06, 1.38], 50],
-  [16.0, [0.08, 1.22, 0.32], [0.38, 1.06, 1.38], 46],
-  [19.3, [0.12, 1.21, 0.42], [0.38, 1.05, 1.38], 42],
+  [12.0, [-0.04, 1.32, 0.72], [0.4, 1.06, 1.38], 56],
+  [16.0, [-0.01, 1.31, 0.8], [0.4, 1.06, 1.38], 50],
+  [19.3, [0.02, 1.3, 0.88], [0.4, 1.06, 1.38], 46],
   // cena 5 (19,3–22,6 s) "Você manda a mensagem. Ele passa direto pela sua casa.": o celular digitando; sobe por cima do seu ombro até a janela
   [19.3, n2(PHONE_IN, 0.27), PH, 40],
   [20.5, n2(PHONE_IN, 0.24), PH, 40],
-  [21.4, [0.26, 1.34, 1.52], [1.3, 1.02, 0.5], 50],
-  [22.6, [0.24, 1.33, 1.48], [1.3, 1.02, 0.2], 48],
+  [21.4, [-0.25, 1.25, 1.25], [1.4, 1.05, 1.2], 52],
+  [22.6, [-0.2, 1.24, 1.15], [1.4, 1.05, 0.9], 50],
   // cena 6 (22,6–30,4 s) as travas -> o celular vibra ("Tô logo atrás de vocês") -> o vidro de trás: o prata colado, de farol apagado
   [22.6, [0.58, 1.09, 0.98], PIN, 42],
   [24.0, [0.62, 1.07, 1.06], PIN, 34],
@@ -223,8 +223,8 @@ export const TRAVEL29: [number, V3, V3, number][] = [
   // cena 8 (36,2–43 s) "Você vê": o celular com os três cartões (nome, festa, rua); depois o seu rosto
   [36.2, n2(PHONE_IN, 0.31), PH, 42],
   [41.4, n2(PHONE_IN, 0.22), PH, 37],
-  [41.4, [0.08, 1.22, 0.3], [0.38, 1.1, 1.38], 46],
-  [43.0, [0.14, 1.21, 0.48], [0.38, 1.1, 1.38], 40],
+  [41.4, [-0.04, 1.32, 0.74], [0.4, 1.08, 1.38], 54],
+  [43.0, [0.02, 1.3, 0.88], [0.4, 1.08, 1.38], 46],
   // cena 9 (43–48,7 s) por cima do carro: o posto (a cena mais clara), a viatura, o prata passando reto ao fundo
   [43.0, [0.6, 2.4, 2.4], [3.0, 1.5, -20], 50],
   [45.0, [1.2, 4.2, 3.2], [5.0, 1.5, -18], 50],
