@@ -1,0 +1,1080 @@
+{
+"diffs": [
+[
+"delete",
+"<!-- a que está no N2.mp3 (72,2 s); a legenda sai deste bloco -->",
+""
+],
+[
+"replace",
+"mil e cem",
+"1 .100"
+],
+[
+"replace",
+"trinta",
+"30"
+],
+[
+"replace",
+"trinta",
+"30"
+],
+[
+"replace",
+"alto-falantes",
+"alto -falantes"
+],
+[
+"replace",
+"seiscentos",
+"600"
+],
+[
+"replace",
+"pra",
+"para"
+]
+],
+"words": [
+{
+"w": "Em",
+"s": 0.0,
+"e": 0.24,
+"key": false
+},
+{
+"w": "1945,",
+"s": 0.24,
+"e": 1.26,
+"key": false
+},
+{
+"w": "mil",
+"s": 2.16,
+"e": 2.3733333333333335,
+"key": false
+},
+{
+"w": "e",
+"s": 2.3733333333333335,
+"e": 2.5866666666666664,
+"key": false
+},
+{
+"w": "cem",
+"s": 2.5866666666666664,
+"e": 2.8,
+"key": false
+},
+{
+"w": "soldados",
+"s": 2.8,
+"e": 3.34,
+"key": false
+},
+{
+"w": "americanos",
+"s": 3.34,
+"e": 4.18,
+"key": false
+},
+{
+"w": "fingiram",
+"s": 4.18,
+"e": 4.84,
+"key": false
+},
+{
+"w": "ser",
+"s": 4.84,
+"e": 5.14,
+"key": false
+},
+{
+"w": "um",
+"s": 5.14,
+"e": 5.28,
+"key": false
+},
+{
+"w": "exército",
+"s": 5.28,
+"e": 5.96,
+"key": false
+},
+{
+"w": "de",
+"s": 5.96,
+"e": 6.18,
+"key": false
+},
+{
+"w": "trinta",
+"s": 6.18,
+"e": 6.7,
+"key": true
+},
+{
+"w": "mil.",
+"s": 6.7,
+"e": 7.06,
+"key": true
+},
+{
+"w": "E",
+"s": 7.66,
+"e": 7.94,
+"key": false
+},
+{
+"w": "deu",
+"s": 7.94,
+"e": 8.08,
+"key": false
+},
+{
+"w": "certo.",
+"s": 8.08,
+"e": 8.44,
+"key": false
+},
+{
+"w": "Eram",
+"s": 9.24,
+"e": 9.52,
+"key": false
+},
+{
+"w": "artistas,",
+"s": 9.52,
+"e": 10.22,
+"key": true
+},
+{
+"w": "numa",
+"s": 10.22,
+"e": 10.8,
+"key": false
+},
+{
+"w": "unidade",
+"s": 10.8,
+"e": 11.32,
+"key": false
+},
+{
+"w": "secreta:",
+"s": 11.32,
+"e": 12.06,
+"key": false
+},
+{
+"w": "o",
+"s": 12.6,
+"e": 12.74,
+"key": false
+},
+{
+"w": "Exército",
+"s": 12.74,
+"e": 13.44,
+"key": true
+},
+{
+"w": "Fantasma.",
+"s": 13.44,
+"e": 14.16,
+"key": true
+},
+{
+"w": "A",
+"s": 14.84,
+"e": 15.0,
+"key": false
+},
+{
+"w": "arma",
+"s": 15.0,
+"e": 15.2,
+"key": false
+},
+{
+"w": "deles?",
+"s": 15.2,
+"e": 15.52,
+"key": false
+},
+{
+"w": "Tanques",
+"s": 16.24,
+"e": 16.76,
+"key": true
+},
+{
+"w": "de",
+"s": 16.76,
+"e": 17.0,
+"key": true
+},
+{
+"w": "borracha.",
+"s": 17.0,
+"e": 17.48,
+"key": true
+},
+{
+"w": "Um",
+"s": 18.34,
+"e": 18.56,
+"key": false
+},
+{
+"w": "tanque",
+"s": 18.56,
+"e": 18.98,
+"key": false
+},
+{
+"w": "de",
+"s": 18.98,
+"e": 19.12,
+"key": false
+},
+{
+"w": "verdade",
+"s": 19.12,
+"e": 19.46,
+"key": false
+},
+{
+"w": "pesa",
+"s": 19.46,
+"e": 19.98,
+"key": false
+},
+{
+"w": "mais",
+"s": 19.98,
+"e": 20.24,
+"key": false
+},
+{
+"w": "de",
+"s": 20.24,
+"e": 20.46,
+"key": false
+},
+{
+"w": "trinta",
+"s": 20.46,
+"e": 21.0,
+"key": true
+},
+{
+"w": "toneladas.",
+"s": 21.0,
+"e": 21.76,
+"key": true
+},
+{
+"w": "O",
+"s": 22.46,
+"e": 22.64,
+"key": false
+},
+{
+"w": "deles",
+"s": 22.64,
+"e": 22.96,
+"key": false
+},
+{
+"w": "enchia",
+"s": 22.96,
+"e": 24.04,
+"key": true
+},
+{
+"w": "de",
+"s": 24.04,
+"e": 24.28,
+"key": true
+},
+{
+"w": "ar.",
+"s": 24.28,
+"e": 24.52,
+"key": true
+},
+{
+"w": "Uma",
+"s": 25.16,
+"e": 25.62,
+"key": false
+},
+{
+"w": "vez,",
+"s": 25.62,
+"e": 25.98,
+"key": false
+},
+{
+"w": "uns",
+"s": 26.4,
+"e": 26.66,
+"key": false
+},
+{
+"w": "franceses",
+"s": 26.66,
+"e": 27.36,
+"key": false
+},
+{
+"w": "viram",
+"s": 27.36,
+"e": 27.74,
+"key": false
+},
+{
+"w": "quatro",
+"s": 27.74,
+"e": 28.26,
+"key": false
+},
+{
+"w": "soldados",
+"s": 28.26,
+"e": 28.92,
+"key": false
+},
+{
+"w": "levantando",
+"s": 28.92,
+"e": 29.72,
+"key": false
+},
+{
+"w": "um",
+"s": 29.72,
+"e": 29.9,
+"key": false
+},
+{
+"w": "tanque",
+"s": 29.9,
+"e": 30.24,
+"key": false
+},
+{
+"w": "no",
+"s": 30.24,
+"e": 30.36,
+"key": false
+},
+{
+"w": "braço.",
+"s": 30.36,
+"e": 30.82,
+"key": false
+},
+{
+"w": "O",
+"s": 31.44,
+"e": 31.54,
+"key": false
+},
+{
+"w": "soldado",
+"s": 31.54,
+"e": 31.98,
+"key": false
+},
+{
+"w": "só",
+"s": 31.98,
+"e": 32.22,
+"key": false
+},
+{
+"w": "respondeu:",
+"s": 32.22,
+"e": 32.78,
+"key": false
+},
+{
+"w": "os",
+"s": 33.46,
+"e": 33.74,
+"key": false
+},
+{
+"w": "americanos",
+"s": 33.74,
+"e": 34.36,
+"key": false
+},
+{
+"w": "são",
+"s": 34.36,
+"e": 34.5,
+"key": false
+},
+{
+"w": "muito",
+"s": 34.5,
+"e": 34.9,
+"key": true
+},
+{
+"w": "fortes.",
+"s": 34.9,
+"e": 35.48,
+"key": true
+},
+{
+"w": "De",
+"s": 36.8,
+"e": 37.02,
+"key": false
+},
+{
+"w": "noite,",
+"s": 37.02,
+"e": 37.32,
+"key": false
+},
+{
+"w": "alto-falantes",
+"s": 37.96,
+"e": 38.9,
+"key": false
+},
+{
+"w": "tocavam",
+"s": 38.9,
+"e": 39.44,
+"key": false
+},
+{
+"w": "barulho",
+"s": 39.44,
+"e": 39.96,
+"key": false
+},
+{
+"w": "gravado",
+"s": 39.96,
+"e": 40.6,
+"key": false
+},
+{
+"w": "de",
+"s": 40.6,
+"e": 40.78,
+"key": false
+},
+{
+"w": "motores.",
+"s": 40.78,
+"e": 41.3,
+"key": false
+},
+{
+"w": "No",
+"s": 41.98,
+"e": 42.24,
+"key": false
+},
+{
+"w": "rádio,",
+"s": 42.24,
+"e": 42.74,
+"key": false
+},
+{
+"w": "só",
+"s": 43.06,
+"e": 43.46,
+"key": false
+},
+{
+"w": "mensagens",
+"s": 43.46,
+"e": 44.06,
+"key": true
+},
+{
+"w": "falsas.",
+"s": 44.06,
+"e": 44.66,
+"key": true
+},
+{
+"w": "Em",
+"s": 45.78,
+"e": 46.0,
+"key": false
+},
+{
+"w": "março",
+"s": 46.0,
+"e": 46.46,
+"key": false
+},
+{
+"w": "de",
+"s": 46.46,
+"e": 46.6,
+"key": false
+},
+{
+"w": "1945,",
+"s": 46.6,
+"e": 47.7,
+"key": false
+},
+{
+"w": "perto",
+"s": 48.48,
+"e": 48.92,
+"key": false
+},
+{
+"w": "do",
+"s": 48.92,
+"e": 49.18,
+"key": false
+},
+{
+"w": "rio",
+"s": 49.18,
+"e": 49.38,
+"key": true
+},
+{
+"w": "Reno,",
+"s": 49.38,
+"e": 49.82,
+"key": true
+},
+{
+"w": "eles",
+"s": 50.4,
+"e": 50.54,
+"key": false
+},
+{
+"w": "montaram",
+"s": 50.54,
+"e": 51.22,
+"key": false
+},
+{
+"w": "uns",
+"s": 51.22,
+"e": 51.54,
+"key": false
+},
+{
+"w": "seiscentos",
+"s": 51.54,
+"e": 52.18,
+"key": true
+},
+{
+"w": "tanques",
+"s": 52.18,
+"e": 53.04,
+"key": true
+},
+{
+"w": "de",
+"s": 53.04,
+"e": 53.22,
+"key": true
+},
+{
+"w": "mentira.",
+"s": 53.22,
+"e": 53.74,
+"key": true
+},
+{
+"w": "Os",
+"s": 54.23,
+"e": 54.64,
+"key": false
+},
+{
+"w": "alemães",
+"s": 54.64,
+"e": 55.18,
+"key": false
+},
+{
+"w": "olharam",
+"s": 55.18,
+"e": 55.66,
+"key": false
+},
+{
+"w": "pra",
+"s": 55.66,
+"e": 55.8,
+"key": false
+},
+{
+"w": "lá.",
+"s": 55.8,
+"e": 56.04,
+"key": false
+},
+{
+"w": "E",
+"s": 56.68,
+"e": 56.9,
+"key": false
+},
+{
+"w": "o",
+"s": 56.9,
+"e": 57.0,
+"key": false
+},
+{
+"w": "exército",
+"s": 57.0,
+"e": 57.64,
+"key": false
+},
+{
+"w": "de",
+"s": 57.64,
+"e": 57.8,
+"key": false
+},
+{
+"w": "verdade",
+"s": 57.8,
+"e": 58.24,
+"key": false
+},
+{
+"w": "atravessou",
+"s": 58.24,
+"e": 59.42,
+"key": false
+},
+{
+"w": "o",
+"s": 59.42,
+"e": 59.56,
+"key": false
+},
+{
+"w": "rio",
+"s": 59.56,
+"e": 59.84,
+"key": false
+},
+{
+"w": "em",
+"s": 59.84,
+"e": 60.18,
+"key": true
+},
+{
+"w": "outro",
+"s": 60.18,
+"e": 60.56,
+"key": true
+},
+{
+"w": "lugar,",
+"s": 60.56,
+"e": 61.0,
+"key": true
+},
+{
+"w": "quase",
+"s": 61.4,
+"e": 61.88,
+"key": false
+},
+{
+"w": "sem",
+"s": 61.88,
+"e": 62.32,
+"key": false
+},
+{
+"w": "resistência.",
+"s": 62.32,
+"e": 63.12,
+"key": false
+},
+{
+"w": "Só",
+"s": 64.4,
+"e": 64.78,
+"key": false
+},
+{
+"w": "em",
+"s": 64.78,
+"e": 64.9,
+"key": false
+},
+{
+"w": "2024",
+"s": 64.9,
+"e": 65.86,
+"key": true
+},
+{
+"w": "eles",
+"s": 66.36,
+"e": 66.64,
+"key": false
+},
+{
+"w": "foram",
+"s": 66.64,
+"e": 67.04,
+"key": false
+},
+{
+"w": "homenageados",
+"s": 67.04,
+"e": 68.04,
+"key": false
+},
+{
+"w": "pelo",
+"s": 68.04,
+"e": 68.34,
+"key": false
+},
+{
+"w": "Congresso",
+"s": 68.34,
+"e": 68.9,
+"key": false
+},
+{
+"w": "americano.",
+"s": 68.9,
+"e": 69.54,
+"key": false
+},
+{
+"w": "Você",
+"s": 70.5,
+"e": 70.9,
+"key": false
+},
+{
+"w": "teria",
+"s": 70.9,
+"e": 71.22,
+"key": false
+},
+{
+"w": "caído",
+"s": 71.22,
+"e": 71.64,
+"key": true
+},
+{
+"w": "nessa?",
+"s": 71.64,
+"e": 71.92,
+"key": true
+}
+],
+"chunks": [
+{
+"s": 0.0,
+"e": 1.1400000000000001,
+"t": "EM 1945,"
+},
+{
+"s": 2.16,
+"e": 2.8,
+"t": "MIL E CEM"
+},
+{
+"s": 2.8,
+"e": 3.34,
+"t": "SOLDADOS"
+},
+{
+"s": 3.34,
+"e": 4.18,
+"t": "AMERICANOS"
+},
+{
+"s": 4.18,
+"e": 5.28,
+"t": "FINGIRAM SER UM"
+},
+{
+"s": 5.28,
+"e": 7.06,
+"t": "EXÉRCITO DE {\\c&H0028D7FF&}TRINTA{\\c&HFFFFFF&} {\\c&H0028D7FF&}MIL.{\\c&HFFFFFF&}"
+},
+{
+"s": 7.66,
+"e": 8.44,
+"t": "E DEU CERTO."
+},
+{
+"s": 9.24,
+"e": 10.22,
+"t": "ERAM {\\c&H0028D7FF&}ARTISTAS,{\\c&HFFFFFF&}"
+},
+{
+"s": 10.22,
+"e": 11.32,
+"t": "NUMA UNIDADE"
+},
+{
+"s": 11.32,
+"e": 12.06,
+"t": "SECRETA:"
+},
+{
+"s": 12.6,
+"e": 14.16,
+"t": "O {\\c&H0028D7FF&}EXÉRCITO{\\c&HFFFFFF&} {\\c&H0028D7FF&}FANTASMA.{\\c&HFFFFFF&}"
+},
+{
+"s": 14.84,
+"e": 15.52,
+"t": "A ARMA DELES?"
+},
+{
+"s": 16.24,
+"e": 16.76,
+"t": "{\\c&H0028D7FF&}TANQUES{\\c&HFFFFFF&}"
+},
+{
+"s": 16.76,
+"e": 17.48,
+"t": "{\\c&H0028D7FF&}DE{\\c&HFFFFFF&} {\\c&H0028D7FF&}BORRACHA.{\\c&HFFFFFF&}"
+},
+{
+"s": 18.34,
+"e": 18.98,
+"t": "UM TANQUE"
+},
+{
+"s": 18.98,
+"e": 19.98,
+"t": "DE VERDADE PESA"
+},
+{
+"s": 19.98,
+"e": 21.76,
+"t": "MAIS DE {\\c&H0028D7FF&}TRINTA{\\c&HFFFFFF&} {\\c&H0028D7FF&}TONELADAS.{\\c&HFFFFFF&}"
+},
+{
+"s": 22.46,
+"e": 24.52,
+"t": "O DELES {\\c&H0028D7FF&}ENCHIA{\\c&HFFFFFF&} {\\c&H0028D7FF&}DE{\\c&HFFFFFF&} {\\c&H0028D7FF&}AR.{\\c&HFFFFFF&}"
+},
+{
+"s": 25.16,
+"e": 25.98,
+"t": "UMA VEZ,"
+},
+{
+"s": 26.4,
+"e": 27.36,
+"t": "UNS FRANCESES"
+},
+{
+"s": 27.36,
+"e": 28.26,
+"t": "VIRAM QUATRO"
+},
+{
+"s": 28.26,
+"e": 28.92,
+"t": "SOLDADOS"
+},
+{
+"s": 28.92,
+"e": 29.72,
+"t": "LEVANTANDO"
+},
+{
+"s": 29.72,
+"e": 30.24,
+"t": "UM TANQUE"
+},
+{
+"s": 30.24,
+"e": 30.82,
+"t": "NO BRAÇO."
+},
+{
+"s": 31.44,
+"e": 32.22,
+"t": "O SOLDADO SÓ"
+},
+{
+"s": 32.22,
+"e": 32.78,
+"t": "RESPONDEU:"
+},
+{
+"s": 33.46,
+"e": 34.36,
+"t": "OS AMERICANOS"
+},
+{
+"s": 34.36,
+"e": 35.48,
+"t": "SÃO {\\c&H0028D7FF&}MUITO{\\c&HFFFFFF&} {\\c&H0028D7FF&}FORTES.{\\c&HFFFFFF&}"
+},
+{
+"s": 36.8,
+"e": 37.32,
+"t": "DE NOITE,"
+},
+{
+"s": 37.96,
+"e": 38.9,
+"t": "ALTO-FALANTES"
+},
+{
+"s": 38.9,
+"e": 39.44,
+"t": "TOCAVAM"
+},
+{
+"s": 39.44,
+"e": 40.6,
+"t": "BARULHO GRAVADO"
+},
+{
+"s": 40.6,
+"e": 41.3,
+"t": "DE MOTORES."
+},
+{
+"s": 41.98,
+"e": 42.74,
+"t": "NO RÁDIO,"
+},
+{
+"s": 43.06,
+"e": 44.66,
+"t": "SÓ {\\c&H0028D7FF&}MENSAGENS{\\c&HFFFFFF&} {\\c&H0028D7FF&}FALSAS.{\\c&HFFFFFF&}"
+},
+{
+"s": 45.78,
+"e": 46.46,
+"t": "EM MARÇO"
+},
+{
+"s": 46.46,
+"e": 47.5,
+"t": "DE 1945,"
+},
+{
+"s": 48.48,
+"e": 49.82,
+"t": "PERTO DO {\\c&H0028D7FF&}RIO{\\c&HFFFFFF&} {\\c&H0028D7FF&}RENO,{\\c&HFFFFFF&}"
+},
+{
+"s": 50.4,
+"e": 51.22,
+"t": "ELES MONTARAM"
+},
+{
+"s": 51.22,
+"e": 53.04,
+"t": "UNS {\\c&H0028D7FF&}SEISCENTOS{\\c&HFFFFFF&} {\\c&H0028D7FF&}TANQUES{\\c&HFFFFFF&}"
+},
+{
+"s": 53.04,
+"e": 53.74,
+"t": "{\\c&H0028D7FF&}DE{\\c&HFFFFFF&} {\\c&H0028D7FF&}MENTIRA.{\\c&HFFFFFF&}"
+},
+{
+"s": 54.23,
+"e": 55.18,
+"t": "OS ALEMÃES"
+},
+{
+"s": 55.18,
+"e": 56.04,
+"t": "OLHARAM PRA LÁ."
+},
+{
+"s": 56.68,
+"e": 57.64,
+"t": "E O EXÉRCITO"
+},
+{
+"s": 57.64,
+"e": 58.24,
+"t": "DE VERDADE"
+},
+{
+"s": 58.24,
+"e": 59.14,
+"t": "ATRAVESSOU"
+},
+{
+"s": 59.42,
+"e": 61.0,
+"t": "O RIO {\\c&H0028D7FF&}EM{\\c&HFFFFFF&} {\\c&H0028D7FF&}OUTRO{\\c&HFFFFFF&} {\\c&H0028D7FF&}LUGAR,{\\c&HFFFFFF&}"
+},
+{
+"s": 61.4,
+"e": 61.88,
+"t": "QUASE"
+},
+{
+"s": 61.88,
+"e": 63.12,
+"t": "SEM RESISTÊNCIA."
+},
+{
+"s": 64.4,
+"e": 65.80000000000001,
+"t": "SÓ EM {\\c&H0028D7FF&}2024{\\c&HFFFFFF&}"
+},
+{
+"s": 66.36,
+"e": 67.04,
+"t": "ELES FORAM"
+},
+{
+"s": 67.04,
+"e": 68.04,
+"t": "HOMENAGEADOS"
+},
+{
+"s": 68.04,
+"e": 68.9,
+"t": "PELO CONGRESSO"
+},
+{
+"s": 68.9,
+"e": 69.54,
+"t": "AMERICANO."
+},
+{
+"s": 70.5,
+"e": 71.92,
+"t": "VOCÊ TERIA {\\c&H0028D7FF&}CAÍDO{\\c&HFFFFFF&} {\\c&H0028D7FF&}NESSA?{\\c&HFFFFFF&}"
+}
+],
+"hud": []
+}
