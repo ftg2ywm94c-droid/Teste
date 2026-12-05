@@ -1,0 +1,26 @@
+# V30 "O carteiro e a pedra" — limitações e decisões (em andamento)
+
+Mundo: `teste_xavier/src/videos/carteiro/` (composição `CarteiroShort`). Arquivos do episódio: `f30.ts` (tempos, planos, câmera), `cast30.ts` (personagens), `world30.ts` (cenários e luz), `Carteiro.tsx` (pós).
+
+## Cenários
+- A: estrada de terra, muros de pedra seca, colinas e vilarejo (cenas 1, 2, 5, 6, 8).
+- B: jardim do carteiro; o palácio sobe em 3 etapas (cenas 3, 7, 9, 10, 11).
+- C: interior da casa (cena 4).
+- D: cemitério com o túmulo (cena 12).
+- Texturas e HDRIs CC0 do Poly Haven ficam em `teste_xavier/public/carteiro/ph/` (fora do git, como nos outros episódios):
+  - HDRIs: `qwantani_dusk_2_puresky`, `kloofendal_48d_partly_cloudy_puresky`, `qwantani_night_puresky`;
+  - texturas: `gravel_road`, `aerial_grass_rock`, `stone_wall`, `castle_wall_slates`, `rock_face_03`, `clay_roof_tiles_02`, `wood_table_001`, `brown_planks_09`.
+
+## Decisões
+- O Palais Idéal é uma interpretação estilizada, não uma réplica: corpo em dois andares, fachada orgânica, arcada, três torres de topo bulboso e dois "gigantes" na frente. Não tem placa nem logo.
+- Os cartões-postais são desenhos genéricos em sépia (templo, mesquita, castelo). A palavra "Lego" só está na narração; na tela há blocos genéricos de pedra.
+- Personagens sempre de frente; de costas (nuca) só na cena 4 (por cima do ombro) e na 6b (cesto nas costas).
+- O sol de todos os cenários segue o azimute dos HDRIs de entardecer e dia (são quase iguais). O jardim B foi girado para o sol ficar atrás da câmera, de lado, e a fachada do palácio sair dourada.
+- Cena 5 (cartão A/B): é a cena 1 parada em 3,4 s, com órbita lenta e foco no infinito (o 3D perto borra).
+
+## Testes
+- Cenas 1 e 9 aprovadas na luz (brilho 50%) em 05/12/2026, após 3 correções:
+  - tropeço com os braços se equilibrando;
+  - pedra nova clara na cena 9;
+  - disco do sol e céu mais baixo na cena 1.
+- A mancha amarela borrada no canto inferior esquerdo do primeiro quadro (0,5 s) ainda não foi identificada.

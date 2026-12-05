@@ -18,7 +18,7 @@ import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeTod } from "./grade";
 import { Kit } from "./build";
-import { TOTAL30, sceneAt, FPS } from "./f30";
+import { TOTAL30, FPS, dof30, shotAt } from "./f30";
 
 export const CARTEIRO_FRAMES = TOTAL30;
 
@@ -86,9 +86,11 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   // thin-lens focus: distance along the view axis to the shot's focus point (default: the camera's look target)
   cam.getWorldDirection(fwd);
   fpt.copy(target);
-  fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
-  fx.lens.cInf = 6;
-  gradeTod(fx.grade, sceneAt(f / FPS) === 9 ? 0 : 1);   // cena 1: grade de pôr do sol; noite: o do dia (a luz já é escura)
+  const dz = dof30(f / FPS);
+  fx.lens.focus = dz.far ? 80 : Math.max(0.3, fpt.sub(cam.position).dot(fwd));   // cartão A/B: foco longe, o 3D perto borra
+  fx.lens.cInf = dz.cInf;
+  const lt = shotAt(f / FPS).light;
+  gradeTod(fx.grade, lt === "golden" || lt === "lastsun" ? 1 : lt === "dusk2night" ? Math.max(0, 1 - (f / FPS - 28.4) / 4.5) : 0);   // pôr do sol: grade quente; dia, casa e noite: o do dia
   fx.grain.seed = f; // deterministic per frame
   return (
     <>
