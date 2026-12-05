@@ -153,31 +153,36 @@ sting = empty('sting', (0, 0, 0), None)
 SL = 0.21
 def shaft_path(n, off=(0, 0, 0)):
     return [(off[0] + 0.004 * math.sin(math.pi * i / n), off[1], off[2] - SL * i / n) for i in range(n + 1)]
-tube('stylet', shaft_path(40), [0.0125 * (1 - i / 40) ** 0.9 + 0.0012 for i in range(41)], 'shaft', 18, None, sting)
+tube('stylet', shaft_path(48), [0.0115 * (1 - i / 48) ** 0.85 + 0.0011 for i in range(49)], 'shaft', 24, None, sting)
 # lancetas com farpas grandes viradas para trás (como anzol)
 def lancet(name, s):
-    n = 40; path = shaft_path(n, (0.0, s * 0.0085 * 0.4, -0.004)); rad = [0.0075 * (1 - i / n) ** 0.8 + 0.0009 for i in range(n + 1)]
-    ob = tube(name, path, rad, 'shaft', 14, None, sting)
-    V = []; F = []
-    NB = 10
+    # lanceta (par ventral) com ~10 farpas recurvadas na borda ventral (+X na vista lateral), como na anatomia real
+    n = 48; off = (0.0035, s * 0.0042, -0.003); path = shaft_path(n, off); rad = [0.0068 * (1 - i / n) ** 0.75 + 0.0008 for i in range(n + 1)]
+    tube(name, path, rad, 'shaft', 16, None, sting)
+    V = []; F = []; NB = 10
     for b in range(NB):
-        k = 0.36 + 0.6 * b / (NB - 1); z = -SL * k; i = int(k * n); r = rad[i]
-        L = 0.02 * (1.15 - 0.5 * k); out = 0.015 * (1.15 - 0.55 * k)       # tamanho decresce para a ponta
-        cy = s * 0.0085 * 0.4; cx = 0.004 * math.sin(math.pi * k)
-        side = s                                                          # farpas da lanceta L na frente (+X), da R atrás (-X): silhueta de serrote
-        o = len(V); w = r * 0.6
-        bx = cx + side * r * 0.85
-        base_lo = Vector((bx, cy, z)); base_hi = Vector((bx, cy, z + L))
-        tipp = Vector((cx + side * (r + out), cy, z + L * 1.15))          # ponta virada para trás, como anzol
-        V += [base_lo + Vector((0, w, 0)), base_lo - Vector((0, w, 0)), base_hi + Vector((0, w * .5, 0)), base_hi - Vector((0, w * .5, 0)), tipp]
-        F += [(o, o + 1, o + 4), (o + 1, o + 3, o + 4), (o + 3, o + 2, o + 4), (o + 2, o, o + 4), (o, o + 2, o + 3, o + 1)]
-    mesh_obj(name + 'B', V, F, 'shaft', None, None, sting, smooth=False)
+        k = 0.42 + 0.55 * (b / (NB - 1)) ** 0.9; i = int(k * n); z = path[i][2]; r = rad[i]; cx = path[i][0]
+        H_ = 0.0115 * (1.1 - 0.55 * k); L_ = 0.019 * (1.1 - 0.45 * k); T_ = r * 0.55          # altura, comprimento na base, espessura
+        prof = []
+        for j in range(9):                                     # perfil curvo: base reta no eixo, dorso convexo, ponta recurvada para trás
+            u = j / 8; px = cx + r * 0.8 + H_ * (u ** 1.3); pz = z + L_ * (u * 0.55) + L_ * 0.75 * u ** 2.2
+            prof.append((px, pz))
+        under = [(cx + r * 0.8 + H_ * (u ** 2.4) * 0.92, z + L_ * (0.55 * u + 0.75 * u ** 2.2) + L_ * 0.35 * (1 - u) * (u > 0)) for u in [j / 8 for j in range(9)]]
+        o = len(V)
+        for (px, pz), (qx, qz) in zip(prof, under):
+            w = T_ * (1 - 0.8 * ((px - cx) / (r + H_)))
+            V += [(px, off[1] - w, pz), (px, off[1] + w, pz), (qx, off[1] - w * 0.8, qz + L_ * 0.25), (qx, off[1] + w * 0.8, qz + L_ * 0.25)]
+        for j in range(8):
+            a0 = o + 4 * j; a1 = a0 + 4
+            F += [(a0, a1, a1 + 1, a0 + 1), (a0 + 2, a0 + 3, a1 + 3, a1 + 2), (a0, a0 + 2, a1 + 2, a1), (a0 + 1, a1 + 1, a1 + 3, a0 + 3)]
+        F += [(o, o + 1, o + 3, o + 2)]
+    mesh_obj(name + 'B', V, F, 'shaft', None, None, sting, smooth=True)
 lancet('lancetL', 1); lancet('lancetR', -1)
-# farpas pequenas no estilete também
+# estilete: liso, com 3 farpinhas discretas perto da ponta (dorsal, -X)
 V = []; F = []
-for b in range(6):
-    k = 0.45 + 0.45 * b / 5; z = -SL * k; r = 0.0125 * (1 - k) ** 0.9 + 0.0012; cx = 0.004 * math.sin(math.pi * k)
-    o = len(V); V += [(cx + r, -0.004, z), (cx + r, 0.004, z), (cx + r * 0.9, 0, z + 0.012), (cx + r + 0.006, 0, z + 0.011)]
+for b in range(3):
+    k = 0.78 + 0.08 * b; z = -SL * k; r = 0.0125 * (1 - k) ** 0.9 + 0.0012; cx = 0.004 * math.sin(math.pi * k)
+    o = len(V); V += [(cx - r * 0.9, -0.0025, z), (cx - r * 0.9, 0.0025, z), (cx - r * 0.85, 0, z + 0.008), (cx - r - 0.0035, 0, z + 0.007)]
     F += [(o, o + 1, o + 3), (o + 1, o + 2, o + 3), (o + 2, o, o + 3), (o, o + 2, o + 1)]
 mesh_obj('styletB', V, F, 'shaft', None, None, sting, smooth=False)
 ellip('bulb', (0.004, 0, 0.022), (0.03, 0.026, 0.042), 'shaft', n=24, parent=sting)
