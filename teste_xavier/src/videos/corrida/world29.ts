@@ -19,7 +19,7 @@ import { Pool, Actor, Fx, stageSetup, Stage } from "./cast";
 import { ep29 } from "./cast29";
 import { FPS, camAt } from "./story";
 import { CAR, WHEEL_R, WHEEL, MIRROR, PIN, PHONE_IN, PHONE_TILT, PHONE_OUT, PHONE_OUT_TILT, T_OUT, LANE, CURB_R, WALK, ROAD, S_EXIT, S_ROAD_END, SEG,
-  HOUSE_S, POLICE_POS, carPose, carSpeed, sCar, sSilver, T_SILVER_BACK, silverPose, silverLights, lockAt, phoneAt, PhoneState, buzzAt, driverEyesAt, L2W, Pose, frameAt, E } from "./f29";
+  HOUSE_S, POLICE_POS, carPose, carSpeed, sCar, sSilver, T_SILVER_BACK, silverPose, silverLights, lockAt, phoneAt, PhoneState, buzzAt, driverEyesAt, L2W, Pose, frameAt, E, TW, TN, setTN, phoneAtN, doorAtN, MSG_SENT } from "./f29";
 
 type Tex = { map: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture };
 type Imp = { tex: THREE.Texture; w: number; h: number; base: number };
@@ -97,7 +97,7 @@ const policeTex = () => ctex("pol29", 512, 128, (g) => {
   g.font = "800 58px Poppins, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#14243f"; g.fillText("POLÍCIA", 256, 38);
 });
 /** a tela do celular (app de corrida genérico, modo escuro, amarelo do canal) */
-const phoneTex = (s: PhoneState) => ctex(`ph29_${s.mode}_${s.clock}`, 360, 760, (g) => {
+const phoneTex = (s: PhoneState) => ctex(`ph29_${s.mode}_${s.clock}_${s.n ?? 0}`, 360, 760, (g) => {
   const W = 360, H = 760;
   g.fillStyle = s.mode === "dark" ? "#040405" : "#121318"; g.fillRect(0, 0, W, H);
   if (s.mode === "dark") { g.fillStyle = "rgba(120,130,150,0.08)"; g.beginPath(); g.moveTo(40, 0); g.lineTo(140, 0); g.lineTo(30, H); g.lineTo(0, H); g.lineTo(0, 120); g.fill(); return; }
@@ -125,10 +125,32 @@ const phoneTex = (s: PhoneState) => ctex(`ph29_${s.mode}_${s.clock}`, 360, 760, 
     const bub = (y: number, txt: string, hh: string, big: boolean) => { g.font = `${big ? 700 : 500} ${big ? 30 : 22}px Poppins, sans-serif`; const w = Math.min(300, g.measureText(txt).width + 40);
       g.fillStyle = big ? "#ffd23a" : "#2a2e38"; g.beginPath(); g.roundRect(20, y, w, big ? 64 : 52, 18); g.fill(); g.fillStyle = big ? "#121318" : "#e6e8ee"; g.textAlign = "left"; g.fillText(txt, 40, y + (big ? 33 : 27));
       g.fillStyle = "#7d8494"; g.font = "500 15px Poppins, sans-serif"; g.fillText(hh, 24 + w - 50, y + (big ? 80 : 68)); };
+    if (s.mode === "cards") {
+      // storyboard cena 8: o que quem aceitou a corrida sabe, um cartão por palavra (nome, festa, rua)
+      g.fillStyle = "#121318"; g.fillRect(0, 44, W, H - 44);
+      g.fillStyle = "#e6e8ee"; g.font = "700 26px Poppins, sans-serif"; g.textAlign = "left"; g.fillText("Marcos aceitou", 24, 92); g.fillText("sua corrida", 24, 126);
+      const card = (k: number, label: string, val: string) => { const y = 170 + k * 170; g.fillStyle = "#1f2330"; g.beginPath(); g.roundRect(18, y, W - 36, 140, 22); g.fill();
+        g.fillStyle = "#ffd23a"; g.beginPath(); g.arc(70, y + 70, 30, 0, 7); g.fill(); g.fillStyle = "#121318"; g.font = "800 30px Poppins, sans-serif"; g.textAlign = "center"; g.fillText(String(k + 1), 70, y + 72);
+        g.textAlign = "left"; g.fillStyle = "#9aa1ae"; g.font = "600 20px Poppins, sans-serif"; g.fillText(label, 120, y + 50); g.fillStyle = "#ffffff"; g.font = "800 34px Poppins, sans-serif"; g.fillText(val, 120, y + 94); };
+      const n = s.n ?? 0; if (n > 0) card(0, "PASSAGEIRO", "Seu nome"); if (n > 1) card(1, "EMBARQUE", "A festa"); if (n > 2) card(2, "DESTINO", "Sua rua");
+      return;
+    }
     bub(170, "Cheguei! Tô na frente da festa", "02:00", false);
-    bub(290, "Tô logo atrás de vocês", s.clock, true);
+    // a sua mensagem (à direita): digitando ou enviada
+    const mine = (y: number, txt: string, cursor: boolean) => { g.font = "600 22px Poppins, sans-serif"; const w = Math.min(320, g.measureText(txt).width + 44);
+      g.fillStyle = "#3d6fe0"; g.beginPath(); g.roundRect(W - 20 - w, y, w, 52, 18); g.fill(); g.fillStyle = "#ffffff"; g.textAlign = "left"; g.fillText(txt + (cursor ? "|" : ""), W - w, y + 27); };
+    if (s.mode === "typing") { const t = MSG_SENT.slice(0, s.n ?? 1); g.fillStyle = "#1a1c23"; g.fillRect(0, H - 90, W, 90); g.fillStyle = "#2a2e38"; g.beginPath(); g.roundRect(14, H - 74, W - 28, 56, 26); g.fill();
+      g.fillStyle = "#ffffff"; g.font = "500 22px Poppins, sans-serif"; g.textAlign = "left"; g.fillText(t + "|", 34, H - 45); return; }
+    mine(260, MSG_SENT, false);
+    if (s.mode === "msg") { g.font = "800 27px Poppins, sans-serif"; const w = 322; g.fillStyle = "#ffd23a"; g.beginPath(); g.roundRect(20, 350, w, 70, 18); g.fill();
+      g.fillStyle = "#121318"; g.textAlign = "left"; g.fillText("Tô logo atrás de vocês.", 36, 386); g.fillStyle = "#7d8494"; g.font = "500 15px Poppins, sans-serif"; g.fillText(s.clock, 300, 438); }
   }
 });
+/** storyboard cena 7: o velocímetro (o ponteiro sobe com a velocidade do carro) */
+const instTex = (kmh: number) => ctex(`inst29_${kmh}`, 256, 80, (gg) => { gg.fillStyle = "#050608"; gg.fillRect(0, 0, 256, 80); gg.strokeStyle = "#ffcf5a"; gg.lineWidth = 3;
+  for (const cx of [70, 186]) { gg.beginPath(); gg.arc(cx, 56, 32, Math.PI, 0); gg.stroke(); for (let k = 0; k <= 6; k++) { const a = Math.PI + k * Math.PI / 6; gg.beginPath(); gg.moveTo(cx + 26 * Math.cos(a), 56 + 26 * Math.sin(a)); gg.lineTo(cx + 32 * Math.cos(a), 56 + 32 * Math.sin(a)); gg.stroke(); } }
+  const a = Math.PI + Math.min(1, kmh / 120) * Math.PI; gg.strokeStyle = "#ff5a3a"; gg.lineWidth = 4; gg.beginPath(); gg.moveTo(70, 56); gg.lineTo(70 + 28 * Math.cos(a), 56 + 28 * Math.sin(a)); gg.stroke();
+  gg.fillStyle = "#ffe9b0"; gg.font = "700 18px Poppins, sans-serif"; gg.textAlign = "center"; gg.fillText(String(kmh), 70, 74); gg.strokeStyle = "#ffcf5a"; gg.lineWidth = 4; gg.beginPath(); gg.moveTo(186, 56); gg.lineTo(186 - 22, 56 - 16); gg.stroke(); });
 /** o espelho interno: a faixa do rosto do motorista (aba do boné, sobrancelhas, olhos), no traço dos personagens */
 const mirrorTex = (look: number, blink: boolean) => ctex(`mir29_${look}_${blink ? 1 : 0}`, 512, 150, (g) => {
   g.fillStyle = "#07080b"; g.fillRect(0, 0, 512, 150);
@@ -161,6 +183,8 @@ export class World {
   private me!: CarParts; private silver!: CarParts; private police!: CarParts;
   private phoneMat!: THREE.MeshBasicMaterial; private phone = new THREE.Group(); private mirrorMat!: THREE.MeshBasicMaterial;
   private pins: THREE.Object3D[] = [];
+  private door = new THREE.Group(); private doorHole!: THREE.Mesh; private instMat!: THREE.MeshBasicMaterial;   // storyboard: a porta que abre (cena 10) e o velocímetro (cena 7)
+  private silRim = new THREE.SpotLight("#6f9bff", 0, 16, 0.7, 0.6, 1.2); private fillL = new THREE.PointLight("#8f8cff", 0, 2.4, 1.5);   // recorte azul do prata (cenas 6 e 7); preenchimento azul-roxo no carro
   private phoneL = new THREE.PointLight("#bcd0ff", 0, 0.8, 2);
   private lamps: THREE.Vector3[] = []; private lampL: THREE.SpotLight[] = [];
   private barMats: THREE.MeshBasicMaterial[] = []; private barL: THREE.PointLight[] = [];
@@ -292,7 +316,7 @@ export class World {
     for (const [x, z] of [[7.5, -9], [13.5, -9], [7.5, -21], [13.5, -21]]) b.add(boxGeo(V(x - 0.22, 0, z - 0.22), V(x + 0.22, 4.9, z + 0.22)), M.white, TS(0, 0, 0));
     const panel = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.0, 4.0, 3.8) });
     for (const x of [6.5, 10.5, 14.5]) for (const z of [-9, -15, -21]) { const pm = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.6).rotateX(Math.PI / 2), panel); pm.applyMatrix4(TS(x, 4.88, z)); pm.layers.set(NOINK); R.add(pm); }
-    for (const [x, z, sh] of [[8, -10, true], [13, -10, false], [10.5, -20, false]] as [number, number, boolean][]) { const L = new THREE.SpotLight("#f4f6ff", 260, 22, 1.2, 0.7, 1.4); const p = L2W([x, 4.85, z], QS), q = L2W([x, 0, z], QS);
+    for (const [x, z, sh] of [[8, -10, true], [13, -10, false], [10.5, -20, false]] as [number, number, boolean][]) { const L = new THREE.SpotLight("#f4f6ff", 400, 24, 1.2, 0.7, 1.4);  /* storyboard: o posto é a cena mais clara */ const p = L2W([x, 4.85, z], QS), q = L2W([x, 0, z], QS);
       L.position.set(...p); L.target.position.set(...q); L.castShadow = sh; if (sh) { L.shadow.mapSize.set(2048, 2048); L.shadow.bias = -0.0004; } R.add(L, L.target); }
     // as ilhas e as bombas
     for (const x of [9.0, 12.0]) { b.add(boxGeo(V(x - 0.6, 0, -19), V(x + 0.6, 0.2, -11)), M.court, TS(0, 0, 0));
@@ -392,12 +416,23 @@ export class World {
       for (const [px, pz] of [[PIN[0], PIN[2]], [-PIN[0], PIN[2]], [PIN[0], 0.2], [-PIN[0], 0.2]]) { const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.008, 0.05, 10), chrome); pin.position.set(px, PIN[1], pz); body.add(pin); this.pins.push(pin); }
       // o seu celular: corpo, tela (textura do app), presa ao carro enquanto você está dentro e ao lado do carro depois
       const pb = new THREE.Mesh(new THREE.BoxGeometry(0.074, 0.152, 0.009), new THREE.MeshStandardMaterial({ color: "#0e0f12", roughness: 0.35, metalness: 0.3 })); pb.position.z = -0.0048; this.phone.add(pb);
-      this.phoneMat = new THREE.MeshBasicMaterial({ map: phoneTex(phoneAt(0)), color: new THREE.Color(1.25, 1.25, 1.3) });
+      this.phoneMat = new THREE.MeshBasicMaterial({ map: phoneTex(phoneAtN(0)), color: new THREE.Color(1.25, 1.25, 1.3) });
       const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.068, 0.144), this.phoneMat); scr.position.z = 0.0002; scr.layers.set(NOINK); this.phone.add(scr);
       this.phone.rotation.order = "YXZ"; body.add(this.phone); body.add(this.phoneL);
       const inst = new THREE.Mesh(quad(V(WHEEL[0] - 0.16, 0.86, -0.6), V(WHEEL[0] + 0.16, 0.86, -0.6), V(WHEEL[0] + 0.16, 0.95, -0.64), V(WHEEL[0] - 0.16, 0.95, -0.64)),
         new THREE.MeshBasicMaterial({ map: ctex("inst29", 256, 80, (gg) => { gg.fillStyle = "#050608"; gg.fillRect(0, 0, 256, 80); gg.strokeStyle = "#ffcf5a"; gg.lineWidth = 3; for (const cx of [70, 186]) { gg.beginPath(); gg.arc(cx, 52, 30, Math.PI, 0); gg.stroke(); } }), color: new THREE.Color(1.2, 1.2, 1.2) }));
-      inst.layers.set(NOINK); body.add(inst);
+      inst.layers.set(NOINK); body.add(inst); this.instMat = inst.material as THREE.MeshBasicMaterial;
+      // a porta de trás direita (o modelo é uma peça só): uma folha que gira na dobradiça da frente, com o vão escuro atrás
+      const dpaint = new THREE.MeshPhysicalMaterial({ color, metalness: 0.4, roughness: 0.32, clearcoat: 1.0, clearcoatRoughness: 0.05, envMap: env, envMapIntensity: 1.3 });
+      const leaf = new THREE.Group(); leaf.add(new THREE.Mesh(boxGeo(V(-0.05, 0.32, 0.0), V(0.0, belt, 0.92)), dpaint));
+      leaf.add(new THREE.Mesh(boxGeo(V(-0.06, 0.34, 0.02), V(-0.045, belt - 0.02, 0.9)), trim));
+      leaf.add(new THREE.Mesh(boxGeo(V(-0.04, belt, 0.0), V(-0.015, CAR.roof - 0.06, 0.04)), trim)); leaf.add(new THREE.Mesh(boxGeo(V(-0.04, CAR.roof - 0.08, 0.0), V(-0.015, CAR.roof - 0.05, 0.86)), trim));
+      leaf.add(new THREE.Mesh(boxGeo(V(-0.035, belt, 0.04), V(-0.02, CAR.roof - 0.08, 0.86)), glass));
+      leaf.traverse((m) => { (m as THREE.Mesh).castShadow = true; m.layers.set(NOINK); });
+      this.door.add(leaf); this.door.position.set(x1 + 0.012, 0, 0.6); this.door.visible = false; body.add(this.door);
+      this.doorHole = new THREE.Mesh(quad(V(x1 + 0.006, 0.34, 1.5), V(x1 + 0.006, 0.34, 0.62), V(x1 + 0.006, CAR.roof - 0.07, 0.62), V(x1 + 0.006, CAR.roof - 0.07, 1.5)), new THREE.MeshStandardMaterial({ color: "#0b0b0e", roughness: 1, side: THREE.DoubleSide }));
+      this.doorHole.visible = false; this.doorHole.layers.set(NOINK); body.add(this.doorHole);
+      this.fillL.position.set(0.1, 1.25, 0.9); body.add(this.fillL);
     } else { c.add(boxGeo(V(x0 + 0.06, 0.31, -0.9), V(x1 - 0.06, 0.62, 1.5)), dark); c.add(boxGeo(V(x0 + 0.06, 0.62, -0.9), V(x1 - 0.06, 0.95, -0.6)), dark); }
     c.build(body);
     const wheels: THREE.Object3D[] = [];
@@ -427,6 +462,13 @@ export class World {
     // o prata
     const sq = silverPose(t), parked = t >= T_SILVER_BACK, svel = parked ? 0 : (sSilver(t + 0.05) - sSilver(t - 0.05)) / 0.1;
     this.poseCar(this.silver, sq, parked ? 0 : sSilver(t), svel, t);
+    // storyboard cenas 6 e 7: o prata de farol apagado fica recortado por uma luz azul de cima e de lado (nunca uma mancha preta)
+    { const rim = TN > 26.6 && TN < 36.4 ? 1 : 0; this.silRim.intensity = 60 * rim; const p = L2W([2.2, 4.2, 2.5], sq), q2 = L2W([0, 0.9, 0], sq);
+      this.silRim.position.set(p[0], p[1], p[2]); this.silRim.target.position.set(q2[0], q2[1], q2[2]); if (!this.silRim.parent) this.root.add(this.silRim, this.silRim.target); }
+    // a porta e o velocímetro
+    { const d = doorAtN(TN); this.door.visible = d > 0.005; this.doorHole.visible = d > 0.005; this.door.rotation.y = 1.05 * d;
+      const kmh = Math.round(carSpeed(t) * 3.6 / 2) * 2; this.instMat.map = instTex(kmh); }
+    this.fillL.intensity = TN < 51 ? 0.35 : 0;
     const sl = silverLights(t); this.silver.heads.color.setRGB(0.2 + 2.6 * sl, 0.2 + 2.5 * sl, 0.18 + 2.2 * sl); this.silver.spots.forEach((L) => (L.intensity = 150 * sl));
     this.silver.tail.color.setRGB(sl > 0 ? 1.4 : 0.25, sl > 0 ? 0.08 : 0.03, sl > 0 ? 0.06 : 0.03);
     // o giroflex da viatura (vermelho e azul alternando)
@@ -436,9 +478,10 @@ export class World {
     // travas
     const lk = lockAt(t); this.pins.forEach((p) => (p.position.y = PIN[1] - 0.026 * (1 - lk)));
     // o celular: na sua mão (dentro; depois lá fora, ao lado da porta), a tela pelo tempo, o tremor da vibração
-    const out = t >= T_OUT, P0 = out ? PHONE_OUT : PHONE_IN, tl = out ? PHONE_OUT_TILT : PHONE_TILT, bz = buzzAt(t);
+    const out = TN >= 50.95, P0 = out ? PHONE_OUT : PHONE_IN, tl = out ? PHONE_OUT_TILT : PHONE_TILT, bz = buzzAt(t);
+    this.phone.visible = !(TN >= 50.3 && TN < 50.95);   // na descida o celular vai junto (escondido no bolso por meio segundo)
     this.phone.position.set(P0[0] + bz, P0[1], P0[2]); this.phone.rotation.set(tl, 0, bz * 8);
-    const ps = phoneAt(t); this.phoneMat.map = phoneTex(ps); this.phoneL.position.set(P0[0], P0[1] + 0.2, P0[2] + 0.24); this.phoneL.intensity = ps.mode === "dark" ? 0 : 0.06;
+    const ps = phoneAtN(TN); this.phoneMat.map = phoneTex(ps); this.phoneL.position.set(P0[0], P0[1] + 0.2, P0[2] + 0.24); this.phoneL.intensity = ps.mode === "dark" ? 0 : 0.06;
     // o retrovisor: os olhos (piscam de vez em quando)
     const blink = Math.floor(t * 30) % 97 < 3; this.mirrorMat.map = mirrorTex(driverEyesAt(t), blink);
     // os postes: os cinco mais perto da câmera acendem luz de verdade (somem antes de trocar)
@@ -449,7 +492,7 @@ export class World {
   }
 
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
-    const t = f / FPS;
+    setTN(f / FPS); const t = TW(f / FPS);   // v2: o tempo da cena pela narração nova (TN = o tempo novo, para o celular e a porta)
     const L = { ...lightAt(2) }, K = lookAt(2);
     const c = camAt(id, f);
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
@@ -462,7 +505,7 @@ export class World {
     if (inCar) { L.lit = [0.6, 0.64, 0.8]; L.shade = [0.07, 0.08, 0.12]; L.lift = [0.035, 0.04, 0.06]; L.charTint = [0.95, 0.95, 1.0]; L.sunI = 0.3; }
     else { L.lit = [0.72, 0.7, 0.74]; L.shade = [0.07, 0.07, 0.1]; L.lift = [0.03, 0.03, 0.05]; L.charTint = [0.92, 0.9, 0.96]; L.sunI = 0.3; }
     const sunDir = V(-0.4, 0.8, -0.45).normalize();
-    this.hemi.intensity = 0.22; this.sun.intensity = L.sunI;
+    this.hemi.intensity = 0.32; this.sun.intensity = L.sunI;
     const Rr = 14; this.sun.position.copy(focus).addScaledVector(sunDir, 60); this.sun.target.position.copy(focus);
     const sc = this.sun.shadow.camera; sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 1; sc.far = 140; sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);

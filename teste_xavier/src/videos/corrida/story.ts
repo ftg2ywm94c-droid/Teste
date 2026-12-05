@@ -1,4 +1,4 @@
-import { TOTAL29 as TOTAL23, TRAVEL29 as TRAVEL26, AIM29 as AIM24, KICKS29 as KICKS26, toWorld } from "./f29";
+import { TOTAL29 as TOTAL23, TRAVEL29 as TRAVEL26, AIM29 as AIM24, KICKS29 as KICKS26, toWorld, TW } from "./f29";
 const ZOOM_OUT23 = 1.0;
 // vídeo 25 (Petrov): três "mundos da câmera" (1 bunker, 2 órbita, 3 bunker de volta) com dissolvência só dentro da tela cheia
 // "A torre que uma guerra salvou": our 15 s short in the flat-characters-in-a-3D-toon-world style.
@@ -432,8 +432,9 @@ export const camAt = (id: number, f: number): Cam => {
 };
 export const camRaw = (id: number, f: number): Cam => {
   // vídeo 27: as chaves estão no referencial do carro (até 30 s) ou da parada (depois); frameOff soma o deslocamento
-  const t = f / FPS, c = aimed(run(CAMS[id], f), t, AIM_MAIN), a = kickAt(t);
-  const up = (q: V3): V3 => toWorld(q, t);   // vídeo 29: as chaves vivem no referencial do carro (posição e rotação)
+  // storyboard v2: as chaves e a mira estão no tempo novo; o referencial do carro anda no tempo da cena (f29.TW)
+  const t = f / FPS, ts = TW(t), c = aimed(run(CAMS[id], f), t, AIM_MAIN), a = kickAt(t);
+  const up = (q: V3): V3 => toWorld(q, ts);   // vídeo 29: as chaves vivem no referencial do carro (posição e rotação)
   if (!a) return { ...c, pos: up(c.pos), look: up(c.look) };
   const d: V3 = [c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]];
   const L = Math.hypot(...d), m = (3 / 640) * Math.tan((c.fov * Math.PI) / 360) * L * a * 2.0;

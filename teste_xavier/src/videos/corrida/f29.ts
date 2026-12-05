@@ -10,14 +10,14 @@ const c01 = (x: number) => Math.max(0, Math.min(1, x));
 export const sm = (x: number) => { const u = c01(x); return u * u * (3 - 2 * u); };
 
 export const FPS29 = 30;
-export const TOTAL29 = 1575;   // 52,5 s (narração 51,15 s + a volta para a tela do celular = quadro 0)
+export const TOTAL29 = 1864;   // v2: 62,13 s (narração N2 de 62,1 s; a volta para a tela do celular = quadro 0)
 
 /** marcos (s), das palavras do áudio */
 export const E = {
   chegou: 3.32, duas: 3.96, janela: 4.98, pisca: 6.58, festa: 7.86, entao: 9.14, perguntou: 11.08, rua: 14.52, passa: 15.58, casa: 16.64,
   travas: 17.44, vibra: 18.46, to: 20.58, vira: 22.4, colado: 23.72, apagado: 25.26, retrovisor: 26.06, naoOlha: 28.66, naoE: 30.12,
-  acelera: 31.52, prata: 32.38, curva: 33.44, duas2: 34.2, posto: 35.56, viatura: 37.12, passaReto: 38.36, some: 39.38, destrava: 40.04,
-  desce: 41.2, placa: 43.12, voceDesce: 44.0, respira: 45.08, vibra2: 46.1, chegou2: 47.88, outro: 48.66, pisca2: 50.48, fim: 51.15,
+  acelera: 31.52, prata: 32.38, curva: 33.44, duas2: 34.2, posto: 41.56, viatura: 43.12, passaReto: 44.36, some: 45.38, destrava: 46.04,
+  desce: 47.2, placa: 49.12, voceDesce: 50.0, respira: 51.08, vibra2: 52.1, chegou2: 53.88, outro: 54.66, pisca2: 56.48, fim: 57.15,
 };
 
 // ---------------- o caminho (s = metros ao longo da faixa da direita) ----------------
@@ -27,13 +27,13 @@ export const LANE = 1.75;          // da faixa até o eixo da rua (a rua tem 7 m
 export const CURB_R = 1.75, WALK = 2.6;   // meio-fio a 1,75 m à direita da faixa; calçada de 2,6 m
 
 /** velocidade do seu carro (m/s) pelas chaves (t, v), suave entre elas */
-const VK: [number, number][] = [[0, 1.2], [6.0, 6.5], [12.6, 8.5], [13.5, 5.2], [15.4, 5.2], [16.9, 9.0], [31.3, 9.0], [33.0, 17.0], [34.9, 17.0], [36.4, 7.0], [39.6, 0]];
+const VK: [number, number][] = [[0, 0], [6.9, 0], [9.6, 6.5], [12.6, 8.5],   /* storyboard: parado na festa até o farol piscar */ [13.5, 5.2], [15.4, 5.2], [16.9, 9.0], [31.3, 9.0], [33.0, 17.0], [34.9, 17.0], [40.9, 17.0], [42.4, 7.0], [45.6, 0]]   /* v2: +6 s de avenida antes do posto */;
 const vAt = (t: number) => {
   if (t <= VK[0][0]) return VK[0][1]; if (t >= VK[VK.length - 1][0]) return 0;
   let i = 0; while (t > VK[i + 1][0]) i++;
   const [ta, va] = VK[i], [tb, vb] = VK[i + 1]; return va + (vb - va) * sm((t - ta) / (tb - ta));
 };
-const DT = 1 / 300, NT = Math.ceil(60 / DT) + 2;
+const DT = 1 / 300, NT = Math.ceil(70 / DT) + 2;
 const SC: Float64Array = (() => { const a = new Float64Array(NT); for (let i = 1; i < NT; i++) { const t = (i - 0.5) * DT; a[i] = a[i - 1] + vAt(t) * DT; } return a; })();
 /** s do seu carro no tempo t */
 export const sCar = (t: number) => { if (t <= 0) return vAt(0) * t; const k = t / DT, i = Math.min(NT - 2, Math.floor(k)), u = k - i; return SC[i] + (SC[i + 1] - SC[i]) * u; };
@@ -64,7 +64,7 @@ class Path {
   }
 }
 /** os tempos que amarram o caminho às palavras */
-const T_TURN = 13.55, T_S1 = 32.85, T_STOP = 39.6;
+const T_TURN = 13.55, T_S1 = 32.85, T_STOP = 45.6;
 const R_TURN = 9.5, R_S = 30, DEG_S = 38;
 const S_TURN = sCar(T_TURN), S_TURN_END = S_TURN + A(R_TURN, 90).len;
 const S_S1 = sCar(T_S1), S_S_END = S_S1 + 2 * A(R_S, DEG_S).len;
@@ -91,7 +91,7 @@ export const roadSide = (s: number, d: number, y = 0): V3 => L2W([d, y, 0], ROAD
 const S_SIL0 = -9.0;                  // parado na frente da festa (logo atrás de você)
 const T_GO = 8.6, T_CATCH = 21.5;     // sai em "festa" e encosta até "tô logo atrás"
 const gapAt = (t: number) => 6.0 + 2.0 * sm((t - 31.4) / 1.6) - 1.5 * sm((t - 34.9) / 1.4);   // 6 m (colado), abre um pouco na arrancada
-const T_SPLIT = 36.55;                // você entra no posto; ele segue reto
+const T_SPLIT = 42.55;                // você entra no posto; ele segue reto
 const S_SPLIT = sCar(T_SPLIT) - gapAt(T_SPLIT), V_SPLIT = carSpeed(T_SPLIT);
 /** s do carro prata na rua */
 export const sSilver = (t: number) => {
@@ -103,7 +103,7 @@ export const sSilver = (t: number) => {
 };
 /** onde o prata espera no fim: do outro lado da avenida, na frente do posto, de frente para você (na contramão do seu lado) */
 export const SILVER_END: Pose = (() => { const p = ROAD.at(S_EXIT + 26); return { x: p.x + Math.cos(p.yaw) * (-2 * LANE - 1.0), z: p.z - Math.sin(p.yaw) * (-2 * LANE - 1.0), yaw: p.yaw + Math.PI }; })();
-export const T_SILVER_BACK = 44.5;   // a partir daqui ele já está estacionado lá (fora da tela entre 40 e 48)
+export const T_SILVER_BACK = 50.5;   // a partir daqui ele já está estacionado lá (fora da tela entre 40 e 48)
 export const silverPose = (t: number): Pose => (t >= T_SILVER_BACK ? SILVER_END : ROAD.at(sSilver(t)));
 /** faróis do prata (0..1): acesos; piscam em "pisca"; apagam antes de encostar; no fim piscam de novo */
 export const silverLights = (t: number) => {
@@ -111,6 +111,7 @@ export const silverLights = (t: number) => {
   const flash = (t0: number) => { const d = t - t0; return d < 0 || d >= 0.9 ? -1 : d < 0.12 || (d > 0.3 && d < 0.42) ? 1 : 0.15; };
   if (t >= T_SILVER_BACK) { const f = flash(E.pisca2 - 0.05); return f >= 0 ? f : 0; }
   if (t < 18.0) { const f = flash(E.pisca - 0.08); return f >= 0 ? (f === 1 ? 1.6 : 0.15) : 0.55; }
+  if (t >= T_SPLIT - 1.0) return 0.55;   // storyboard: acesos quando passa reto pelo posto (apagados só nas cenas 6 e 7)
   return 0;
 };
 
@@ -128,11 +129,29 @@ export const PHONE_IN: V3 = [0.33, 0.86, 1.08];
 export const PHONE_TILT = -0.95;                       // rotação em x (a tela olha para cima e para trás)
 /** travas: 1 em cima (abertas), 0 embaixo */
 /** a trava sobe quando a câmera já está no pino (a palavra "destrava" vai de 40,04 a 40,9 s; o clique do som vai neste tempo) */
-export const T_UNLOCK = 40.72;
+export const T_UNLOCK = 46.2;   // v2: logo depois de "destrava"
 export const lockAt = (t: number) => (t < E.travas ? 1 : t < E.travas + 0.08 ? 1 - (t - E.travas) / 0.08 : t < T_UNLOCK ? 0 : t < T_UNLOCK + 0.08 ? (t - T_UNLOCK) / 0.08 : 1);
 
 // ---------------- a tela do celular ----------------
-export type PhoneState = { mode: "arrived" | "msg" | "dark"; clock: string; buzz: boolean };
+export type PhoneState = { mode: "arrived" | "typing" | "sent" | "msg" | "dark" | "cards"; clock: string; buzz: boolean; n?: number };
+/** storyboard: o tempo novo (narração N2) do quadro atual; o mundo grava aqui a cada quadro (o celular, a porta e a descida seguem a voz) */
+export let TN = 0;
+export const setTN = (v: number) => { TN = v; };
+export const MSG_SENT = "sou eu, tô no carro errado?";
+/** a tela do celular pelo tempo novo (cenas 1, 5, 6, 8 e 11 do storyboard) */
+export const phoneAtN = (tn: number): PhoneState => {
+  const buzz = (tn > 23.95 && tn < 24.9) || (tn > 52.1 && tn < 53.1);
+  if (tn < 19.3) return { mode: "arrived", clock: "02:00", buzz: false };
+  if (tn < 20.17) return { mode: "typing", clock: "02:04", buzz: false, n: Math.max(1, Math.round(MSG_SENT.length * Math.min(1, (tn - 19.3) / 0.8))) };
+  if (tn < 24.0) return { mode: "sent", clock: "02:04", buzz: false };
+  if (tn < 30.4) return { mode: "msg", clock: "02:05", buzz };
+  if (tn < 36.2) return { mode: "dark", clock: "02:06", buzz: false };
+  if (tn < 43.0) return { mode: "cards", clock: "02:07", buzz: false, n: tn < 38.75 ? 0 : tn < 39.33 ? 1 : tn < 40.47 ? 2 : 3 };
+  if (tn < 52.15) return { mode: "dark", clock: "02:09", buzz: false };
+  return { mode: "arrived", clock: "02:16", buzz };
+};
+/** a porta de trás direita (0 fechada, 1 aberta): abre em "Desce" e fica aberta */
+export const doorAtN = (tn: number) => Math.min(1, Math.max(0, (tn - 50.15) / 0.45)) ** 0.7;
 export const phoneAt = (t: number): PhoneState => {
   const buzz = (t > E.vibra - 0.1 && t < E.vibra + 0.9) || (t > E.vibra2 - 0.1 && t < E.vibra2 + 0.9);
   if (t < E.vibra - 0.05) return { mode: "arrived", clock: "02:00", buzz: false };
@@ -141,14 +160,14 @@ export const phoneAt = (t: number): PhoneState => {
   return { mode: "arrived", clock: "02:16", buzz };
 };
 /** o tremor do celular vibrando (m) */
-export const buzzAt = (t: number) => (phoneAt(t).buzz ? 0.0025 * Math.sin(t * 190) : 0);
+export const buzzAt = (t: number) => (phoneAtN(TN).buzz ? 0.0025 * Math.sin(t * 190) : 0);
 
 // ---------------- os personagens ----------------
 /** o motorista olha para trás pelo retrovisor (0 = estrada, 1 = você) e fala */
 export const driverEyesAt = (t: number) => (t < E.retrovisor + 0.25 ? 0 : t < 31.4 ? 1 : t < E.desce - 0.3 ? 0 : 1);
-export const driverTalkAt = (t: number) => (t > E.naoOlha - 0.05 && t < 31.35) || (t > E.desce - 0.05 && t < 41.75) || (t > 41.9 && t < 43.95);
+export const driverTalkAt = (t: number) => (t > E.naoOlha - 0.05 && t < E.naoOlha + 0.9) || (t > E.desce - 0.05 && t < E.desce + 0.7)   /* v2: só "Não olha pra trás" e "Desce" */;
 /** você: sentado até sair (43,9 s); depois em pé ao lado da porta de trás, no posto */
-export const T_OUT = 43.7;
+export const T_OUT = 47.55;   // storyboard: você desce logo depois de "Desce" (≈ 50,3 s no tempo novo)
 export const YOU_OUT: V3 = [1.42, 0, 1.75];            // em pé (local do carro parado)
 export const PHONE_OUT: V3 = [1.42, 1.12, 1.47];        // o celular na sua mão, lá fora
 export const PHONE_OUT_TILT = -0.75;
@@ -160,62 +179,93 @@ export const PHONE_SCR = (p: V3, tilt: number): V3 => n2(p, 0.007, tilt);
 /** quadro 0: de frente para a tela */
 const PH = PHONE_SCR(PHONE_IN, PHONE_TILT), PHo = PHONE_SCR(PHONE_OUT, PHONE_OUT_TILT);
 export const FRAME0_POS: V3 = n2(PHONE_IN, 0.24);
+/** storyboard v2 (05/12/2026): as chaves estão no TEMPO NOVO (narração N2, 62,1 s), no referencial do carro; a cena anda pelo f29.TW */
 export const TRAVEL29: [number, V3, V3, number][] = [
-  [0.0, FRAME0_POS, PH, 40],                                   // "seu motorista chegou" na tela
-  [2.0, n2(PHONE_IN, 0.27), PH, 42],
-  [3.4, [-0.3, 1.12, 1.0], [0.4, 1.0, 1.42], 60],              // "duas da manhã": recua pelo banco vazio e acha você
-  [4.6, [-0.55, 1.15, 1.2], [0.4, 1.02, 1.42], 62],
-  [5.5, [0.08, 1.2, 1.55], [0.25, 1.0, 9.0], 48],              // "pela janela de trás": vira com você para o vidro de trás
-  [6.3, [0.15, 1.3, 2.9], [0.4, 0.8, 30], 40],                 // sai pelo vidro: o prata na frente da festa (a mira trava nele)
-  [8.0, [0.35, 1.55, 4.3], [0.5, 0.8, 30], 38],                // "aquele é o seu"
-  [8.95, [2.4, 1.4, 1.75], [0.0, 1.1, 1.3], 50],               // contorna pela lateral: o carro de três quartos, você pela janela
-  [9.95, [0.22, 1.2, 1.7], [-0.4, 1.15, 0.4], 46],            // ...por cima do seu ombro: "quem tá dirigindo esse aqui?"
-  [11.2, [0.5, 1.16, 0.12], [-0.4, 1.15, 0.36], 58],          // do banco do carona: ele, de perfil (boné)
-  [12.5, [0.55, 1.14, -0.05], [-0.4, 1.13, 0.36], 56],
-  [13.9, [0.12, 1.24, -0.32], [0.8, 0.95, -14], 52],           // pelo para-brisa: "entra na sua rua"
-  [14.9, [0.25, 1.24, 0.1], [3.0, 1.0, -6], 50],
-  [15.7, [-0.1, 1.3, 1.75], [6.0, 1.6, 1.0], 60],     // de trás, à esquerda: você (de costas) em primeiro plano, a casa pela sua janela              // "passa direto pela sua casa" (a mira trava nela)
-  [16.4, [-0.1, 1.28, 1.72], [6.0, 1.4, 6.0], 60],
-  [16.9, [0.2, 1.15, 0.92], PIN, 46],
-  [17.3, [0.6, 1.08, 1.02], PIN, 40],                          // "as travas descem": o pino da sua porta
-  [17.9, [0.62, 1.07, 1.06], PIN, 36],
-  [18.6, [0.64, 1.1, 1.12], PH, 42],
-  [19.3, n2(PHONE_IN, 0.26), PH, 40],                          // "o celular vibra": a mensagem
-  [21.3, n2(PHONE_IN, 0.23), PH, 38],
-  [22.9, [0.15, 1.2, 1.3], [0.25, 1.0, 9.0], 46],              // "você vira"
-  [23.8, [0.12, 1.17, 1.86], [0.1, 0.9, 8.0], 40],             // no vidro de trás: o prata colado (a mira trava nele)
-  [24.9, [0.1, 1.18, 1.95], [0.1, 0.85, 8.0], 34],             // "com o farol apagado"
-  [25.8, [-0.15, 1.24, 0.95], [0.4, 1.05, 1.38], 50],
-  [26.2, [0.0, 1.26, 0.8], [0.6, 1.15, -0.4], 46],            // gira para a frente passando por você (o susto)...
-  [26.6, [0.18, 1.27, 0.6], MIRROR, 34],                       // ..."no retrovisor"
-  [27.3, [0.08, 1.29, 0.24], MIRROR, 30],                      // os olhos dele (o espelho enche o quadro)
-  [30.8, [0.06, 1.3, 0.12], MIRROR, 28],
-  [31.6, [0.2, 1.28, -0.6], [0.4, 0.9, -20], 52],              // "ele acelera": pelo para-brisa
-  [32.5, [1.6, 2.4, 6.5], [0.0, 0.9, 1.5], 50],                // "o prata também": sai pelo teto e fica atrás e acima dos dois
-  [33.6, [1.9, 2.8, 7.4], [0.0, 0.8, -2.0], 52],               // "uma curva. duas."
-  [34.9, [1.4, 3.0, 5.0], [0.5, 0.8, -6.0], 52],
-  [35.8, [0.7, 3.4, 2.5], [4.0, 3.0, -28], 48],                // "um posto cheio de luz" (a mira trava na cobertura)
-  [37.2, [-0.8, 5.6, 3.5], [6.0, 1.0, -16], 48],               // "com uma viatura parada": sobe como uma grua
-  [38.4, [-1.6, 6.0, 3.0], [-6.0, 1.0, 2.0], 46],              // "o prata passa reto" (a mira trava nele)
-  [39.3, [-2.0, 5.4, 2.6], [-6.0, 1.0, -10.0], 44],            // "e some"
-  [40.0, [-1.45, 1.22, 1.35], PIN, 44],                        // desce pela janela de trás esquerda...
-  [40.6, [0.58, 1.08, 1.04], PIN, 40],                         // ..."a porta destrava"
-  [41.15, [0.6, 1.07, 1.06], PIN, 36],
-  [42.2, [-0.45, 1.2, -0.42], [-0.4, 1.16, 0.42], 56],         // "desce": ele, de frente (vira para você)
-  [43.4, [-0.47, 1.2, -0.38], [-0.4, 1.16, 0.42], 54],         // "e da próxima vez, confere a placa"
-  [44.3, [1.3, 1.35, -0.3], [1.42, 1.0, 1.75], 46],             // sai pela janela da frente direita...
-  [45.0, [2.9, 1.45, -0.1], [1.42, 1.0, 1.75], 48],            // ..."você desce": você em pé, no posto
-  [45.5, [3.1, 1.45, 0.3], [1.42, 1.05, 1.75], 44],            // "respira"
-  [46.6, n2(PHONE_OUT, 0.32, PHONE_OUT_TILT), PHo, 42],         // "o celular vibra de novo"
-  [48.0, n2(PHONE_OUT, 0.26, PHONE_OUT_TILT), PHo, 40],         // "seu motorista chegou"
-  [48.5, [2.1, 1.7, 1.45], PHo, 46],                          // sai pelo seu lado direito (sem atravessar a cabeça)...
-  [49.1, [2.55, 2.25, 2.8], PHo, 44],                          // ...e sobe por cima do seu ombro (você de costas)
-  [49.6, [2.95, 1.8, 2.65], [-6, 1.0, -3], 34],                // recua por trás do seu ombro: "do outro lado da rua" (a mira trava no prata)
-  [51.0, [2.9, 1.78, 2.6], [-6, 1.0, -3], 30],                 // "pisca o farol"
-  [51.5, [2.55, 2.25, 2.8], PHo, 44],                          // volta por cima do ombro...
-  [52.05, [2.1, 1.7, 1.45], PHo, 42],                         // ...pelo seu lado direito, e desce para a tela
-  [52.5, n2(PHONE_OUT, 0.24, PHONE_OUT_TILT), PHo, 40],         // ...= quadro 0 (loop)
+  // cena 1 (0–3 s) "Seu motorista chegou...": de fora da janela de trás direita, você no banco, o motorista em silhueta ao fundo; push-in
+  [0.0, [1.45, 1.22, 1.95], [0.25, 1.12, 1.05], 46],
+  [2.9, [1.08, 1.2, 1.68], [0.3, 1.12, 1.15], 42],
+  // cena 2 (3–8 s) a festa: recua pela calçada até os convidados e a luz da festa; depois vira para o prata, que pisca
+  [4.6, [2.6, 1.3, 6.5], [4.5, 1.4, 12.5], 50],
+  [6.0, [2.6, 1.3, 5.4], [1.0, 1.0, 9.5], 48],
+  [6.8, [2.4, 1.25, 4.4], [0.4, 0.8, 9.0], 46],
+  [7.9, [2.2, 1.3, 3.6], [0.4, 0.8, 9.0], 46],
+  // cena 3 (8–12 s) "Aquele era o seu. O homem no volante...": entra pelo vidro de trás, por cima do seu ombro, e desliza até o retrovisor
+  [9.0, [0.25, 1.3, 1.9], [0.0, 1.2, -0.24], 50],
+  [10.5, [0.15, 1.3, 1.2], MIRROR, 44],
+  [11.9, [0.08, 1.3, 0.45], MIRROR, 36],
+  // cena 4 (12–20 s) o dilema: você de frente (atrás do cartão A/B desfocado), push-in lento
+  [12.7, [0.02, 1.25, 0.45], [0.4, 1.05, 1.38], 50],
+  [16.0, [0.04, 1.23, 0.55], [0.4, 1.05, 1.38], 46],
+  [19.0, [0.06, 1.21, 0.62], [0.4, 1.03, 1.38], 44],
+  // cena 5 (19,3–22,4 s) "Você manda a mensagem. Ele passa direto pela sua casa.": o celular digitando, depois você e a casa pela sua janela
+  [19.9, n2(PHONE_IN, 0.24), PH, 40],
+  [20.45, n2(PHONE_IN, 0.26), PH, 40],
+  [21.2, [0.02, 1.25, 0.5], [0.62, 1.12, 1.45], 54],
+  [22.15, [0.05, 1.24, 0.55], [0.66, 1.12, 1.5], 54],
+  // cena 6 (22,4–30 s) as travas -> o celular vibra ("Tô logo atrás de vocês") -> vira com você para o vidro de trás: o prata colado, de farol apagado
+  [22.75, [0.6, 1.08, 1.02], PIN, 40],
+  [23.35, [0.62, 1.07, 1.06], PIN, 36],
+  [24.15, n2(PHONE_IN, 0.26), PH, 40],
+  [26.6, n2(PHONE_IN, 0.23), PH, 38],
+  [27.6, [0.15, 1.2, 1.3], [0.25, 1.0, 9.0], 46],
+  [28.4, [0.12, 1.17, 1.86], [0.1, 0.9, 8.0], 40],
+  [30.0, [0.1, 1.18, 1.95], [0.1, 0.85, 8.0], 34],
+  // cena 7 (30,3–36,3 s) passa pelo seu susto até o retrovisor (os olhos encaram); "Ele acelera": o velocímetro sobe
+  [30.5, [-0.15, 1.24, 0.95], [0.4, 1.05, 1.38], 50],
+  [31.0, [0.05, 1.27, 0.7], MIRROR, 36],
+  [31.7, [0.06, 1.29, 0.3], MIRROR, 30],
+  [33.9, [0.05, 1.3, 0.12], MIRROR, 28],
+  [34.6, [-0.15, 1.12, -0.12], [-0.4, 0.9, -0.62], 40],
+  [35.5, [-0.12, 1.12, -0.15], [-0.4, 0.9, -0.62], 38],
+  // cena 8 (36,3–42,9 s) "Você vê": o celular com os três cartões (nome, festa, rua), depois o seu rosto ("entendi")
+  [36.1, [-0.05, 1.3, 0.6], PH, 44],
+  [36.8, n2(PHONE_IN, 0.3), PH, 42],
+  [40.7, n2(PHONE_IN, 0.22), PH, 38],
+  [41.6, [0.25, 1.18, 0.75], [0.4, 1.12, 1.38], 46],
+  [42.6, [0.2, 1.2, 0.6], [0.4, 1.12, 1.38], 46],
+  // cena 9 (43–48 s) sai pelo teto: o posto (a cena mais clara), a viatura, o prata passando reto ao fundo
+  [43.7, [0.6, 2.6, 2.2], [3.0, 1.5, -20], 50],
+  [45.0, [1.2, 4.2, 3.2], [5.0, 1.5, -18], 50],
+  [46.4, [-0.8, 5.6, 3.5], [6.0, 1.0, -16], 50],
+  [47.6, [-1.6, 6.0, 3.0], [-6.0, 1.0, 2.0], 48],
+  [48.4, [-2.0, 5.4, 2.6], [-6.0, 1.0, -10.0], 46],
+  // cena 10 (48,5–50,9 s) desce pela janela de trás esquerda até a trava (destrava); sai pelo vidro e baixa até a calçada: os pés descendo
+  [48.95, [-1.45, 1.22, 1.35], PIN, 44],
+  [49.3, [0.58, 1.08, 1.04], PIN, 40],
+  [49.75, [0.6, 1.07, 1.06], PIN, 36],
+  [50.05, [1.3, 1.1, 1.0], [1.0, 0.45, 1.3], 44],
+  [50.45, [2.1, 0.35, 0.45], [1.2, 0.12, 1.45], 46],
+  [50.95, [2.2, 0.4, 0.6], [1.4, 0.2, 1.7], 46],
+  // cena 11 (50,9–54,3 s) "Respira": você na calçada do posto, push-in no rosto; o celular vibra ("Seu motorista chegou")
+  [51.6, [2.9, 1.4, 0.2], [1.42, 1.15, 1.75], 46],
+  [52.3, [2.6, 1.42, 0.5], [1.42, 1.25, 1.75], 42],
+  [53.1, n2(PHONE_OUT, 0.32, PHONE_OUT_TILT), PHo, 42],
+  [53.9, n2(PHONE_OUT, 0.26, PHONE_OUT_TILT), PHo, 40],
+  // cena 12 (54,3–62,1 s) pelo seu lado direito, por cima do ombro: do outro lado da rua o prata pisca; fica (2 s) e fecha devagar (cartão do CTA por cima)
+  [54.6, [2.1, 1.7, 1.45], PHo, 46],
+  [55.4, [2.95, 1.8, 2.65], [-6, 1.0, -3], 36],
+  [57.6, [2.92, 1.79, 2.62], [-6, 1.0, -3], 34],
+  [62.13, [2.85, 1.78, 2.55], [-6, 1.0, -3], 27],
 ];
+// ---------------- v2: o tempo novo (narração N2, 62,1 s) -> o tempo da cena ----------------
+/** pares [tempo novo, tempo da cena]; no dilema (11,9 a 19,2 s) a cena anda devagar; o resto segue as palavras */
+const TW_K: [number, number][] = [[0, 0], [1.0, 2.0], [2.3, 3.4], [3.52, 3.96], [5.96, 4.98], [7.76, 6.58], [8.9, 8.3], [9.72, 9.14], [10.86, 11.08],
+  [11.9, 11.5], [19.2, 12.2], [22.0, 16.64], [22.63, 17.44], [24.02, 18.46], [25.58, 20.58], [27.14, 22.4], [28.54, 23.72], [29.99, 25.26],
+  [30.71, 26.06], [33.1, 28.66], [34.63, 31.52], [35.43, 32.38], [38.2, 35.0], [44.77, 41.56], [46.41, 43.12], [47.61, 44.36], [48.52, 45.38],
+  [49.39, 46.04], [50.18, 47.2], [50.9, 49.4], [51.1, 49.7], [51.6, 51.0], [52.2, 52.1], [53.5, 54.0], [55.0, 54.66], [56.96, 56.48],
+  [59.6, 57.0], [60.6, 57.5], [61.4, 58.05], [62.13, 58.5]];
+/** interpolação monotônica (PCHIP): sem trancos de velocidade nas emendas */
+const TW_M: number[] = (() => { const n = TW_K.length, d: number[] = [], m: number[] = new Array(n).fill(0);
+  for (let i = 0; i < n - 1; i++) d.push((TW_K[i + 1][1] - TW_K[i][1]) / (TW_K[i + 1][0] - TW_K[i][0]));
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) { if (d[i - 1] * d[i] <= 0) m[i] = 0; else { const h0 = TW_K[i][0] - TW_K[i - 1][0], h1 = TW_K[i + 1][0] - TW_K[i][0]; m[i] = 3 * (h0 + h1) / ((2 * h1 + h0) / d[i - 1] + (h1 + 2 * h0) / d[i]); } }
+  return m; })();
+export const TW = (t: number): number => {
+  const K = TW_K; if (t <= 0) return t; if (t >= K[K.length - 1][0]) return K[K.length - 1][1] + (t - K[K.length - 1][0]);
+  let i = 0; while (t > K[i + 1][0]) i++;
+  const h = K[i + 1][0] - K[i][0], u = (t - K[i][0]) / h, u2 = u * u, u3 = u2 * u;
+  return (2 * u3 - 3 * u2 + 1) * K[i][1] + (u3 - 2 * u2 + u) * h * TW_M[i] + (-2 * u3 + 3 * u2) * K[i + 1][1] + (u3 - u2) * h * TW_M[i + 1];
+};
 /** pose do referencial no tempo t (o carro; congela quando para) */
 export const frameAt = (t: number): Pose => carPose(Math.min(t, T_STOP + 0.5));
 export const W2L = (p: V3, t: number): V3 => W2Lp(p, frameAt(t));
@@ -226,10 +276,10 @@ export const HOUSE_S = SEG.turnEnd + 9.0;                     // a sua casa: à 
 export const HOUSE: V3 = roadSide(HOUSE_S, CURB_R + WALK + 5.0, 1.6);
 export const STATION_CANOPY: V3 = L2W([10, 4.6, -14], ROAD.at(S_EXIT));
 export const POLICE_POS: Pose = (() => { const q = ROAD.at(S_EXIT); const p = L2W([17.5, 0, -5.0], q); return { x: p[0], z: p[2], yaw: q.yaw - 0.9 }; })();
+/** a mira (tempo novo; o ponto é calculado no tempo da cena) */
+const atS = (f: (ts: number) => V3) => (tn: number) => { const ts = TW(tn); return W2L(f(ts), ts); };
 export const AIM29: [number, number, ((t: number) => V3) | null][] = [
-  [0, 6.0, null], [5.6, 8.1, (t) => W2L(SIL_C(t), t)], [8.9, 15.4, null], [15.6, 16.3, (t) => W2L(HOUSE, t)], [16.9, 23.5, null],
-  [23.8, 24.9, (t) => W2L(SIL_C(t), t)], [25.4, 35.5, null], [35.8, 36.3, (t) => W2L(STATION_CANOPY, t)],
-  [36.8, 37.2, (t) => W2L(L2W([0, 1.0, 0], POLICE_POS), t)], [38.1, 39.4, (t) => W2L(SIL_C(t), t)], [39.9, 48.6, null],
-  [49.5, 51.0, (t) => W2L(SIL_C(t), t)], [51.4, 60, null],
+  [0, 6.3, null], [6.6, 7.95, atS(SIL_C)], [8.6, 28.1, null], [28.4, 30.05, atS(SIL_C)], [30.4, 43.4, null], [43.7, 44.9, atS(() => STATION_CANOPY)],
+  [46.2, 46.6, atS(() => L2W([0, 1.0, 0], POLICE_POS))], [47.4, 48.6, atS(SIL_C)], [48.9, 55.0, null], [55.4, 63, atS(SIL_C)],
 ];
-export const KICKS29: number[] = [E.travas + 0.02];
+export const KICKS29: number[] = [22.65];   // tempo novo: "travas"
