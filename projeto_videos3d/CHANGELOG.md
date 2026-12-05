@@ -5,6 +5,14 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## v0.44: V29 "Seu motorista chegou" (ficção pura, Você decide), entregue (2026-12-05)
+- Primeiro vídeo no CLAUDE.md v3 (7 beats, selo só `HISTÓRIA DE FICÇÃO`, legendas de 1–2 palavras, `publicacao.md` para os 4 apps).
+- Mundo `teste_xavier/src/videos/corrida/` (festa, carro, avenida, posto); 16 cortes secos (`CUTS29`) com spline por trecho no lugar dos giros de 180°.
+- Teste de luz em brilho 50% aprovado pelo usuário antes do render; render nativo 1080x1920 em 6 lotes (`scripts/render_corrida.sh`) + re-render parcial (`scripts/rerender_corrida.sh`).
+- Pente fino corrigiu 2 planos com a sua cabeça na frente da câmera e a legibilidade das legendas sobre fundo claro.
+- `v2/captions.py`: `MAX_WORDS` (1–2 palavras, artigo junto da palavra seguinte) e `LEG_FX` (tags por trecho), ambos opcionais; `v2/assemble.py`: `BLUR` opcional (3D desfocado sob os cartões). Episódios antigos não mudam.
+- Detalhes em `v2/ep29/LIMITACOES.md`.
+
 ## v0.43: V28 "A piscina embaixo do reator" (Chernobyl), Você decide + fato real, entregue (2026-12-04)
 - Mundo novo `teste_xavier/src/videos/cherno/`: usina em chamas, sala de controle, escada e porão alagado. Câmera única `f28.ts`, visual §14 (`blender/usina28.py`, texturas e HDRIs Poly Haven).
 - Antes do render, o pente fino corrigiu três pontos:

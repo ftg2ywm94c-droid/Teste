@@ -156,9 +156,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 _MV = getattr(CFG, 'LEG_MV', []) if EP else []
 def _mv(s):
     return next((m for a_, b_, m in _MV if a_ <= s < b_), 0)
+# opcional (captions_cfg.LEG_FX): [(t0, t1, tags_ass)] tags extras num trecho (ex.: contorno mais grosso + sombra sobre fundo muito claro)
+_FX = getattr(CFG, 'LEG_FX', []) if EP else []
+def _fx(s):
+    return next((x for a_, b_, x in _FX if a_ <= s < b_), '')
 _HIDE = getattr(CFG, 'LEG_HIDE', []) if EP else []      # opcional: trechos sem legenda (ex.: cartão que já mostra o texto)
 ev = [x for x in ev if not any(a_ <= x[0] < b_ for a_, b_ in _HIDE)]
-L = [f"Dialogue: 1,{ts(s)},{ts(e)},Leg,,0,0,{_mv(s)},,{{\\fad(40,30)\\fscx92\\fscy92\\t(0,90,\\fscx100\\fscy100){_TAGS}}}{t}" for s, e, t in ev]
+L = [f"Dialogue: 1,{ts(s)},{ts(e)},Leg,,0,0,{_mv(s)},,{{\\fad(40,30)\\fscx92\\fscy92\\t(0,90,\\fscx100\\fscy100){_TAGS}{_fx(s)}}}{t}" for s, e, t in ev]
 L += [f"Dialogue: 0,{ts(s)},{ts(e)},Hud,,0,0,0,,{{\\fad(180,180)}}{t}" for s, e, t in HUD]
 NOTES = CFG.NOTES(wt) if EP and hasattr(CFG, 'NOTES') else []
 SAFE916 = bool(EP) and EP.isdigit() and int(EP) >= 9      # zonas seguras do 9:16 (TikTok/Reels/Shorts): notas fora da faixa de nome/descrição (embaixo) e das abas (em cima)
