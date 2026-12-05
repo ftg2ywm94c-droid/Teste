@@ -168,23 +168,23 @@ export const TRAVEL29: [number, V3, V3, number][] = [
   [5.5, [0.08, 1.2, 1.55], [0.25, 1.0, 9.0], 48],              // "pela janela de trás": vira com você para o vidro de trás
   [6.3, [0.15, 1.3, 2.9], [0.4, 0.8, 30], 40],                 // sai pelo vidro: o prata na frente da festa (a mira trava nele)
   [8.0, [0.35, 1.55, 4.3], [0.5, 0.8, 30], 38],                // "aquele é o seu"
-  [9.0, [0.1, 1.35, 2.7], [-3.0, 1.1, 2.0], 44],               // gira devagar enquanto volta para o carro...
-  [9.95, [0.22, 1.2, 1.62], [-0.4, 1.15, 0.4], 44],            // ...por cima do seu ombro: "quem tá dirigindo esse aqui?"
-  [11.2, [0.36, 1.16, 0.22], [-0.4, 1.15, 0.36], 44],          // do banco do carona: ele, de perfil (boné)
-  [12.5, [0.4, 1.14, 0.0], [-0.4, 1.13, 0.36], 42],
+  [8.95, [2.4, 1.4, 1.75], [0.0, 1.1, 1.3], 50],               // contorna pela lateral: o carro de três quartos, você pela janela
+  [9.95, [0.22, 1.2, 1.7], [-0.4, 1.15, 0.4], 46],            // ...por cima do seu ombro: "quem tá dirigindo esse aqui?"
+  [11.2, [0.5, 1.16, 0.12], [-0.4, 1.15, 0.36], 58],          // do banco do carona: ele, de perfil (boné)
+  [12.5, [0.55, 1.14, -0.05], [-0.4, 1.13, 0.36], 56],
   [13.9, [0.12, 1.24, -0.32], [0.8, 0.95, -14], 52],           // pelo para-brisa: "entra na sua rua"
   [14.9, [0.25, 1.24, 0.1], [3.0, 1.0, -6], 50],
-  [15.7, [0.62, 1.16, 1.2], [6.0, 1.6, 1.0], 50],              // "passa direto pela sua casa" (a mira trava nela)
-  [16.4, [0.66, 1.14, 1.15], [6.0, 1.4, 6.0], 48],
+  [15.7, [0.62, 1.16, 1.2], [6.0, 1.6, 1.0], 62],              // "passa direto pela sua casa" (a mira trava nela)
+  [16.4, [0.66, 1.14, 1.15], [6.0, 1.4, 6.0], 60],
   [17.3, [0.6, 1.08, 1.02], PIN, 40],                          // "as travas descem": o pino da sua porta
   [17.9, [0.62, 1.07, 1.06], PIN, 36],
-  [18.75, [0.5, 1.12, 1.24], PH, 44],
+  [18.6, [0.64, 1.1, 1.12], PH, 42],
   [19.3, n2(PHONE_IN, 0.26), PH, 40],                          // "o celular vibra": a mensagem
   [21.3, n2(PHONE_IN, 0.23), PH, 38],
   [22.9, [0.15, 1.2, 1.3], [0.25, 1.0, 9.0], 46],              // "você vira"
   [23.8, [0.12, 1.17, 1.86], [0.1, 0.9, 8.0], 40],             // no vidro de trás: o prata colado (a mira trava nele)
   [24.9, [0.1, 1.18, 1.95], [0.1, 0.85, 8.0], 34],             // "com o farol apagado"
-  [25.8, [-0.05, 1.28, 1.3], [-3.0, 1.1, 1.3], 40],            // gira para a frente pelo meio do carro...
+  [25.8, [-0.1, 1.24, 1.5], [0.4, 1.05, 1.38], 46],            // gira para a frente passando por você (o susto)...
   [26.6, [0.18, 1.27, 0.6], MIRROR, 34],                       // ..."no retrovisor"
   [27.3, [0.08, 1.29, 0.24], MIRROR, 30],                      // os olhos dele (o espelho enche o quadro)
   [30.8, [0.06, 1.3, 0.12], MIRROR, 28],
@@ -199,16 +199,17 @@ export const TRAVEL29: [number, V3, V3, number][] = [
   [40.0, [-1.45, 1.22, 1.35], PIN, 44],                        // desce pela janela de trás esquerda...
   [40.6, [0.58, 1.08, 1.04], PIN, 40],                         // ..."a porta destrava"
   [41.15, [0.6, 1.07, 1.06], PIN, 36],
-  [42.2, [-0.5, 1.22, -0.25], [-0.4, 1.16, 0.42], 36],         // "desce": ele, de frente (vira para você)
-  [43.4, [-0.52, 1.22, -0.2], [-0.4, 1.16, 0.42], 34],         // "e da próxima vez, confere a placa"
+  [42.2, [-0.45, 1.2, -0.42], [-0.4, 1.16, 0.42], 56],         // "desce": ele, de frente (vira para você)
+  [43.4, [-0.47, 1.2, -0.38], [-0.4, 1.16, 0.42], 54],         // "e da próxima vez, confere a placa"
   [44.3, [0.95, 1.3, 0.2], [1.42, 1.0, 1.75], 46],             // sai pela janela da frente direita...
   [45.0, [2.9, 1.45, -0.1], [1.42, 1.0, 1.75], 48],            // ..."você desce": você em pé, no posto
   [45.5, [3.1, 1.45, 0.3], [1.42, 1.05, 1.75], 44],            // "respira"
   [46.6, n2(PHONE_OUT, 0.32, PHONE_OUT_TILT), PHo, 42],         // "o celular vibra de novo"
   [48.0, n2(PHONE_OUT, 0.26, PHONE_OUT_TILT), PHo, 40],         // "seu motorista chegou"
-  [49.0, [2.95, 1.8, 2.65], [-6, 1.0, -3], 34],                // recua por trás do seu ombro: "do outro lado da rua" (a mira trava no prata)
+  [48.7, [2.5, 1.6, 0.9], [1.42, 1.3, 1.75], 46],              // recua: o seu rosto ("do outro lado da rua")
+  [49.6, [2.95, 1.8, 2.65], [-6, 1.0, -3], 34],                // recua por trás do seu ombro: "do outro lado da rua" (a mira trava no prata)
   [51.0, [2.9, 1.78, 2.6], [-6, 1.0, -3], 30],                 // "pisca o farol"
-  [51.9, [1.95, 1.48, 1.55], PHo, 44],                         // desce de volta para a tela...
+  [51.5, [2.35, 1.6, 0.6], PHo, 44],                          // contorna pela frente e desce para a tela...
   [52.5, n2(PHONE_OUT, 0.24, PHONE_OUT_TILT), PHo, 40],         // ...= quadro 0 (loop)
 ];
 /** pose do referencial no tempo t (o carro; congela quando para) */
@@ -222,9 +223,9 @@ export const HOUSE: V3 = roadSide(HOUSE_S, CURB_R + WALK + 5.0, 1.6);
 export const STATION_CANOPY: V3 = L2W([10, 4.6, -14], ROAD.at(S_EXIT));
 export const POLICE_POS: Pose = (() => { const q = ROAD.at(S_EXIT); const p = L2W([17.5, 0, -5.0], q); return { x: p[0], z: p[2], yaw: q.yaw - 0.9 }; })();
 export const AIM29: [number, number, ((t: number) => V3) | null][] = [
-  [0, 6.0, null], [6.4, 8.1, (t) => W2L(SIL_C(t), t)], [8.9, 15.4, null], [15.6, 16.3, (t) => W2L(HOUSE, t)], [16.9, 23.5, null],
+  [0, 6.0, null], [5.6, 8.1, (t) => W2L(SIL_C(t), t)], [8.9, 15.4, null], [15.6, 16.3, (t) => W2L(HOUSE, t)], [16.9, 23.5, null],
   [23.8, 24.9, (t) => W2L(SIL_C(t), t)], [25.4, 35.5, null], [35.8, 36.3, (t) => W2L(STATION_CANOPY, t)],
   [36.8, 37.2, (t) => W2L(L2W([0, 1.0, 0], POLICE_POS), t)], [38.1, 39.4, (t) => W2L(SIL_C(t), t)], [39.9, 48.6, null],
-  [49.0, 51.0, (t) => W2L(SIL_C(t), t)], [51.5, 60, null],
+  [49.5, 51.0, (t) => W2L(SIL_C(t), t)], [51.4, 60, null],
 ];
 export const KICKS29: number[] = [E.travas + 0.02];
