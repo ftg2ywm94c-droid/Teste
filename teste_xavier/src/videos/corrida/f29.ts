@@ -182,7 +182,7 @@ export const FRAME0_POS: V3 = n2(PHONE_IN, 0.24);
 /** storyboard v2 (05/12/2026): as chaves estão no TEMPO NOVO (narração N2, 62,1 s), no referencial do carro; a cena anda pelo f29.TW.
  *  Teste de luz v2: um corte limpo a cada mudança de ideia (CUTS29). Cada trecho entre cortes é uma spline própria; o limite de giro
  *  recomeça no corte. Antes, as viradas de 180° em menos de 1 s deixavam a câmera atrasada olhando para o banco (quadro preto). */
-export const CUTS29: number[] = [3.5, 8.7, 12.0, 19.3, 20.6, 22.6, 24.0, 27.14, 30.4, 36.2, 41.4, 43.0, 48.7, 50.0, 52.9];
+export const CUTS29: number[] = [3.5, 8.7, 12.0, 19.3, 20.6, 22.6, 24.0, 27.14, 30.4, 34.6, 36.2, 41.4, 43.0, 48.7, 50.0, 52.9];
 export const TRAVEL29: [number, V3, V3, number][] = [
   // cena 1 (0–3,5 s) "Seu motorista chegou...": de dentro, entre os bancos da frente; você no banco de trás, o motorista em silhueta no canto
   [0.0, [-0.04, 1.32, 0.72], [0.4, 1.06, 1.38], 56],
@@ -201,11 +201,11 @@ export const TRAVEL29: [number, V3, V3, number][] = [
   [12.0, [-0.04, 1.32, 0.72], [0.4, 1.06, 1.38], 56],
   [16.0, [-0.01, 1.31, 0.8], [0.4, 1.06, 1.38], 50],
   [19.3, [0.02, 1.3, 0.88], [0.4, 1.06, 1.38], 46],
-  // cena 5 (19,3–22,6 s) "Você manda a mensagem. Ele passa direto pela sua casa.": o celular digitando; sobe por cima do seu ombro até a janela
+  // cena 5 (19,3–22,6 s) "Você manda a mensagem. Ele passa direto pela sua casa.": o celular digitando; corta para fora: o carro passando pelas casas da calçada
   [19.3, n2(PHONE_IN, 0.27), PH, 40],
   [20.6, n2(PHONE_IN, 0.24), PH, 40],
-  [20.6, [-0.45, 1.3, 0.78], [0.9, 1.05, 1.5], 72],
-  [22.6, [-0.42, 1.29, 0.86], [0.9, 1.05, 1.3], 68],
+  [20.6, [2.6, 1.5, -3.2], [0.6, 0.9, 2.8], 50],
+  [22.6, [2.4, 1.4, -2.6], [0.6, 0.9, 3.0], 46],
   // cena 6 (22,6–30,4 s) as travas -> o celular vibra ("Tô logo atrás de vocês") -> o vidro de trás: o prata colado, de farol apagado
   [22.6, [0.58, 1.09, 0.98], PIN, 42],
   [24.0, [0.62, 1.07, 1.06], PIN, 34],
@@ -214,12 +214,13 @@ export const TRAVEL29: [number, V3, V3, number][] = [
   [27.14, [0.2, 1.22, 1.15], [0.2, 1.0, 9.0], 48],
   [28.4, [0.12, 1.17, 1.8], [0.1, 0.9, 8.0], 40],
   [30.4, [0.1, 1.18, 1.95], [0.1, 0.85, 8.0], 33],
-  // cena 7 (30,4–36,2 s) o retrovisor (os olhos encaram, "Não olha pra trás"); "Ele acelera": o velocímetro sobe
+  // cena 7 (30,4–36,2 s) o retrovisor (os olhos encaram, "Não olha pra trás"); "Ele acelera": corta para fora, baixo na frente do carro (o prata atrás, apagado)
   [30.4, [0.05, 1.27, 0.75], MIRROR, 38],
   [31.7, [0.06, 1.29, 0.3], MIRROR, 30],
   [33.9, [0.05, 1.3, 0.12], MIRROR, 28],
-  [34.6, [-0.4, 1.28, -0.24], [-0.4, 0.9, -0.62], 42],
-  [36.2, [-0.4, 1.27, -0.3], [-0.4, 0.9, -0.62], 36],
+  [34.6, [0.05, 1.3, 0.1], MIRROR, 27],
+  [34.6, [-2.0, 0.5, -3.8], [0.2, 0.9, 3.0], 46],
+  [36.2, [-1.7, 0.45, -3.2], [0.2, 0.9, 3.0], 40],
   // cena 8 (36,2–43 s) "Você vê": o celular com os três cartões (nome, festa, rua); depois o seu rosto
   [36.2, n2(PHONE_IN, 0.31), PH, 42],
   [41.4, n2(PHONE_IN, 0.22), PH, 37],
