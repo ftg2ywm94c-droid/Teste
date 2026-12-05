@@ -150,3 +150,9 @@ O modelo a seguir é o V27 ("Vire à direita"). O personagem continua desenhado 
 - **Contorno de tinta só no personagem**: o mundo realista vai na camada NOINK.
 - **Céu**: céu próprio, controlado (lua, estrelas); o HDRI fica só para reflexos e luz ambiente (o céu HDRI estoura no horizonte).
 - Assets pesados ficam fora do git (`public/gps/ph/`), com o script que os baixa. Verificar o tamanho antes de copiar: um modelo de árvore tinha 914 MB.
+
+## 15. Personagens com volume, sempre de frente (pedido do usuário no V29, 05/12/2026)
+- **Nunca o rosto de perfil do personagem principal** (no V28 o rosto de lado não agradou; não refazer o vídeo, só não repetir). O cartão fica de frente (`side: false`); visto por trás, a nuca (`back`). Se o plano pedir perfil, mudar a câmera, não o desenho.
+- **2D com aspectos 3D (profundidade)**: o personagem continua desenhado, mas com volume pintado por cima do preenchimento, dentro do contorno (`Pen.volume` e `Pen.occlude` em `toon.ts`, chave `VOLUME`):
+  sombra própria mais funda no lado longe da luz, luz rebatida fria na borda escura, brilho especular suave do lado da luz (mais forte no cabelo), fio de luz de recorte na borda acesa e a sombra de contato da cabeça no peito.
+- Conferir nos quadros de teste que o rosto continua limpo (olhos e boca legíveis) e que o volume acompanha o lado da luz da cena.

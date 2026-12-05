@@ -146,6 +146,40 @@ export class Pen {
     gr.addColorStop(0, base); gr.addColorStop(flat, base); gr.addColorStop(1, shadow);
     this.path(pts, true); g.fillStyle = gr; g.fill();
   }
+  /** vídeo 29 (pedido do usuário: "2D com aspectos 3D, profundidade"): volume por cima do preenchimento, dentro do contorno.
+   *  Quatro camadas do desenho 3D: sombra própria mais funda no lado longe da luz, luz rebatida (fria) bem na borda escura,
+   *  brilho especular suave do lado da luz e um fio de luz de recorte na borda acesa. k = força (0..1). */
+  volume(pts: P2[], light: number, R: number, k = 1, spec = 0.22) {
+    const g = this.g, n = pts.length, dx = Math.cos(light), dy = Math.sin(light);
+    let cx = 0, cy = 0; for (const [x, y] of pts) { cx += x / n; cy += y / n; }
+    this.clip(pts, () => {
+      const P = (x: number, y: number) => this.P(x, y);
+      // sombra própria (multiplica): degradê do centro para a borda de trás
+      { const [ax, ay] = P(cx + dx * 0.15 * R, cy + dy * 0.15 * R), [bx, by] = P(cx - dx * 1.05 * R, cy - dy * 1.05 * R);
+        const gr = g.createLinearGradient(ax, ay, bx, by); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.55, `rgba(40,36,70,${0.18 * k})`); gr.addColorStop(0.86, `rgba(30,26,60,${0.34 * k})`); gr.addColorStop(1, `rgba(30,26,60,${0.2 * k})`);
+        g.globalCompositeOperation = "multiply"; g.fillStyle = gr; g.fillRect(0, 0, g.canvas.width, g.canvas.height); }
+      // luz rebatida (tela): um fio frio na borda escura
+      { const [ax, ay] = P(cx - dx * 0.78 * R, cy - dy * 0.78 * R), [bx, by] = P(cx - dx * 1.02 * R, cy - dy * 1.02 * R);
+        const gr = g.createLinearGradient(ax, ay, bx, by); gr.addColorStop(0, "rgba(120,140,220,0)"); gr.addColorStop(0.7, `rgba(120,140,220,${0.22 * k})`); gr.addColorStop(1, `rgba(120,140,220,${0.1 * k})`);
+        g.globalCompositeOperation = "screen"; g.fillStyle = gr; g.fillRect(0, 0, g.canvas.width, g.canvas.height); }
+      // brilho especular (tela): mancha macia do lado da luz
+      if (spec > 0) { const [hx, hy] = P(cx + dx * 0.42 * R, cy + dy * 0.48 * R), gr = g.createRadialGradient(hx, hy, 0, hx, hy, 0.42 * R);
+        gr.addColorStop(0, `rgba(255,250,240,${spec * k})`); gr.addColorStop(1, "rgba(255,250,240,0)");
+        g.globalCompositeOperation = "screen"; g.fillStyle = gr; g.fillRect(0, 0, g.canvas.width, g.canvas.height); }
+      // recorte (tela): o contorno aceso só do lado da luz
+      { const [ax, ay] = P(cx + dx * R, cy + dy * R), [bx, by] = P(cx, cy), gr = g.createLinearGradient(ax, ay, bx, by);
+        gr.addColorStop(0, `rgba(255,244,225,${0.42 * k})`); gr.addColorStop(0.45, "rgba(255,244,225,0)");
+        g.globalCompositeOperation = "screen"; this.path(pts, true); g.lineWidth = 0.13 * R; g.strokeStyle = gr; g.lineJoin = "round"; g.stroke(); }
+      g.globalCompositeOperation = "source-over";
+    });
+  }
+  /** vídeo 29: sombra de contato (oclusão) — uma elipse escura macia, recortada por um contorno (ex.: a cabeça no peito) */
+  occlude(clipPts: P2[], cx: number, cy: number, rx: number, ry: number, a = 0.4) {
+    const g = this.g;
+    this.clip(clipPts, () => { const [x, y] = this.P(cx, cy); g.save(); g.translate(x, y); g.scale(1, ry / rx);
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(25,20,45,${a})`); gr.addColorStop(0.6, `rgba(25,20,45,${a * 0.55})`); gr.addColorStop(1, "rgba(25,20,45,0)");
+      g.globalCompositeOperation = "multiply"; g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 7); g.fill(); g.restore(); g.globalCompositeOperation = "source-over"; });
+  }
   /** thick-thin ink ring: w(θ) = w0 (1 + k cos(θ − thick)), θ from the contour centroid (canvas angles) */
   inkRing(pts: P2[], w0: number, thick: number, k = 0.45, col = INK) {
     const n = pts.length;
@@ -228,6 +262,8 @@ export const headBlob = (seed: number, a = 118, facing = 0): Blob => ({
 /** thickest outline direction: away from the light, pulled toward the ground (64 deg measured for upper-left light) */
 export const thickAngle = (light: number) => Math.atan2(-Math.sin(light) + 0.8, -Math.cos(light));
 const DEF_LIGHT = rad(-120);
+/** vídeo 29: volume nos personagens (sombra própria, luz rebatida, brilho, recorte e oclusão) */
+export const VOLUME = true;
 
 // ---------------- faces ----------------
 export type Expr = "neutral" | "stern" | "grin" | "laugh" | "whistle" | "nervous" | "shock" | "relief" | "relief_open" | "dazed"
@@ -439,6 +475,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     }
     const col = o.hat === "cap" ? o.cap! : o.hair!;
     p.shadedFill(arc, col, mul(col, SH_FELT), light, H.a, 0.35);
+    if (VOLUME) p.volume(arc, light, H.a, 0.9, o.hat === "hair" ? 0.3 : 0.18);
     p.poly(arc, null, ow);
     if (o.hat === "hair") {
       const s = side ? -1 : facing || 1;
@@ -734,6 +771,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       }
     });
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
+    if (VOLUME) { p.volume(tp, light, 1.25 * T.a, 0.85, 0.1); p.occlude(tp, tcx, chin + 0.02 * HH, 0.95 * T.a, 0.17 * HH, opts.back ? 0.25 : 0.42); }   // a cabeça faz sombra no peito
     p.inkRing(tp, ow, thick);
     if (o.scarf) { p.band([[tcx - 0.42 * T.a, chin + 0.03 * HH], [tcx + 0.42 * T.a, chin + 0.03 * HH]], o.scarf, 0.09 * HH, 2.4 * u, "round");
       p.poly([[tcx + 0.18 * T.a, chin + 0.05 * HH], [tcx + 0.36 * T.a, chin + 0.05 * HH], [tcx + 0.4 * T.a, chin + 0.36 * HH], [tcx + 0.22 * T.a, chin + 0.33 * HH]], o.scarf, 2.4 * u); }
@@ -814,6 +852,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   hatBehind(p, o, H, 300, hc, light, thick, ow, false);
   const hp = blobPts(300, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
+  if (VOLUME) p.volume(hp, light, H.a, 0.9, 0.2);
   p.inkRing(hp, ow, thick);
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
