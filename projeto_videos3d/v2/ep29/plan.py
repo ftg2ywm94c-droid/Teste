@@ -17,3 +17,4 @@ class Shot:
     def frames(self): return range(self.a, self.b)
 SHOTS = [Shot(n, _cuts[i], _cuts[i + 1]) for i, n in enumerate(_names)]
 BY_NAME = {s.name: s for s in SHOTS}
+BLUR = [(12.0, 19.3), (57.9, 62.2)]   # cartões A/B e CTA por cima do 3D desfocado

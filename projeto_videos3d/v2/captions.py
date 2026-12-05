@@ -92,6 +92,24 @@ for seg in segs:
     for a, b in res[2]: chunks.append(seg[a:b])
 # opcional (captions_cfg.ONE_WORD = True): uma palavra por vez, como nas referências (piloto); os outros vídeos não mudam
 if EP and getattr(CFG, 'ONE_WORD', False): chunks = [[i] for i in range(len(S))]
+# opcional (captions_cfg.MAX_WORDS = 2): CLAUDE.md v2 §6, 1 a 2 palavras por vez; os outros vídeos não mudam
+if EP and getattr(CFG, 'MAX_WORDS', 0):
+    # 1–2 palavras, mas uma palavra curta (artigo, preposição, "e", "é") vai junto com a palavra seguinte: cada legenda faz sentido sozinha
+    FUNC = {'o', 'a', 'os', 'as', 'um', 'uma', 'de', 'da', 'do', 'das', 'dos', 'e', 'é', 'em', 'no', 'na', 'num', 'numa', 'pela', 'pelo', 'com', 'pra', 'sua', 'seu', 'te'}
+    fw = lambda j: norm(S[j]) in {norm(x) for x in FUNC} and not re.search(r'[.,?!:…”]$', S[j])
+    chunks = []
+    for seg in segs:
+        k = 0
+        while k < len(seg):
+            j = seg[k]
+            if fw(j) and k + 1 < len(seg) and fw(seg[k + 1]):      # "de uma festa", "pela sua casa", "e a sua rua": palavras curtas em sequência
+                m = k
+                while m < len(seg) and fw(seg[m]): m += 1
+                grp = seg[k:min(m + 1, len(seg))]
+                if len(' '.join(S[x] for x in grp)) <= 16: chunks.append(grp); k += len(grp); continue
+            if k + 1 < len(seg) and (fw(j) and not fw(seg[k + 1]) or not fw(j) and not fw(seg[k + 1]) and not re.search(r'[.,?!:…”]$', S[j])):
+                chunks.append([j, seg[k + 1]]); k += 2
+            else: chunks.append([j]); k += 1
 _TAGS = getattr(CFG, 'LEG_TAGS', '') if EP else ''
 def ts(t): return f"{int(t // 3600)}:{int(t // 60 % 60):02d}:{t % 60:05.2f}"
 YEL = '&H0028D7FF&'

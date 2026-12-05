@@ -1,0 +1,101 @@
+[Script Info]
+; Texto: roteiro aprovado. Tempos: faster-whisper (medium) por palavra, alinhado ao roteiro.
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Leg,Poppins,92,&H00FFFFFF,&H00FFFFFF,&H00101010,&H78000000,-1,0,0,0,100,100,0,0,1,5,2,2,90,90,560,1
+Style: Nota,Poppins,38,&H00FFFFFF,&H00FFFFFF,&H64000000,&H64000000,-1,0,0,0,100,100,1,0,3,10,0,8,80,80,140,1
+Style: Hud,Poppins,62,&H00FFFFFF,&H00FFFFFF,&H50000000,&H50000000,-1,0,0,0,100,100,1,0,3,18,0,8,80,80,250,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:00.61,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}SEU MOTORISTA
+Dialogue: 1,0:00:00.61,0:00:01.20,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CHEGOU.
+Dialogue: 1,0:00:01.20,0:00:01.50,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}SÓ QUE
+Dialogue: 1,0:00:01.50,0:00:01.98,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VOCÊ JÁ
+Dialogue: 1,0:00:01.98,0:00:02.56,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ESTÁ DENTRO
+Dialogue: 1,0:00:02.56,0:00:03.16,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE OUTRO
+Dialogue: 1,0:00:03.16,0:00:03.52,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CARRO.
+Dialogue: 1,0:00:03.52,0:00:03.87,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DUAS
+Dialogue: 1,0:00:03.87,0:00:04.53,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DA MANHÃ,
+Dialogue: 1,0:00:04.53,0:00:04.99,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NA PORTA
+Dialogue: 1,0:00:04.99,0:00:05.80,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE UMA FESTA.
+Dialogue: 1,0:00:05.80,0:00:06.27,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PELA JANELA
+Dialogue: 1,0:00:06.27,0:00:06.83,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE TRÁS,
+Dialogue: 1,0:00:06.83,0:00:07.25,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}UM CARRO
+Dialogue: 1,0:00:07.25,0:00:08.12,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PRATA PISCA
+Dialogue: 1,0:00:08.12,0:00:08.72,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O FAROL.
+Dialogue: 1,0:00:08.72,0:00:09.16,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}AQUELE ERA
+Dialogue: 1,0:00:09.16,0:00:09.72,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O SEU.
+Dialogue: 1,0:00:09.72,0:00:10.03,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O HOMEM
+Dialogue: 1,0:00:10.03,0:00:10.62,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NO VOLANTE
+Dialogue: 1,0:00:10.62,0:00:11.40,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NÃO PERGUNTOU
+Dialogue: 1,0:00:11.40,0:00:12.04,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}SEU NOME.
+Dialogue: 1,0:00:19.35,0:00:20.00,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VOCÊ MANDA
+Dialogue: 1,0:00:20.00,0:00:20.62,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A MENSAGEM.
+Dialogue: 1,0:00:20.62,0:00:21.12,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ELE PASSA
+Dialogue: 1,0:00:21.12,0:00:21.51,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DIRETO
+Dialogue: 1,0:00:21.51,0:00:22.47,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PELA SUA CASA.
+Dialogue: 1,0:00:22.47,0:00:23.03,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}AS TRAVAS
+Dialogue: 1,0:00:23.03,0:00:23.50,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DESCEM.
+Dialogue: 1,0:00:23.50,0:00:24.02,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O CELULAR
+Dialogue: 1,0:00:24.02,0:00:24.46,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VIBRA.
+Dialogue: 1,0:00:24.46,0:00:25.11,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}É O MOTORISTA
+Dialogue: 1,0:00:25.11,0:00:25.58,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DO APP:
+Dialogue: 1,0:00:25.58,0:00:26.00,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}“TÔ LOGO
+Dialogue: 1,0:00:26.00,0:00:26.29,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ATRÁS
+Dialogue: 1,0:00:26.29,0:00:27.14,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE VOCÊS.”
+Dialogue: 1,0:00:27.14,0:00:27.82,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VOCÊ VIRA.
+Dialogue: 1,0:00:27.82,0:00:28.39,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O PRATA
+Dialogue: 1,0:00:28.39,0:00:28.87,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}TÁ COLADO
+Dialogue: 1,0:00:28.87,0:00:29.43,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NO VIDRO,
+Dialogue: 1,0:00:29.43,0:00:29.99,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE FAROL
+Dialogue: 1,0:00:29.99,0:00:30.55,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}APAGADO.
+Dialogue: 1,0:00:30.55,0:00:31.58,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NO RETROVISOR,
+Dialogue: 1,0:00:31.58,0:00:31.91,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O HOMEM
+Dialogue: 1,0:00:31.91,0:00:32.42,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}TE OLHA
+Dialogue: 1,0:00:32.42,0:00:33.10,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}E DIZ:
+Dialogue: 1,0:00:33.10,0:00:33.64,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}“NÃO OLHA
+Dialogue: 1,0:00:33.64,0:00:34.34,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PRA TRÁS.”
+Dialogue: 1,0:00:34.34,0:00:35.26,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ELE ACELERA.
+Dialogue: 1,0:00:35.26,0:00:35.76,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O PRATA
+Dialogue: 1,0:00:35.76,0:00:36.34,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}TAMBÉM.
+Dialogue: 1,0:00:36.34,0:00:36.93,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VOCÊ VÊ:
+Dialogue: 1,0:00:36.93,0:00:37.58,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}QUEM ACEITOU
+Dialogue: 1,0:00:37.58,0:00:38.24,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}SUA CORRIDA
+Dialogue: 1,0:00:38.24,0:00:38.56,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}SABE
+Dialogue: 1,0:00:38.56,0:00:39.26,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}SEU NOME,
+Dialogue: 1,0:00:39.26,0:00:39.90,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A FESTA
+Dialogue: 1,0:00:39.90,0:00:40.94,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}E A SUA RUA.
+Dialogue: 1,0:00:40.94,0:00:41.36,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}E VOCÊ
+Dialogue: 1,0:00:41.36,0:00:41.75,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ACABOU
+Dialogue: 1,0:00:41.75,0:00:42.31,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE CONTAR
+Dialogue: 1,0:00:42.31,0:00:43.06,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ONDE ESTÁ.
+Dialogue: 1,0:00:44.12,0:00:44.58,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ELE ENTRA
+Dialogue: 1,0:00:44.58,0:00:45.16,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NUM POSTO
+Dialogue: 1,0:00:45.16,0:00:45.45,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CHEIO
+Dialogue: 1,0:00:45.45,0:00:46.10,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE LUZ,
+Dialogue: 1,0:00:46.10,0:00:47.14,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}COM UMA VIATURA.
+Dialogue: 1,0:00:47.14,0:00:47.61,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O PRATA
+Dialogue: 1,0:00:47.61,0:00:48.38,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PASSA RETO
+Dialogue: 1,0:00:48.38,0:00:48.98,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}E SOME.
+Dialogue: 1,0:00:48.98,0:00:49.39,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A PORTA
+Dialogue: 1,0:00:49.39,0:00:50.18,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DESTRAVA.
+Dialogue: 1,0:00:50.18,0:00:50.86,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}“DESCE.”
+Dialogue: 1,0:00:50.86,0:00:51.62,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}RESPIRA.
+Dialogue: 1,0:00:51.62,0:00:52.20,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}E O CELULAR
+Dialogue: 1,0:00:52.20,0:00:52.49,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VIBRA
+Dialogue: 1,0:00:52.49,0:00:53.14,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE NOVO:
+Dialogue: 1,0:00:53.14,0:00:53.87,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}SEU MOTORISTA
+Dialogue: 1,0:00:53.87,0:00:54.46,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CHEGOU.
+Dialogue: 1,0:00:54.99,0:00:55.41,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DO OUTRO
+Dialogue: 1,0:00:55.41,0:00:55.63,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}LADO
+Dialogue: 1,0:00:55.63,0:00:56.13,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DA RUA,
+Dialogue: 1,0:00:56.13,0:00:56.56,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}UM CARRO
+Dialogue: 1,0:00:56.56,0:00:57.32,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PRATA PISCA
+Dialogue: 1,0:00:57.32,0:00:57.90,Leg,,0,0,0,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O FAROL.

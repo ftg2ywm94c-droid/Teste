@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); PROJ = os.path.dirname(HERE);
 EP = os.environ.get('EP')          # ex.: EP=02 usa v2/ep02 (planos, quadros, saída) e narracao/02_narracao.mp3
 if EP:
     BASE = os.path.join(HERE, f'ep{EP}'); sys.path.insert(0, BASE); import plan as SH
-    DEF_NAME = {'02': '02_terra_parasse_de_girar_1080x1920.mp4', '03': '03_buraco_atravessa_a_terra_1080x1920.mp4', '04': '04_oxigenio_sumisse_20s_1080x1920.mp4', '05': '05_todo_oxigenio_sumisse_1080x1920.mp4', '06': '06_apocalipse_zumbi_brasil_1080x1920.mp4', '07': '07_furacao_avenida_paulista_1080x1920.mp4', '08': '08_fogo_nunca_descoberto_1080x1920.mp4', '09': '09_vida_real_regras_gta_1080x1920.mp4', '10': '10_brasil_menos_impostos_1080x1920.mp4', '11': '11_luz_3_dias_1080x1920.mp4', '12': '12_vendaval_escolha_1080x1920.mp4', '13': '13_ultimo_onibus_ep1_1080x1920.mp4', '14': '14_vendaval_ep2_1080x1920.mp4', '15': '15_ultimo_onibus_parte2_1080x1920.mp4', '16': '16_vendaval_ep3_1080x1920.mp4', '18': '18_jogador2_ep1_1080x1920.mp4', '19': '19_noite_livre_ep1_1080x1920.mp4', '20': '20_a_visita_ep1_1080x1920.mp4', '21': '21_a_chave_ep1_1080x1920.mp4'}.get(EP, f'{EP}_1080x1920.mp4')
+    DEF_NAME = {'02': '02_terra_parasse_de_girar_1080x1920.mp4', '03': '03_buraco_atravessa_a_terra_1080x1920.mp4', '04': '04_oxigenio_sumisse_20s_1080x1920.mp4', '05': '05_todo_oxigenio_sumisse_1080x1920.mp4', '06': '06_apocalipse_zumbi_brasil_1080x1920.mp4', '07': '07_furacao_avenida_paulista_1080x1920.mp4', '08': '08_fogo_nunca_descoberto_1080x1920.mp4', '09': '09_vida_real_regras_gta_1080x1920.mp4', '10': '10_brasil_menos_impostos_1080x1920.mp4', '11': '11_luz_3_dias_1080x1920.mp4', '12': '12_vendaval_escolha_1080x1920.mp4', '13': '13_ultimo_onibus_ep1_1080x1920.mp4', '14': '14_vendaval_ep2_1080x1920.mp4', '15': '15_ultimo_onibus_parte2_1080x1920.mp4', '16': '16_vendaval_ep3_1080x1920.mp4', '18': '18_jogador2_ep1_1080x1920.mp4', '19': '19_noite_livre_ep1_1080x1920.mp4', '20': '20_a_visita_ep1_1080x1920.mp4', '21': '21_a_chave_ep1_1080x1920.mp4', '29': '29_seu_motorista_chegou_1080x1920.mp4'}.get(EP, f'{EP}_1080x1920.mp4')
 else:
     BASE = HERE; import shots as SH
     DEF_NAME = '01_distancia_de_parada_1080x1920.mp4'
@@ -75,6 +75,10 @@ if EP and os.path.isdir(MG):
             for fr_ in s.frames: f.write(f"file '{os.path.join(MG, s.name, f'{fr_:04d}.png')}'\nduration {1 / SH.FPS:.6f}\n")
     a3d, a_ass = vf.split(',ass=')
     fcv = f"[0:v]{a3d}[b];[1:v]format=rgba[o];[b][o]overlay=0:0,ass={a_ass}[v]"
+    _BL = getattr(SH, 'BLUR', [])   # opcional (vídeo 29): trechos com o 3D desfocado por baixo dos cartões (A/B e CTA)
+    if _BL:
+        en = '+'.join(f"between(t,{x:.3f},{y:.3f})" for x, y in _BL)
+        fcv = f"[0:v]{a3d}[b0];[b0]split[b1][b2];[b2]gblur=sigma=22,eq=brightness=-0.06[bb];[b1][bb]overlay=0:0:enable='{en}'[b];[1:v]format=rgba[o];[b][o]overlay=0:0,ass={a_ass}[v]"
     run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', os.path.join(OUT, 'frames.txt'), '-f', 'concat', '-safe', '0', '-i', os.path.join(OUT, 'mg.txt'),
          '-i', os.path.join(OUT, 'mix.wav'), '-filter_complex', fcv, '-r', '30', '-map', '[v]', '-map', '2:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-profile:v', 'high',
          '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', f'{SH.END:.3f}', '-movflags', '+faststart', final + '.tmp.mp4'])
