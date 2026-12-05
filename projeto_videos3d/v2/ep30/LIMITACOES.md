@@ -24,3 +24,9 @@ Mundo: `teste_xavier/src/videos/carteiro/` (composição `CarteiroShort`). Arqui
   - pedra nova clara na cena 9;
   - disco do sol e céu mais baixo na cena 1.
 - A mancha amarela borrada no canto inferior esquerdo do primeiro quadro (0,5 s) ainda não foi identificada.
+- Cenas 2 a 12 montadas e testadas (folhas `testes/v30_teste_cenas2a7_brilho50.jpg` e `testes/v30_teste_cenas8a12_brilho50.jpg`), aguardando aprovação. Últimos ajustes:
+  - câmera da cena 4 mais alta e mais longe (a nuca ocupava metade da tela);
+  - giro da cena 7 termina antes, com o carteiro no centro;
+  - cena 10a mais aberta (o chapéu saía da tela);
+  - fim do crepúsculo (cena 8) com mais preenchimento azul e lua: o quase preto caiu de 55% para 26%. A cena 9 não muda.
+- Todas as cenas ficam acima de média 37 e abaixo de 35% de quase preto no brilho 50%.

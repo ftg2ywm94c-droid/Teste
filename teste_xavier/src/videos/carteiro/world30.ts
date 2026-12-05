@@ -136,7 +136,7 @@ const lightAt30 = (t: number): Light => {
     case "interior": return L_INT;
     case "lastsun": return L_LAST;
     default: {   // dusk2night (cena 8): o céu passa de laranja a azul; o personagem nunca some (preenchimento azul crescente)
-      const u = smooth((t - 28.4) / 4.5), a: Light = { ...L_GOLDEN, dir: sunAt(0.05), sunI: 2.4, bgI: 0.42 }, b = L_NIGHT, m = (x: number, y: number) => lerp(x, y, u);
+      const u = smooth((t - 28.4) / 4.5), a: Light = { ...L_GOLDEN, dir: sunAt(0.05), sunI: 2.4, bgI: 0.42 }, b: Light = { ...L_NIGHT, hemiI: 1.3, gnd: "#3e3e66", envI: 0.26, sunI: 1.7 }, m = (x: number, y: number) => lerp(x, y, u);
       return { hdr: u < 0.6 ? "dusk" : "night", bgI: u < 0.6 ? lerp(0.42, 0.14, u / 0.6) : lerp(0.14, 0.22, (u - 0.6) / 0.4), envI: m(a.envI, b.envI), dir: lerp3(a.dir, b.dir, u), sunI: m(a.sunI, b.sunI), sunCol: mixHex(a.sunCol, b.sunCol, u),
         sky: mixHex(a.sky, b.sky, u), gnd: mixHex(a.gnd, b.gnd, u), hemiI: m(a.hemiI, b.hemiI), fog: [mixHex("#c98f6a", "#141a30", u), m(40, 14), m(300, 100)], char: lerp3(a.char, [0.86, 0.86, 1.0], u), side: lerp3(a.side, b.side, u), disc: u < 0.5, grade: 1 - u, stage: u < 0.5 ? "golden" : "night" };
     }
