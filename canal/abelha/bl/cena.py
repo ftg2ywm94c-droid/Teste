@@ -96,16 +96,22 @@ def hairmat(name, mel, red, rough=0.35):
 hairmat('beehair', 0.32, 0.9, 0.3); hairmat('beehair_pale', 0.18, 0.8, 0.3); hairmat('vellus', 0.4, 0.7, 0.3)
 # pele: SSS quente, poros e sulcos (mapa normal), variação de cor
 m, nt, out = node_mat('skin'); co = texco(nt)
-mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (3.0, 3.0, 3.0); nt.links.new(co, mp.inputs['Vector'])
-tc = img(nt, 'skin_c.webp'); tn = img(nt, 'skin_n.webp', True); tr = img(nt, 'skin_r.webp', True)
-for t in (tc, tn, tr): nt.links.new(mp.outputs[0], t.inputs['Vector'])
-nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 0.35; nt.links.new(tn.outputs['Color'], nm.inputs['Color'])
-cv = noise(nt, 1.5, 4, 0.5, co); soft = nt.nodes.new('ShaderNodeMixRGB'); soft.inputs['Fac'].default_value = 0.55; soft.inputs['Color2'].default_value = (0.58, 0.24, 0.14, 1); nt.links.new(tc.outputs['Color'], soft.inputs['Color1'])
-mix = nt.nodes.new('ShaderNodeMixRGB'); mix.blend_type = 'MULTIPLY'; mix.inputs['Fac'].default_value = 0.25
-nt.links.new(soft.outputs[0], mix.inputs['Color1']); nt.links.new(cv.outputs['Color'], mix.inputs['Color2'])
-red = nt.nodes.new('ShaderNodeMixRGB'); red.name = 'RED'; red.inputs['Color2'].default_value = (0.62, 0.08, 0.06, 1); red.inputs['Fac'].default_value = 0.0; nt.links.new(mix.outputs[0], red.inputs['Color1'])
+# pele procedural: tom quente com manchas suaves, poros irregulares e microrrelevo sem padrão repetido
+cv = noise(nt, 1.5, 4, 0.5, co); cv2 = noise(nt, 9.0, 5, 0.55, co)
+base = nt.nodes.new('ShaderNodeMixRGB'); base.inputs['Fac'].default_value = 0.18; base.blend_type = 'MULTIPLY'
+base.inputs['Color1'].default_value = (0.56, 0.2, 0.1, 1); nt.links.new(cv.outputs['Color'], base.inputs['Color2'])
+por = nt.nodes.new('ShaderNodeTexVoronoi'); por.inputs['Scale'].default_value = 55; por.inputs['Randomness'].default_value = 1.0; nt.links.new(co, por.inputs['Vector'])
+pm = nt.nodes.new('ShaderNodeMapRange'); pm.inputs['From Min'].default_value = 0.0; pm.inputs['From Max'].default_value = 0.12; nt.links.new(por.outputs['Distance'], pm.inputs['Value'])
+dark = nt.nodes.new('ShaderNodeMixRGB'); dark.inputs['Color1'].default_value = (0.38, 0.12, 0.06, 1); nt.links.new(pm.outputs['Result'], dark.inputs['Fac']); nt.links.new(base.outputs[0], dark.inputs['Color2'])
+tone = nt.nodes.new('ShaderNodeMixRGB'); tone.inputs['Fac'].default_value = 0.08; tone.blend_type = 'OVERLAY'; nt.links.new(dark.outputs[0], tone.inputs['Color1']); nt.links.new(cv2.outputs['Color'], tone.inputs['Color2'])
+red = nt.nodes.new('ShaderNodeMixRGB'); red.name = 'RED'; red.inputs['Color2'].default_value = (0.62, 0.08, 0.06, 1); red.inputs['Fac'].default_value = 0.0; nt.links.new(tone.outputs[0], red.inputs['Color1'])
+fine = noise(nt, 140, 6, 0.6, co); mid = noise(nt, 28, 4, 0.55, co)
+hgt = nt.nodes.new('ShaderNodeMath'); hgt.operation = 'MULTIPLY_ADD'; hgt.inputs[1].default_value = 0.6; nt.links.new(mid.outputs['Fac'], hgt.inputs[0]); nt.links.new(fine.outputs['Fac'], hgt.inputs[2])
+hgt2 = nt.nodes.new('ShaderNodeMath'); hgt2.operation = 'MULTIPLY_ADD'; hgt2.inputs[1].default_value = 0.5; nt.links.new(pm.outputs['Result'], hgt2.inputs[0]); nt.links.new(hgt.outputs[0], hgt2.inputs[2])
+bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.25; bp.inputs['Distance'].default_value = 0.004; nt.links.new(hgt2.outputs[0], bp.inputs['Height'])
+rg = nt.nodes.new('ShaderNodeMapRange'); rg.inputs['To Min'].default_value = 0.38; rg.inputs['To Max'].default_value = 0.55; nt.links.new(mid.outputs['Fac'], rg.inputs['Value'])
 b = P(nt, **{'Subsurface Weight': 1.0, 'Subsurface Radius': (1.0, 0.3, 0.14), 'Subsurface Scale': 0.08, 'Specular IOR Level': 0.3, 'Coat Weight': 0.0})
-nt.links.new(red.outputs[0], b.inputs['Base Color']); nt.links.new(tr.outputs['Color'], b.inputs['Roughness']); nt.links.new(nm.outputs['Normal'], b.inputs['Normal'])
+nt.links.new(red.outputs[0], b.inputs['Base Color']); nt.links.new(rg.outputs['Result'], b.inputs['Roughness']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
 nt.links.new(b.outputs[0], out.inputs[0])
 # tecidos do corte (coordenadas de objeto; z = profundidade)
 def tissue(name, stops, fiber=False, cells=False, sss=0.6, rough=0.35, sscale=0.02):

@@ -222,9 +222,10 @@ LEGS = {1: ((0.1, 0.09, -0.12), 0.22, 0.24, 0.26, False), 2: ((0.0, 0.11, -0.14)
 for k, (pos, lf, lt, la, hind) in LEGS.items():
     for s, sn in ((1, 'L'), (-1, 'R')):
         fe = empty('leg%d%s_fe' % (k, sn), (pos[0], s * pos[1], pos[2]), bee)
-        m1 = tube('leg%d%s_feM' % (k, sn), [(0, s * lf * i / 10, 0) for i in range(11)], [(0.036 - 0.006 * i / 10, 0.03) for i in range(11)], 'cuticle', 14, lambda t, a, q: DK, fe)
+        m1 = tube('leg%d%s_feM' % (k, sn), [(0, s * lf * i / 10, 0) for i in range(11)], [((0.036 - 0.006 * i / 10) * (0.62 + 0.38 * math.sin(math.pi * i / 10) ** 0.5), 0.03 * (0.62 + 0.38 * math.sin(math.pi * i / 10) ** 0.5)) for i in range(11)], 'cuticle', 14, lambda t, a, q: DK, fe)
         ti = empty('leg%d%s_ti' % (k, sn), (0, s * lf, 0), fe)
-        wt = (lambda i: (0.032 + 0.03 * i / 10, 0.022)) if hind else (lambda i: (0.028 + 0.006 * i / 10, 0.026))
+        _rnd = lambda i: 0.62 + 0.38 * math.sin(math.pi * i / 10) ** 0.5
+        wt = (lambda i: ((0.03 + 0.022 * i / 10) * _rnd(i), 0.025 * _rnd(i))) if hind else (lambda i: ((0.028 + 0.006 * i / 10) * _rnd(i), 0.026 * _rnd(i)))
         m2 = tube('leg%d%s_tiM' % (k, sn), [(0, s * lt * i / 10, 0) for i in range(11)], [wt(i) for i in range(11)], 'cuticle', 14, lambda t, a, q: CH, ti)
         ta = empty('leg%d%s_ta' % (k, sn), (0, s * lt, 0), ti)
         rad = []

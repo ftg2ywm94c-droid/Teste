@@ -100,7 +100,16 @@ Roteiro de referência, já validado na estrutura:
 6. Fato final: "Enquanto isso, o alarme silencioso já chamou a polícia. E as suas mãos contam para todo mundo o que você fez."
 - Checagem pendente neste exemplo: confirmar a cor da tinta no Brasil (rosa, conforme fontes de IBNS) e a redação exata sobre a nota manchada antes de renderizar a versão final.
 
-## 5. Visual — Blender 3D estilo Zack D. Films
+## 5. Visual — Blender 3D estilo Zack D. Films, com realismo
+
+> Decisão do Bruno (05/12/2026): o visual é **mais realista**. Manter a estrutura do Zack (mundo claro, legível, câmera que viaja, corte por dentro), mas com materiais e texturas realistas — não o desenho estilizado/cartunesco. O realismo nunca pode atrapalhar a leitura: farpas, saco de veneno e peças internas continuam óbvios em 3 segundos.
+
+### Materiais e texturas realistas
+- Abelha/insetos: pelos de verdade no tórax e abdômen, quitina com variação de rugosidade e brilho suave, proporções anatomicamente corretas, asas semitransparentes com veias.
+- Ferrão: quitina realista, farpas anatomicamente corretas — grandes o suficiente para ler, com luz de contorno, sem parecer dente de desenho animado.
+- Pele/corpo: poros, pelos finos, subsurface scattering, tom quente e natural. O corte transversal com camadas realistas (epiderme, derme, gordura).
+- Saco de veneno: manter o âmbar como código visual (o veneno real é transparente e a narração não fala de cor), mas com material translúcido e realista, não um balão amarelo liso.
+- Luz: luz natural suave, sombras suaves e nunca pretas. Nada de sombreamento chapado de desenho.
 
 ### O corte "por dentro" (raio-X) — a assinatura do canal
 - Todo vídeo tem **pelo menos 1 corte transversal** em que a câmera entra no objeto/corpo. Sem corte por dentro, não é Raio-X Curioso.
@@ -120,7 +129,9 @@ Roteiro de referência, já validado na estrutura:
 - Nenhum plano parado por mais de 3 s sem movimento de câmera ou de processo.
 
 ### Render
-- 1080x1920, 30 fps, H.264/HEVC, áudio AAC.
+- Motor: **Blender Cycles** (o realismo precisa de pelo de verdade e subsurface scattering — o motor anterior não faz).
+- Entrega: 1080x1920, 30 fps, H.264/HEVC, áudio AAC.
+- **Plano de render (travado 05/12/2026):** renderizar em 720x1280 com menos amostras + denoise do Blender, depois ampliar para 1080x1920 (~10–12h em vez de ~60h). Antes do render final, mostrar 1 quadro nessa qualidade para o Bruno comparar. Nunca renderizar 1080x1920 nativo sem a ordem dele.
 - Duração final: 40-60 s. Se passar de 65 s, cortar texto, não acelerar a voz.
 
 ## 6. Animação de personagem e física — SEÇÃO TRAVADA
