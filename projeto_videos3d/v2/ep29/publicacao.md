@@ -69,3 +69,4 @@ Comenta A ou B — o que você faria?
 ## Agendamento (Metricool)
 - Só depois do render final + QA (seção 9) aprovados. MP4 no Google Drive (link público) → um post por app.
 - Selo de IA desmarcado: YouTube isAiGeneratedContent, TikTok isAigc, Instagram isAiGenerated = false.
+- **Autorizado pelo usuário em 05/12/2026:** agendar depois do QA aprovado, segunda 07/12 (horário de Brasília): Instagram 12h, Facebook 12h, YouTube 13h, TikTok 20h.
