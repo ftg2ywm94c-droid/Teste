@@ -8,7 +8,7 @@
   | Elemento | Cor |
   |---|---|
   | Ferrão | castanho-escuro brilhante, com farpas grandes viradas para trás e luz de contorno |
-| Abdômen da abelha | âmbar/laranja com listras escuras limpas |
+  | Abdômen da abelha | âmbar/laranja com listras escuras limpas |
   | Saco de veneno | âmbar/dourado, com brilho âmbar |
   | Veneno | âmbar |
   | Placas do ferrão | quitina âmbar-escura |
