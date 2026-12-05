@@ -211,7 +211,7 @@ export const TRAVEL29: [number, V3, V3, number][] = [
   [24.0, [0.62, 1.07, 1.06], [0.8, 1.01, 1.22], 31],
   [24.0, n2(PHONE_IN, 0.27), PH, 40],
   [27.14, n2(PHONE_IN, 0.22), PH, 37],
-  [27.14, [0.2, 1.22, 1.15], [0.2, 1.0, 9.0], 48],
+  [27.14, [-0.15, 1.22, 1.25], [0.1, 1.0, 9.0], 48],   /* pente fino: antes [0.2,1.22,1.15], na frente da sua cabeça (olhava através dela) */
   [28.4, [0.12, 1.17, 1.8], [0.1, 0.9, 8.0], 40],
   [30.4, [0.1, 1.18, 1.95], [0.1, 0.85, 8.0], 33],
   // cena 7 (30,4–36,2 s) o retrovisor (os olhos encaram, "Não olha pra trás"); "Ele acelera": corta para fora, baixo na frente do carro (o prata atrás, apagado)
