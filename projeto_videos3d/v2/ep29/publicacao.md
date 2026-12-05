@@ -1,51 +1,71 @@
-# V29 — publicacao.md: "Seu motorista chegou"
-
-Mesmo MP4 1080x1920 nos 4 apps (`v2/ep29/out/29_seu_motorista_chegou_1080x1920.mp4`). Ficção pura: selo só `HISTÓRIA DE FICÇÃO`. Nunca escrever "história real" ou "fatos reais" nos textos.
+# V29 — Publicação: "Seu motorista chegou"
+# Canal E se? (@Eselab.3D) — HISTÓRIA DE FICÇÃO
+# Narração final: 62,1 s, 188 palavras. Selo: só HISTÓRIA DE FICÇÃO, uma vez, pequeno, no topo.
+# Mesmo MP4 1080x1920 nos 4 apps — só muda título, descrição e hashtags. Não re-renderizar por app.
 
 ## YouTube Shorts
-**Título (55 caracteres):** Seu motorista chegou. Mas você já estava em outro carro
+**Título (55-60 caracteres, palavra-chave no começo):**
+Seu motorista chegou. Só que você já estava em outro carro
+(58 caracteres; o " | E se?" saiu porque passava do limite de 60 do CLAUDE.md §12)
+
 **Descrição:**
-```
 Seu motorista chegou. Só que você já está dentro de outro carro.
 
-Duas da manhã, saindo de uma festa, você entra no carro errado, e o motorista do app está logo atrás.
+Duas da manhã, na porta de uma festa, você entra no carro errado — e o motorista não pergunta seu nome, passa direto pela sua casa e as travas descem. Do outro lado da rua, um carro prata pisca o farol.
 
 E você, teria ficado ou descido? Comenta A ou B.
 
-#Ese #HistoriasDeSuspense #Suspense3D #VoceDecide #MotoristaDeApp
-```
-**Tags (≤500):** e se, ese, eselab, histórias de suspense, historias de suspense, suspense 3d, você decide, voce decide, motorista de app, carro errado, corrida de app, uber, história de suspense, terror curto, suspense curto
-**Horário:** 13h ou 20h (Brasília). **Capa:** frame da reviravolta (prata piscando o farol do outro lado da rua, ~57 s), texto "ERA O SEU?".
+#Shorts #Ese #HistoriasDeSuspense #Suspense3D #VoceDecide
+
+**Tags (campo Tags, até 500 caracteres):**
+e se, ese, histórias de suspense, suspense 3d, voce decide, shorts suspense, seu motorista chegou, carro errado, historia de ficcao
+
+**Comentário fixado:**
+Eu teria feito A. E você?
+(texto fixo do CLAUDE.md §12)
+
+**Horário sugerido:** segunda, quarta ou sexta às 13h (pico de Shorts). Fim de semana: 10h-13h. Agendar no Metricool.
 
 ## Instagram Reels
-```
-Seu motorista chegou. Só que você já está dentro de outro carro.
+**Legenda (primeira linha = gancho):**
+Seu motorista chegou. Só que você já está dentro de outro carro. 👀
 
-E você, teria ficado ou descido?
+Duas da manhã, você entra no carro errado e as travas descem. E você, teria ficado ou descido?
 Comenta A ou B 👇
+Manda pra quem escolheria diferente de você.
 
-#Ese #HistoriasDeSuspense #Suspense3D #VoceDecide #MotoristaDeApp
-```
-**Horário:** 11h-13h ou 19h-21h. **Capa:** frame da reviravolta.
+#Ese #HistoriasDeSuspense #Suspense3D #VoceDecide
+
+**Comentário fixado:**
+Eu teria feito A. E você?
+
+**Capa:** frame da reviravolta (posto com viatura) ou do prata piscando o farol no final — não o primeiro frame.
+**Horário sugerido:** 11h-13h ou 19h-21h. Sábado: 10h-12h ou 14h-17h.
 
 ## TikTok
-```
-Seu motorista chegou. Só que você já está dentro de outro carro 😨 Ficava ou descia? A ou B? #Ese #HistoriasDeSuspense #Suspense3D #VoceDecide #MotoristaDeApp
-```
-**Horário:** 20h (18h-21h). **Capa:** frame do hook (celular "seu motorista chegou", ~1 s). Responder os 5 primeiros comentários nas 2 primeiras horas.
+**Legenda (curta, 100-150 caracteres + hashtags):**
+Seu motorista chegou. Só que você já está em outro carro 😱 E você, teria ficado ou descido? A ou B? #Ese #HistoriasDeSuspense #Suspense #Storytime #VoceDecide
+
+**Horário sugerido:** 20h (pico 18h-21h). Responder os 5 primeiros comentários nas 2 primeiras horas.
 
 ## Facebook Reels
-```
-E se o seu motorista chegasse, e você já estivesse dentro de outro carro?
+**Legenda:**
+E se você entrasse no carro errado às duas da manhã — e as travas descessem?
 
 Comenta A ou B — o que você faria?
 
-#Ese #Suspense3D
-```
-**Horário:** 12h ou 20h. **Capa:** frame da reviravolta.
+#Ese #HistoriasDeSuspense
 
-## Comentário fixado (todos os apps)
-Eu teria feito A. E você?
+**Horário sugerido:** 12h ou 20h. Compartilhar o Reel no feed também, não só na aba Reels.
 
-## Metricool
-Selo de IA desmarcado em todos (YouTube isAiGeneratedContent, TikTok isAigc, Instagram isAiGenerated = false). Agendar só quando o usuário pedir.
+## Checklist pré-postagem
+- [ ] Vídeo final 1080x1920, 30 fps, 62,1 s, com narração e legendas 1-2 palavras por vez revisadas em voz alta
+- [ ] Selo HISTÓRIA DE FICÇÃO só uma vez, pequeno, no topo — sem "FATOS REAIS"
+- [ ] Cartão A/B legível entre 12 e 20 s, e cartão final "teria ficado ou descido? Comenta A ou B"
+- [ ] Luz aprovada: cena 5 casa 47/30% e 51/32%, cena 7 acelera 54/37% em brilho 50%; trava com azul reduzido para a versão natural
+- [ ] Áudio: mesma voz do V29, sem acelerar, pausas 0,69 s / 1,19 s / 0,66 s
+- [ ] Agendar nos 4 apps no Metricool — não postar na correria
+
+## Agendamento (Metricool)
+- Só depois do render final + QA (seção 9) aprovados. MP4 no Google Drive (link público) → um post por app.
+- Selo de IA desmarcado: YouTube isAiGeneratedContent, TikTok isAigc, Instagram isAiGenerated = false.
