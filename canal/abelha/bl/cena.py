@@ -96,12 +96,13 @@ def hairmat(name, mel, red, rough=0.35):
 hairmat('beehair', 0.32, 0.9, 0.3); hairmat('beehair_pale', 0.18, 0.8, 0.3); hairmat('vellus', 0.4, 0.7, 0.3)
 # pele: SSS quente, poros e sulcos (mapa normal), variação de cor
 m, nt, out = node_mat('skin'); co = texco(nt)
-mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.25, 1.25, 1.25); nt.links.new(co, mp.inputs['Vector'])
+mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (3.0, 3.0, 3.0); nt.links.new(co, mp.inputs['Vector'])
 tc = img(nt, 'skin_c.webp'); tn = img(nt, 'skin_n.webp', True); tr = img(nt, 'skin_r.webp', True)
 for t in (tc, tn, tr): nt.links.new(mp.outputs[0], t.inputs['Vector'])
-nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 0.9; nt.links.new(tn.outputs['Color'], nm.inputs['Color'])
-cv = noise(nt, 1.5, 4, 0.5, co); mix = nt.nodes.new('ShaderNodeMixRGB'); mix.blend_type = 'MULTIPLY'; mix.inputs['Fac'].default_value = 0.25
-nt.links.new(tc.outputs['Color'], mix.inputs['Color1']); nt.links.new(cv.outputs['Color'], mix.inputs['Color2'])
+nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 0.35; nt.links.new(tn.outputs['Color'], nm.inputs['Color'])
+cv = noise(nt, 1.5, 4, 0.5, co); soft = nt.nodes.new('ShaderNodeMixRGB'); soft.inputs['Fac'].default_value = 0.55; soft.inputs['Color2'].default_value = (0.58, 0.24, 0.14, 1); nt.links.new(tc.outputs['Color'], soft.inputs['Color1'])
+mix = nt.nodes.new('ShaderNodeMixRGB'); mix.blend_type = 'MULTIPLY'; mix.inputs['Fac'].default_value = 0.25
+nt.links.new(soft.outputs[0], mix.inputs['Color1']); nt.links.new(cv.outputs['Color'], mix.inputs['Color2'])
 red = nt.nodes.new('ShaderNodeMixRGB'); red.name = 'RED'; red.inputs['Color2'].default_value = (0.62, 0.08, 0.06, 1); red.inputs['Fac'].default_value = 0.0; nt.links.new(mix.outputs[0], red.inputs['Color1'])
 b = P(nt, **{'Subsurface Weight': 1.0, 'Subsurface Radius': (1.0, 0.3, 0.14), 'Subsurface Scale': 0.08, 'Specular IOR Level': 0.3, 'Coat Weight': 0.0})
 nt.links.new(red.outputs[0], b.inputs['Base Color']); nt.links.new(tr.outputs['Color'], b.inputs['Roughness']); nt.links.new(nm.outputs['Normal'], b.inputs['Normal'])
@@ -147,14 +148,17 @@ def hair(obj, name, count, length, mat, children=10, rad=0.0012, clump=0.3, kink
     obj.data.materials.append(bpy.data.materials[mat]); mi = len(obj.data.materials)
     md = obj.modifiers.new(name, 'PARTICLE_SYSTEM'); ps = md.particle_system; st = ps.settings
     st.type = 'HAIR'; st.count = count; st.hair_length = length; st.use_advanced_hair = True; st.emit_from = 'FACE'; st.use_even_distribution = True
-    st.child_type = 'INTERPOLATED'; st.rendered_child_count = children; st.child_length = 1.0; st.clump_factor = clump; st.roughness_1 = 0.15; st.roughness_1_size = 0.05; st.roughness_endpoint = 0.05
+    st.child_type = 'INTERPOLATED'; st.rendered_child_count = children; st.child_length = 1.0; st.clump_factor = clump; st.roughness_1 = 0.12 * length; st.roughness_1_size = 0.05; st.roughness_endpoint = 0.15 * length
     st.material = mi; st.root_radius = 1.0; st.tip_radius = 0.0; st.radius_scale = rad; st.render_step = 4; st.display_step = 2
-    st.normal_factor = 1.0; st.tangent_factor = 0.25; st.factor_random = 0.3
+    st.normal_factor = length; st.tangent_factor = 0.25 * length; st.factor_random = 0.3 * length
     if where_vg: ps.vertex_group_density = where_vg
-    st.use_close_tip = True
+    st.use_close_tip = True; st.hair_length = length
     return ps
 bee = bpy.data.objects['bee']; abdM = bpy.data.objects['abdM']; hd = bpy.data.objects['headM']
-hair(bee, 'h_thorax', 9000, 0.07, 'beehair', 14, 0.0018, 0.15)
+import bmesh
+for o_ in [bee, abdM, hd] + [o for o in bpy.data.objects if o.name.startswith('leg') and o.name[-1] == 'M']:
+    bm_ = bmesh.new(); bm_.from_mesh(o_.data); bmesh.ops.recalc_face_normals(bm_, faces=bm_.faces); bm_.to_mesh(o_.data); bm_.free(); o_.data.update()
+hair(bee, 'h_thorax', 9000, 0.055, 'beehair', 14, 0.0018, 0.15)
 # abdômen: faixas de pelos claros na frente dos tergitos 2-5 + pelos curtos esparsos
 vg = abdM.vertex_groups.new(name='bands'); 
 for v in abdM.data.vertices:
@@ -247,16 +251,32 @@ for j in range(len(ya) - 1):
         if abs(cx) < XB and -YB < cy < YB: continue
         F.append((idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]))
 arm = mesh_obj('arm', V, F, 'skin')
+def skin_top(o):
+    o.data.materials.append(bpy.data.materials['skin']); si = len(o.data.materials) - 1
+    for f in o.data.polygons:
+        if f.normal.z > 0.6 and f.center.z > -0.02: f.material_index = si
+    vg = o.vertex_groups.new(name='top')
+    for v in o.data.vertices: vg.add([v.index], 1.0 if (v.co.z > armz(v.co.x, v.co.y) - 0.001 and abs(v.co.y) > 0.05) else 0.0, 'REPLACE')
+skin_top(bpy.data.objects['epid'])
 front = solid('front', lambda x, y: armz(x, y), lambda x, y: armz(x, y) - 0.62, list(np.linspace(-XB, XB, 161)), list(np.linspace(-YB, 0, 121)), 'skin')
+vgf = front.vertex_groups.new(name='top')
+for v in front.data.vertices: vgf.add([v.index], 1.0 if (v.co.z > armz(v.co.x, v.co.y) - 0.001 and abs(v.co.y) > 0.05) else 0.0, 'REPLACE')
+def vellus(o, count, vgname):
+    o.data.materials.append(bpy.data.materials['vellus']); mi = len(o.data.materials)
+    ps = o.modifiers.new('vel', 'PARTICLE_SYSTEM').particle_system; st = ps.settings; st.type = 'HAIR'; st.count = count; st.hair_length = 0.45; st.use_advanced_hair = True
+    st.normal_factor = 0.05; st.tangent_factor = 0.0; st.object_align_factor = (0.1, 0.0, 0.0); st.factor_random = 0.03; st.radius_scale = 0.0016; st.root_radius = 1; st.tip_radius = 0.05
+    st.material = mi; st.child_type = 'NONE'; st.render_step = 4; st.roughness_1 = 0.004; ps.vertex_group_density = vgname; ps.seed = count % 97; st.hair_length = 0.1
+    return ps
+vellus(front, 500, 'top'); vellus(bpy.data.objects['epid'], 500, 'top')
 # pelos finos do antebraço (partículas, deitados para +X)
 for o in (arm, front, bpy.data.objects['epid']):
     pass
 vga = arm.vertex_groups.new(name='vd')
 for v in arm.data.vertices: vga.add([v.index], 0.0 if (v.co.y < 0.3 and abs(v.co.x) < 3.0) else 1.0, 'REPLACE')
 pk = arm.modifiers.new('vel', 'PARTICLE_SYSTEM').particle_system; pk.vertex_group_density = 'vd'; st = pk.settings; st.type = 'HAIR'; st.count = 9000; st.hair_length = 0.45; st.use_advanced_hair = True
-st.normal_factor = 0.35; st.tangent_factor = 0.0; st.object_align_factor = (0.9, 0.0, 0.0); st.factor_random = 0.25; st.radius_scale = 0.0016; st.root_radius = 1; st.tip_radius = 0.05
+st.normal_factor = 0.05; st.tangent_factor = 0.0; st.object_align_factor = (0.1, 0.0, 0.0); st.factor_random = 0.03; st.radius_scale = 0.0016; st.root_radius = 1; st.tip_radius = 0.05
 arm.data.materials.append(bpy.data.materials['vellus']); st.material = 2; st.child_type = 'NONE'; st.render_step = 4; st.use_rotations = False
-st.brownian_factor = 0.0; st.roughness_1 = 0.05
+st.brownian_factor = 0.0; st.roughness_1 = 0.004; st.hair_length = 0.1
 # veneno espalhando na derme (volume âmbar, achatado no corte)
 m, nt, out = node_mat('venomdecal'); gr = nt.nodes.new('ShaderNodeTexGradient'); gr.gradient_type = 'SPHERICAL'; co_ = texco(nt, 'Object')
 mpg = nt.nodes.new('ShaderNodeMapping'); mpg.inputs['Scale'].default_value = (1.0, 1.0, 1.0); nt.links.new(co_, mpg.inputs['Vector'])
