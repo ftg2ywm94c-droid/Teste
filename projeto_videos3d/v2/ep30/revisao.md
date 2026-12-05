@@ -37,7 +37,7 @@ Grafia correta obrigatória, todas em caixa alta na tela:
 `TROPEÇOU` (com Ç) · `FRANÇA` · `PALÁCIO` · `SOZINHO` · `VOCÊ` · `PRA CASA` · `CARRINHO DE MÃO` · `VIZINHOS` · `ENCHENDO` · `À NOITE` (crase) · `LANTERNA` · `EMPILHA` · `VOCÊ VÊ` · `FACULDADE` · `CARTÕES` · `ENTREGAVA` · `LEGO` · `MONUMENTO` · `MILHARES` · `RAZÃO` · `LÁ DENTRO` · `PRÓPRIO TÚMULO` · `COMENTA A OU B`
 - Número: escrever `33 ANOS` em algarismo (é o número exato do vídeo).
 - Regra de agrupamento de 1–2 palavras (artigo junto com a palavra seguinte, nunca legenda terminando em "A", "O", "DE"): ex. `NUMA PEDRA`, `UM CASTELO`, `NO BOLSO`, `NO CESTO`, `O PRÓPRIO`.
-- Cartão A/B (12,0–20,0 s): `A: JOGA A PEDRA FORA` / `B: LEVA A PEDRA PRA CASA`. Legenda escondida enquanto o cartão está na tela.
+- Cartão A/B (12,6–19,6 s): `A: JOGA A PEDRA FORA` / `B: LEVA A PEDRA PRA CASA`. Legenda escondida enquanto o cartão está na tela.
 - CTA (59,6 s até o fim): `E VOCÊ, TERIA LEVADO A PEDRA?` + cartões `A JOGAVA` / `B LEVAVA` (a confirmar) + `COMENTA A OU B`.
 
 ## 4. Pendências antes do Blender

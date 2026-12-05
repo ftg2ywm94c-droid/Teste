@@ -4,7 +4,7 @@ Motor: objetos modelados no Blender + cena em código (Remotion + three.js), câ
 **Cor principal do episódio:** ocre/terracota (pedra da Drôme) + céu azul de fim de tarde. Verde só no detalhe (folhas, quepe). Uniforme do carteiro: azul-marinho com bolsa de couro.
 **Luz:** sol baixo e quente + sombras azul-roxo, nunca pretas. Cenas noturnas: lampião a óleo como luz principal + fill azul fraco constante.
 **Selo:** `HISTÓRIA DE FICÇÃO • FATOS REAIS`, pequeno, no topo, 0,25–3,4 s, uma vez.
-**Cartões:** A/B 12,6–20,0 s (3D desfocado atrás); CTA 59,6 s até o fim. Legendas escondidas nesses trechos.
+**Cartões:** A/B 12,6–19,6 s (termina quando começa "Ele leva", 19,6 s; ajuste do usuário, sem sobreposição) (3D desfocado atrás); CTA 59,6 s até o fim. Legendas escondidas nesses trechos.
 Nenhum logo nem peça da marca Lego na tela.
 
 | # | Tempo (s) | Narração | Cenário / ação | Câmera | Luz |
@@ -13,7 +13,7 @@ Nenhum logo nem peça da marca Lego na tela.
 | 2 | 3,5–6,4 | "Um carteiro na França, na sua rota de todo dia." | Ele anda pela rota: vilarejo de pedra, colinas, caixa de correio. | Travelling lateral junto com ele (ele anda, a câmera anda). | Tarde quente, sombras azul-roxo nas paredes. |
 | 3 | 6,4–9,5 | "Por 33 anos, ele vai construir um palácio sozinho." | Plano do jardim vazio com o contorno fantasma do palácio (silhueta translúcida); "33 ANOS" na legenda. | Grua subindo devagar do carteiro até o jardim. | Fim de tarde. |
 | 4 | 9,5–12,6 | "Ele sonhava com esse palácio há anos, em segredo." | Interior da casa: ele à mesa, desenhando à luz da janela; esconde o papel quando alguém passa. | Push-in lento por cima do ombro (sem perfil do rosto). | Luz da janela + fill azul. |
-| 5 | 12,6–20,0 | "E se fosse você? A: ... B: ..." | Cartão A/B sobre a cena 1 congelada e desfocada (pedra na mão). "B: LEVA A PEDRA PRA CASA" pulsa no "casa". | Órbita lenta ao redor da pedra (desfocada). | Igual à cena 1. |
+| 5 | 12,6–19,6 | "E se fosse você? A: ... B: ..." | Cartão A/B sobre a cena 1 congelada e desfocada (pedra na mão). "B: LEVA A PEDRA PRA CASA" pulsa no "casa". | Órbita lenta ao redor da pedra (desfocada). | Igual à cena 1. |
 | 6 | 19,6–24,8 | "Ele leva. Todo dia ... bolso, cesto, carrinho de mão." | 3 passagens rápidas: pedra no bolso (21,9) → cesto nas costas (23,0) → carrinho de mão cheio (24,1). | Passagem de bastão: câmera segue a pedra de um recipiente para o próximo; ~1,7 s por plano. | Dia, sol mais alto a cada passagem (tempo passando). |
 | 7 | 24,8–28,4 | "Os vizinhos riem: velho louco enchendo o jardim de pedras." | Dois vizinhos na cerca, rindo e apontando; o jardim com montes de pedra. | Câmera passa por trás dos vizinhos e revela o carteiro ao fundo, trabalhando. | Tarde. |
 | 8 | 28,4–32,9 | "Ele não para. Anda o dia todo, carrega tudo nas costas e volta no escuro." | Estrada no crepúsculo, ele com o cesto pesado, curvado. | Câmera baixa recuando na frente dele; céu passa de laranja a azul. | Crepúsculo; fill azul constante no personagem. |
