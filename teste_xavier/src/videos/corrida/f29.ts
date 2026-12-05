@@ -204,8 +204,8 @@ export const TRAVEL29: [number, V3, V3, number][] = [
   // cena 5 (19,3–22,6 s) "Você manda a mensagem. Ele passa direto pela sua casa.": o celular digitando; corta para fora: o carro passando pelas casas da calçada
   [19.3, n2(PHONE_IN, 0.27), PH, 40],
   [20.6, n2(PHONE_IN, 0.24), PH, 40],
-  [20.6, [2.6, 1.5, -3.2], [0.6, 0.9, 2.8], 50],
-  [22.6, [2.4, 1.4, -2.6], [0.6, 0.9, 3.0], 46],
+  [20.6, [1.7, 1.45, -3.4], [0.5, 0.95, 2.6], 50],
+  [22.6, [1.6, 1.4, -2.9], [0.5, 0.95, 2.8], 46],
   // cena 6 (22,6–30,4 s) as travas -> o celular vibra ("Tô logo atrás de vocês") -> o vidro de trás: o prata colado, de farol apagado
   [22.6, [0.58, 1.09, 0.98], PIN, 42],
   [24.0, [0.62, 1.07, 1.06], PIN, 34],
