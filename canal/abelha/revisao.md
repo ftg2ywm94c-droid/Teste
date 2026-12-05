@@ -17,8 +17,8 @@ Todas as 7 afirmações têm fonte em `historia.md`.
 - **Número exato:** só 1, "um minuto".
 - **Cores fixas no vídeo:**
   - ferrão castanho-escuro;
-  - saco de veneno branco-perolado;
-  - veneno âmbar;
+  - saco de veneno e veneno âmbar/dourado, a pedido do Bruno. É um código visual: o veneno real é transparente, e a narração não fala de cor;
+  - abdômen âmbar/laranja com listras escuras limpas;
   - pele em tom real, com vermelhidão crescente.
 
   Nenhuma cor muda no meio do vídeo.
