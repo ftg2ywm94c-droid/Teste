@@ -19,7 +19,7 @@ import { Pool, Actor, Fx, stageSetup, Stage } from "./cast";
 import { ep29 } from "./cast29";
 import { FPS, camAt } from "./story";
 import { CAR, WHEEL_R, WHEEL, MIRROR, PIN, PHONE_IN, PHONE_TILT, PHONE_OUT, PHONE_OUT_TILT, T_OUT, LANE, CURB_R, WALK, ROAD, S_EXIT, S_ROAD_END, SEG,
-  HOUSE_S, POLICE_POS, carPose, carSpeed, sCar, sSilver, T_SILVER_BACK, silverPose, silverLights, lockAt, phoneAt, PhoneState, buzzAt, driverEyesAt, L2W, Pose, frameAt, E, TW, TN, setTN, phoneAtN, doorAtN, MSG_SENT } from "./f29";
+  HOUSE_S, POLICE_POS, carPose, carSpeed, sCar, sSilver, T_SILVER_BACK, silverPose, silverLights, lockAt, phoneAt, PhoneState, buzzAt, driverEyesAt, L2W, Pose, frameAt, toWorld, type V3, E, TW, TN, setTN, phoneAtN, doorAtN, MSG_SENT } from "./f29";
 
 type Tex = { map: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture };
 type Imp = { tex: THREE.Texture; w: number; h: number; base: number };
@@ -184,7 +184,17 @@ export class World {
   private phoneMat!: THREE.MeshBasicMaterial; private phone = new THREE.Group(); private mirrorMat!: THREE.MeshBasicMaterial;
   private pins: THREE.Object3D[] = [];
   private door = new THREE.Group(); private doorHole!: THREE.Mesh; private instMat!: THREE.MeshBasicMaterial;   // storyboard: a porta que abre (cena 10) e o velocímetro (cena 7)
-  private silRim = new THREE.SpotLight("#6f9bff", 0, 16, 0.7, 0.6, 1.2); private fillL = new THREE.PointLight("#8f8cff", 0, 3.2, 1.2);   // recorte azul do prata (cenas 6 e 7); preenchimento azul-roxo no carro
+  private silRim = new THREE.SpotLight("#6f9bff", 0, 16, 0.7, 0.6, 1.2); private fillL = new THREE.PointLight("#8f8cff", 0, 3.2, 1.2);
+  /** teste de luz 2 (05/12/2026): luzes de reforço só nos 3 planos bloqueados (tempo novo), no referencial do carro */
+  private boost: { L: THREE.PointLight | THREE.SpotLight; a: number; b: number; I: number; p: V3; q?: V3 }[] = [
+    { L: new THREE.PointLight("#ffb866", 0, 16, 1.1), a: 20.5, b: 22.7, I: 55, p: [2.4, 3.8, -0.8] },
+    { L: new THREE.SpotLight("#ffcf94", 0, 24, 1.2, 0.6, 1.0), a: 20.5, b: 22.7, I: 220, p: [3.0, 4.2, 0.0], q: [7.0, 2.5, 8.0] },   // cena 5 casa: a fachada da casa                       // cena 5 casa: a luz amarela do poste, desde 21,0 s
+    { L: new THREE.SpotLight("#ffc68a", 0, 14, 1.0, 0.6, 1.1), a: 22.5, b: 24.1, I: 90, p: [1.4, 4.0, 0.3], q: [3.2, 0.2, 1.4] },   // cena 6 travas: fachada e chão do lado de fora
+    { L: new THREE.PointLight("#9a92ff", 0, 2.2, 1.0), a: 22.5, b: 24.1, I: 6.0, p: [0.45, 0.85, 1.4] },
+    { L: new THREE.SpotLight("#ffc68a", 0, 6, 0.7, 0.6, 1.0), a: 22.5, b: 24.1, I: 30, p: [1.7, 2.3, 1.3], q: [0.78, 0.7, 1.2] },   // cena 6 travas: luz da rua entrando pela janela no forro da porta                    // cena 6 travas: preenchimento perto da porta
+    { L: new THREE.PointLight("#ffc27a", 0, 16, 1.1), a: 34.5, b: 36.3, I: 60, p: [-2.6, 4.2, -2.2] },                      // cena 7 acelera: luz de rua
+    { L: new THREE.SpotLight("#7fa8ff", 0, 12, 0.8, 0.5, 1.1), a: 34.5, b: 36.3, I: 45, p: [-0.6, 2.2, 4.6], q: [0, 0.8, 0] },   // cena 7 acelera: recorte azul atrás do carro
+  ];   // recorte azul do prata (cenas 6 e 7); preenchimento azul-roxo no carro
   private phoneL = new THREE.PointLight("#bcd0ff", 0, 0.8, 2);
   private lamps: THREE.Vector3[] = []; private lampL: THREE.SpotLight[] = [];
   private barMats: THREE.MeshBasicMaterial[] = []; private barL: THREE.PointLight[] = [];
@@ -376,7 +386,7 @@ export class World {
     const heads = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 0.25, 0.22) }), tail = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 0.03, 0.03) });
     const MAP: Record<string, THREE.Material> = { paint, trim: new THREE.MeshPhysicalMaterial({ color: "#0b0c0e", roughness: 0.55, clearcoat: 0.3, envMap: env, envMapIntensity: 0.6 }), chrome, glass, lens_front: heads, lens_rear: tail,
       plate: new THREE.MeshStandardMaterial({ color: "#e8e8e2", roughness: 0.5 }), tire: new THREE.MeshStandardMaterial({ color: "#121214", roughness: 0.92 }),
-      rim: new THREE.MeshPhysicalMaterial({ color: "#7d838b", metalness: 1.0, roughness: 0.3, envMap: env, envMapIntensity: 1.0 }), liner: new THREE.MeshStandardMaterial({ color: "#08090a", side: THREE.DoubleSide }) };
+      rim: new THREE.MeshPhysicalMaterial({ color: "#7d838b", metalness: 1.0, roughness: 0.3, envMap: env, envMapIntensity: 1.0 }), liner: new THREE.MeshStandardMaterial({ color: "#2a2738", roughness: 0.9, side: THREE.DoubleSide }) };
     const dress = (src: THREE.Object3D) => { const o = src.clone(true); o.traverse((m) => { const me = m as THREE.Mesh; if (!me.isMesh) return;
       const mats = (Array.isArray(me.material) ? me.material : [me.material]).map((mm) => MAP[mm.name] ?? MAP.trim);
       me.material = mats.length === 1 ? mats[0] : mats; me.castShadow = true; me.receiveShadow = true;
@@ -416,7 +426,7 @@ export class World {
       for (const [px, pz] of [[PIN[0], PIN[2]], [-PIN[0], PIN[2]], [PIN[0], 0.2], [-PIN[0], 0.2]]) { const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.008, 0.05, 10), chrome); pin.position.set(px, PIN[1], pz); body.add(pin); this.pins.push(pin); }
       // o seu celular: corpo, tela (textura do app), presa ao carro enquanto você está dentro e ao lado do carro depois
       const pb = new THREE.Mesh(new THREE.BoxGeometry(0.074, 0.152, 0.009), new THREE.MeshStandardMaterial({ color: "#0e0f12", roughness: 0.35, metalness: 0.3 })); pb.position.z = -0.0048; this.phone.add(pb);
-      this.phoneMat = new THREE.MeshBasicMaterial({ map: phoneTex(phoneAtN(0)), color: new THREE.Color(1.25, 1.25, 1.3) });
+      this.phoneMat = new THREE.MeshBasicMaterial({ map: phoneTex(phoneAtN(0)), color: new THREE.Color(1.5, 1.5, 1.56) });   // teste de luz 2: tela ~20% mais clara
       const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.068, 0.144), this.phoneMat); scr.position.z = 0.0002; scr.layers.set(NOINK); this.phone.add(scr);
       this.phone.rotation.order = "YXZ"; body.add(this.phone); body.add(this.phoneL);
       const inst = new THREE.Mesh(quad(V(WHEEL[0] - 0.16, 0.86, -0.6), V(WHEEL[0] + 0.16, 0.86, -0.6), V(WHEEL[0] + 0.16, 0.95, -0.64), V(WHEEL[0] - 0.16, 0.95, -0.64)),
@@ -468,7 +478,11 @@ export class World {
     // a porta e o velocímetro
     { const d = doorAtN(TN); this.door.visible = d > 0.005; this.doorHole.visible = d > 0.005; this.door.rotation.y = 1.05 * d;
       const kmh = Math.round(carSpeed(t) * 3.6 / 2) * 2; this.instMat.map = instTex(kmh); }
-    this.fillL.intensity = TN < 51 ? 0.8 : 0;   // teste de luz: mais preenchimento azul-roxo no carro
+    this.fillL.intensity = TN < 51 ? 1.3 : 0;   // teste de luz 2: mais preenchimento azul-roxo no carro
+    for (const B of this.boost) { const on = TN > B.a && TN < B.b; B.L.intensity = on ? B.I : 0; if (!on) continue;
+      const p = toWorld(B.p, t); B.L.position.set(p[0], p[1], p[2]);
+      if (B.q && B.L instanceof THREE.SpotLight) { const q = toWorld(B.q, t); B.L.target.position.set(q[0], q[1], q[2]); if (!B.L.target.parent) this.root.add(B.L.target); }
+      if (!B.L.parent) this.root.add(B.L); }
     const sl = silverLights(t); this.silver.heads.color.setRGB(0.2 + 2.6 * sl, 0.2 + 2.5 * sl, 0.18 + 2.2 * sl); this.silver.spots.forEach((L) => (L.intensity = 150 * sl));
     this.silver.tail.color.setRGB(sl > 0 ? 1.4 : 0.25, sl > 0 ? 0.08 : 0.03, sl > 0 ? 0.06 : 0.03);
     // o giroflex da viatura (vermelho e azul alternando)

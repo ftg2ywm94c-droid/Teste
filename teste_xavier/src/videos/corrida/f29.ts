@@ -204,11 +204,11 @@ export const TRAVEL29: [number, V3, V3, number][] = [
   // cena 5 (19,3–22,6 s) "Você manda a mensagem. Ele passa direto pela sua casa.": o celular digitando; corta para fora: o carro passando pelas casas da calçada
   [19.3, n2(PHONE_IN, 0.27), PH, 40],
   [20.6, n2(PHONE_IN, 0.24), PH, 40],
-  [20.6, [1.7, 1.45, -3.4], [0.5, 0.95, 2.6], 50],
-  [22.6, [1.6, 1.4, -2.9], [0.5, 0.95, 2.8], 46],
+  [20.6, [1.7, 1.45, -3.4], [0.6, 0.35, 2.6], 50],
+  [22.6, [1.6, 1.4, -2.9], [0.6, 0.55, 2.8], 46],
   // cena 6 (22,6–30,4 s) as travas -> o celular vibra ("Tô logo atrás de vocês") -> o vidro de trás: o prata colado, de farol apagado
-  [22.6, [0.58, 1.09, 0.98], PIN, 42],
-  [24.0, [0.62, 1.07, 1.06], PIN, 34],
+  [22.6, [0.58, 1.09, 0.98], [0.8, 1.0, 1.22], 38],
+  [24.0, [0.62, 1.07, 1.06], [0.8, 0.99, 1.22], 31],
   [24.0, n2(PHONE_IN, 0.27), PH, 40],
   [27.14, n2(PHONE_IN, 0.22), PH, 37],
   [27.14, [0.2, 1.22, 1.15], [0.2, 1.0, 9.0], 48],
@@ -219,8 +219,8 @@ export const TRAVEL29: [number, V3, V3, number][] = [
   [31.7, [0.06, 1.29, 0.3], MIRROR, 30],
   [33.9, [0.05, 1.3, 0.12], MIRROR, 28],
   [34.6, [0.05, 1.3, 0.1], MIRROR, 27],
-  [34.6, [-2.0, 0.5, -3.8], [0.2, 0.9, 3.0], 46],
-  [36.2, [-1.7, 0.45, -3.2], [0.2, 0.9, 3.0], 40],
+  [34.6, [-2.0, 0.5, -3.8], [0.2, 0.6, 3.0], 46],
+  [36.2, [-1.7, 0.45, -3.2], [0.2, 0.6, 3.0], 40],
   // cena 8 (36,2–43 s) "Você vê": o celular com os três cartões (nome, festa, rua); depois o seu rosto
   [36.2, n2(PHONE_IN, 0.31), PH, 42],
   [41.4, n2(PHONE_IN, 0.22), PH, 37],
