@@ -22,6 +22,7 @@ import { PetrovShort, PETROV_FRAMES } from "./videos/petrov/Petrov";
 import { ElevadorShort, ELEVADOR_FRAMES } from "./videos/elevador/Elevador";
 import { GpsShort, GPS_FRAMES } from "./videos/gps/Gps";
 import { CorridaShort, CORRIDA_FRAMES } from "./videos/corrida/Corrida";
+import { CarteiroShort, CARTEIRO_FRAMES } from "./videos/carteiro/Carteiro";
 import { ChernoShort, CHERNO_FRAMES } from "./videos/cherno/Cherno";
 import { AvatarToon } from "./videos/avatar/Avatar";
 import { Onibus2Short, ONIBUS2_FRAMES } from "./videos/onibus2/Onibus2";
@@ -49,6 +50,7 @@ export const Root: React.FC = () => (
     <Composition id="ElevadorShort" component={ElevadorShort} durationInFrames={ELEVADOR_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="GpsShort" component={GpsShort} durationInFrames={GPS_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="CorridaShort" component={CorridaShort} durationInFrames={CORRIDA_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="CarteiroShort" component={CarteiroShort} durationInFrames={CARTEIRO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ChernoShort" component={ChernoShort} durationInFrames={CHERNO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="AvatarToon" component={AvatarToon} durationInFrames={1} fps={30} width={1080} height={1080} />
     <Composition id="Onibus2Short" component={Onibus2Short} durationInFrames={ONIBUS2_FRAMES} fps={30} width={1080} height={1920} />
