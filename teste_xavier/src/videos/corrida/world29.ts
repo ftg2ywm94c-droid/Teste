@@ -190,7 +190,7 @@ export class World {
     { L: new THREE.PointLight("#ffb866", 0, 16, 1.1), a: 20.5, b: 22.7, I: 55, p: [2.4, 3.8, -0.8] },
     { L: new THREE.SpotLight("#ffcf94", 0, 24, 1.2, 0.6, 1.0), a: 20.5, b: 22.7, I: 220, p: [3.0, 4.2, 0.0], q: [7.0, 2.5, 8.0] },   // cena 5 casa: a fachada da casa                       // cena 5 casa: a luz amarela do poste, desde 21,0 s
     { L: new THREE.SpotLight("#ffc68a", 0, 14, 1.0, 0.6, 1.1), a: 22.5, b: 24.1, I: 90, p: [1.4, 4.0, 0.3], q: [3.2, 0.2, 1.4] },   // cena 6 travas: fachada e chão do lado de fora
-    { L: new THREE.PointLight("#9a92ff", 0, 2.2, 1.0), a: 22.5, b: 24.1, I: 6.0, p: [0.45, 0.85, 1.4] },
+    { L: new THREE.PointLight("#9a92ff", 0, 1.6, 1.0), a: 22.5, b: 24.1, I: 1.2, p: [0.5, 0.5, 1.05] },   // aprovado: versão natural (41/44%) com o brilho azul pela metade
     { L: new THREE.SpotLight("#ffc68a", 0, 6, 0.7, 0.6, 1.0), a: 22.5, b: 24.1, I: 30, p: [1.7, 2.3, 1.3], q: [0.78, 0.7, 1.2] },   // cena 6 travas: luz da rua entrando pela janela no forro da porta                    // cena 6 travas: preenchimento perto da porta
     { L: new THREE.PointLight("#ffc27a", 0, 16, 1.1), a: 34.5, b: 36.3, I: 60, p: [-2.6, 4.2, -2.2] },                      // cena 7 acelera: luz de rua
     { L: new THREE.SpotLight("#7fa8ff", 0, 12, 0.8, 0.5, 1.1), a: 34.5, b: 36.3, I: 45, p: [-0.6, 2.2, 4.6], q: [0, 0.8, 0] },   // cena 7 acelera: recorte azul atrás do carro
