@@ -1,11 +1,11 @@
 # CLAUDE.md — E se? (@Eselab.3D)
 
-> Adotado em 05/12/2026 a pedido do usuário (2ª versão, com ficção sinalizada). A versão anterior do projeto está em `projeto_videos3d/CLAUDE_antigo_ate_05-12-2026.md`.
+> 3ª versão, mesclada em 05/12/2026 a pedido do usuário (seções 12 e 13 novas; 1 e 8 atualizadas). Versões anteriores: `projeto_videos3d/CLAUDE_antigo_v2_ate_05-12-2026.md` e `projeto_videos3d/CLAUDE_antigo_ate_05-12-2026.md`.
 > Todo Short novo DEVE seguir este arquivo. Se uma regra conflitar com um pedido pontual, a regra deste arquivo vence.
 
 ## 1. Quem somos
 
-Canal **E se?** — @Eselab.3D — YouTube Shorts + Instagram Reels.
+Canal **E se?** — @Eselab.3D — YouTube Shorts + Instagram Reels + TikTok + Facebook Reels. Mesmo vídeo nos 4 apps (ver Seção 12).
 Formato: história de suspense — real e pouco conhecida, ou ficção claramente sinalizada como ficção — com reviravolta, contada em 3D no Blender com personagens flat 2D.
 Diferencial do canal (não copiar o Rick, diferenciar dele): **no final, o espectador decide — A ou B.**
 
@@ -30,7 +30,7 @@ Números do Rick para mirar: vídeo top 33M views. Nosso ritmo atual é ~1 mil v
 
 Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprovado, não renderizar.
 
-**Duração-alvo: 58-64s. Palavras: 200-230.**
+**Duração-alvo: 58-64s. Palavras: 185-230 — a duração manda, a contagem de palavras é referência. Se a voz for mais lenta, 188 palavras em ~63s está certo; se for mais rápida, pode chegar a 230.**
 
 1. **Hook — 0 a 3s, 9 a 14 palavras**
    Uma frase sobre algo que não faz sentido, com o motivo escondido. Sem data, sem título, sem contexto.
@@ -124,13 +124,14 @@ Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprova
 Para cada vídeo novo, seguir nesta ordem e não pular etapa:
 
 1. `historia.md` — fato, fonte, reviravolta, por que é surpreendente.
-2. `roteiro.md` — 200-230 palavras, com timestamps dos 7 beats.
+2. `roteiro.md` — 185-230 palavras, com timestamps dos 7 beats.
 3. `revisao.md` — checagem de fatos + revisão de português das legendas.
 4. `storyboard_blender.md` — lista de cenas (máx. 12), com luz, câmera e ação por cena.
-5. `assets/` — reutilizar personagem e cenário; criar só o que for novo.
-6. Render de teste em baixa resolução de 2 cenas (a mais escura e a do hook). Olhar no celular.
-7. Render final + legendas + voz.
-8. QA (seção 9). Se falhar em 1 item, corrigir e renderizar de novo. Não postar com “só esse errinho”.
+5. `publicacao.md` — título, descrições e hashtags para YouTube, Instagram, TikTok e Facebook (Seção 12).
+6. `assets/` — reutilizar personagem e cenário; criar só o que for novo.
+7. Render de teste em baixa resolução de 2 cenas (a mais escura e a do hook). Olhar no celular.
+8. Render final + legendas + voz.
+9. QA (seção 9). Se falhar em 1 item, corrigir e renderizar de novo. Não postar com “só esse errinho”.
 
 Comando para começar um vídeo novo:
 > Crie um Short sobre [tema] seguindo este CLAUDE.md. Primeiro entregue historia.md e roteiro.md com timestamps. Não gere nenhuma cena no Blender antes da minha aprovação do roteiro.
@@ -138,7 +139,7 @@ Comando para começar um vídeo novo:
 ## 9. Checklist de QA — não postar se falhar em qualquer item
 
 - [ ] Hook entende-se em 3s sem som, só com a legenda?
-- [ ] Roteiro tem 200-230 palavras e 55-65s?
+- [ ] Roteiro tem 185-230 palavras e 55-65s? Duração é a regra dura.
 - [ ] No máximo 1 nome falado e 1 data?
 - [ ] Fatos checados com fonte? Reviravolta é verdadeira?
 - [ ] Todas as legendas lidas em voz alta, sem erro de português?
@@ -165,9 +166,83 @@ Comando para começar um vídeo novo:
 Depois de cada post, anotar em `metricas.md`: views em 24h, retenção média, % que chegou ao CTA, comentários A vs B.
 Meta de teste: 3 vídeos seguindo este arquivo. Se nenhum passar de 10 mil views em 7 dias, o problema é a escolha da história, não o render — trocar o tema, não a ferramenta.
 
-## 12. Regras que continuam valendo (do CLAUDE.md anterior)
+## 12. Multi-plataforma — 1 vídeo, 4 apps
 
-Valem junto com as seções acima. Onde houver conflito, as seções 1 a 11 vencem, com as leituras abaixo.
+O vídeo é o MESMO MP4 1080x1920 para YouTube Shorts, Instagram Reels, TikTok e Facebook Reels. Não re-renderizar por app. O que muda é só texto.
+
+| Item | YouTube | Instagram | TikTok | Facebook |
+|---|---|---|---|---|
+| Título | 55-60 caracteres, keyword no começo | 1ª linha = hook | 1ª linha = hook + emoji | 1ª linha = pergunta |
+| Descrição | 1-2 frases + 3-5 hashtags no fim | Legenda curta + 3-5 hashtags | Legenda 100-150 caracteres + 3-5 hashtags | 2-3 hashtags no máximo |
+| CTA | “Comenta A ou B” | “Comenta A ou B 👇” + comentário fixado | “A ou B?” + responder 5 primeiros comentários | “Comenta A ou B” |
+| Horário (Brasília) | 13h e 20h | 11h-13h e 19h-21h | 20h (18h-21h) | 12h e 20h |
+| Capa | Frame da reviravolta | Frame da reviravolta | Frame do hook | Frame da reviravolta |
+
+Para cada vídeo, gerar junto com o roteiro um arquivo `publicacao.md` com:
+- Título YouTube (≤60 caracteres)
+- Descrição YouTube + hashtags
+- Legenda Instagram + hashtags
+- Legenda TikTok + hashtags
+- Legenda Facebook + hashtags
+- Tags YouTube (≤500 caracteres, só variações)
+- Texto do comentário fixado: “Eu teria feito A. E você?”
+
+Referência de publicação (horários, títulos, descrições, hashtags, capa e checklist pré-postagem): `projeto_videos3d/GUIA_CANAL_ESE.md`. Seguir o checklist da seção 8 do guia antes de agendar.
+
+Nunca usar #viral / #fyp sozinhas. Nunca usar #Shorts no título. Hashtags fixas: #Ese #HistoriasDeSuspense #Suspense3D #VoceDecide + 1-2 do tema.
+
+## 13. Modo autônomo — gerar roteiro sozinho, nível Oscar, sem o Muse
+
+> Se o Bruno não puder falar com o Muse, o Claude Code DEVE conseguir gerar um roteiro bom sozinho seguindo esta seção. Não pular nenhuma etapa.
+
+### Princípios de roteiro digno de Oscar (em 60 segundos)
+Um roteiro bom não é só informação — é emoção + escolha. Todo roteiro precisa ter:
+1. **Um personagem com um desejo claro.** O que ele quer? (Ex.: o carteiro quer provar que não é louco.)
+2. **Um obstáculo que parece impossível.** (33 anos, sem dinheiro, todos rindo.)
+3. **Uma escolha moral.** A ou B — e as duas têm custo. Se uma opção for óbvia, não é dilema.
+4. **Uma reviravolta que reescreve tudo que veio antes.** O espectador tem que pensar “ah, então era isso”.
+5. **Uma última imagem que fica na cabeça.** Não uma moral. Uma imagem. (O palácio pronto. O prata piscando de novo.)
+6. **Verdade emocional, mesmo na ficção.** O espectador precisa sentir “e se fosse eu?”.
+
+### Processo autônomo em 5 passos (obrigatório)
+
+**Passo 1 — Escolher a história (não inventar)**
+- Procure uma história real, pouco conhecida, com fonte confiável. Critérios: alguém faz algo ridículo → riem dele → no final ele estava certo.
+- Se não achar fonte confiável em 5 minutos, DESCARTE a história e escolha outra. Nunca invente fato, fala ou número.
+- Temas que funcionam: invenções improváveis, sobrevivência, enganação, teimosia, justiça tardia.
+- Temas que NÃO funcionam: curiosidade sem personagem, lista de fatos, explicação técnica, história sem escolha.
+
+**Passo 2 — Gerar 10 hooks e escolher 1**
+- Escreva 10 ganchos de 9-14 palavras. Cada um tem que se entender em 3s sem som.
+- Elimine os que precisam de contexto, data ou nome para entender.
+- Fique com o que cria a maior pergunta na cabeça: “como assim?”.
+- Exemplo bom: “Ele tropeçou numa pedra. E decidiu construir um castelo.”
+- Exemplo ruim: “Em 1879, um carteiro francês começou um projeto arquitetônico.”
+
+**Passo 3 — Escrever o roteiro nos 7 beats (Seção 3)**
+- 185-230 palavras, duração manda (55-65s). 1 número exato, no máximo 1 nome falado.
+- Dilema A/B tem que ter custo dos dois lados. Reviravolta com pausa de 1s. Final sem moral.
+
+**Passo 4 — Auto-revisão (ler em voz alta, como se fosse o Muse)**
+Faça estas perguntas e só avance se todas forem SIM:
+- [ ] O hook se entende em 3s sem som?
+- [ ] Eu me importo com o personagem nos primeiros 12s?
+- [ ] O dilema A/B é difícil de verdade?
+- [ ] A reviravolta é verdadeira e muda tudo?
+- [ ] A última frase é uma imagem, não uma lição?
+- [ ] Li todas as legendas em voz alta sem erro de português?
+- [ ] Contei as palavras (185-230) e estimei 55-65s?
+- Se qualquer resposta for NÃO, reescreva aquele beat. Não avance para o Blender.
+
+**Passo 5 — Gerar `publicacao.md` junto**
+- Junto com o roteiro, gere título, descrições e hashtags para YouTube, Instagram, TikTok e Facebook (Seção 12). Não deixe a publicação para depois.
+
+### Comando autônomo
+> Gere um Short sozinho seguindo este CLAUDE.md, sem ajuda externa. Escolha uma história real com fonte, gere 10 hooks e escolha 1, escreva o roteiro nos 7 beats (185-230 palavras), faça a auto-revisão da Seção 13 e só então gere historia.md, roteiro.md e publicacao.md. Não gere nenhuma cena no Blender antes de passar na auto-revisão.
+
+## 14. Regras técnicas que continuam valendo (das versões anteriores)
+
+Valem junto com as seções acima. Onde houver conflito, as seções 1 a 13 vencem, com as leituras abaixo.
 
 - **Motor:** o "Blender" deste arquivo é o nosso pipeline atual: objetos modelados no Blender e cena montada em código (Remotion + three.js), personagem desenhado em 2D (`projeto_videos3d/v2/ESTILO.md`).
 - **Câmera:** a câmera contínua de `ESTILO.md` §10/§11 (passagem de bastão entre personagens e objetos) é a forma de cumprir "poucos cortes duros" e "câmera sempre em movimento". "Corte a cada mudança de ideia" = nova passagem de bastão ou corte limpo; nunca plano parado por mais de 3 s.
@@ -179,5 +254,5 @@ Valem junto com as seções acima. Onde houver conflito, as seções 1 a 11 venc
 - Não declarar render nativo 1080x1920 quando for ampliação. Não declarar sucesso sem verificar o arquivo produzido.
 - Não inventar fatos históricos ou científicos.
 - Agendamento (Metricool): nunca marcar o selo de IA (YouTube isAiGeneratedContent, TikTok isAigc, Instagram isAiGenerated = false).
-- Postagem: mandar em blocos (plataformas, títulos, descrições, hashtags, tags), sem documento de postagem. TikTok e Instagram: só 5 hashtags.
+- Postagem: mandar em blocos (plataformas, títulos, descrições, hashtags, tags), e agora também o `publicacao.md` do episódio (seção 12). TikTok e Instagram: no máximo 5 hashtags; Facebook: 2-3.
 - Capa = quadro do próprio vídeo. Identidade: 3D toon, Poppins, amarelo. Selo conforme a seção 4 (ficção pura = só `HISTÓRIA DE FICÇÃO`).
