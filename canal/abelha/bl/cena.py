@@ -260,7 +260,7 @@ arm = mesh_obj('arm', V, F, 'skin')
 def skin_top(o):
     o.data.materials.append(bpy.data.materials['skin']); si = len(o.data.materials) - 1
     for f in o.data.polygons:
-        if f.normal.z > 0.6 and f.center.z > -0.02: f.material_index = si
+        if f.normal.z > 0.6 and f.center.z > armz(f.center.x, f.center.y) - 0.002: f.material_index = si
     vg = o.vertex_groups.new(name='top')
     for v in o.data.vertices: vg.add([v.index], 1.0 if (v.co.z > armz(v.co.x, v.co.y) - 0.001 and abs(v.co.y) > 0.05) else 0.0, 'REPLACE')
 skin_top(bpy.data.objects['epid'])
