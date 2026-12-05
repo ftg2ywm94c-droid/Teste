@@ -255,7 +255,7 @@ export class World {
       for (const [col, z] of [["#ff3ad0", -2.5], ["#3ad6ff", 3.0]] as [string, number][]) { const L = new THREE.PointLight(col, 18, 14, 1.6); L.applyMatrix4(P.T(1.8, 2.2, z)); R.add(L); } }
     // a sua casa (à direita, logo depois da esquina): amarela, a luz da varanda acesa, o número
     { const P = lot(HOUSE_S, 1, 11, { two: false, lit: 1, wall: M.walls[1], mh: 1.0 });
-      const lampM = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 2.6, 1.8) });
+      const lampM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.7, 1.45, 1.0) });   // menos brilho: o desfoque virava um clarão atrás das cabeças
       b.add(new THREE.SphereGeometry(0.09, 10, 8), lampM, P.T(P.set - 0.2, 2.4, 1.6));
       const L = new THREE.PointLight("#ffd7a0", 9, 9, 1.6); L.applyMatrix4(P.T(P.set - 0.5, 2.3, 1.6)); R.add(L);
       b.add(quad(V(P.set - 0.02, 0, 2.3), V(P.set - 0.02, 0, 1.2), V(P.set - 0.02, 2.1, 1.2), V(P.set - 0.02, 2.1, 2.3)), M.dark, P.T(0, 0, 0)); }   // a porta
