@@ -29,9 +29,9 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   float hw = mix( 0.15, 0.2, head );
   float uu = clamp( ( vMapUv.x - 0.5 ) / hw, -1.0, 1.0 ) * sign( dFdx( vMapUv.x ) + 1e-7 ); // -1..1 screen left..right
   float t = uu * side;                                                                     // +1 = edge facing the sun
-  float g = mix( uBodyGrad * uGradKB, min( uGrad * uGradK, 0.4 ), head );
+  float g = mix( uBodyGrad * uGradKB, min( uGrad * uGradK, 0.12 ), head );
   float dark = smoothstep( -0.15, 0.9, -t );                                                 // far side
-  vec3 sideK = mix( vec3( 1.0 ), uSideTint, dark * clamp( g / max( min( uGrad * uGradK, 0.4 ), 1e-3 ), 0.0, 1.5 ) * 0.5 );
+  vec3 sideK = mix( vec3( 1.0 ), uSideTint, dark * clamp( g / max( min( uGrad * uGradK, 0.12 ), 1e-3 ), 0.0, 1.5 ) * 0.5 );
   float top = 1.0 + 0.05 * clamp( ( vMapUv.y - 0.69 ) / 0.11, -1.0, 1.0 ) * clamp( dot( sunV, upV ) * 2.0, 0.0, 1.0 ) * head;
   float lift = 1.0 + 0.04 * smoothstep( 0.0, 0.9, t );
   outgoingLight *= mix( uCharShade, 1.0, sunVis ) * ( 1.0 - g * dark ) * sideK * top * lift * uGain;

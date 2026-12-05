@@ -2,7 +2,7 @@
 // o motorista (boné, mãos no volante) e dois convidados no portão da festa. O motorista do carro prata nunca aparece.
 // As mãos vão até objetos 3D (volante, celular) pelo raio da câmera até o plano do cartão (handPt, como nos vídeos 26/27).
 import { Outfit, Expr } from "./toon";
-import { CamInfo, Stage, Who, person, lidAt, SU } from "./cast";
+import { CamInfo, Stage, Who, person, lidAt, SU, blob } from "./cast";
 import { E, V3, WHEEL, SEAT_D, SEAT_P, PHONE_IN, PHONE_OUT, YOU_OUT, T_OUT, lookBackAt, driverTalkAt, toWorld, roadSide, CURB_R, WALK, buzzAt } from "./f29";
 
 const o = (x: Outfit) => x;
@@ -56,10 +56,12 @@ export const ep29 = (cam: CamInfo, t: number, out: Stage) => {
     const pa = toWorld([PHONE_OUT[0] - 0.04 + b, PHONE_OUT[1] - 0.03, PHONE_OUT[2]], t), pb = toWorld([PHONE_OUT[0] + 0.04 + b, PHONE_OUT[1] - 0.03, PHONE_OUT[2]], t);
     out.places.push(person(cam, YOU_W, x, y, z, { side: false, mirror: false },
       { mode: "stand", expr: ex, blink: lidAt(t, YOU_W.i + 7), look: t > E.outro - 0.2 ? -1 : 0, ...hands(cam, x, y, z, pa, pb, 1) }, {}, 1));
+    blob(out, x, y, z);   // sombra de contato: ninguém flutua no chão do posto
   }
   // ---- os convidados no portão da festa (só no começo) ----
   if (t < 12) for (const [w, s, d, look] of [[G1, -12.5, CURB_R + WALK - 0.4, 1], [G2, -13.4, CURB_R + WALK - 0.2, -1]] as [Who, number, number, number][]) {
     const [x, y, z] = roadSide(s, d);
     out.places.push(person(cam, w, x, y, z, { side: false, mirror: false }, { mode: "stand", expr: "grin", blink: lidAt(t, w.i), look, wave: w === G1 && t > E.janela && t < 8.4 ? 0.6 + 0.4 * Math.sin(t * 9) : undefined }, {}, 1));
+    blob(out, x, y, z);
   }
 };

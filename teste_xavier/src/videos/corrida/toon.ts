@@ -852,7 +852,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   hatBehind(p, o, H, 300, hc, light, thick, ow, false);
   const hp = blobPts(300, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
-  if (VOLUME) p.volume(hp, light, H.a, 0.9, 0.2);
+  // rosto chapado e limpo (referência Ricks Clips, 05/12): o volume fica no corpo e no cabelo, nunca na pele do rosto
   p.inkRing(hp, ow, thick);
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";

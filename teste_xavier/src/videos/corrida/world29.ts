@@ -459,7 +459,7 @@ export class World {
     // dentro do carro: a luz fria da rua e a do celular no rosto; fora: noite de cidade
     const q = frameAt(t), lc = (() => { const dx = cam.position.x - q.x, dz = cam.position.z - q.z, cs = Math.cos(q.yaw), sn = Math.sin(q.yaw); return [cs * dx - sn * dz, cam.position.y, sn * dx + cs * dz]; })();
     const inCar = lc[0] > CAR.x0 && lc[0] < CAR.x1 && lc[2] > -0.9 && lc[2] < 1.9 && lc[1] < CAR.roof && lc[1] > 0.3 && t < T_OUT + 0.6;
-    if (inCar) { L.lit = [0.6, 0.64, 0.8]; L.shade = [0.07, 0.08, 0.12]; L.lift = [0.035, 0.04, 0.06]; L.charTint = [0.86, 0.9, 1.04]; L.sunI = 0.3; }
+    if (inCar) { L.lit = [0.6, 0.64, 0.8]; L.shade = [0.07, 0.08, 0.12]; L.lift = [0.035, 0.04, 0.06]; L.charTint = [0.95, 0.95, 1.0]; L.sunI = 0.3; }
     else { L.lit = [0.72, 0.7, 0.74]; L.shade = [0.07, 0.07, 0.1]; L.lift = [0.03, 0.03, 0.05]; L.charTint = [0.92, 0.9, 0.96]; L.sunI = 0.3; }
     const sunDir = V(-0.4, 0.8, -0.45).normalize();
     this.hemi.intensity = 0.22; this.sun.intensity = L.sunI;
@@ -468,7 +468,7 @@ export class World {
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
     TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift);
     TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(0, 0, 0); TONE.uSat.value = K.sat;
-    CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad;
+    CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = Math.max(L.charShade, 0.93);   /* luz própria nos personagens: o teto do carro e a noite não apagam o desenho */ CHAR.uGrad.value = L.charGrad;
     CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
     scene.fog = new THREE.Fog("#0a0b10", 40, 260); scene.background = new THREE.Color("#06070b");
     scene.environment = ASSETS!.env; scene.environmentIntensity = 0.16;

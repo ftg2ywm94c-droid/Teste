@@ -156,3 +156,9 @@ O modelo a seguir é o V27 ("Vire à direita"). O personagem continua desenhado 
 - **2D com aspectos 3D (profundidade)**: o personagem continua desenhado, mas com volume pintado por cima do preenchimento, dentro do contorno (`Pen.volume` e `Pen.occlude` em `toon.ts`, chave `VOLUME`):
   sombra própria mais funda no lado longe da luz, luz rebatida fria na borda escura, brilho especular suave do lado da luz (mais forte no cabelo), fio de luz de recorte na borda acesa e a sombra de contato da cabeça no peito.
 - Conferir nos quadros de teste que o rosto continua limpo (olhos e boca legíveis) e que o volume acompanha o lado da luz da cena.
+- **Ajuste pela referência Ricks Clips (05/12/2026, 3 Shorts de 1,2 a 1,8 mi de views):** o 3D deles vem do mundo e da luz, não de sombra no rosto.
+  - Rosto **chapado e limpo**: sem a camada de volume na pele do rosto; o degradê do shader na cabeça fica no máximo em 12 % (`cardshade.ts`, era 40 %). O volume fica no corpo e no cabelo.
+  - O personagem **faz sombra de verdade** no cenário (cartão com `castShadow`) e tem **sombra de contato** no chão quando está em pé (`blob`).
+  - **Luz própria no personagem**: dentro de carro, casa ou à noite o cartão não cai abaixo de ~93 % (`uCharShade`), para o desenho nunca ficar no escuro.
+  - Plano médio com o corpo inteiro e 2 a 3 personagens interagindo sempre que a história permitir.
+  - Mantemos o nosso: cenário realista (§14) e pele com cor.
