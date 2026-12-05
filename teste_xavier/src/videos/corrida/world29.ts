@@ -184,7 +184,7 @@ export class World {
   private phoneMat!: THREE.MeshBasicMaterial; private phone = new THREE.Group(); private mirrorMat!: THREE.MeshBasicMaterial;
   private pins: THREE.Object3D[] = [];
   private door = new THREE.Group(); private doorHole!: THREE.Mesh; private instMat!: THREE.MeshBasicMaterial;   // storyboard: a porta que abre (cena 10) e o velocímetro (cena 7)
-  private silRim = new THREE.SpotLight("#6f9bff", 0, 16, 0.7, 0.6, 1.2); private fillL = new THREE.PointLight("#8f8cff", 0, 2.4, 1.5);   // recorte azul do prata (cenas 6 e 7); preenchimento azul-roxo no carro
+  private silRim = new THREE.SpotLight("#6f9bff", 0, 16, 0.7, 0.6, 1.2); private fillL = new THREE.PointLight("#8f8cff", 0, 3.2, 1.2);   // recorte azul do prata (cenas 6 e 7); preenchimento azul-roxo no carro
   private phoneL = new THREE.PointLight("#bcd0ff", 0, 0.8, 2);
   private lamps: THREE.Vector3[] = []; private lampL: THREE.SpotLight[] = [];
   private barMats: THREE.MeshBasicMaterial[] = []; private barL: THREE.PointLight[] = [];
@@ -463,12 +463,12 @@ export class World {
     const sq = silverPose(t), parked = t >= T_SILVER_BACK, svel = parked ? 0 : (sSilver(t + 0.05) - sSilver(t - 0.05)) / 0.1;
     this.poseCar(this.silver, sq, parked ? 0 : sSilver(t), svel, t);
     // storyboard cenas 6 e 7: o prata de farol apagado fica recortado por uma luz azul de cima e de lado (nunca uma mancha preta)
-    { const rim = TN > 26.6 && TN < 36.4 ? 1 : 0; this.silRim.intensity = 14 * rim; const p = L2W([2.2, 4.2, 2.5], sq), q2 = L2W([0, 0.9, 0], sq);
+    { const rim = TN > 26.6 && TN < 36.4 ? 1 : 0; this.silRim.intensity = 7 * rim; const p = L2W([3.2, 1.3, 2.2], sq), q2 = L2W([0, 0.7, 0], sq);   /* teste de luz: de lado e baixo (só o contorno), não de cima no capô */
       this.silRim.position.set(p[0], p[1], p[2]); this.silRim.target.position.set(q2[0], q2[1], q2[2]); if (!this.silRim.parent) this.root.add(this.silRim, this.silRim.target); }
     // a porta e o velocímetro
     { const d = doorAtN(TN); this.door.visible = d > 0.005; this.doorHole.visible = d > 0.005; this.door.rotation.y = 1.05 * d;
       const kmh = Math.round(carSpeed(t) * 3.6 / 2) * 2; this.instMat.map = instTex(kmh); }
-    this.fillL.intensity = TN < 51 ? 0.35 : 0;
+    this.fillL.intensity = TN < 51 ? 0.8 : 0;   // teste de luz: mais preenchimento azul-roxo no carro
     const sl = silverLights(t); this.silver.heads.color.setRGB(0.2 + 2.6 * sl, 0.2 + 2.5 * sl, 0.18 + 2.2 * sl); this.silver.spots.forEach((L) => (L.intensity = 150 * sl));
     this.silver.tail.color.setRGB(sl > 0 ? 1.4 : 0.25, sl > 0 ? 0.08 : 0.03, sl > 0 ? 0.06 : 0.03);
     // o giroflex da viatura (vermelho e azul alternando)
