@@ -70,3 +70,4 @@ Comenta A ou B — o que você faria?
 - Só depois do render final + QA (seção 9) aprovados. MP4 no Google Drive (link público) → um post por app.
 - Selo de IA desmarcado: YouTube isAiGeneratedContent, TikTok isAigc, Instagram isAiGenerated = false.
 - **Autorizado pelo usuário em 05/12/2026:** agendar depois do QA aprovado, segunda 07/12 (horário de Brasília): Instagram 12h, Facebook 12h, YouTube 13h, TikTok 20h.
+- **Agendado em 05/12/2026** (pedido do usuário: segunda 07/12 às 13h nos 4 apps; MP4 do Drive do usuário): YouTube Short 455598543, Instagram Reel 455598598, TikTok 455598943, Facebook Reel 455598677. Capa: 57,0 s (YouTube/Instagram/Facebook) e 1,0 s (TikTok, quadro do hook). Selo de IA = false em todos. Comentário fixado "Eu teria feito A. E você?" como 1º comentário no YouTube e no Instagram (fixar à mão).
