@@ -110,6 +110,16 @@ if EP and getattr(CFG, 'MAX_WORDS', 0):
             if k + 1 < len(seg) and (fw(j) and not fw(seg[k + 1]) or not fw(j) and not fw(seg[k + 1]) and not re.search(r'[.,?!:…”]$', S[j])):
                 chunks.append([j, seg[k + 1]]); k += 2
             else: chunks.append([j]); k += 1
+# opcional (captions_cfg.BLOCKS, vídeo 30): blocos escritos à mão ("|" separa), conferidos palavra a palavra com o texto falado
+if EP and getattr(CFG, 'BLOCKS', None):
+    bl = [b.split() for b in CFG.BLOCKS.split('|') if b.strip()]; flat = [w for b in bl for w in b]
+    assert [norm(w) for w in flat] == [norm(w) for w in S], 'BLOCKS não bate com a narração'
+    allw = [i for sg in segs for i in sg]; assert allw == list(range(len(S))), 'segmentos fora de ordem'
+    seg_of = {i: n for n, sg in enumerate(segs) for i in sg}; chunks = []; i = 0
+    for b in bl:
+        grp = list(range(i, i + len(b))); i += len(b)
+        if len({seg_of[x] for x in grp}) > 1: print('aviso: bloco atravessa uma pausa curta:', ' '.join(b))
+        chunks.append(grp)
 _TAGS = getattr(CFG, 'LEG_TAGS', '') if EP else ''
 def ts(t): return f"{int(t // 3600)}:{int(t // 60 % 60):02d}:{t % 60:05.2f}"
 YEL = '&H0028D7FF&'
