@@ -334,9 +334,12 @@ export class World {
       { const g = new THREE.PlaneGeometry(500, 220, 200, 110).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i) + 105; p.setY(i, hD(p.getX(i), z)); } g.computeVertexNormals(); add(g, Mground, M("D", 0, 0, 105), false); }
       // a margem do outro lado
       { const g = new THREE.PlaneGeometry(900, 300, 120, 40).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, -0.6 + 1.6 * smooth((-z + 110) / 40) + 1.4 * Math.sin(x * 0.03)); } g.computeVertexNormals(); add(g, Mground, M("D", 0, 0, -330), false); }
-      ridges(G, "D", -150); ridges(G, "D", 60, 1);
+      // serras em faixas recortadas (cones viravam "barracas" na névoa)
+      for (const [zc, sg] of [[-260, -1], [90, 1]] as const) for (let ring = 0; ring < 3; ring++) { const g = new THREE.PlaneGeometry(3000, 1, 300, 1), pp = g.attributes.position, ph = r() * 9, hgt = 26 + ring * 20;
+        for (let j = 0; j < pp.count; j++) { const x = pp.getX(j); pp.setY(j, pp.getY(j) > 0 ? hgt * (0.6 + 0.3 * Math.sin(x * 0.006 + ph) + 0.1 * Math.sin(x * 0.023 + ph)) : -10); }
+        add(g, new THREE.MeshStandardMaterial({ color: "#34405a", roughness: 1, side: THREE.DoubleSide }), M("D", 0, -1, zc + sg * ring * 90), false); }
       // a água: espelho (reflete o céu do quadro), ondinhas pela normal
-      this.water = new THREE.Mesh(new THREE.PlaneGeometry(1400, 420).rotateX(-Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: "#2a3646", roughness: 0.06, metalness: 0.0, normalMap: rippleTex(), normalScale: new THREE.Vector2(0.18, 0.18), envMapIntensity: 1.0, clearcoat: 0.6, clearcoatRoughness: 0.08 }));
+      this.water = new THREE.Mesh(new THREE.PlaneGeometry(1400, 420).rotateX(-Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: "#2a3646", roughness: 0.06, metalness: 0.0, normalMap: rippleTex(), normalScale: new THREE.Vector2(0.08, 0.08), envMapIntensity: 1.0, clearcoat: 0.6, clearcoatRoughness: 0.08 }));
       (this.water.material as THREE.MeshPhysicalMaterial).normalMap!.repeat.set(230, 69); this.water.position.set(...D([0, -0.25, -211])); this.water.receiveShadow = true; G.add(this.water);
       // a pedra onde ele senta (topo plano a 0,45 m) e pedras da margem
       { const g = rockGeo(777, 0.95, [1.15, 0.62, 0.95], 0.18), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > ROCK_TOP) p.setY(i, ROCK_TOP); g.computeVertexNormals(); add(g, Mrock, M("D", 0.15, 0, 0.05)); }

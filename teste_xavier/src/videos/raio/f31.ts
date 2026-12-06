@@ -82,7 +82,7 @@ export const SHOTS31: Shot[] = [
     [31.2, [-2.5, 1.14, -0.55], [-0.5, 0.95, 0.2], 37], [33.02, [-2.35, 1.12, -0.5], [-0.52, 0.95, 0.18], 35]] },   // fim: o rosto e o braço na porta com o relógio fumegando
   // 8a dentro da guarita: o cabelo pega fogo, ele abafa
   { a: 33.02, b: 35.0, scene: 8, set: "B", light: "hutIn", keys: [
-    [33.02, [10.35, 1.4, 4.15], [8.7, 1.15, 2.5], 42], [35.0, [10.1, 1.35, 3.95], [8.7, 1.2, 2.5], 40]] },
+    [33.02, [10.4, 1.25, 4.15], [8.6, 1.0, 2.4], 60], [35.0, [10.2, 1.2, 4.0], [8.6, 1.05, 2.4], 56]] },
   // 8b sai com a lata d'água pendurada; a câmera vai recuando na frente
   { a: 35.0, b: 37.4, scene: 8, set: "B", light: "cloudy", keys: [
     [35.0, [10.1, 1.2, 7.4], [9.1, 0.95, 4.6], 40], [37.4, [10.4, 1.15, 9.4], [9.4, 0.85, 6.6], 40]] },
@@ -177,7 +177,7 @@ export const DRIVER: V3 = [-0.4, 0.3, 0.42];   // no referencial do carro
 export const TREE7: V3 = [-4.6, 0, -carS(28.42) - 1.2];
 
 /** cena 8c: a caminhonete na estrada de dia (bem à frente do trecho da cena 7) */
-export const carPos8 = (t: number): V3 => [1.6, 0, -300 - 9 * (t - 37.4)];
+export const carPos8 = (t: number): V3 => [1.6, 0, -130 - 9 * (t - 37.4)];
 
 // ================= o guarda nas cenas 2 a 12 (posições no referencial do cenário) =================
 export const ranger2 = (t: number): V3 => [-2.2 + 1.05 * (t - 4.17), 0, -4.5];
