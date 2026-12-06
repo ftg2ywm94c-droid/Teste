@@ -6,7 +6,7 @@
 - [x] Sem data, sem nome, sem contexto. A pergunta na cabeça é "como assim, de novo?".
 
 ## 2. Contagem e duração
-- **192 palavras** (185-230 ✓). Estimativa **~63s** a 3,0 palavras/s — mesmo ritmo medido do V29 (188 palavras / 62,1s) e do V30 (190 palavras / 63,0s). Dentro de 55-65s. Se a narração passar de 65s, cortar texto — nunca acelerar a voz.
+- **189 palavras** (185-230 ✓). Estimativa **~63s** a 3,0 palavras/s — mesmo ritmo medido do V29 (188 palavras / 62,1s) e do V30 (190 palavras / 63,0s). Dentro de 55-65s. Se a narração passar de 65s, cortar texto — nunca acelerar a voz.
 
 ## 3. Nomes e números
 - [x] **1 nome falado:** "Roy Sullivan" (só no contexto). Nenhum outro nome na narração — nem "Guinness" (o texto diz só "esse recorde").
@@ -60,7 +60,7 @@
 - "Uma vez, / ele se escondeu / numa torre. / O raio / incendiou / a torre. / Ele correu / para fora — / e o raio / pegou ele / na perna. / Depois, / o raio pegou ele / dentro do carro. / Apagou ele. / Queimou as / sobrancelhas / e o relógio. / E o cabelo dele / pegou fogo. / Ele passou a andar / com uma lata / d'água. / O raio / parecia seguir ele."
 - "Você vê: / o raio / não escolhe. / Quem trabalha / na mata, / no meio / da tempestade, / vira alvo. / E ele / não podia parar."
 - "Aí veio / a última vez. / Ele estava / pescando. / O raio caiu / na cabeça dele / e desceu / pelo peito. / E ele / sobreviveu. / O raio / nunca matou ele."
-- "Hoje, / ele é o único / homem do mundo / com esse recorde. / Sobreviveu / a todas. / E você, / sairia na / tempestade? / Comenta A / ou B."
+- "Até hoje, / o recorde / é só dele. / Sobreviveu / a todas. / E você, / sairia na / tempestade? / Comenta A / ou B."
 
 **Ortografia checada:** "para fora" (não "pra fora"), "estava" (não "tava"), "d'água" com apóstrofo, "sobrancelhas", "tempestade", "montanhas". Nenhuma legenda com mais de 2 palavras. Nenhuma legenda duplicada no rodapé.
 

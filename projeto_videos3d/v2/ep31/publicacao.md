@@ -1,6 +1,6 @@
 # V31 — Publicação: "O homem atingido por um raio 7 vezes"
 # Canal E se? (@Eselab.3D) — HISTÓRIA DE FICÇÃO • FATOS REAIS
-# Roteiro: 192 palavras, ~63s estimados. Selo: HISTÓRIA DE FICÇÃO • FATOS REAIS, uma vez, pequeno, no topo.
+# Roteiro: 189 palavras, ~63s estimados. Selo: HISTÓRIA DE FICÇÃO • FATOS REAIS, uma vez, pequeno, no topo.
 # Mesmo MP4 1080x1920 nos 4 apps — só muda título, descrição e hashtags. Não re-renderizar por app.
 
 ## YouTube Shorts
@@ -20,7 +20,7 @@ E você, sairia na tempestade? Comenta A ou B.
 e se, ese, histórias de suspense, suspense 3d, voce decide, shorts suspense, raio, roy sullivan, guarda florestal, historia real, recorde guinness
 
 **Comentário fixado:**
-Eu ficaria em casa. E você — A sai na tempestade, ou B fica em casa? Comenta A ou B.
+Eu teria feito A. E você?
 
 **Horário sugerido:** sexta 11/12 às 13h (pico de Shorts). Agendar no Metricool.
 
@@ -35,7 +35,7 @@ Manda pra quem escolheria diferente de você.
 #Ese #HistoriasDeSuspense #Suspense3D #VoceDecide #Raio
 
 **Comentário fixado:**
-Eu ficaria em casa. E você?
+Eu teria feito A. E você?
 
 **Capa:** frame da reviravolta (o raio na pescaria) — não o primeiro frame.
 **Horário sugerido:** 11h-13h ou 19h-21h.
