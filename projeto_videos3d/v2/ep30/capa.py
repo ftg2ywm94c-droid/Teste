@@ -14,6 +14,6 @@ def centered(txt, y, size, fill):
 f = font(34); t = "HISTÓRIA DE FICÇÃO • FATOS REAIS"; w = d.textlength(t, font=f)
 d.rounded_rectangle(((1080 - w) / 2 - 34, 96, (1080 + w) / 2 + 34, 164), radius=34, fill=Y, outline=INK, width=4)
 d.text(((1080 - w) / 2, 101), t, font=f, fill=INK)
-centered("RIRAM DELE.", 1240, 130, W); centered("33 ANOS DEPOIS…", 1400, 120, Y)
+centered("RIRAM DELE.", 1000, 130, W); centered("33 ANOS DEPOIS…", 1155, 108, Y)
 im.save('thumbnails/30_carteiro_pedra_capa.jpg', quality=93)
 print('capa do quadro', F, m[F])

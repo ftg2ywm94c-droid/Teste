@@ -225,6 +225,9 @@ export class World {
       for (let z = 4; z > -90; z -= 5 + r() * 7) for (const side of [-1, 1]) { if (r() < 0.45) continue; if (side < 0 && z < -24 && z > -66) continue; put(r() < 0.55 ? "tree_small_02" : "island_tree_02", side * (4.2 + r() * 5), z, 1.0 + r() * 0.6); }
       for (let i = 0; i < 40; i++) put(r() < 0.5 ? "shrub_01" : "shrub_03", (r() < 0.5 ? -1 : 1) * (2.0 + r() * 0.5), 3 - r() * 40, 0.5 + r() * 0.6);
       for (let i = 0; i < 160; i++) put("grass_medium_02", (r() < 0.5 ? -1 : 1) * (1.55 + r() * 0.9), 1.5 - r() * 32, 0.5 + r() * 0.7);
+      // pente fino: o travelling da cena 2 (x 4.6, z -35 a -38.2) atravessava o tronco de uma árvore da direita (tela quase preta aos 4,3 s);
+      // tira só as árvores no caminho da câmera, depois de sortear tudo, para não mudar a posição de nenhum outro objeto
+      for (const k of ["tree_small_02", "island_tree_02"]) if (place[k]) place[k] = place[k].filter((mm) => { const p = V(0, 0, 0).setFromMatrixPosition(mm), { o, yaw } = SETS.A, c = Math.cos(yaw), sn = Math.sin(yaw), dx = p.x - o[0], dz = p.z - o[2], x = c * dx - sn * dz, z = sn * dx + c * dz; return !(x > 3 && x < 6.5 && z < -32 && z > -41); });
       impostors(G, place, new THREE.Color(0.95, 0.85, 0.62));
       // a pedra estranha
       this.stone = new THREE.Mesh(oddStoneGeo(), pbr("rock_face_03", 0.6, { color: new THREE.Color(1.15, 0.86, 0.55) })); this.stone.castShadow = true; this.stone.receiveShadow = true; this.stone.layers.set(NOINK); G.add(this.stone);
