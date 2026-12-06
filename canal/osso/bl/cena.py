@@ -490,10 +490,10 @@ col = ramp(nt, n.outputs['Fac'], [(0.3, (0.84, 0.88, 0.86)), (0.7, (0.93, 0.92, 
 b = P(nt, **{'Roughness': 0.9}); nt.links.new(col.outputs['Color'], b.inputs['Base Color']); nt.links.new(b.outputs[0], out.inputs[0]); WALL.data.materials.append(m)
 # plantas/objetos desfocados ao fundo para dar bokeh e profundidade
 for k in range(9):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=8 + 8 * hsh(k, 1), location=(-80 + 24 * k + 8 * hsh(k, 2), 120 + 20 * hsh(k, 3), TABLE_Z + 6 + 35 * hsh(k, 4))); bpy.ops.object.shade_smooth()
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=14 + 10 * hsh(k, 1), location=(-110 + 34 * k + 8 * hsh(k, 2), 210 + 30 * hsh(k, 3), TABLE_Z + 10 + 45 * hsh(k, 4))); bpy.ops.object.shade_smooth()
     o = bpy.context.object; o.name = 'bg%d' % k
     m, nt, out = node_mat('bg%d' % k); c = [(0.45, 0.62, 0.42), (0.95, 0.85, 0.65), (0.75, 0.82, 0.88)][k % 3]
-    b = P(nt, **{'Base Color': (*L3(c), 1), 'Roughness': 0.6}); nt.links.new(b.outputs[0], out.inputs[0]); o.data.materials.append(m)
+    b = P(nt, **{'Base Color': (*L3(tuple(0.55 * x + 0.4 for x in c)), 1), 'Roughness': 0.8}); nt.links.new(b.outputs[0], out.inputs[0]); o.data.materials.append(m)
 W = bpy.data.worlds.new('w'); sc.world = W; W.use_nodes = True; bgn = W.node_tree.nodes['Background']
 bgn.inputs['Color'].default_value = (*L3((0.86, 0.9, 0.95)), 1); bgn.inputs['Strength'].default_value = 0.55
 def area(name, loc, target, size, energy, col):

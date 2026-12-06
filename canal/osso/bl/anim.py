@@ -36,7 +36,7 @@ def clot_build(a):
     ac = sstep(0.25, 1.0, a)                  # depois envolve as pontas por fora
     if ac > 0.01:
         L = 0.35 + 1.0 * ac
-        def thick(x): u = clamp(1 - abs(x - XF) / L); return 0.05 + 0.3 * ac ** 0.7 * math.sin(u * math.pi / 2) ** 0.8 * (1 + 0.15 * vnoise(x * 3, 2))
+        def thick(x): u = clamp(1 - abs(x - XF) / L); return 0.04 + 0.2 * ac ** 0.7 * math.sin(u * math.pi / 2) ** 0.6 * (1 + 0.12 * vnoise(x * 3, 2))
         CLOT.append(tube('clot_cuff', lambda p: XF - L, lambda p: XF + L, 30, lambda x, p: r_rad(x) + thick(x) * (1 + 0.1 * vnoise(p * 3 + x * 2, 4)),
                          M['clot'], M['clot'], rin=lambda x, p: r_rad(x) - 0.02, half=True, capy=-0.18, center=lambda x: (lerp(c_rad(x)[0], c_rad_p(x)[0], sstep(XF - 0.6, XF + 0.6, x)), lerp(c_rad(x)[1], c_rad_p(x)[1], sstep(XF - 0.6, XF + 0.6, x)))))
 # medula fica vermelha perto da fratura quando os vasos se rompem
