@@ -1,0 +1,22 @@
+V30 — teste de câmera (cam30, quadro a quadro, 30 fps). Parado = posição < 0,05 m/s, giro < 0,5°/s e fov < 0,3°/s.
+quadros: 1890  em movimento: 1890 (100.0%)
+maior trecho parado: 0 quadros (0.00 s)
+plano  1 cena 1 0.00-3.50 s (3.50 s): 100% em movimento, menor vel. 0.682 m/s
+plano  2 cena 2 3.50-6.40 s (2.90 s): 100% em movimento, menor vel. 0.571 m/s
+plano  3 cena 3 6.40-9.50 s (3.10 s): 100% em movimento, menor vel. 1.702 m/s
+plano  4 cena 4 9.50-12.60 s (3.10 s): 100% em movimento, menor vel. 0.141 m/s
+plano  5 cena 5 12.60-19.60 s (7.00 s): 100% em movimento, menor vel. 0.175 m/s
+plano  6 cena 6 19.60-21.95 s (2.35 s): 100% em movimento, menor vel. 0.467 m/s
+plano  7 cena 6 21.95-23.30 s (1.35 s): 100% em movimento, menor vel. 0.594 m/s
+plano  8 cena 6 23.30-24.80 s (1.50 s): 100% em movimento, menor vel. 0.428 m/s
+plano  9 cena 7 24.80-28.40 s (3.60 s): 100% em movimento, menor vel. 0.223 m/s
+plano 10 cena 8 28.40-32.90 s (4.50 s): 100% em movimento, menor vel. 0.477 m/s
+plano 11 cena 9 32.90-36.10 s (3.20 s): 100% em movimento, menor vel. 0.326 m/s
+plano 12 cena 10 36.10-39.10 s (3.00 s): 100% em movimento, menor vel. 0.083 m/s
+plano 13 cena 10 39.10-42.70 s (3.60 s): 100% em movimento, menor vel. 0.482 m/s
+plano 14 cena 10 42.70-45.90 s (3.20 s): 100% em movimento, menor vel. 0.273 m/s
+plano 15 cena 11 45.90-49.07 s (3.17 s): 100% em movimento, menor vel. 1.616 m/s
+plano 16 cena 11 49.07-52.98 s (3.91 s): 100% em movimento, menor vel. 1.137 m/s
+plano 17 cena 11 52.98-54.28 s (1.30 s): 100% em movimento, menor vel. 0.316 m/s
+plano 18 cena 11 54.28-56.90 s (2.62 s): 100% em movimento, menor vel. 0.293 m/s
+plano 19 cena 12 56.90-63.00 s (6.10 s): 100% em movimento, menor vel. 0.246 m/s

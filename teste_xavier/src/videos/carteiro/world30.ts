@@ -321,14 +321,15 @@ export class World {
         parts[2].push([new THREE.SphereGeometry(rr * 1.3, 20, 14).scale(1, 1.25, 1).translate(x, h + rr * 0.9, -4.4), Mtufa]);
         parts[2].push([new THREE.ConeGeometry(rr * 0.35, rr * 2.2, 12).translate(x, h + rr * 3.1, -4.4), Mtufa]); }
       for (const x of [-2.6, 2.6]) { parts[2].push([lumpyColumn(150 + x, 0.48, 6.3, 0.7, 0.28).translate(x, 0, -0.45), Mtufa]); parts[2].push([rockGeo(160 + x, 0.55, [1, 1.1, 1], 0.25, 2).translate(x, 6.75, -0.45), Mtufa]); }
-      const ghostM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.72, 0.36), transparent: true, opacity: 0.09, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      // o palácio "de sonho" (cena 3): o próprio material, iluminado, meio transparente (mantém textura e contraste)
+      const ghostOf = new Map<THREE.Material, THREE.Material>(), ghostM = (m: THREE.Material) => { let g = ghostOf.get(m); if (!g) { g = m.clone(); g.transparent = true; g.opacity = 0.42; g.depthWrite = true; ghostOf.set(m, g); } return g; };
       parts.forEach((list, k) => {
         const grp = new THREE.Group(); grp.applyMatrix4(M("B", 0, k === 1 ? 3 : 0, 0)); G.add(grp); this.pal.push(grp);
         const byMat = new Map<THREE.Material, THREE.BufferGeometry[]>(); for (const [g, m] of list) { const a = byMat.get(m) ?? []; a.push(g.index ? g.toNonIndexed() : g); byMat.set(m, a); }
         for (const [m, gs] of byMat) { for (const g of gs) { if (!g.attributes.uv) g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); }
           const geo = mergeGeometries(gs.map((g) => { const c = new THREE.BufferGeometry(); c.setAttribute("position", g.attributes.position); c.setAttribute("normal", g.attributes.normal); c.setAttribute("uv", g.attributes.uv); return c; }), false)!;
           const me = new THREE.Mesh(geo, m); me.castShadow = true; me.receiveShadow = true; grp.add(me);
-          const gh = new THREE.Mesh(geo, ghostM); gh.applyMatrix4(M("B", 0, k === 1 ? 3 : 0, 0)); gh.layers.set(NOINK); this.ghost.add(gh); }
+          const gh = new THREE.Mesh(geo, ghostM(m)); gh.applyMatrix4(M("B", 0, k === 1 ? 3 : 0, 0)); gh.layers.set(NOINK); this.ghost.add(gh); }
       });
       G.add(this.ghost);
       // os cartões-postais (cena 10)

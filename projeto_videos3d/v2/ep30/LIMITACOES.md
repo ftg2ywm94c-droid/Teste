@@ -30,3 +30,6 @@ Mundo: `teste_xavier/src/videos/carteiro/` (composição `CarteiroShort`). Arqui
   - cena 10a mais aberta (o chapéu saía da tela);
   - fim do crepúsculo (cena 8) com mais preenchimento azul e lua: o quase preto caiu de 55% para 26%. A cena 9 não muda.
 - Todas as cenas ficam acima de média 37 e abaixo de 35% de quase preto no brilho 50%.
+- Cenas 2 a 12 aprovadas em 06/12/2026, com um pedido: mais contraste no palácio de sonho da cena 3. Antes ele era um véu claro, aditivo e chapado. Agora usa o próprio material de pedra, iluminado, a 42% de opacidade: mantém a textura e o contraste, e a casa continua aparecendo através dele. Folha: `testes/v30_teste_cena3_brilho50_v2.jpg`.
+- Cena 1 refeita para a folha final do gancho: `testes/v30_teste_cena1_gancho_brilho50.jpg`. A mancha amarela borrada no chão (0,5 s) é sol baixo passando por uma falha do muro e caindo na estrada, perto da câmera e fora de foco. É luz da cena, não defeito.
+- Teste de câmera (`teste_xavier/src/videos/carteiro/camtest30.ts`, saída em `testes/v30_teste_camera.txt`): a câmera está em movimento em 100% dos quadros e nenhum trecho fica parado. A menor velocidade é 0,083 m/s, na cena 10a.
