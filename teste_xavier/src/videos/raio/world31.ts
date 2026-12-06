@@ -80,9 +80,9 @@ const rainTex = () => { const t = ctex("chuva31", 256, 512, (g) => { g.clearRect
   t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
 type Light = { hdr: "storm" | "night"; bgI: number; envI: number; dir: V3; sunI: number; sunCol: string; sky: string; gnd: string; hemiI: number;
-  fog: [string, number, number]; char: V3; side: V3; stage: "day" | "night" };
-const L_STORM: Light = { hdr: "storm", bgI: 0.5, envI: 0.45, dir: [0.45, 0.55, 0.7], sunI: 1.1, sunCol: "#c6bff0", sky: "#8a84d6", gnd: "#4a4256", hemiI: 1.15, fog: ["#55557a", 30, 320], char: [1.0, 0.95, 1.0], side: [0.82, 0.82, 1.0], stage: "day" };
-const L_NIGHTRAIN: Light = { hdr: "night", bgI: 0.2, envI: 0.16, dir: [-0.5, 0.75, 0.45], sunI: 0.7, sunCol: "#8fa6ff", sky: "#5a6cc8", gnd: "#26263e", hemiI: 1.0, fog: ["#161c34", 10, 85], char: [1.0, 0.9, 0.82], side: [0.74, 0.78, 1.0], stage: "night" };
+  fog: [string, number, number]; char: V3; side: V3; stage: "day" | "night"; skyTint: V3 };
+const L_STORM: Light = { hdr: "storm", bgI: 0.5, envI: 0.45, dir: [0.45, 0.55, 0.7], sunI: 1.1, sunCol: "#c6bff0", sky: "#8a84d6", gnd: "#4a4256", hemiI: 1.15, fog: ["#4e5068", 18, 230], char: [1.0, 0.95, 1.0], side: [0.82, 0.82, 1.0], stage: "day", skyTint: [0.11, 0.105, 0.17] };
+const L_NIGHTRAIN: Light = { hdr: "night", bgI: 0.2, envI: 0.16, dir: [-0.5, 0.75, 0.45], sunI: 1.3, sunCol: "#8fa6ff", sky: "#6a7ad8", gnd: "#2e2e4a", hemiI: 1.7, fog: ["#1e2644", 12, 95], char: [1.0, 0.9, 0.82], side: [0.74, 0.78, 1.0], stage: "night", skyTint: [0.05, 0.06, 0.115] };
 const lightAt31 = (t: number): Light => (shotAt(t).light === "nightRain" ? L_NIGHTRAIN : L_STORM);
 
 type CarParts = { g: THREE.Group; wheels: THREE.Object3D[]; heads: THREE.MeshBasicMaterial; spots: THREE.SpotLight[] };
@@ -99,14 +99,16 @@ export class World {
   private charFill = new THREE.PointLight("#8a96ff", 0, 6, 1.4);
   private bolts: { g: THREE.Group; b: Bolt }[] = [];
   private scorch!: THREE.Mesh;
-  private car!: CarParts; private dashL = new THREE.PointLight("#ffb46a", 0, 2.2, 1.5); private carFill = new THREE.PointLight("#8f94ff", 0, 3.0, 1.3);
+  private car!: CarParts; private dashL = new THREE.PointLight("#ffb46a", 0, 2.2, 1.5); private carFill = new THREE.PointLight("#8f94ff", 0, 5.0, 1.2);
   private rain: THREE.Mesh[] = []; private rainMat!: THREE.MeshBasicMaterial;
   private cloudSprite!: THREE.Mesh;
+  private sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 48, 24), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false }));
 
   constructor(private kit: Kit) {
     const As = ASSETS!, R = this.root;
     for (const g of Object.values(this.G)) R.add(g);
     R.add(this.sun, this.sun.target, this.hemi, this.flashL, this.skyFlash, this.charFill);
+    this.sky.layers.set(NOINK); this.sky.renderOrder = -10; this.sky.frustumCulled = false; R.add(this.sky);
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.02;
     const pbr = (key: string, rep: number, ex: Partial<THREE.MeshStandardMaterialParameters> = {}) => {
       const t = As.tex[key], cl = (x: THREE.Texture) => { const c = x.clone(); c.repeat.set(rep, rep); c.needsUpdate = true; return c; };
@@ -129,7 +131,7 @@ export class World {
     const ridges = (G: THREE.Group, id: SetId, cz: number) => { const add = adder(G);
       for (let ring = 0; ring < 3; ring++) for (let i = 0; i < 9; i++) { const w = 90 + r() * 80, h = 22 + ring * 16 + r() * 18, g = new THREE.ConeGeometry(w, h, 7, 3); const p = g.attributes.position;
         for (let j = 0; j < p.count; j++) p.setY(j, p.getY(j) + (r() - 0.5) * 4); g.computeVertexNormals();
-        add(g, new THREE.MeshStandardMaterial({ color: "#3e4a62", roughness: 1, flatShading: true }), M(id, (i - 4) * 110 + (r() - 0.5) * 60, h / 2 - 6, cz - 160 - ring * 120 - r() * 40), false); } };
+        add(g, new THREE.MeshStandardMaterial({ color: "#2c3448", roughness: 1, flatShading: true }), M(id, (i - 4) * 110 + (r() - 0.5) * 60, h / 2 - 6, cz - 160 - ring * 120 - r() * 40), false); } };
 
     // ================= A: a clareira na tempestade =================
     {
@@ -138,6 +140,7 @@ export class World {
         for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z), k = smooth((d - 9) / 25);
           p.setY(i, k * (1.6 * Math.sin(x * 0.07 + 1) * Math.cos(z * 0.06) + 0.8 * Math.sin(x * 0.19 + z * 0.13)) + 0.04 * Math.sin(x * 2.1) * Math.sin(z * 1.7)); }
         g.computeVertexNormals(); add(g, Mground, M("A", 0, 0, -40), false); }
+      add(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2), Mground, M("A", 0, -2.6, -40), false);   // o chão até o horizonte (senão o céu aparece embaixo, entre os troncos)
       ridges(G, "A", -40);
       for (let i = 0; i < 14; i++) { const a = r() * Math.PI * 2, d = 4 + r() * 8; if (Math.sin(a) > 0.55 && Math.abs(Math.cos(a)) < 0.6) continue; add(rockGeo(500 + i, 0.25 + r() * 0.45), Mrock, M("A", Math.cos(a) * d, 0.05, Math.sin(a) * d - 1, r() * 6)); }
       const place: Record<string, THREE.Matrix4[]> = {};
@@ -171,7 +174,7 @@ export class World {
       const place: Record<string, THREE.Matrix4[]> = {};
       const put = (k: string, x: number, z: number, sc: number) => (place[k] ??= []).push(M("C", x, 0, z, r() * 6.28, [sc, sc * (0.9 + r() * 0.2), sc]));
       for (let z = 30; z > -540; z -= 1.6 + r() * 2.2) { put("fir_tree_01", -5.2 - r() * 4, z, 0.3 + r() * 0.16); if (r() < 0.6) put("fir_tree_01", -10 - r() * 14, z + r() * 2, 0.3 + r() * 0.2); if (r() < 0.35) put("fir_tree_01", 7 + r() * 16, z, 0.28 + r() * 0.18); }
-      for (let z = 30; z > -540; z -= 1.2 + r() * 2) put(r() < 0.5 ? "shrub_01" : "grass_medium_02", (r() < 0.5 ? -1 : 1) * (3.8 + r() * 1.2), z, 0.4 + r() * 0.4);
+      for (let z = 30; z > -540; z -= 1.2 + r() * 2) put(r() < 0.5 ? "shrub_01" : "grass_medium_02", r() < 0.5 ? -(4.6 + r() * 1.4) : 5.2 + r() * 1.4, z, 0.4 + r() * 0.4);
       put("fir_tree_01", TREE7[0], TREE7[2], 0.42);   // a árvore atingida
       impostors(G, place, new THREE.Color(0.7, 0.74, 0.82));
       this.car = this.makeCar("#3d5a3a");
@@ -198,12 +201,12 @@ export class World {
   /** o sedã (V27/V29) pintado de verde-escuro do parque, sem logo; interior simples, janela do motorista aberta */
   private makeCar(color: string): CarParts {
     const g = new THREE.Group(), env = ASSETS!.night;
-    const paint = new THREE.MeshPhysicalMaterial({ color, metalness: 0.35, roughness: 0.35, clearcoat: 1.0, clearcoatRoughness: 0.08, envMap: env, envMapIntensity: 1.2, side: THREE.DoubleSide });
+    const paint = new THREE.MeshPhysicalMaterial({ color, metalness: 0.35, roughness: 0.35, clearcoat: 1.0, clearcoatRoughness: 0.08, envMap: env, envMapIntensity: 0.18, side: THREE.DoubleSide });
     const trim = new THREE.MeshStandardMaterial({ color: "#0c0d0f", roughness: 0.5, side: THREE.DoubleSide }), dash = new THREE.MeshStandardMaterial({ color: "#1d1e22", roughness: 0.6 }), seat = new THREE.MeshStandardMaterial({ color: "#4a3a2a", roughness: 0.95 });
-    const glass = new THREE.MeshPhysicalMaterial({ color: "#1a2330", roughness: 0.04, envMap: env, envMapIntensity: 1.5, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
+    const glass = new THREE.MeshPhysicalMaterial({ color: "#1a2330", roughness: 0.04, envMap: env, envMapIntensity: 0.12, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide });
     const heads = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.5, 2.2) }), tail = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 0.08, 0.06) });
-    const MAP: Record<string, THREE.Material> = { paint, trim, glass, lens_front: heads, lens_rear: tail, chrome: new THREE.MeshPhysicalMaterial({ color: "#d4d8de", metalness: 1, roughness: 0.15, envMap: env }),
-      plate: new THREE.MeshStandardMaterial({ color: "#e8e8e2", roughness: 0.5 }), tire: new THREE.MeshStandardMaterial({ color: "#121214", roughness: 0.92 }), rim: new THREE.MeshPhysicalMaterial({ color: "#7d838b", metalness: 1, roughness: 0.3, envMap: env }) };
+    const MAP: Record<string, THREE.Material> = { paint, trim, glass, lens_front: heads, lens_rear: tail, chrome: new THREE.MeshPhysicalMaterial({ color: "#d4d8de", metalness: 1, roughness: 0.15, envMap: env, envMapIntensity: 0.25 }),
+      plate: new THREE.MeshStandardMaterial({ color: "#e8e8e2", roughness: 0.5 }), tire: new THREE.MeshStandardMaterial({ color: "#121214", roughness: 0.92 }), rim: new THREE.MeshPhysicalMaterial({ color: "#7d838b", metalness: 1, roughness: 0.3, envMap: env, envMapIntensity: 0.2 }) };
     const dress = (src: THREE.Object3D) => { const o = src.clone(true); o.traverse((m) => { const me = m as THREE.Mesh; if (!me.isMesh) return;
       const mats = (Array.isArray(me.material) ? me.material : [me.material]).map((mm) => MAP[mm.name] ?? trim);
       me.material = mats.length === 1 ? mats[0] : mats; me.castShadow = true; me.receiveShadow = true;
@@ -246,7 +249,8 @@ export class World {
     const s = this.sun.shadow.camera; s.left = -12; s.right = 12; s.top = 12; s.bottom = -12; s.near = 1; s.far = 200; s.updateProjectionMatrix();
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.gnd); this.hemi.intensity = L.hemiI;
     const env = L.hdr === "storm" ? As.storm : As.night;
-    scene.background = env; scene.backgroundIntensity = L.bgI; scene.environment = env; scene.environmentIntensity = L.envI;
+    scene.background = new THREE.Color("#000000"); scene.backgroundIntensity = 1;
+    { const sm = this.sky.material as THREE.MeshBasicMaterial; if (sm.map !== env) { sm.map = env; sm.needsUpdate = true; } sm.color.setRGB(...L.skyTint); this.sky.position.copy(cam.position); this.sky.rotation.y = L.hdr === "storm" ? Math.PI / 2 : 0; }   // a massa de nuvens do HDRI (+x) na frente da câmera (-z) scene.environment = env; scene.environmentIntensity = L.envI;
     scene.fog = new THREE.Fog(L.fog[0], L.fog[1], L.fog[2]);
     CHAR.uCharTint.value.set(...L.char); CHAR.uCharShade.value = 0.94; CHAR.uGrad.value = 0.1; CHAR.uBodyGrad.value = 0.22; CHAR.uSideTint.value.set(...L.side);
 
@@ -257,9 +261,9 @@ export class World {
     if (bt && bt.b.scene === sc) {
       const bb = this.bolts[bt.i]; const box = new THREE.Box3().setFromObject(bb.g.children[0]); const mid = box.getCenter(V(0, 0, 0));
       const lowP = bt.i === 2 ? V(...W("C", carL(bt.b.t, [-0.5, 1.4, 0.0]))) : V(mid.x, Math.min(mid.y, box.min.y + 6), mid.z);
-      this.flashL.position.copy(lowP); this.flashL.intensity = (bt.i === 2 ? 25 : 900) * bt.k; this.flashL.distance = bt.i === 2 ? 6 : 90;
+      this.flashL.position.copy(lowP); this.flashL.intensity = (bt.i === 2 ? 25 : 520) * bt.k; this.flashL.distance = bt.i === 2 ? 6 : 90;
       this.skyFlash.intensity = (bt.i === 2 ? 0.6 : 1.6) * bt.k;
-      scene.backgroundIntensity = L.bgI * (1 + 1.6 * bt.k);
+      (this.sky.material as THREE.MeshBasicMaterial).color.setRGB(...(L.skyTint.map((v) => v * (1 + 1.6 * bt.k)) as V3));
     }
 
     // ---- A ----
@@ -270,7 +274,7 @@ export class World {
 
     // ---- C: o carro ----
     if (set === "C") { const p = carPos(t); this.car.g.position.set(...C(p)); this.car.g.rotation.y = SETS.C.yaw; const roll = -carSpin(t); this.car.wheels.forEach((w) => (w.rotation.x = roll));
-      this.dashL.intensity = 0.9; this.carFill.intensity = 1.4; } else { this.dashL.intensity = 0; this.carFill.intensity = 0; }
+      this.dashL.intensity = 1.1; this.carFill.intensity = 5.0; } else { this.dashL.intensity = 0; this.carFill.intensity = 0; }
 
     // ---- chuva ----
     const rk = shot.rain ?? 0;
@@ -287,7 +291,7 @@ export class World {
     const smoke = (x: number, y: number, z: number, k: number, n: number, key: string, sz = 0.16) => { for (let i = 0; i < n; i++) { const u = ((t * 0.9 + i / n) % 1), q = [x + 0.06 * Math.sin(i * 2.3 + t * 2), y + 0.55 * u, z] as V3;
       st.fx.push({ key, cw: 256, ch: 256, draw: (p) => fxGlow(p, "rgba(150,145,160,0.75)"), x: q[0], y: q[1], z: q[2], w: sz * (0.6 + u) * k, h: sz * (0.6 + u) * k, soft: true }); } };
     if (sc === 1) { const k = hatSmoke1(t); if (k > 0) { const q = A([0.0, 1.95, 0.05]); smoke(q[0], q[1], q[2], k, 7, "fumo31"); const g2 = A([BOLTS31[0].hit[0], 0.1, BOLTS31[0].hit[2]]); smoke(g2[0], g2[1], g2[2], k, 6, "fumo31", 0.3); } }
-    if (sc === 7 && t > N.ele) { const k = clamp01((t - N.ele) / 0.4); const hd = C(carL(t, [-0.4, 1.62, 0.42])); if (t > N.queimou - 0.3) smoke(hd[0], hd[1], hd[2], 0.6 * k, 5, "fumo31b", 0.1);
+    if (sc === 7 && t > N.ele) { const k = clamp01((t - N.ele) / 0.4); const hd = C(carL(t, [-0.4, 1.42, 0.42])); if (t > N.queimou - 0.3) smoke(hd[0], hd[1], hd[2], 0.6 * k, 5, "fumo31b", 0.1);
       const w = C(watch7(t)); if (t > 31.8) smoke(w[0], w[1], w[2], 0.6 * k, 5, "fumo31c", 0.08); }
     CLOUD.uCamWorld.value.copy(cam.matrixWorld); CLOUD.uCloud.value.set(0, 0, 0, 0.035);
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));

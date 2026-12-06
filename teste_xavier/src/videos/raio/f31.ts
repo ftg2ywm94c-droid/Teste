@@ -49,8 +49,8 @@ export const SHOTS31: Shot[] = [
     [2.6, [0.28, 0.75, 3.35], [0.0, 1.3, -0.5], 38], [4.17, [0.2, 0.62, 3.8], [0.0, 5.5, -7.0], 46]] },
   // 7 o carro: de fora, ao lado do motorista, andando junto; o raio bate na árvore e entra pela janela (28,86 s); a câmera chega na janela
   { a: 27.9, b: 33.02, scene: 7, set: "C", light: "nightRain", follow: "car", rain: 1, keys: [
-    [27.9, [-2.9, 1.45, -2.4], [-0.5, 1.0, 0.1], 40], [28.9, [-2.6, 1.4, -1.6], [-0.45, 1.02, 0.15], 40], [29.8, [-1.55, 1.2, -0.55], [-0.4, 1.05, 0.2], 36],
-    [31.2, [-1.12, 1.16, -0.25], [-0.38, 1.04, 0.22], 32], [33.02, [-1.0, 1.14, -0.15], [-0.36, 1.02, 0.25], 30]] },
+    [27.9, [-2.9, 1.25, -2.4], [-0.5, 0.95, 0.1], 40], [28.9, [-2.6, 1.22, -1.6], [-0.45, 0.95, 0.15], 40], [29.8, [-2.1, 1.12, -0.7], [-0.4, 0.95, 0.25], 36],
+    [31.2, [-1.9, 1.08, -0.35], [-0.4, 0.92, 0.3], 34], [33.02, [-1.75, 1.05, -0.2], [-0.42, 0.9, 0.3], 32]] },
 ];
 export const shotAt = (t: number) => SHOTS31.find((s) => t >= s.a && t < s.b) ?? SHOTS31[SHOTS31.length - 1];
 export const sceneAt = (t: number) => shotAt(t).scene;
@@ -107,7 +107,7 @@ export const carS = (t: number) => {
 };
 /** posição local do carro (anda em -z pela pista da direita, x = 1,6) */
 export const carPos = (t: number): V3 => [1.6, 0, -carS(t)];
-export const DRIVER: V3 = [-0.4, 0, 0.42];   // no referencial do carro
+export const DRIVER: V3 = [-0.4, 0.3, 0.42];   // no referencial do carro
 /** a árvore atingida: à esquerda da estrada, onde o carro passa no instante do raio */
 export const TREE7: V3 = [-2.6, 0, -carS(28.42) - 1.2];
 

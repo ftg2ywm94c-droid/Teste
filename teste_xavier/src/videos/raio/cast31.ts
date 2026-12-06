@@ -7,6 +7,8 @@ import { A, C, V3, sceneAt, ranger1, RANGER1, carPos, DRIVER, N, clamp01 } from 
 
 const o = (x: Outfit) => x;
 export const RANGER_O = o({ jacket: "#c4995c", pants: "#6b5434", boots: "#3a2618", hat: "ranger", cap: "#9a7444", buttons: "#e8c45a", scarf: "#f2c230", pockets: true, collar: true, skin: "#e6be98" });
+/** dentro do carro: mesma escala e banco do motorista do V29 (o piso do carro em y 0,3) */
+const SC7 = 0.64;
 const RANGER: Who = { i: 3101, o: RANGER_O, okey: "guarda31" };
 
 const handPt = (cam: CamInfo, x: number, y: number, z: number, P: V3, sc: number): [number, number] => {
@@ -17,8 +19,8 @@ const handPt = (cam: CamInfo, x: number, y: number, z: number, P: V3, sc: number
   const lx = (X - x) * Math.cos(yaw) - (Z - z) * Math.sin(yaw), ly = Y - y;
   return [Math.round(300 + lx / (SU * sc)), Math.round(975 - ly / (SU * sc))];
 };
-const hands = (cam: CamInfo, x: number, y: number, z: number, a: V3, b: V3) => {
-  const pa = handPt(cam, x, y, z, a, 1), pb = handPt(cam, x, y, z, b, 1);
+const hands = (cam: CamInfo, x: number, y: number, z: number, a: V3, b: V3, sc = 1) => {
+  const pa = handPt(cam, x, y, z, a, sc), pb = handPt(cam, x, y, z, b, sc);
   const ra = (a[0] - x) * cam.right.x + (a[2] - z) * cam.right.z, rb = (b[0] - x) * cam.right.x + (b[2] - z) * cam.right.z;
   return ra > rb ? { reachR: pa, reachL: pb } : { reachR: pb, reachL: pa };
 };
@@ -43,7 +45,7 @@ export const ep31 = (cam: CamInfo, t: number, out: Stage) => {
     const hl: V3 = [wl[0] + (ll[0] - wl[0]) * out1, wl[1] + (ll[1] - wl[1]) * out1, wl[2] + (ll[2] - wl[2]) * out1];
     const hr: V3 = [wr[0] + (lr[0] - wr[0]) * out1, wr[1] + (lr[1] - wr[1]) * out1, wr[2] + (lr[2] - wr[2]) * out1];
     const expr = !hit ? "stern" : t < N.ele + 0.25 ? "shock" : "dazed";
-    out.places.push(person(cam, RANGER, q[0], q[1], q[2], front, { mode: "sit", seatH: Math.round(0.5 / SU), expr, blink: hit ? false : lidAt(t, RANGER.i), tilt: hit ? 0.05 + 0.2 * out1 : 0, ...hands(cam, q[0], q[1], q[2], hl, hr) }, {}, 1));
+    out.places.push(person(cam, RANGER, q[0], q[1], q[2], front, { mode: "sit", seatH: Math.round(0.22 / (SU * SC7)), expr, blink: hit ? false : lidAt(t, RANGER.i), tilt: hit ? 0.05 + 0.2 * out1 : 0, ...hands(cam, q[0], q[1], q[2], hl, hr, SC7) }, {}, SC7));
     return;
   }
 };
