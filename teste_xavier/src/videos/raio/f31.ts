@@ -90,7 +90,7 @@ export const SHOTS31: Shot[] = [
   { a: 37.4, b: 38.47, scene: 8, set: "C", light: "cloudy", follow: "car8", keys: [
     [37.4, [-16, 20, 22], [0, 1, 0], 40], [38.47, [-15, 21, 18], [0, 2, -4], 40]] },
   // 9 a mata em tempestade vista do alto; raios em pontos distantes; a grua desce até ele, que segue andando
-  { a: 38.47, b: 45.56, scene: 9, set: "A", light: "storm2", rain: [0.45, 1, 41.5, 43.5], keys: [
+  { a: 38.47, b: 45.56, scene: 9, set: "A", light: "storm2", rain: [0.25, 1, 41.5, 43.5], keys: [
     [38.47, [-40, 26, 24], [-60, 0, 1], 42], [41.0, [-46, 16, 15], [-58, 0.5, 1], 40], [44.0, [-52.0, 1.6, 3.8], [-56.3, 1.0, 1], 38], [45.56, [-50.5, 1.5, 3.6], [-54.6, 1.0, 1], 38]] },
   // 10 o lago: ele pesca sentado na pedra; o raio na cabeça; silêncio; "sobreviveu"
   { a: 45.56, b: 52.23, scene: 10, set: "D", light: "lake", keys: [

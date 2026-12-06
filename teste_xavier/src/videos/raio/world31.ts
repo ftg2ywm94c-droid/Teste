@@ -137,7 +137,7 @@ const L_NIGHTRAIN: Light = { hdr: "night", bgI: 0.2, envI: 0, dir: [-0.5, 0.75, 
 const L_SUNNY: Light = { hdr: "day", bgI: 1, envI: 0.55, dir: [0.62, 0.42, 0.66], sunI: 3.2, sunCol: "#ffd7a0", sky: "#9cc0ff", gnd: "#6a5a48", hemiI: 1.25, fog: ["#a9bcd6", 40, 520], char: [1.04, 1.0, 0.96], side: [0.84, 0.84, 1.0], stage: "day", skyTint: [0.95, 0.95, 1.0], rot: 0, fill: 0 };
 const L_RAIN: Light = { hdr: "overcast", bgI: 1, envI: 0.35, dir: [0.5, 0.6, 0.6], sunI: 1.1, sunCol: "#c4cadc", sky: "#8e98b8", gnd: "#4c4c56", hemiI: 2.1, fog: ["#6e7690", 14, 150], char: [1.0, 0.98, 1.0], side: [0.82, 0.84, 1.0], stage: "day", skyTint: [0.36, 0.38, 0.44], rot: 0, fill: 1.4 };
 /** a tempestade das cenas 4 e 9 (mais aberta que a 1: passa no brilho 50%) */
-const L_STORM2: Light = { ...L_STORM, sunI: 2.5, hemiI: 2.9, fog: ["#6a6c8a", 18, 200], skyTint: [0.22, 0.21, 0.32], fill: 2.6 };
+const L_STORM2: Light = { ...L_STORM, sunI: 2.9, hemiI: 3.4, fog: ["#6a6c8a", 18, 200], skyTint: [0.22, 0.21, 0.32], fill: 2.6 };
 const L_GUARITA: Light = { ...L_STORM, sunI: 1.6, hemiI: 2.1, fog: ["#585a76", 14, 160], fill: 2.0 };
 const L_NIGHTFIRE: Light = { ...L_NIGHTRAIN, sunI: 3.0, hemiI: 3.9, fog: ["#343c6c", 14, 120], skyTint: [0.13, 0.15, 0.26], fill: 3.0 };
 const L_HUTIN: Light = { hdr: "overcast", bgI: 1, envI: 0.2, dir: [0.4, 0.6, 0.7], sunI: 0.9, sunCol: "#d0d4e4", sky: "#a49cc8", gnd: "#5a4c40", hemiI: 1.6, fog: ["#7a8096", 20, 200], char: [1.04, 0.98, 0.92], side: [0.86, 0.84, 0.96], stage: "day", skyTint: [0.5, 0.52, 0.58], rot: 0, fill: 1.2 };
@@ -464,6 +464,8 @@ export class World {
     this.sun.position.copy(focus).addScaledVector(dir, 80); this.sun.target.position.copy(focus);
     const s = this.sun.shadow.camera; s.left = -12; s.right = 12; s.top = 12; s.bottom = -12; s.near = 1; s.far = 200; s.updateProjectionMatrix();
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.gnd); this.hemi.intensity = L.hemiI;
+    // a grua alta da cena 9 vê muito chão de mata (escuro de cima): mais luz enquanto a câmera está alta
+    if (sc === 9) { const hk = clamp01((cam.position.y - 3) / 14); this.sun.intensity *= 1 + 0.9 * hk; this.hemi.intensity *= 1 + 0.6 * hk; }
     const env = As.hdr[L.hdr], envTo = L2 ? As.hdr[L2.hdr] : env;
     scene.background = new THREE.Color("#000000"); scene.backgroundIntensity = 1;
     { const sm = this.sky.material as THREE.MeshBasicMaterial; if (sm.map !== env) { sm.map = env; sm.needsUpdate = true; } sm.color.setRGB(...L.skyTint); this.sky.position.copy(cam.position); this.sky.rotation.y = L.rot; }   // tempestade: a massa de nuvens do HDRI (+x) na frente da câmera (-z)
