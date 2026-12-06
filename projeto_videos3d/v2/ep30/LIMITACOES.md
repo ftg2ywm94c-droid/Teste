@@ -33,3 +33,8 @@ Mundo: `teste_xavier/src/videos/carteiro/` (composição `CarteiroShort`). Arqui
 - Cenas 2 a 12 aprovadas em 06/12/2026, com um pedido: mais contraste no palácio de sonho da cena 3. Antes ele era um véu claro, aditivo e chapado. Agora usa o próprio material de pedra, iluminado, a 42% de opacidade: mantém a textura e o contraste, e a casa continua aparecendo através dele. Folha: `testes/v30_teste_cena3_brilho50_v2.jpg`.
 - Cena 1 refeita para a folha final do gancho: `testes/v30_teste_cena1_gancho_brilho50.jpg`. A mancha amarela borrada no chão (0,5 s) é sol baixo passando por uma falha do muro e caindo na estrada, perto da câmera e fora de foco. É luz da cena, não defeito.
 - Teste de câmera (`teste_xavier/src/videos/carteiro/camtest30.ts`, saída em `testes/v30_teste_camera.txt`): a câmera está em movimento em 100% dos quadros e nenhum trecho fica parado. A menor velocidade é 0,083 m/s, na cena 10a.
+
+## Render final e pente fino (06/12/2026)
+- Render final 1080x1920 nativo, 1.890 quadros em 6 lotes, sem falha. QC técnico: 63,0 s, H.264/AAC, 30 fps, −14,1 LUFS, pico −1,5 dBFS, narração com 0 ms de atraso, sem cena preta ou congelada.
+- Pente fino (1 quadro a cada 10, no MP4): aos 4,3 s a câmera da cena 2 atravessava o tronco de uma árvore da direita (8 quadros quase pretos). Corrigido tirando só as árvores no caminho da câmera (filtro depois do sorteio, nenhum outro objeto muda de lugar); cena 2 refeita (quadros 105-191), vídeo remontado e QC repetido: passou.
+- Capa: quadro 1460 (palácio pronto); texto subiu para y 1000/1155 para não cobrir o carteiro.

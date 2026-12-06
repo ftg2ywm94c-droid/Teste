@@ -347,3 +347,6 @@
 - `add_narration.py`: Whisper passa a receber o áudio decodificado pelo ffmpeg (o leitor interno quebrava com PyAV ≥ 15).
 - Medições do ambiente (2026-11-11), cena de teste simples:
   Cycles CPU 1080x1920 48 amostras = 31 s/quadro; 12 amostras + denoiser = 13,8 s/quadro; EEVEE por software (llvmpipe) = 59 s/quadro.
+
+## 06/12/2026 — V30 "O carteiro e a pedra"
+- Render final 1080x1920 nativo + montagem + QC (passou). Pente fino: removida árvore que tapava a câmera aos 4,3 s (cena 2 refeita). Capa com texto acima do carteiro. Aguardando o pente fino do usuário; não postado.
