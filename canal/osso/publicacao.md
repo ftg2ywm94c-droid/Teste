@@ -6,9 +6,9 @@
 O que acontece se você quebrar um osso? 🦴
 
 ## Descrição (YouTube)
-Quando você quebra um osso, o corpo começa a consertar sozinho por dentro: primeiro um coágulo, depois um calo mole, e na terceira semana um calo duro de osso de verdade. E o osso não faz cicatriz — ele se regenera.
+Quando você quebra um osso, ele começa a se consertar sozinho por dentro: primeiro um coágulo, depois um calo mole de cartilagem que, a partir da terceira semana, endurece e vira osso. E o osso não faz cicatriz: ele se regenera.
 
-#raioxcurioso #ciencia #animacao3d #osso #fratura
+#RaioXCurioso #Ciencia #Animacao3D #OQueAcontece #Osso
 
 ## Tags (YouTube)
 raio x, o que acontece quando, corpo humano, ciencia, animacao 3d, como funciona por dentro, shorts de ciencia, osso, osso quebrado, fratura
@@ -17,10 +17,10 @@ raio x, o que acontece quando, corpo humano, ciencia, animacao 3d, como funciona
 Você já quebrou um osso? Qual foi? 👇
 
 ## Horário sugerido
-13h (Brasília), seg / qua / sex — Shorts.
+13h ou 20h (Brasília), seg / qua / sex.
 
 ## Checklist pré-postagem
-- [ ] Roteiro aprovado (112 palavras, ~44 s)
+- [ ] Roteiro aprovado (115 palavras, 43,5 s de narração)
 - [ ] Narração ElevenLabs gerada, mesma voz, sem acelerar, ≤60 s
 - [ ] Corte por dentro legível (fratura, coágulo, calo mole, calo duro)
 - [ ] Cena mais escura testada no celular em brilho 50%
