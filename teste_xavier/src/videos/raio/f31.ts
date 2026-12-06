@@ -47,7 +47,7 @@ export const hA = (x: number, z: number) => {
   return k * (1.6 * Math.sin(x * 0.07 + 1) * Math.cos(zl * 0.06) + 0.8 * Math.sin(x * 0.19 + zl * 0.13)) + 0.04 * k * Math.sin(x * 2.1) * Math.sin(zl * 1.7);
 };
 
-export type LightName = "storm" | "sunny" | "rain" | "nightRain" | "nightFire" | "guarita" | "hutIn" | "cloudy" | "lake" | "sunset";
+export type LightName = "storm" | "storm2" | "sunny" | "rain" | "nightRain" | "nightFire" | "guarita" | "hutIn" | "cloudy" | "lake" | "sunset";
 /** luz de um plano: um nome, ou a passagem de uma para outra entre t0 e t1 */
 export type LightSpec = LightName | [LightName, LightName, number, number];
 
@@ -67,7 +67,7 @@ export const SHOTS31: Shot[] = [
   { a: 6.8, b: 10.28, scene: 3, set: "A", light: ["sunny", "rain", 9.15, 10.1], rain: [0, 1, 9.6, 10.2], keys: [
     [6.8, [-36.6, 0.85, 1.75], [-40, 1.05, 1.0], 40], [8.5, [-34.7, 0.9, 1.65], [-38.05, 1.05, 1.0], 40], [10.28, [-32.5, 0.95, 1.55], [-36.0, 1.05, 1.0], 40]] },
   // 4 a trilha escurece: 7 raios ao fundo, push-in lento; ele olha o céu
-  { a: 10.28, b: 12.6, scene: 4, set: "A", light: ["rain", "storm", 10.28, 10.75], rain: 1, keys: [
+  { a: 10.28, b: 12.6, scene: 4, set: "A", light: ["rain", "storm2", 10.28, 10.75], rain: 1, keys: [
     [10.28, [-32.5, 0.95, 1.55], [-36.0, 1.05, 1.0], 40], [11.4, [-33.0, 0.85, 1.42], [-35.8, 1.2, 0.98], 37], [12.6, [-33.6, 0.75, 1.3], [-35.7, 1.35, 0.95], 33]] },
   // 5 a porta da guarita (atrás dos cartões A/B, desfocado na montagem): órbita lenta
   { a: 12.6, b: 21.4, scene: 5, set: "B", light: "guarita", rain: 1, keys: [
@@ -90,7 +90,7 @@ export const SHOTS31: Shot[] = [
   { a: 37.4, b: 38.47, scene: 8, set: "C", light: "cloudy", follow: "car8", keys: [
     [37.4, [-16, 20, 22], [0, 1, 0], 40], [38.47, [-15, 21, 18], [0, 2, -4], 40]] },
   // 9 a mata em tempestade vista do alto; raios em pontos distantes; a grua desce até ele, que segue andando
-  { a: 38.47, b: 45.56, scene: 9, set: "A", light: "storm", rain: [0.45, 1, 41.5, 43.5], keys: [
+  { a: 38.47, b: 45.56, scene: 9, set: "A", light: "storm2", rain: [0.45, 1, 41.5, 43.5], keys: [
     [38.47, [-40, 26, 24], [-60, 0, 1], 42], [41.0, [-46, 16, 15], [-58, 0.5, 1], 40], [44.0, [-52.0, 1.6, 3.8], [-56.3, 1.0, 1], 38], [45.56, [-50.5, 1.5, 3.6], [-54.6, 1.0, 1], 38]] },
   // 10 o lago: ele pesca sentado na pedra; o raio na cabeça; silêncio; "sobreviveu"
   { a: 45.56, b: 52.23, scene: 10, set: "D", light: "lake", keys: [

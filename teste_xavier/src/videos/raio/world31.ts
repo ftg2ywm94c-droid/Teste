@@ -136,13 +136,15 @@ const L_NIGHTRAIN: Light = { hdr: "night", bgI: 0.2, envI: 0, dir: [-0.5, 0.75, 
 /** sol baixo e quente, sombras azul-roxo (nunca pretas) */
 const L_SUNNY: Light = { hdr: "day", bgI: 1, envI: 0.55, dir: [0.62, 0.42, 0.66], sunI: 3.2, sunCol: "#ffd7a0", sky: "#9cc0ff", gnd: "#6a5a48", hemiI: 1.25, fog: ["#a9bcd6", 40, 520], char: [1.04, 1.0, 0.96], side: [0.84, 0.84, 1.0], stage: "day", skyTint: [0.95, 0.95, 1.0], rot: 0, fill: 0 };
 const L_RAIN: Light = { hdr: "overcast", bgI: 1, envI: 0.35, dir: [0.5, 0.6, 0.6], sunI: 1.1, sunCol: "#c4cadc", sky: "#8e98b8", gnd: "#4c4c56", hemiI: 2.1, fog: ["#6e7690", 14, 150], char: [1.0, 0.98, 1.0], side: [0.82, 0.84, 1.0], stage: "day", skyTint: [0.36, 0.38, 0.44], rot: 0, fill: 1.4 };
+/** a tempestade das cenas 4 e 9 (mais aberta que a 1: passa no brilho 50%) */
+const L_STORM2: Light = { ...L_STORM, sunI: 2.5, hemiI: 2.9, fog: ["#6a6c8a", 18, 200], skyTint: [0.22, 0.21, 0.32], fill: 2.6 };
 const L_GUARITA: Light = { ...L_STORM, sunI: 1.6, hemiI: 2.1, fog: ["#585a76", 14, 160], fill: 2.0 };
-const L_NIGHTFIRE: Light = { ...L_NIGHTRAIN, hemiI: 2.6, fog: ["#262c50", 14, 120], fill: 2.4 };
+const L_NIGHTFIRE: Light = { ...L_NIGHTRAIN, sunI: 3.0, hemiI: 3.9, fog: ["#343c6c", 14, 120], skyTint: [0.13, 0.15, 0.26], fill: 3.0 };
 const L_HUTIN: Light = { hdr: "overcast", bgI: 1, envI: 0.2, dir: [0.4, 0.6, 0.7], sunI: 0.9, sunCol: "#d0d4e4", sky: "#a49cc8", gnd: "#5a4c40", hemiI: 1.6, fog: ["#7a8096", 20, 200], char: [1.04, 0.98, 0.92], side: [0.86, 0.84, 0.96], stage: "day", skyTint: [0.5, 0.52, 0.58], rot: 0, fill: 1.2 };
 const L_CLOUDY: Light = { hdr: "overcast", bgI: 1, envI: 0.4, dir: [0.5, 0.6, 0.6], sunI: 1.5, sunCol: "#dcdcea", sky: "#9aa4c4", gnd: "#55534f", hemiI: 1.9, fog: ["#8a92a8", 30, 320], char: [1.0, 0.98, 1.0], side: [0.84, 0.86, 1.0], stage: "day", skyTint: [0.6, 0.62, 0.68], rot: 0, fill: 0.8 };
-const L_LAKE: Light = { ...L_STORM, sunI: 1.8, hemiI: 2.0, fog: ["#5e6280", 25, 320], fill: 2.0 };
+const L_LAKE: Light = { ...L_STORM, sunI: 2.5, hemiI: 2.9, fog: ["#6a6e8e", 25, 320], skyTint: [0.24, 0.23, 0.34], fill: 2.6 };
 const L_SUNSET: Light = { hdr: "dusk", bgI: 1, envI: 0.5, dir: [0.3, 0.22, 0.95], sunI: 3.4, sunCol: "#ffb070", sky: "#a6aee6", gnd: "#6a5048", hemiI: 1.45, fog: ["#c7a69a", 50, 620], char: [1.05, 0.98, 0.94], side: [0.86, 0.82, 1.0], stage: "day", skyTint: [0.9, 0.86, 0.9], rot: Math.PI, fill: 0.6 };
-const LIGHTS: Record<LightName, Light> = { storm: L_STORM, sunny: L_SUNNY, rain: L_RAIN, nightRain: L_NIGHTRAIN, nightFire: L_NIGHTFIRE, guarita: L_GUARITA, hutIn: L_HUTIN, cloudy: L_CLOUDY, lake: L_LAKE, sunset: L_SUNSET };
+const LIGHTS: Record<LightName, Light> = { storm: L_STORM, storm2: L_STORM2, sunny: L_SUNNY, rain: L_RAIN, nightRain: L_NIGHTRAIN, nightFire: L_NIGHTFIRE, guarita: L_GUARITA, hutIn: L_HUTIN, cloudy: L_CLOUDY, lake: L_LAKE, sunset: L_SUNSET };
 const cl = new THREE.Color(), cl2 = new THREE.Color();
 const mixCol = (a: string, b: string, u: number) => "#" + cl.set(a).lerp(cl2.set(b), u).getHexString();
 const mixV = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
