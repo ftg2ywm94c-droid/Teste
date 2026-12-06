@@ -15,13 +15,14 @@ import { ctex, rng } from "./paint";
 import { CHAR, CLOUD } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stageSetup, Stage, fxGlow } from "./cast";
-import { ep31, carL, watch7 } from "./cast31";
-import { FPS, SETS, SetId, W, A, C, shotAt, cam31, boltAt, boltVisible, BOLTS31, Bolt, FLASH_ENV, carPos, TREE7, N, smooth, clamp01, hatSmoke1, cloudGlow1, type V3 } from "./f31";
+import { ep31, carL, watch7, PROPS31, SPOTS31 } from "./cast31";
+import { FPS, SETS, SetId, W, A, B, C, D, E, shotAt, cam31, boltAt, boltVisible, BOLTS31, Bolt, FLASH_ENV, carPos, carPos8, TREE7, N, smooth, clamp01, hatSmoke1, cloudGlow1, hA, TRAIL_Z, HUT, TOWER, ROCK_TOP, type V3, type LightName } from "./f31";
 
 type Tex = { map: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture };
 type Imp = { tex: THREE.Texture; w: number; h: number; base: number };
-let ASSETS: { imp: Record<string, Imp>; tex: Record<string, Tex>; storm: THREE.Texture; night: THREE.Texture } | null = null;
-const TEXS: [string, string][] = [["forest_ground_04", "raio"], ["asphalt_02", "raio"], ["mossy_rock", "raio"], ["brown_planks_04", "raio"]];
+type HdrName = "storm" | "night" | "day" | "overcast" | "dusk";
+let ASSETS: { imp: Record<string, Imp>; tex: Record<string, Tex>; hdr: Record<HdrName, THREE.Texture>; storm: THREE.Texture; night: THREE.Texture } | null = null;
+const TEXS: [string, string][] = [["forest_ground_04", "raio"], ["asphalt_02", "raio"], ["mossy_rock", "raio"], ["brown_planks_04", "raio"], ["aerial_grass_rock", "carteiro"], ["rock_face_03", "carteiro"]];
 let kitP: Promise<Kit> | null = null;
 export const loadKit = () => {
   if (!kitP) {
@@ -36,8 +37,11 @@ export const loadKit = () => {
       Promise.all(TEXS.map(([n, d]) => Promise.all([tex(`${d}/ph/${n}/${n}_diff_1k.jpg`, true), tex(`${d}/ph/${n}/${n}_nor_gl_1k.jpg`, false), tex(`${d}/ph/${n}/${n}_rough_1k.jpg`, false)]).then(([map, nor, rough]) => [n, { map, nor, rough }] as const))),
       hdr("raio/ph/approaching_storm/approaching_storm_2k.hdr"),
       hdr("carteiro/ph/qwantani_night_puresky/qwantani_night_puresky_2k.hdr"),
-    ]).then(([car, ms, ts, storm, night]) => {
-      ASSETS = { imp: Object.fromEntries(ms), tex: Object.fromEntries(ts), storm, night };
+      hdr("carteiro/ph/kloofendal_48d_partly_cloudy_puresky/kloofendal_48d_partly_cloudy_puresky_2k.hdr"),
+      hdr("raio/ph/kloofendal_overcast_puresky/kloofendal_overcast_puresky_2k.hdr"),
+      hdr("carteiro/ph/qwantani_dusk_2_puresky/qwantani_dusk_2_puresky_2k.hdr"),
+    ]).then(([car, ms, ts, storm, night, day, overcast, dusk]) => {
+      ASSETS = { imp: Object.fromEntries(ms), tex: Object.fromEntries(ts), hdr: { storm, night, day, overcast, dusk }, storm, night };
       const k: Kit = {}; car.scene.traverse((o) => { if (o.name === "carro" || o.name === "roda") k[o.name] = o; }); return k; });
   }
   return kitP;
@@ -113,11 +117,47 @@ const rainTex = () => { const t = ctex("chuva31", 256, 512, (g) => { g.clearRect
   for (let i = 0; i < 140; i++) { const x = R() * 256, y = R() * 512, L = 30 + R() * 50, a = 0.18 + 0.32 * R(); g.strokeStyle = `rgba(210,220,255,${a})`; g.lineWidth = 1 + R() * 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 4, y + L); g.stroke(); } });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
-type Light = { hdr: "storm" | "night"; bgI: number; envI: number; dir: V3; sunI: number; sunCol: string; sky: string; gnd: string; hemiI: number;
-  fog: [string, number, number]; char: V3; side: V3; stage: "day" | "night"; skyTint: V3 };
-const L_STORM: Light = { hdr: "storm", bgI: 0.5, envI: 0.45, dir: [0.45, 0.55, 0.7], sunI: 1.9, sunCol: "#c6bff0", sky: "#9a94e6", gnd: "#5a5068", hemiI: 1.9, fog: ["#5c5e7a", 18, 230], char: [1.0, 0.95, 1.0], side: [0.82, 0.82, 1.0], stage: "day", skyTint: [0.16, 0.15, 0.24] };
-const L_NIGHTRAIN: Light = { hdr: "night", bgI: 0.2, envI: 0.16, dir: [-0.5, 0.75, 0.45], sunI: 2.2, sunCol: "#8fa6ff", sky: "#7484e0", gnd: "#363654", hemiI: 2.8, fog: ["#28325a", 12, 95], char: [1.0, 0.9, 0.82], side: [0.74, 0.78, 1.0], stage: "night", skyTint: [0.08, 0.095, 0.17] };
-const lightAt31 = (t: number): Light => (shotAt(t).light === "nightRain" ? L_NIGHTRAIN : L_STORM);
+/** as ondinhas da água: mapa de normais (linear) a partir de uma soma de senos */
+const rippleTex = () => { const S = 256, cv = document.createElement("canvas"); cv.width = cv.height = S; const g = cv.getContext("2d")!, im = g.createImageData(S, S), R = rng(77), w: [number, number, number, number][] = [];
+  for (let i = 0; i < 9; i++) w.push([Math.round(1 + R() * 5) * (R() < 0.5 ? -1 : 1), Math.round(1 + R() * 5), R() * 6.28, 0.4 + R()]);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let dx = 0, dy = 0; for (const [a, b, ph, k] of w) { const c = Math.cos((2 * Math.PI * (a * x + b * y)) / S + ph) * k; dx += c * a; dy += c * b; }
+    const n = V(-dx * 0.05, -dy * 0.05, 1).normalize(), o = (y * S + x) * 4; im.data[o] = (n.x * 0.5 + 0.5) * 255; im.data[o + 1] = (n.y * 0.5 + 0.5) * 255; im.data[o + 2] = (n.z * 0.5 + 0.5) * 255; im.data[o + 3] = 255; }
+  g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+/** a nuvem escura de tempestade: bolhas cinza-chumbo com a base mais escura */
+const darkCloudTex = () => ctex("nuvemescura31", 512, 280, (g) => { g.clearRect(0, 0, 512, 280); const R = rng(808);
+  for (let i = 0; i < 70; i++) { const x = 60 + R() * 392, y = 70 + R() * 130 + Math.abs(x - 256) * 0.12, rr = 30 + R() * 50, sh = 70 + R() * 50, gr = g.createRadialGradient(x, y - rr * 0.3, 2, x, y, rr);
+    gr.addColorStop(0, `rgba(${sh + 30},${sh + 30},${sh + 45},0.9)`); gr.addColorStop(0.7, `rgba(${sh * 0.6},${sh * 0.6},${sh * 0.75},0.6)`); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); } });
+
+type Light = { hdr: HdrName; bgI: number; envI: number; dir: V3; sunI: number; sunCol: string; sky: string; gnd: string; hemiI: number;
+  fog: [string, number, number]; char: V3; side: V3; stage: "day" | "night"; skyTint: V3; rot: number; fill: number };
+// envI 0 na tempestade e na noite: as cenas 1 e 7 aprovadas ficam como estão (o env nunca chegou a ser ligado nelas)
+const L_STORM: Light = { hdr: "storm", bgI: 0.5, envI: 0, dir: [0.45, 0.55, 0.7], sunI: 1.9, sunCol: "#c6bff0", sky: "#9a94e6", gnd: "#5a5068", hemiI: 1.9, fog: ["#5c5e7a", 18, 230], char: [1.0, 0.95, 1.0], side: [0.82, 0.82, 1.0], stage: "day", skyTint: [0.16, 0.15, 0.24], rot: Math.PI / 2, fill: 2.2 };
+const L_NIGHTRAIN: Light = { hdr: "night", bgI: 0.2, envI: 0, dir: [-0.5, 0.75, 0.45], sunI: 2.2, sunCol: "#8fa6ff", sky: "#7484e0", gnd: "#363654", hemiI: 2.8, fog: ["#28325a", 12, 95], char: [1.0, 0.9, 0.82], side: [0.74, 0.78, 1.0], stage: "night", skyTint: [0.08, 0.095, 0.17], rot: 0, fill: 2.6 };
+/** sol baixo e quente, sombras azul-roxo (nunca pretas) */
+const L_SUNNY: Light = { hdr: "day", bgI: 1, envI: 0.55, dir: [0.62, 0.42, 0.66], sunI: 3.2, sunCol: "#ffd7a0", sky: "#9cc0ff", gnd: "#6a5a48", hemiI: 1.25, fog: ["#a9bcd6", 40, 520], char: [1.04, 1.0, 0.96], side: [0.84, 0.84, 1.0], stage: "day", skyTint: [0.95, 0.95, 1.0], rot: 0, fill: 0 };
+const L_RAIN: Light = { hdr: "overcast", bgI: 1, envI: 0.35, dir: [0.5, 0.6, 0.6], sunI: 1.1, sunCol: "#c4cadc", sky: "#8e98b8", gnd: "#4c4c56", hemiI: 2.1, fog: ["#6e7690", 14, 150], char: [1.0, 0.98, 1.0], side: [0.82, 0.84, 1.0], stage: "day", skyTint: [0.36, 0.38, 0.44], rot: 0, fill: 1.4 };
+const L_GUARITA: Light = { ...L_STORM, sunI: 1.6, hemiI: 2.1, fog: ["#585a76", 14, 160], fill: 2.0 };
+const L_NIGHTFIRE: Light = { ...L_NIGHTRAIN, hemiI: 2.6, fog: ["#262c50", 14, 120], fill: 2.4 };
+const L_HUTIN: Light = { hdr: "overcast", bgI: 1, envI: 0.2, dir: [0.4, 0.6, 0.7], sunI: 0.9, sunCol: "#d0d4e4", sky: "#a49cc8", gnd: "#5a4c40", hemiI: 1.6, fog: ["#7a8096", 20, 200], char: [1.04, 0.98, 0.92], side: [0.86, 0.84, 0.96], stage: "day", skyTint: [0.5, 0.52, 0.58], rot: 0, fill: 1.2 };
+const L_CLOUDY: Light = { hdr: "overcast", bgI: 1, envI: 0.4, dir: [0.5, 0.6, 0.6], sunI: 1.5, sunCol: "#dcdcea", sky: "#9aa4c4", gnd: "#55534f", hemiI: 1.9, fog: ["#8a92a8", 30, 320], char: [1.0, 0.98, 1.0], side: [0.84, 0.86, 1.0], stage: "day", skyTint: [0.6, 0.62, 0.68], rot: 0, fill: 0.8 };
+const L_LAKE: Light = { ...L_STORM, sunI: 1.8, hemiI: 2.0, fog: ["#5e6280", 25, 320], fill: 2.0 };
+const L_SUNSET: Light = { hdr: "dusk", bgI: 1, envI: 0.5, dir: [0.3, 0.22, 0.95], sunI: 3.4, sunCol: "#ffb070", sky: "#a6aee6", gnd: "#6a5048", hemiI: 1.45, fog: ["#c7a69a", 50, 620], char: [1.05, 0.98, 0.94], side: [0.86, 0.82, 1.0], stage: "day", skyTint: [0.9, 0.86, 0.9], rot: Math.PI, fill: 0.6 };
+const LIGHTS: Record<LightName, Light> = { storm: L_STORM, sunny: L_SUNNY, rain: L_RAIN, nightRain: L_NIGHTRAIN, nightFire: L_NIGHTFIRE, guarita: L_GUARITA, hutIn: L_HUTIN, cloudy: L_CLOUDY, lake: L_LAKE, sunset: L_SUNSET };
+const cl = new THREE.Color(), cl2 = new THREE.Color();
+const mixCol = (a: string, b: string, u: number) => "#" + cl.set(a).lerp(cl2.set(b), u).getHexString();
+const mixV = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+const mixN = (a: number, b: number, u: number) => a + (b - a) * u;
+/** a luz do quadro e, na passagem, a 2ª (o céu de destino aparece por cima com opacidade u) */
+const lightAt31 = (t: number): { L: Light; to: Light | null; u: number } => {
+  const sp = shotAt(t).light;
+  if (typeof sp === "string") return { L: LIGHTS[sp], to: null, u: 0 };
+  const a = LIGHTS[sp[0]], b = LIGHTS[sp[1]], u = smooth((t - sp[2]) / (sp[3] - sp[2]));
+  const L: Light = { ...a, envI: mixN(a.envI, b.envI, u), dir: mixV(a.dir, b.dir, u), sunI: mixN(a.sunI, b.sunI, u), sunCol: mixCol(a.sunCol, b.sunCol, u), sky: mixCol(a.sky, b.sky, u), gnd: mixCol(a.gnd, b.gnd, u),
+    hemiI: mixN(a.hemiI, b.hemiI, u), fog: [mixCol(a.fog[0], b.fog[0], u), mixN(a.fog[1], b.fog[1], u), mixN(a.fog[2], b.fog[2], u)], char: mixV(a.char, b.char, u), side: mixV(a.side, b.side, u),
+    stage: u < 0.5 ? a.stage : b.stage, fill: mixN(a.fill, b.fill, u) };
+  return { L, to: b, u };
+};
+const rainAt = (t: number) => { const r = shotAt(t).rain; if (r === undefined) return 0; if (typeof r === "number") return r; return r[0] + (r[1] - r[0]) * smooth((t - r[2]) / (r[3] - r[2])); };
 
 type CarParts = { g: THREE.Group; wheels: THREE.Object3D[]; heads: THREE.MeshBasicMaterial; spots: THREE.SpotLight[] };
 
@@ -137,6 +177,11 @@ export class World {
   private rain: THREE.Mesh[] = []; private rainMat!: THREE.MeshBasicMaterial;
   private cloudSprite!: THREE.Mesh;
   private sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 48, 24), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false }));
+  /** o céu de destino na passagem de luz (por cima, com opacidade) */
+  private sky2 = new THREE.Mesh(new THREE.SphereGeometry(1490, 48, 24), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
+  private hutL = new THREE.PointLight("#ffb060", 0, 9, 1.4); private fireL = new THREE.PointLight("#ff8a30", 0, 30, 1.3);
+  private water!: THREE.Mesh; private darkCloud!: THREE.Mesh; private cloudGlow!: THREE.Mesh;
+  private props!: { can: THREE.Group; hat: THREE.Group; rod: THREE.Mesh; line: THREE.Mesh; pour: THREE.Mesh };
 
   constructor(private kit: Kit) {
     const As = ASSETS!, R = this.root;
@@ -162,26 +207,38 @@ export class World {
     const Mrock = pbr("mossy_rock", 1, { color: new THREE.Color(0.85, 0.82, 0.9) });
     const Mground = pbr("forest_ground_04", 22, { color: new THREE.Color(0.95, 0.85, 0.7) });
     /** cristas de montanha ao longe (a névoa deixa azul) */
-    const ridges = (G: THREE.Group, id: SetId, cz: number) => { const add = adder(G);
+    const ridges = (G: THREE.Group, id: SetId, cz: number, sg = -1) => { const add = adder(G);
       for (let ring = 0; ring < 3; ring++) for (let i = 0; i < 9; i++) { const w = 90 + r() * 80, h = 22 + ring * 16 + r() * 18, g = new THREE.ConeGeometry(w, h, 7, 3); const p = g.attributes.position;
         for (let j = 0; j < p.count; j++) p.setY(j, p.getY(j) + (r() - 0.5) * 4); g.computeVertexNormals();
-        add(g, new THREE.MeshStandardMaterial({ color: "#2c3448", roughness: 1, flatShading: true }), M(id, (i - 4) * 110 + (r() - 0.5) * 60, h / 2 - 6, cz - 160 - ring * 120 - r() * 40), false); } };
+        add(g, new THREE.MeshStandardMaterial({ color: "#2c3448", roughness: 1, flatShading: true }), M(id, (i - 4) * 110 + (r() - 0.5) * 60, h / 2 - 6, cz + sg * (160 + ring * 120 + r() * 40)), false); } };
 
     // ================= A: a clareira na tempestade =================
     {
       const G = this.G.A, add = adder(G);
-      { const g = new THREE.PlaneGeometry(320, 320, 160, 160).rotateX(-Math.PI / 2), p = g.attributes.position;
-        for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z), k = smooth((d - 9) / 25);
-          p.setY(i, k * (1.6 * Math.sin(x * 0.07 + 1) * Math.cos(z * 0.06) + 0.8 * Math.sin(x * 0.19 + z * 0.13)) + 0.04 * Math.sin(x * 2.1) * Math.sin(z * 1.7)); }
+      // o chão segue hA: plano na clareira (cena 1) e na trilha (cenas 3, 4, 9), morros em volta
+      { const g = new THREE.PlaneGeometry(320, 320, 220, 220).rotateX(-Math.PI / 2), p = g.attributes.position;
+        for (let i = 0; i < p.count; i++) p.setY(i, hA(p.getX(i), p.getZ(i) - 40));
         g.computeVertexNormals(); add(g, Mground, M("A", 0, 0, -40), false); }
       add(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2), Mground, M("A", 0, -2.6, -40), false);   // o chão até o horizonte (senão o céu aparece embaixo, entre os troncos)
       ridges(G, "A", -40);
-      for (let i = 0; i < 14; i++) { const a = r() * Math.PI * 2, d = 4 + r() * 8; if (Math.sin(a) > 0.55 && Math.abs(Math.cos(a)) < 0.6) continue; add(rockGeo(500 + i, 0.25 + r() * 0.45), Mrock, M("A", Math.cos(a) * d, 0.05, Math.sin(a) * d - 1, r() * 6)); }
+      const onTrail = (x: number, z: number, w: number) => x < -6 && Math.abs(z - TRAIL_Z) < w;
+      for (let i = 0; i < 14; i++) { const a = r() * Math.PI * 2, d = 4 + r() * 8; if (Math.sin(a) > 0.55 && Math.abs(Math.cos(a)) < 0.6) continue; const x = Math.cos(a) * d, z = Math.sin(a) * d - 1; add(rockGeo(500 + i, 0.25 + r() * 0.45), Mrock, M("A", x, hA(x, z) + 0.05, z, r() * 6)); }
+      // pedras na beira da trilha
+      for (let x = -12; x > -80; x -= 3 + r() * 5) { const z = TRAIL_Z + (r() < 0.5 ? -1 : 1) * (1.6 + r() * 1.6); add(rockGeo(600 + Math.round(-x), 0.18 + r() * 0.35), Mrock, M("A", x, hA(x, z) + 0.03, z, r() * 6)); }
       const place: Record<string, THREE.Matrix4[]> = {};
-      const put = (k: string, x: number, z: number, sc: number) => (place[k] ??= []).push(M("A", x, 0, z, r() * 6.28, [sc, sc * (0.9 + r() * 0.2), sc]));
-      for (let i = 0; i < 260; i++) { const a = r() * Math.PI * 2, d = 9 + Math.pow(r(), 0.7) * 70, x = Math.cos(a) * d, z = Math.sin(a) * d - 2; if (z > 4 && Math.abs(x) < 9) continue; put("fir_tree_01", x, z, 0.32 + r() * 0.18); }
-      for (let i = 0; i < 70; i++) { const a = r() * Math.PI * 2, d = 2.5 + r() * 9, x = Math.cos(a) * d, z = Math.sin(a) * d - 1; if (z > 1.5 && Math.abs(x) < 1.6) continue; put(r() < 0.5 ? "shrub_01" : "grass_medium_02", x, z, 0.45 + r() * 0.5); }
+      const put = (k: string, x: number, z: number, sc: number) => (place[k] ??= []).push(M("A", x, hA(x, z) - 0.05, z, r() * 6.28, [sc, sc * (0.9 + r() * 0.2), sc]));
+      for (let i = 0; i < 260; i++) { const a = r() * Math.PI * 2, d = 9 + Math.pow(r(), 0.7) * 70, x = Math.cos(a) * d, z = Math.sin(a) * d - 2; if (z > 4 && Math.abs(x) < 9) continue; if (onTrail(x, z, 2.6)) continue; put("fir_tree_01", x, z, 0.32 + r() * 0.18); }
+      // a mata dos dois lados da trilha (cenas 3, 4 e 9): o sol passa entre os troncos
+      for (let x = -8; x > -95; x -= 1.1 + r() * 1.6) for (const sd of [-1, 1]) { const z = TRAIL_Z + sd * (2.8 + r() * 4); if (r() < 0.85) put("fir_tree_01", x, z, 0.3 + r() * 0.2);
+        if (r() < 0.6) put("fir_tree_01", x + r(), TRAIL_Z + sd * (7 + r() * 12), 0.3 + r() * 0.2); }
+      for (let x = -8; x > -95; x -= 0.8 + r()) { const z = TRAIL_Z + (r() < 0.5 ? -1 : 1) * (1.3 + r() * 2.2); put(r() < 0.5 ? "shrub_01" : r() < 0.5 ? "grass_medium_02" : "shrub_03", x, z, 0.4 + r() * 0.45); }
+      for (let i = 0; i < 70; i++) { const a = r() * Math.PI * 2, d = 2.5 + r() * 9, x = Math.cos(a) * d, z = Math.sin(a) * d - 1; if (z > 1.5 && Math.abs(x) < 1.6) continue; if (onTrail(x, z, 1.2)) continue; put(r() < 0.5 ? "shrub_01" : "grass_medium_02", x, z, 0.45 + r() * 0.5); }
       impostors(G, place, new THREE.Color(0.78, 0.8, 0.86));
+      // o mastro de rádio no morro (cena 9: um dos pontos onde o raio cai)
+      { const b = new Batch(), mm = new THREE.MeshStandardMaterial({ color: "#9a9ca4", roughness: 0.45, metalness: 0.7 }), y0 = hA(-66, 10);
+        for (const [dx, dz] of [[-0.25, -0.25], [0.25, -0.25], [0, 0.25]]) b.add(new THREE.CylinderGeometry(0.04, 0.05, 9.2, 6).translate(0, 4.6, 0), mm, new THREE.Matrix4().makeTranslation(...A([-66 + dx * (1 - 0), y0, 10 + dz])));
+        for (let h = 0.6; h < 9; h += 0.8) b.add(new THREE.BoxGeometry(0.55, 0.03, 0.03), mm, new THREE.Matrix4().makeTranslation(...A([-66, y0 + h, 10 - 0.08])));
+        b.add(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 0.15, 0.1) }), new THREE.Matrix4().makeTranslation(...A([-66, y0 + 9.25, 10]))); b.build(G); }
       // a marca queimada no chão onde o raio cai
       this.scorch = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: ctex("queimado31", 128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, "rgba(20,14,12,0.85)"); gr.addColorStop(0.6, "rgba(40,28,22,0.5)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }), transparent: true, depthWrite: false }));
       this.scorch.position.set(...A([BOLTS31[0].hit[0], 0.03, BOLTS31[0].hit[2]])); this.scorch.layers.set(NOINK); G.add(this.scorch);
@@ -215,12 +272,125 @@ export class World {
       G.add(this.car.g);
     }
 
+    const Mgrass = pbr("aerial_grass_rock", 30, { color: new THREE.Color(0.92, 0.9, 0.82) });
+    const Mwood = pbr("brown_planks_04", 1, { color: new THREE.Color(0.9, 0.8, 0.7) });
+    const Mbeam = new THREE.MeshStandardMaterial({ color: "#6e5136", roughness: 0.9 });
+    const firRing = (id: SetId, place: Record<string, THREE.Matrix4[]>, n: number, d0: number, d1: number, cx: number, cz: number, h: (x: number, z: number) => number, skip: (x: number, z: number) => boolean) => {
+      for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, d = d0 + Math.pow(r(), 0.8) * (d1 - d0), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (skip(x, z)) continue;
+        const sc = 0.3 + r() * 0.2; (place["fir_tree_01"] ??= []).push(M(id, x, h(x, z) - 0.05, z, r() * 6.28, [sc, sc * (0.9 + r() * 0.2), sc])); } };
+
+    // ================= B: o morro da torre de vigia e da guarita =================
+    {
+      const G = this.G.B, add = adder(G);
+      const hB = (x: number, z: number) => { const k = smooth((Math.hypot(x - 4, z) - 16) / 30); return k * (2.2 * Math.sin(x * 0.05 + 0.4) * Math.cos(z * 0.045) + 1.1 * Math.sin(x * 0.13 - z * 0.09)) - 0.002 * Math.max(0, Math.hypot(x - 4, z) - 40) ** 1.5; };
+      { const g = new THREE.PlaneGeometry(320, 320, 160, 160).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, hB(p.getX(i), p.getZ(i))); g.computeVertexNormals(); add(g, Mgrass, M("B", 0, 0, 0), false); }
+      add(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2), Mground, M("B", 0, -9, 0), false);
+      ridges(G, "B", 0); ridges(G, "B", 0, 1);
+      // a torre: 4 postes de 7 m, travessas em X, plataforma de 3,8 m a 7 m, guarda-corpo, telhado em pirâmide (topo a 10,2 m)
+      { const b = new Batch(), [tx, , tz] = TOWER;
+        for (const sx of [-1.6, 1.6]) for (const sz of [-1.6, 1.6]) { b.add(new THREE.BoxGeometry(0.22, 7, 0.22), Mbeam, new THREE.Matrix4().makeTranslation(...B([tx + sx, 3.5, tz + sz])));
+          b.add(new THREE.BoxGeometry(0.12, 2.0, 0.12), Mbeam, new THREE.Matrix4().makeTranslation(...B([tx + sx * 0.95, 8.0, tz + sz * 0.95]))); }
+        const brace = (a: V3, c: V3) => { const va = V(...B(a)), vc = V(...B(c)), L = va.distanceTo(vc), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), vc.clone().sub(va).normalize());
+          b.add(new THREE.BoxGeometry(0.1, L, 0.1), Mbeam, new THREE.Matrix4().compose(va.clone().add(vc).multiplyScalar(0.5), q, V(1, 1, 1))); };
+        for (const [y0, y1] of [[0.3, 3.5], [3.5, 6.8]]) for (const s2 of [-1, 1]) { brace([tx - 1.6, y0, tz + 1.6 * s2], [tx + 1.6, y1, tz + 1.6 * s2]); brace([tx + 1.6, y0, tz + 1.6 * s2], [tx - 1.6, y1, tz + 1.6 * s2]);
+          brace([tx + 1.6 * s2, y0, tz - 1.6], [tx + 1.6 * s2, y1, tz + 1.6]); brace([tx + 1.6 * s2, y0, tz + 1.6], [tx + 1.6 * s2, y1, tz - 1.6]); }
+        b.add(boxGeo(V(-1.9, -0.18, -1.9), V(1.9, 0, 1.9)), Mwood, new THREE.Matrix4().makeTranslation(...B([tx, 7, tz])));
+        for (const [x0, z0, x1, z1] of [[-1.9, -1.9, 1.9, -1.84], [-1.9, -1.9, -1.84, 1.9], [1.84, -1.9, 1.9, 1.9], [-1.9, 1.84, -0.5, 1.9], [0.5, 1.84, 1.9, 1.9]]) for (const y of [7.5, 8.0])
+          b.add(boxGeo(V(x0, y - 0.04, z0), V(x1, y + 0.04, z1)), Mbeam, new THREE.Matrix4().makeTranslation(...B([tx, 0, tz])));
+        b.add(new THREE.ConeGeometry(2.9, 1.25, 4, 1).rotateY(Math.PI / 4), new THREE.MeshStandardMaterial({ color: "#5a3a2a", roughness: 0.85, flatShading: true }), new THREE.Matrix4().makeTranslation(...B([tx, 9.575, tz])));
+        // a escada: do alto (0, 7, -4) ao chão (0, 0, 3,5)
+        for (let i = 0; i <= 23; i++) { const u = i / 23, sp = (u0: number): V3 => [0, 7 * (1 - u0), -4 + 7.5 * u0], q = sp(u);
+          b.add(new THREE.BoxGeometry(0.9, 0.05, 0.3), Mwood, new THREE.Matrix4().makeTranslation(...B([q[0], q[1] - 0.03, q[2]]))); }
+        for (const sx of [-0.48, 0.48]) { brace([sx, 7.05, -4.05], [sx, 0, 3.55]); brace([sx, 7.95, -4.05], [sx, 0.9, 3.55]); }
+        b.build(G); }
+      // a guarita: 3,2 x 2,6 x 2,4 m, porta em +z, janela em +x, por dentro mesa, lampião e prateleira
+      { const b = new Batch(), [hx, , hz] = HUT, x0 = hx - 1.6, x1 = hx + 1.6, z0 = hz - 1.3, z1 = hz + 1.3, H = 2.4, th = 0.1;
+        const bx = (a: [number, number, number], c: [number, number, number], m: THREE.Material = Mwood) => b.add(boxGeo(V(...a), V(...c)), m, new THREE.Matrix4().makeTranslation(...B([0, 0, 0])));
+        bx([x0, 0, z0 - th], [x1, H, z0]);                                   // fundo
+        bx([x0 - th, 0, z0 - th], [x0, H, z1 + th]);                         // esquerda
+        bx([x1, 0, z0 - th], [x1 + th, 1.0, z1 + th]); bx([x1, 1.8, z0 - th], [x1 + th, H, z1 + th]); bx([x1, 1.0, z0 - th], [x1 + th, 1.8, hz - 0.5]); bx([x1, 1.0, hz + 0.5], [x1 + th, 1.8, z1 + th]);   // direita com janela
+        bx([x0, 0, z1], [hx - 0.45, H, z1 + th]); bx([hx + 0.45, 0, z1], [x1, H, z1 + th]); bx([hx - 0.45, 2.0, z1], [hx + 0.45, H, z1 + th]);   // frente com a porta
+        bx([x0, 0, z0], [x1, 0.04, z1], Mbeam);                              // piso
+        b.add(new THREE.BoxGeometry(3.9, 0.12, 3.5).rotateX(-0.12), new THREE.MeshStandardMaterial({ color: "#4a3a30", roughness: 0.8 }), new THREE.Matrix4().makeTranslation(...B([hx, H + 0.2, hz])));
+        bx([x0 + 0.1, 0.72, z0 + 0.05], [x0 + 1.0, 0.77, z0 + 0.65], Mbeam); for (const [lx, lz] of [[x0 + 0.15, z0 + 0.1], [x0 + 0.95, z0 + 0.1], [x0 + 0.15, z0 + 0.6], [x0 + 0.95, z0 + 0.6]]) bx([lx - 0.03, 0, lz - 0.03], [lx + 0.03, 0.72, lz + 0.03], Mbeam);
+        bx([hx - 0.2, 1.45, z0], [hx + 1.2, 1.5, z0 + 0.25], Mbeam); bx([hx - 0.2, 1.0, z0], [hx + 1.2, 1.05, z0 + 0.25], Mbeam);
+        for (let i = 0; i < 5; i++) bx([hx - 0.1 + i * 0.25, 1.5, z0 + 0.04], [hx + 0.05 + i * 0.25, 1.72, z0 + 0.2], new THREE.MeshStandardMaterial({ color: ["#8a3a2a", "#3a5a7a", "#c8a050", "#4a6a3a", "#7a4a6a"][i], roughness: 0.8 }));
+        b.add(new THREE.SphereGeometry(0.08, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.6, 0.7) }), new THREE.Matrix4().makeTranslation(...B([x0 + 0.55, 0.88, z0 + 0.35])));
+        b.add(new THREE.PlaneGeometry(0.8, 0.7).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.9, 0.62, 0.3), side: THREE.DoubleSide }), new THREE.Matrix4().makeTranslation(...B([x1 + 0.02, 1.4, hz])));   // a janela acesa
+        b.build(G);
+        this.hutL.position.set(...B([x0 + 0.6, 1.6, z0 + 0.6])); G.add(this.hutL); }
+      const place: Record<string, THREE.Matrix4[]> = {};
+      firRing("B", place, 320, 20, 110, 4, 0, hB, (x, z) => x > -9 && x < 19 && z > -15 && z < 22);
+      for (let i = 0; i < 90; i++) { const x = -10 + r() * 30, z = -14 + r() * 34; if (Math.abs(x) < 2.4 && z > -8.5 && z < 4.5) continue; if (x > 7 && x < 11.5 && z > 1.2 && z < 10) continue; if (Math.abs(x - 1) < 2 && z > 3 && z < 12) continue;
+        (place[r() < 0.5 ? "shrub_01" : "grass_medium_02"] ??= []).push(M("B", x, hB(x, z), z, r() * 6.28, [0.5, 0.5, 0.5].map((v) => v * (0.7 + r() * 0.6)) as [number, number, number])); }
+      impostors(G, place, new THREE.Color(0.76, 0.8, 0.84));
+    }
+
+    // ================= D: o lago (pesca na pedra) =================
+    {
+      const G = this.G.D, add = adder(G);
+      const hD = (x: number, z: number) => -0.65 * (1 - smooth((z + 1.9) / 2.4)) + smooth((z - 8) / 30) * (1.8 * Math.sin(x * 0.05) + 0.9 * Math.sin(x * 0.11 + z * 0.07)) + 0.03 * Math.sin(x * 3.1) * Math.sin(z * 2.3);
+      { const g = new THREE.PlaneGeometry(500, 220, 200, 110).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i) + 105; p.setY(i, hD(p.getX(i), z)); } g.computeVertexNormals(); add(g, Mground, M("D", 0, 0, 105), false); }
+      // a margem do outro lado
+      { const g = new THREE.PlaneGeometry(900, 300, 120, 40).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, -0.6 + 1.6 * smooth((-z + 110) / 40) + 1.4 * Math.sin(x * 0.03)); } g.computeVertexNormals(); add(g, Mground, M("D", 0, 0, -330), false); }
+      ridges(G, "D", -150); ridges(G, "D", 60, 1);
+      // a água: espelho (reflete o céu do quadro), ondinhas pela normal
+      this.water = new THREE.Mesh(new THREE.PlaneGeometry(1400, 420).rotateX(-Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: "#2a3646", roughness: 0.06, metalness: 0.0, normalMap: rippleTex(), normalScale: new THREE.Vector2(0.35, 0.35), envMapIntensity: 1.0, clearcoat: 0.6, clearcoatRoughness: 0.08 }));
+      (this.water.material as THREE.MeshPhysicalMaterial).normalMap!.repeat.set(140, 42); this.water.position.set(...D([0, -0.25, -211])); this.water.receiveShadow = true; G.add(this.water);
+      // a pedra onde ele senta (topo plano a 0,45 m) e pedras da margem
+      { const g = rockGeo(777, 0.95, [1.15, 0.62, 0.95], 0.18), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > ROCK_TOP) p.setY(i, ROCK_TOP); g.computeVertexNormals(); add(g, Mrock, M("D", 0.15, 0, 0.05)); }
+      for (let i = 0; i < 18; i++) { const x = -14 + r() * 28, z = -1.6 + r() * 2.6; if (Math.abs(x) < 1.6) continue; add(rockGeo(800 + i, 0.15 + r() * 0.4), Mrock, M("D", x, hD(x, z) + 0.02, z, r() * 6)); }
+      const place: Record<string, THREE.Matrix4[]> = {};
+      for (let i = 0; i < 260; i++) { const x = -160 + r() * 320, z = -130 - Math.pow(r(), 0.7) * 90; const sc = 0.32 + r() * 0.22; (place["fir_tree_01"] ??= []).push(M("D", x, -0.6 + 1.6 * smooth((-(z + 330) + 110) / 40) + 1.4 * Math.sin(x * 0.03) - 0.1, z, r() * 6.28, [sc, sc, sc])); }
+      firRing("D", place, 300, 6, 90, 0, 8, hD, (x, z) => z < 5 || (Math.abs(x) < 6 && z < 9));
+      for (let i = 0; i < 80; i++) { const x = -18 + r() * 36, z = 0.4 + r() * 8; if (Math.abs(x) < 1.4 && z < 2.5) continue; (place[r() < 0.5 ? "grass_medium_02" : "shrub_03"] ??= []).push(M("D", x, hD(x, z), z, r() * 6.28, [0.5, 0.5, 0.5])); }
+      impostors(G, place, new THREE.Color(0.78, 0.8, 0.84));
+    }
+
+    // ================= E: o mirante (cena 2): a beira do penhasco e as camadas de montanha =================
+    {
+      const G = this.G.E, add = adder(G);
+      { const g = new THREE.PlaneGeometry(120, 60, 120, 60).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) + 24; p.setY(i, smooth((z - 2) / 20) * (0.8 * Math.sin(x * 0.2) + 0.6) + 0.03 * Math.sin(x * 2.7) * Math.sin(z * 3.1)); } g.computeVertexNormals(); add(g, Mgrass, M("E", 0, 0, 24), false); }
+      // a face do penhasco (rocha) descendo da beira em z = -6
+      { const g = new THREE.PlaneGeometry(120, 90, 120, 60), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 1.4 * Math.sin(x * 0.6 + y * 0.3) + 0.7 * Math.sin(x * 1.7 - y * 0.9) - 0.04 * (45 - y)); } g.computeVertexNormals();
+        add(g, pbr("rock_face_03", 12, { color: new THREE.Color(0.85, 0.82, 0.8) }), M("E", 0, -45, -6.1), false); }
+      for (let i = 0; i < 22; i++) { const x = -20 + i * 1.9 + r(), z = -5.6 - r() * 0.6; add(rockGeo(900 + i, 0.3 + r() * 0.5, [1.2, 0.6, 1]), pbr("rock_face_03", 1), M("E", x, 0.0, z, r() * 6)); }
+      // o vale e 5 camadas de cristas (a névoa azul faz as camadas)
+      add(new THREE.PlaneGeometry(4000, 3000).rotateX(-Math.PI / 2), Mground, M("E", 0, -90, -1400), false);
+      for (let ring = 0; ring < 5; ring++) for (let i = 0; i < 11; i++) { const w = 120 + r() * 120, h = 60 + ring * 26 + r() * 30, g = new THREE.ConeGeometry(w, h, 8, 3), pp = g.attributes.position;
+        for (let j = 0; j < pp.count; j++) pp.setY(j, pp.getY(j) + (r() - 0.5) * 6); g.computeVertexNormals();
+        add(g, new THREE.MeshStandardMaterial({ color: ring < 2 ? "#3a4a3c" : "#3a4658", roughness: 1, flatShading: true }), M("E", (i - 5) * 150 + (r() - 0.5) * 80, -90 + h / 2, -140 - ring * 150 - r() * 50), false); }
+      const place: Record<string, THREE.Matrix4[]> = {};
+      for (let i = 0; i < 70; i++) { const x = (r() < 0.5 ? -1 : 1) * (7 + r() * 30), z = -4 + r() * 40; const sc = 0.3 + r() * 0.2; (place["fir_tree_01"] ??= []).push(M("E", x, 0, z, r() * 6.28, [sc, sc, sc])); }
+      for (let i = 0; i < 26; i++) { const x = -60 + r() * 120, z = -110 - r() * 80; const sc = 0.5; (place["fir_tree_01"] ??= []).push(M("E", x, -90, z, r() * 6.28, [sc, sc, sc])); }
+      for (let i = 0; i < 60; i++) { const x = -14 + r() * 28, z = -5.2 + r() * 10; if (z > -5.5 && z < -3.6 && Math.abs(x) < 6) continue; (place[r() < 0.5 ? "grass_medium_02" : "shrub_03"] ??= []).push(M("E", x, 0, z, r() * 6.28, [0.45, 0.45, 0.45])); }
+      impostors(G, place, new THREE.Color(0.85, 0.86, 0.86));
+    }
+
+    // ================= objetos na mão (lata, vara, linha, chapéu, a água caindo) =================
+    { const metal = new THREE.MeshStandardMaterial({ color: "#a8acb2", roughness: 0.35, metalness: 0.85 });
+      const can = new THREE.Group(); can.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.24, 18).translate(0, -0.2, 0), metal), new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.008, 6, 18, Math.PI), metal));
+      (can.children[1] as THREE.Mesh).position.y = -0.08;
+      const hat = new THREE.Group(), hm = new THREE.MeshStandardMaterial({ color: "#9a7444", roughness: 0.9 }); hat.add(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.018, 24), hm), new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.13, 18).translate(0, 0.07, 0), hm), new THREE.Mesh(new THREE.CylinderGeometry(0.132, 0.132, 0.03, 18).translate(0, 0.025, 0), new THREE.MeshStandardMaterial({ color: "#4a3420", roughness: 0.9 })));
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.014, 1, 6).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ color: "#3a2a1a", roughness: 0.5 }));
+      const line = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 1, 4).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: "#e8e8f0", transparent: true, opacity: 0.6 }));
+      const pour = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.035, 1, 8).translate(0, 0.5, 0), new THREE.MeshPhysicalMaterial({ color: "#cfe4ff", roughness: 0.05, transmission: 0.3, transparent: true, opacity: 0.55, depthWrite: false }));
+      for (const o of [can, hat, rod, line, pour]) { o.visible = false; o.traverse((m) => { (m as THREE.Mesh).castShadow = true; }); R.add(o); }
+      line.layers.set(NOINK); pour.layers.set(NOINK);
+      this.props = { can, hat, rod, line, pour }; }
+    // a nuvem escura (8c: colada atrás da caminhonete; 12: ao longe, ainda roncando)
+    this.darkCloud = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.55), new THREE.MeshBasicMaterial({ map: darkCloudTex(), transparent: true, depthWrite: false, fog: false, color: new THREE.Color(0.5, 0.5, 0.58) }));
+    this.cloudGlow = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.55), new THREE.MeshBasicMaterial({ map: ctex("nuvemluz31b", 256, 140, (g) => { const gr = g.createRadialGradient(128, 80, 4, 128, 80, 110); gr.addColorStop(0, "rgba(230,220,255,1)"); gr.addColorStop(0.4, "rgba(170,150,255,0.4)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 140); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    for (const m of [this.darkCloud, this.cloudGlow]) { m.layers.set(NOINK); m.visible = false; m.renderOrder = 2; R.add(m); }
+    R.add(this.fireL); this.sky2.layers.set(NOINK); this.sky2.renderOrder = -9; this.sky2.frustumCulled = false; R.add(this.sky2);
+
     // ================= os raios (geometria pronta, ligados por quadro) =================
     BOLTS31.forEach((b, i) => {
       // os extremos do raio por quadro (o arco da janela acompanha o carro andando)
       let ends = (_t: number): [THREE.Vector3, THREE.Vector3] => [V(...W(b.set, b.top)), V(...W(b.set, b.hit))], gs = 2.4;
       if (b.car && i === 1) { const tz = TREE7[2]; ends = () => [V(...W("C", [TREE7[0] - 8, 46, tz - 26])), V(...W("C", [TREE7[0], 7.5, tz]))]; gs = 3; }
-      if (b.car && i === 2) { ends = (tt) => [V(...W("C", carL(tt, [-1.45, 1.22, -1.35]))), V(...W("C", carL(tt, [-0.55, 0.82, 0.3])))]; gs = 0.35; }   // vem de fora (o clarão da árvore, fora do quadro) e entra pela janela até o ombro
+      if (b.car && i === 2) { ends = (tt) => [V(...W("C", carL(tt, [-1.45, 1.22, -1.35]))), V(...W("C", carL(tt, [-0.55, 0.82, 0.3])))]; gs = 0.35; }
+      if (b.gs !== undefined) gs = b.gs;   // vem de fora (o clarão da árvore, fora do quadro) e entra pela janela até o ombro
       const short = !!b.arc, full = boltTex(b.seed, true, short), core = boltTex(b.seed, false, short);
       const card = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: full, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
       const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: impactTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
@@ -277,17 +447,22 @@ export class World {
     for (const k of Object.keys(this.G) as SetId[]) this.G[k].visible = k === set;
 
     // ---- luz ----
-    const L = lightAt31(t), As = ASSETS!;
+    const { L, to: L2, u: lu } = lightAt31(t), As = ASSETS!;
     const dir = V(...L.dir).normalize();
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
     this.sun.position.copy(focus).addScaledVector(dir, 80); this.sun.target.position.copy(focus);
     const s = this.sun.shadow.camera; s.left = -12; s.right = 12; s.top = 12; s.bottom = -12; s.near = 1; s.far = 200; s.updateProjectionMatrix();
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.gnd); this.hemi.intensity = L.hemiI;
-    const env = L.hdr === "storm" ? As.storm : As.night;
+    const env = As.hdr[L.hdr], envTo = L2 ? As.hdr[L2.hdr] : env;
     scene.background = new THREE.Color("#000000"); scene.backgroundIntensity = 1;
-    { const sm = this.sky.material as THREE.MeshBasicMaterial; if (sm.map !== env) { sm.map = env; sm.needsUpdate = true; } sm.color.setRGB(...L.skyTint); this.sky.position.copy(cam.position); this.sky.rotation.y = L.hdr === "storm" ? Math.PI / 2 : 0; }   // a massa de nuvens do HDRI (+x) na frente da câmera (-z) scene.environment = env; scene.environmentIntensity = L.envI;
-    scene.fog = new THREE.Fog(L.fog[0], L.fog[1], L.fog[2]);
+    { const sm = this.sky.material as THREE.MeshBasicMaterial; if (sm.map !== env) { sm.map = env; sm.needsUpdate = true; } sm.color.setRGB(...L.skyTint); this.sky.position.copy(cam.position); this.sky.rotation.y = L.rot; }   // tempestade: a massa de nuvens do HDRI (+x) na frente da câmera (-z)
+    { const sm = this.sky2.material as THREE.MeshBasicMaterial; this.sky2.visible = !!L2 && lu > 0.001; if (L2) { if (sm.map !== envTo) { sm.map = envTo; sm.needsUpdate = true; } sm.color.setRGB(...L2.skyTint); sm.opacity = lu; this.sky2.position.copy(cam.position); this.sky2.rotation.y = L2.rot; } }
+    const envNow = L2 && lu > 0.5 ? envTo : env;
+    scene.environment = L.envI > 0 ? envNow : null; scene.environmentIntensity = L.envI;
+    scene.fog = new THREE.Fog(L.fog[0], L.fog[1], set === "E" ? 1100 : L.fog[2]);
     CHAR.uCharTint.value.set(...L.char); CHAR.uCharShade.value = 0.94; CHAR.uGrad.value = 0.1; CHAR.uBodyGrad.value = 0.22; CHAR.uSideTint.value.set(...L.side);
+    if (this.water) { const wm = this.water.material as THREE.MeshPhysicalMaterial; if (wm.envMap !== envNow) { wm.envMap = envNow; wm.needsUpdate = true; } wm.envMapIntensity = L.hdr === "storm" ? 0.5 : 1.0;
+      wm.normalMap!.offset.set(t * 0.004, t * 0.007); }
 
     // ---- o raio e o flash (luz na cena; nunca véu branco) ----
     const bt = boltAt(t);
@@ -309,25 +484,43 @@ export class World {
     this.flashL.intensity = 0; this.skyFlash.intensity = 0;
     if (bt && bt.b.scene === sc) {
       const [top0, hit0] = this.bolts[bt.i].ends(t);
-      const lowP = bt.i === 2 ? V(...W("C", carL(t, [-0.5, 1.4, 0.0]))) : hit0.clone().lerp(top0, 6 / Math.max(6, top0.distanceTo(hit0)));
-      this.flashL.position.copy(lowP); this.flashL.intensity = (bt.i === 2 ? 25 : 520) * bt.k; this.flashL.distance = bt.i === 2 ? 6 : 90;
-      this.skyFlash.intensity = (bt.i === 2 ? 0.6 : 1.6) * bt.k;
-      (this.sky.material as THREE.MeshBasicMaterial).color.setRGB(...(L.skyTint.map((v) => v * (1 + 1.6 * bt.k)) as V3));
+      const b0 = bt.b, lowP = bt.i === 2 ? V(...W("C", carL(t, [-0.5, 1.4, 0.0]))) : hit0.clone().lerp(top0, 6 / Math.max(6, top0.distanceTo(hit0)));
+      this.flashL.position.copy(lowP); this.flashL.intensity = (bt.i === 2 ? 25 : b0.fl ?? 520) * bt.k; this.flashL.distance = bt.i === 2 ? 6 : b0.fd ?? 90;
+      this.skyFlash.intensity = (bt.i === 2 ? 0.6 : b0.sky ?? 1.6) * bt.k;
+      const boost = bt.i === 2 ? 1.6 : b0.sky ?? 1.6;
+      (this.sky.material as THREE.MeshBasicMaterial).color.setRGB(...(L.skyTint.map((v) => v * (1 + boost * bt.k)) as V3));
     }
 
     // ---- A ----
-    this.scorch.visible = set === "A" && t > BOLTS31[0].t;
+    this.scorch.visible = set === "A" && sc === 1 && t > BOLTS31[0].t;
     (this.cloudSprite.material as THREE.MeshBasicMaterial).color.setScalar(sc === 1 ? 1.4 * cloudGlow1(t) : 0);
     this.charFill.intensity = 0;
     if (sc === 1) { this.charFill.position.set(...A([0.6, 1.6, 1.4])); this.charFill.intensity = 2.6; }
+    else if (L.fill > 0 && sc !== 7) { const tc = cam.position.clone().sub(focus); tc.y = 0; tc.normalize(); this.charFill.position.copy(focus).addScaledVector(tc, 1.5).add(V(0, 0.6, 0)); this.charFill.intensity = L.fill; }
 
-    // ---- C: o carro ----
-    if (set === "C") { const p = carPos(t); this.car.g.position.set(...C(p)); this.car.g.rotation.y = SETS.C.yaw; const roll = -carSpin(t); this.car.wheels.forEach((w) => (w.rotation.x = roll));
-      this.dashL.intensity = 1.1; this.carFill.intensity = 8.0; } else { this.dashL.intensity = 0; this.carFill.intensity = 0; }
+    // ---- B: a guarita acesa por dentro, o fogo da torre ----
+    this.hutL.intensity = set !== "B" ? 0 : sc === 8 && t < 35.0 ? 7 : sc === 5 ? 5 : sc === 6 ? 3 : 1.5;
+    this.fireL.intensity = 0;
+    const flick = (k: number) => 0.75 + 0.25 * Math.sin(t * 23 + k) * Math.sin(t * 13.7 + 2 * k);
+    const towerFire = sc === 6 && t > 23.5 ? smooth((t - 23.5) / 1.4) : 0;
+    if (towerFire > 0) { this.fireL.position.set(...B([TOWER[0], 9.2, TOWER[2] + 1.2])); this.fireL.distance = 30; this.fireL.intensity = 90 * towerFire * flick(0); }
+    const hairFire = sc === 8 && t > N.cabelo && t < 34.6 ? clamp01((t - N.cabelo) / 0.2) * (1 - smooth((t - 34.1) / 0.5)) : 0;
+    if (hairFire > 0 && SPOTS31.head === undefined) { /* o cast põe a cabeça */ }
+
+    // ---- C: o carro (cena 7 à noite; 8c de dia, bem à frente) ----
+    if (set === "C") { const p = sc === 8 ? carPos8(t) : carPos(t); this.car.g.position.set(...C(p)); this.car.g.rotation.y = SETS.C.yaw; const roll = p[2] / 0.33; this.car.wheels.forEach((w) => (w.rotation.x = roll));
+      const night = sc === 7; this.dashL.intensity = night ? 1.1 : 0; this.carFill.intensity = night ? 8.0 : 0; this.car.spots.forEach((L0) => (L0.intensity = night ? 150 : 0)); } else { this.dashL.intensity = 0; this.carFill.intensity = 0; }
+
+    // ---- a nuvem escura ----
+    this.darkCloud.visible = this.cloudGlow.visible = false;
+    if (sc === 8 && set === "C") { const p = C(carPos8(t)); this.darkCloud.visible = true; this.darkCloud.position.set(p[0] + 1, p[1] + 11, p[2] + 7); this.darkCloud.scale.setScalar(26); this.darkCloud.quaternion.copy(cam.quaternion); }
+    if (sc === 12) { const p = D([60, 30, 220]); this.darkCloud.visible = this.cloudGlow.visible = true; this.darkCloud.position.set(...p); this.darkCloud.scale.setScalar(150); this.darkCloud.quaternion.copy(cam.quaternion);
+      this.cloudGlow.position.set(p[0], p[1] + 5, p[2] + 2); this.cloudGlow.scale.setScalar(120); this.cloudGlow.quaternion.copy(cam.quaternion);
+      const u = t - 57.0, gk = u < 0 ? 0 : 0.6 * Math.max(0, Math.sin(u * 2.1)) ** 2 * (u < 3 ? 1 : 0.5); (this.cloudGlow.material as THREE.MeshBasicMaterial).color.setScalar(gk); }
 
     // ---- chuva ----
-    const rk = shot.rain ?? 0;
-    this.rain.forEach((m, i) => { m.visible = rk > 0; if (!m.visible) return; const d = [1.6, 3.2, 6.0][i], h = 2 * d * Math.tan((cam.fov * Math.PI) / 360), w = h * (1080 / 1920);
+    const rk = rainAt(t);
+    this.rain.forEach((m, i) => { m.visible = rk > 0.01; if (!m.visible) return; const d = [1.6, 3.2, 6.0][i], h = 2 * d * Math.tan((cam.fov * Math.PI) / 360), w = h * (1080 / 1920);
       const fw = V(0, 0, -1).applyQuaternion(cam.quaternion); m.position.copy(cam.position).addScaledVector(fw, d); m.quaternion.copy(cam.quaternion); m.scale.set(w * 1.2, h * 1.2, 1);
       const mt = m.material as THREE.MeshBasicMaterial; mt.opacity = rk * [0.45, 0.6, 0.7][i] * (1 + 0.8 * (bt?.k ?? 0)); const map = mt.map!; map.repeat.set(1.2 + i * 0.6, 1 + i * 0.5); map.offset.set(0.13 * i, (t * (2.6 - 0.5 * i)) % 1); });
 
@@ -342,6 +535,25 @@ export class World {
     if (sc === 1) { const k = hatSmoke1(t); if (k > 0) { const q = A([0.0, 1.95, 0.05]); smoke(q[0], q[1], q[2], k, 7, "fumo31"); const g2 = A([BOLTS31[0].hit[0], 0.1, BOLTS31[0].hit[2]]); smoke(g2[0], g2[1], g2[2], k, 6, "fumo31", 0.3); } }
     if (sc === 7 && t > N.ele) { const k = clamp01((t - N.ele) / 0.4); const hd = C(carL(t, [-0.4, 1.42, 0.42])); if (t > N.queimou - 0.3) smoke(hd[0], hd[1], hd[2], 0.6 * k, 5, "fumo31b", 0.1);
       const w = C(watch7(t)); if (t > 31.6) smoke(w[0], w[1] + 0.03, w[2], clamp01((t - 31.6) / 0.4), 9, "fumo31c", 0.15, "rgba(225,222,235,0.95)", 0.3); }   // o relógio fumegando, na mão apoiada na porta
+    // fogo: chamas em cartões (núcleo amarelo, borda laranja) que tremem e sobem
+    const flame = (x: number, y: number, z: number, k: number, n: number, sz: number, key: string, spread = 0.1) => { for (let i = 0; i < n; i++) { const u = (t * 1.7 + i / n) % 1, ph = i * 2.39;
+      const q: V3 = [x + spread * Math.sin(ph * 3.1) + 0.03 * Math.sin(t * 9 + ph), y + 0.5 * sz * u, z + spread * 0.6 * Math.cos(ph * 2.3)], ss = sz * k * (1 - 0.6 * u) * (0.8 + 0.2 * Math.sin(t * 17 + ph));
+      st.fx.push({ key: key + "o", cw: 256, ch: 256, draw: (pp) => fxGlow(pp, "rgba(255,120,30,0.9)"), x: q[0], y: q[1], z: q[2], w: ss, h: ss * 1.5, soft: true });
+      st.fx.push({ key: key + "i", cw: 256, ch: 256, draw: (pp) => fxGlow(pp, "rgba(255,236,160,1)"), x: q[0], y: q[1] - 0.1 * ss, z: q[2], w: ss * 0.45, h: ss * 0.8, soft: true }); } };
+    if (towerFire > 0) { const r0 = B([TOWER[0], 9.5, TOWER[2]]); flame(r0[0], r0[1], r0[2], towerFire, 14, 1.6, "fogo31", 1.2); smoke(r0[0], r0[1] + 1.2, r0[2], towerFire, 8, "fumo31d", 2.2, "rgba(60,58,70,0.7)", 4); }
+    if (hairFire > 0 && SPOTS31.head) { const h = SPOTS31.head; flame(h[0], h[1] + 0.05, h[2], hairFire, 6, 0.32, "fogo31b", 0.08); this.fireL.position.set(h[0], h[1] + 0.2, h[2] + 0.3); this.fireL.distance = 5; this.fireL.intensity = 6 * hairFire * flick(1); }
+    if (sc === 8 && t >= 34.4 && t < 35.0 && SPOTS31.head) { const h = SPOTS31.head; smoke(h[0], h[1] + 0.05, h[2], 1, 5, "fumo31e", 0.18); }
+    if (sc === 6 && SPOTS31.legs) { const l = SPOTS31.legs; smoke(l[0], l[1], l[2], clamp01((t - 26.9) / 0.3), 6, "fumo31f", 0.16, "rgba(170,165,180,0.85)", 0.5); }
+    if (sc === 10 && t > 48.45 && SPOTS31.hat) { const h = SPOTS31.hat; smoke(h[0], h[1] + 0.05, h[2], clamp01((t - 48.45) / 0.3), 8, "fumo31g", 0.2, "rgba(190,185,200,0.85)", 0.6); }
+    if (sc === 11 && t < 54.2 && SPOTS31.hat) { const h = SPOTS31.hat; smoke(h[0], h[1] + 0.06, h[2], 1 - smooth((t - 53.4) / 0.8), 7, "fumo31g", 0.18, "rgba(190,185,200,0.85)", 0.5); }
+    // a água da lata: o fio + respingos que brilham
+    if (PROPS31.pour) { const { a, b } = PROPS31.pour; for (let i = 0; i < 5; i++) { const u = (t * 3 + i / 5) % 1; st.fx.push({ key: "gota31", cw: 256, ch: 256, draw: (pp) => fxGlow(pp, "rgba(210,232,255,0.9)"), x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, z: a[2] + (b[2] - a[2]) * u, w: 0.05, h: 0.07, soft: true }); } }
+    // os objetos na mão
+    { const P = this.props, seg = (m: THREE.Object3D, s0?: { a: V3; b: V3 }) => { m.visible = !!s0; if (!s0) return; const va = V(...s0.a), vb = V(...s0.b), d = vb.clone().sub(va), Ln = d.length();
+        m.position.copy(va); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); m.scale.set(1, Ln, 1); };
+      seg(P.rod, PROPS31.rod); seg(P.line, PROPS31.line); seg(P.pour, PROPS31.pour);
+      P.can.visible = !!PROPS31.can; if (PROPS31.can) { P.can.position.set(...PROPS31.can.p); P.can.rotation.set(0, 0, PROPS31.can.tilt); }
+      P.hat.visible = !!PROPS31.hat; if (PROPS31.hat) { P.hat.position.set(...PROPS31.hat.p); P.hat.rotation.set(PROPS31.hat.tilt, 0.3, 0); } }
     CLOUD.uCamWorld.value.copy(cam.matrixWorld); CLOUD.uCloud.value.set(0, 0, 0, 0.035);
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     let ai = 0; const used: Actor[] = [];
@@ -373,5 +585,3 @@ export class World {
   }
   reapply() { /* uma camada só */ }
 }
-/** quanto as rodas giraram (rad) */
-const carSpin = (t: number) => { const p = carPos(t); return -p[2] / 0.33; };
