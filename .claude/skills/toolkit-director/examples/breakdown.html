@@ -1,0 +1,311 @@
+<!-- Example for the breakdown skill: our own clip, built for a local frame-by-frame renderer (three.js and an add-on load from local paths here; in the chat use the cdnjs build and plain lights.) -->
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>watch</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0c0d11}
+  #bg{position:absolute;inset:0;background:linear-gradient(180deg,#20242d 0%,#1a1d25 22%,#14161b 45%,#0d0e13 66%,#07080b 88%,#050608 100%)}
+  #gl{position:absolute;left:0;top:0;width:1080px;height:1920px}
+  #ov{position:absolute;left:0;top:0}
+  #title{position:absolute;left:0;right:0;top:304px;text-align:center;color:#fff;font:800 86px/1.16 Inter;letter-spacing:-.04em}
+  .lb{position:absolute;white-space:nowrap;font:700 36px/1 Inter;letter-spacing:-.022em;color:#fff;transform:translateY(-50%)}
+  body.photo #bg{background:#eeeeec}
+  body.photo #title,body.photo #ov,body.photo #lbs{display:none}
+</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<svg id="ov" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div id="title">Inside a<br>smartwatch</div>
+<div id="lbs"></div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const PHOTO = new URLSearchParams(location.search).has('photo');
+if (PHOTO) document.body.classList.add('photo');
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (x) => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const smooth = (x) => (x = clamp(x), x * x * (3 - 2 * x));
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// rounded rect shape in (x, y) -> after slab() becomes (x, -z)
+function rr(w, h, r, cx = 0, cy = 0) { const s = new THREE.Shape(), x = cx - w / 2, y = cy - h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r);
+  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; }
+function rrPath(w, h, r) { const s = new THREE.Path(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r);
+  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; }
+// slab lying in XZ (thickness along +Y from 0 to depth)
+function slab(shape, depth, mat, bevel = .012, curve = 32) {
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: curve });
+  g.rotateX(-Math.PI / 2); g.translate(0, bevel, 0); g.computeVertexNormals();
+  return new THREE.Mesh(g, mat);
+}
+// planar top-face UVs: u along -z (screen "right" of the face), v along -x (face "up")
+function planarUV(mesh, W, D) { const uv = mesh.geometry.attributes.uv, pos = mesh.geometry.attributes.position;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, -pos.getZ(i) / D + .5, -pos.getX(i) / W + .5); uv.needsUpdate = true; }
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+await document.fonts.ready;
+
+// ---------- watch dimensions (world units) ----------
+const CW = 1.22, CD = 1.04, CR = .3;      // case: along x (strap axis) x along z
+const IW = CW - .1, ID = CD - .1, IR = CR - .05;
+
+// ---------- textures ----------
+// the face is drawn with "up" toward -x; canvas: width = across (z), height = along (x)
+const faceTex = canvasTex(832, 976, (g, w, h) => {
+  g.fillStyle = '#05060a'; g.fillRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2 + 20;
+  // one orange ring + a thin track
+  g.lineCap = 'round';
+  g.strokeStyle = 'rgba(255,150,70,.20)'; g.lineWidth = 34; g.beginPath(); g.arc(cx, cy, 300, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = '#ff9446'; g.beginPath(); g.arc(cx, cy, 300, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * .68); g.stroke();
+  g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '700 200px Inter'; g.fillText('10:09', cx, cy - 10);
+  g.fillStyle = '#9aa3b2'; g.font = '600 52px Inter'; g.fillText('MON 1', cx, cy - 170);
+  g.fillStyle = '#ff6b6b'; g.font = '700 54px Inter'; g.fillText('♥ 72', cx, cy + 150);
+});
+const touchTex = canvasTex(512, 600, (g, w, h) => {
+  g.fillStyle = '#b9c6d8'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(70,90,120,.55)'; g.lineWidth = 2.2;
+  for (let x = 20; x < w; x += 30) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+  for (let y = 20; y < h; y += 30) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+});
+const batTex = canvasTex(640, 760, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#5c6680'); gr.addColorStop(1, '#4a5269'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(220,228,245,.35)'; g.lineWidth = 3; g.strokeRect(60, 150, w - 120, 330);
+  g.fillStyle = 'rgba(240,244,252,.92)'; g.font = '800 92px Inter'; g.fillText('Li-ion', 90, 270);
+  g.fillStyle = 'rgba(225,232,246,.7)'; g.font = '600 40px Inter'; g.fillText('Rechargeable battery', 90, 345); g.fillText('3.85 V  ·  300 mAh', 90, 405);
+});
+const pcbTex = canvasTex(900, 1000, (g, w, h) => {
+  const R = mulberry32(11);
+  g.fillStyle = '#3c7a52'; g.fillRect(0, 0, w, h);
+  const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, 'rgba(255,255,255,.06)'); gr.addColorStop(1, 'rgba(0,0,0,.14)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.lineCap = 'round';
+  for (let i = 0; i < 70; i++) { let x = R() * w, y = R() * h; g.strokeStyle = R() < .5 ? 'rgba(150,215,170,.30)' : 'rgba(25,70,40,.5)'; g.lineWidth = 3 + R() * 3; g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < 4; k++) { const L = 30 + R() * 140, d = Math.floor(R() * 3); if (d === 0) x += L; else if (d === 1) y += L; else { x += L * .7; y += L * .7; } g.lineTo(x, y); } g.stroke(); }
+  for (let i = 0; i < 120; i++) { const x = R() * w, y = R() * h; g.fillStyle = 'rgba(220,196,120,.8)'; g.beginPath(); g.arc(x, y, 4 + R() * 3, 0, 7); g.fill(); }
+});
+
+// ---------- renderer / scene ----------
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(1080, 1920, false); renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = .8;
+const VH = 7.4; // ortho view height in world units (changes over time = zoom)
+const camera = new THREE.OrthographicCamera(-VH * 1080 / 1920 / 2, VH * 1080 / 1920 / 2, VH / 2, -VH / 2, .1, 100);
+const EL = Math.asin(Math.tan(Math.PI / 6)), AZ = Math.PI / 4;  // true isometric
+camera.position.set(Math.sin(AZ) * Math.cos(EL), Math.sin(EL), Math.cos(AZ) * Math.cos(EL)).multiplyScalar(30);
+camera.lookAt(0, 0, 0);
+scene.add(camera);
+const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(-3, 10, 4); scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe8ff, .7); fill.position.set(8, 3, 6); scene.add(fill);
+const hemi = new THREE.HemisphereLight(0xe8eef8, 0x30343c, .9); scene.add(hemi);
+
+// ---------- materials (soft, matte, pastel like a clean product render) ----------
+const M = {
+  alu: new THREE.MeshPhysicalMaterial({ color: 0x9fb4cf, metalness: .35, roughness: .42, clearcoat: .3, clearcoatRoughness: .4 }),
+  aluSide: new THREE.MeshPhysicalMaterial({ color: 0xb4c2d4, metalness: .5, roughness: .3 }),
+  floor: new THREE.MeshPhysicalMaterial({ color: 0x8b9cb4, metalness: .3, roughness: .5 }),
+  strap: new THREE.MeshPhysicalMaterial({ color: 0x8fa7c6, roughness: .62, sheen: .4, sheenColor: 0xdfe8f6, sheenRoughness: .6 }),
+  pin: new THREE.MeshPhysicalMaterial({ color: 0xc9d0d8, metalness: .8, roughness: .3 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xcfd9e6, metalness: 0, roughness: .08, transparent: true, opacity: .2, clearcoat: 1, clearcoatRoughness: .05, depthWrite: false }),
+  glassEdge: new THREE.MeshPhysicalMaterial({ color: 0xa9b6c8, roughness: .2, transparent: true, opacity: .55, depthWrite: false }),
+  touch: new THREE.MeshStandardMaterial({ map: touchTex, roughness: .5, transparent: true, opacity: .78, depthWrite: false }),
+  dispBase: new THREE.MeshStandardMaterial({ color: 0x3e465a, roughness: .6 }),
+  face: new THREE.MeshStandardMaterial({ map: faceTex, emissiveMap: faceTex, emissive: 0xffffff, emissiveIntensity: .55, roughness: .35 }),
+  flex: new THREE.MeshStandardMaterial({ color: 0xd2a46c, roughness: .5, metalness: .2 }),
+  bat: new THREE.MeshStandardMaterial({ map: batTex, roughness: .55 }),
+  batSide: new THREE.MeshStandardMaterial({ color: 0x3c4356, roughness: .6 }),
+  pcb: new THREE.MeshStandardMaterial({ map: pcbTex, roughness: .55 }),
+  pcbSide: new THREE.MeshStandardMaterial({ color: 0x2b5a3c, roughness: .6 }),
+  chip: new THREE.MeshPhysicalMaterial({ color: 0x1e2126, roughness: .35, clearcoat: .4 }),
+  gold: new THREE.MeshPhysicalMaterial({ color: 0xd8b66e, metalness: .85, roughness: .32 }),
+  can: new THREE.MeshPhysicalMaterial({ color: 0xbfc6ce, metalness: .9, roughness: .3 }),
+  sensor: new THREE.MeshPhysicalMaterial({ color: 0x1a1d24, roughness: .15, clearcoat: 1, clearcoatRoughness: .1 }),
+  sensorRing: new THREE.MeshPhysicalMaterial({ color: 0x9aa7b8, metalness: .6, roughness: .35 }),
+  led: new THREE.MeshStandardMaterial({ color: 0x2bff7a, emissive: 0x2bff7a, emissiveIntensity: 1.4 }),
+  diode: new THREE.MeshStandardMaterial({ color: 0x3a4a6a, roughness: .3, metalness: .4 }),
+};
+
+// ---------- parts (each a group with local y = 0 at its bottom) ----------
+function coverGlass() {
+  const g = new THREE.Group();
+  const s = slab(rr(CW - .02, CD - .02, CR - .01), .035, [M.glass, M.glassEdge], .022); g.add(s);
+  return g;
+}
+function touchLayer() {
+  const g = new THREE.Group();
+  const s = slab(rr(IW - .02, ID - .02, IR), .012, M.touch, .004); planarUV(s, IW, ID); g.add(s);
+  return g;
+}
+function display() {
+  const g = new THREE.Group();
+  const base = slab(rr(IW - .02, ID - .02, IR), .03, M.dispBase, .006); g.add(base);
+  const f = slab(rr(IW - .08, ID - .08, IR - .03), .004, [M.face, M.dispBase], 0); planarUV(f, IW - .08, ID - .08); f.position.y = .0435; g.add(f);
+  const tail = slab(rr(.18, .2, .03), .008, M.flex, .002); tail.position.set(.12, -.012, -ID / 2 + .02); g.add(tail);
+  return g;
+}
+function battery() {
+  const g = new THREE.Group();
+  const s = slab(rr(.86, .74, .12), .07, [M.bat, M.batSide], .01); planarUV(s, .86, .74); g.add(s);
+  for (const z of [-.12, .06]) { const tab = slab(rr(.1, .09, .02), .012, M.pin, .003); tab.position.set(.45, .02, z); g.add(tab); }
+  return g;
+}
+function mainChip() {
+  const g = new THREE.Group();
+  const s = slab(rr(.98, .84, .18), .025, [M.pcb, M.pcbSide], .006); planarUV(s, .98, .84); g.add(s);
+  const add = (w, d, h, mat, x, z) => { const m = slab(rr(w, d, Math.min(w, d) * .12), h, mat, .004); m.position.set(x, .03, z); g.add(m); return m; };
+  add(.34, .34, .045, M.chip, -.05, .02);         // SoC
+  add(.22, .22, .006, M.gold, -.05, .02).position.y = .081; // die lid
+  add(.2, .14, .05, M.can, .28, -.2);             // RF can
+  add(.12, .1, .03, M.chip, .3, .2);
+  add(.1, .16, .03, M.chip, -.32, -.24);
+  const R = mulberry32(5);
+  for (let i = 0; i < 14; i++) { const x = (R() - .5) * .8, z = (R() - .5) * .66; if (Math.abs(x + .05) < .25 && Math.abs(z - .02) < .25) continue; add(.05, .03, .02, i % 3 ? M.chip : M.gold, x, z); }
+  return g;
+}
+function backCase() {
+  const g = new THREE.Group();
+  // floor
+  const fl = slab(rr(CW, CD, CR), .05, [M.floor, M.aluSide], .02); g.add(fl);
+  // wall ring
+  const ring = rr(CW, CD, CR); ring.holes.push(rrPath(IW, ID, IR));
+  const wall = slab(ring, .27, [M.alu, M.aluSide], .022); wall.position.y = .03; g.add(wall);
+  // crown + button on the +z side (faces the camera)
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(.085, .085, .09, 40), M.aluSide); crown.rotation.x = Math.PI / 2; crown.position.set(-.18, .2, CD / 2 + .055); g.add(crown);
+  const ridge = new THREE.Mesh(new THREE.TorusGeometry(.085, .012, 8, 40), M.pin); ridge.position.set(-.18, .2, CD / 2 + .09); g.add(ridge);
+  const btn = slab(rr(.24, .03, .012), .07, M.aluSide, .008); btn.position.set(.18, .16, CD / 2 + .01); g.add(btn);
+  // strap slots at the ends
+  for (const sx of [-1, 1]) { const sl = slab(rr(.03, .62, .012), .07, M.chip, .004); sl.position.set(sx * (CW / 2 - .005), .13, 0); g.add(sl); }
+  return g;
+}
+function hrSensor() {
+  const g = new THREE.Group();
+  const ringM = new THREE.Mesh(new THREE.CylinderGeometry(.42, .44, .05, 64), M.sensorRing); ringM.position.y = .025; g.add(ringM);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(.4, 64, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.sensor); dome.scale.y = .18; dome.position.y = .05; g.add(dome);
+  for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + Math.PI / 4; const l = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .02, 24), M.led); l.position.set(Math.cos(a) * .13, .108, Math.sin(a) * .13); g.add(l); }
+  for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; const d = new THREE.Mesh(new THREE.BoxGeometry(.07, .02, .07), M.diode); d.position.set(Math.cos(a) * .27, .095, Math.sin(a) * .27); d.rotation.y = -a; g.add(d); }
+  return g;
+}
+function strapHalf(sign, len, holes) {
+  const g = new THREE.Group();
+  const s = slab(rr(len, .66, .3), .055, M.strap, .02, 24); s.position.x = sign * (len / 2 - .12); g.add(s);
+  if (holes) for (let i = 0; i < 6; i++) { const h = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .01, 16), M.chip); h.position.set(sign * (.55 + i * .16), .08, 0); g.add(h); }
+  else { const buckle = slab(rr(.12, .7, .04), .04, M.pin, .012); buckle.position.set(sign * (len - .32), .06, 0); g.add(buckle); }
+  return g;
+}
+const strapA = strapHalf(1, 1.45, true), strapB = strapHalf(-1, 1.25, false);
+function strap() {
+  const g = new THREE.Group();
+  strapA.position.x = CW / 2; g.add(strapA);
+  strapB.position.x = -CW / 2; g.add(strapB);
+  return g;
+}
+
+// layer list, top to bottom. y0 = closed height, ey = exploded height
+const P = [
+  { name: 'Cover glass',       obj: coverGlass(), y0: .35,  ey: 1.58,  a: [.58, .05, -.2] },
+  { name: 'Touch layer',       obj: touchLayer(), y0: .295, ey: 1.2,   a: [.5, .02, -.3] },
+  { name: 'Display',           obj: display(),    y0: .255, ey: .82,   a: [.55, .04, -.12] },
+  { name: 'Battery',           obj: battery(),    y0: .17,  ey: .4,    a: [.38, .08, -.24] },
+  { name: 'Main chip',         obj: mainChip(),   y0: .09,  ey: -.03,  a: [-.05, .09, .02] },
+  { name: 'Back case',         obj: backCase(),   y0: 0,    ey: -.62,  a: [.6, .3, -.12] },
+  { name: 'Heart rate sensor', obj: hrSensor(),   y0: -.06, ey: -1.12, a: [.3, .05, -.3] },
+  { name: 'Strap',             obj: strap(),      y0: .1,   ey: -1.56, a: [.62, .07, -.12], aobj: strapA },
+];
+const watch = new THREE.Group(); scene.add(watch);
+P.forEach((p) => { p.anchor = new THREE.Vector3(...p.a); p.aobj = p.aobj || p.obj; watch.add(p.obj); });
+
+// ---------- labels ----------
+const ov = document.getElementById('ov'), lbs = document.getElementById('lbs'), NS = 'http://www.w3.org/2000/svg';
+const LX = 590;
+const L = P.map((p) => {
+  const d = document.createElement('div'); d.className = 'lb'; d.textContent = p.name; d.style.left = LX + 'px'; lbs.appendChild(d);
+  const line = document.createElementNS(NS, 'line'); line.setAttribute('stroke', 'rgba(235,238,244,.85)'); line.setAttribute('stroke-width', '2.2'); line.setAttribute('stroke-linecap', 'round'); ov.appendChild(line);
+  const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('fill', '#ffffff'); ov.appendChild(dot);
+  return { d, line, dot, y: 0 };
+});
+
+// ---------- pose ----------
+function pose(t) {
+  const ex = easeOut((t - 1.1) / .45);                   // layers separate (1.10-1.55, ref f533)
+  const settle = ease((t - 1.3) / .63);               // camera makes room for labels (1.30-1.93, ref)
+  const yaw = THREE.MathUtils.degToRad(-13 + t * 3.6 + Math.sin(t * .9) * 1.2);
+  watch.rotation.y = yaw;
+  // lift a touch before the split
+  const lift = 0; // ref: no lift, the split starts straight from closed
+  M.touch.opacity = lerp(.12, .72, ease((t - 1.1) / .45));
+  P.forEach((p, i) => {
+    const k = easeOut((t - 1.1 - (P.length - 1 - i) * .01) / .42);
+    const bob = Math.sin(t * 1.5 + i * .9) * .025 * clamp((t - 1.9) / .8);
+    p.obj.position.y = lerp(p.y0, p.ey, k) + lift * (1 - k) + bob;
+    p.obj.rotation.y = Math.sin(t * .8 + i * .7) * .02 * clamp((t - 2) / .8);
+  });
+  // strap halves close up into one band as they drop
+  const kS = easeOut((t - 1.1) / .45), inS = (CW / 2 + .1) * kS;
+  strapA.position.x = CW / 2 - inS; strapB.position.x = -CW / 2 + inS;
+  // camera: closed watch big + centred -> exploded centred big -> shifted left + smaller
+  const zoom = lerp(lerp(1.0, 1.04, ex), .96, settle) * (1 + .012 * Math.sin(t * .7));
+  const vh = VH / zoom;
+  camera.top = vh / 2; camera.bottom = -vh / 2; camera.left = -vh * 1080 / 1920 / 2; camera.right = vh * 1080 / 1920 / 2;
+  // shift the view so the watch sits where we want it on screen (screen px offsets)
+  const sx = lerp(0, 215, settle), sy = lerp(-60, 10, ex) + lerp(0, 2, settle) + Math.sin(t * 1.1) * 4;
+  camera.setViewOffset(1080, 1920, sx, sy, 1080, 1920);
+  camera.updateProjectionMatrix();
+  return { ex, settle };
+}
+if (PHOTO) { // product photo: closed watch, centred, no lift
+  pose(0);
+}
+
+const v3 = new THREE.Vector3();
+function project(obj, local) { v3.copy(local); obj.localToWorld(v3); v3.project(camera); return [(v3.x + 1) / 2 * 1080, (1 - v3.y) / 2 * 1920]; }
+
+// label rows: positions from the settled pose, spaced so they never collide
+pose(3.0); scene.updateMatrixWorld(true);
+{ let prev = -1e9; P.forEach((p, i) => { const [, y] = project(p.aobj, p.anchor); L[i].y = Math.max(y - 10, prev + 66); prev = L[i].y; }); }
+
+// ---------- seek ----------
+window.DURATION = 6.0;
+window.seek = async (t) => {
+  if (PHOTO) { pose(0); watch.rotation.y = THREE.MathUtils.degToRad(-8); camera.setViewOffset(1080, 1920, 0, 40, 1080, 1920); camera.updateProjectionMatrix(); }
+  else pose(t);
+  scene.updateMatrixWorld(true);
+  renderer.render(scene, camera);
+  if (PHOTO) return;
+  L.forEach((c, i) => {
+    const st = 1.967 + i * .1, k = clamp((t - st) / .15);  // 8 labels 1.967-2.667 every 3 frames (ref)
+    const [dx, dy] = project(P[i].aobj, P[i].anchor);
+    const lx = LX - 16, ly = c.y;
+    const g = easeOut(k / .6);
+    c.line.setAttribute('x1', dx.toFixed(1)); c.line.setAttribute('y1', dy.toFixed(1));
+    c.line.setAttribute('x2', lerp(dx, lx, g).toFixed(1)); c.line.setAttribute('y2', lerp(dy, ly, g).toFixed(1));
+    c.line.style.opacity = k > 0 ? 1 : 0;
+    c.dot.setAttribute('cx', dx.toFixed(1)); c.dot.setAttribute('cy', dy.toFixed(1)); c.dot.setAttribute('r', k > 0 ? '6.5' : '0');
+    // label: arrives grey, turns white (like the ref)
+    const a = smooth((k - .2) / .35), w = smooth((t - st - .05) / .1);
+    c.d.style.top = ly + 'px'; c.d.style.opacity = a.toFixed(3);
+    const v = Math.round(lerp(140, 255, w)); c.d.style.color = `rgb(${v},${v},${Math.min(255, v + 6)})`;
+  });
+};
+
+await window.seek(0);
+window.__ready = true;
+</script>
+</body></html>
