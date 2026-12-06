@@ -16,7 +16,7 @@ import { CHAR, CLOUD } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stageSetup, Stage, fxGlow } from "./cast";
 import { ep31, carL, watch7 } from "./cast31";
-import { FPS, SETS, SetId, W, A, C, shotAt, cam31, boltAt, boltVisible, BOLTS31, Bolt, carPos, TREE7, N, smooth, clamp01, hatSmoke1, cloudGlow1, type V3 } from "./f31";
+import { FPS, SETS, SetId, W, A, C, shotAt, cam31, boltAt, boltVisible, BOLTS31, Bolt, FLASH_ENV, carPos, TREE7, N, smooth, clamp01, hatSmoke1, cloudGlow1, type V3 } from "./f31";
 
 type Tex = { map: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture };
 type Imp = { tex: THREE.Texture; w: number; h: number; base: number };
@@ -54,26 +54,60 @@ const rockGeo = (seed: number, r0: number, sq: [number, number, number] = [1, 0.
     const v = n.multiplyScalar(r0 * k); v.x *= sq[0]; v.y *= sq[1]; v.z *= sq[2]; if (v.y < -0.4 * r0) v.y = -0.4 * r0; p.setXYZ(i, v.x, v.y, v.z); }
   g.computeVertexNormals(); return g;
 };
-/** o traço do raio: zigue-zague de cima para baixo com 3-4 galhos; núcleo + halo (dois materiais aditivos) */
-const boltGeo = (seed: number, top: THREE.Vector3, hit: THREE.Vector3, rCore: number) => {
-  const R = rng(seed), core: THREE.BufferGeometry[] = [], halo: THREE.BufferGeometry[] = [];
-  const seg = (a: THREE.Vector3, b: THREE.Vector3, r: number) => {
-    const d = b.clone().sub(a), L = d.length(), mid = a.clone().add(b).multiplyScalar(0.5), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.clone().normalize());
-    const mk = (rr: number) => new THREE.CylinderGeometry(rr, rr, L, 6, 1, true).applyQuaternion(q).translate(mid.x, mid.y, mid.z);
-    core.push(mk(r)); halo.push(mk(r * 5));
-  };
-  const path = (a: THREE.Vector3, b: THREE.Vector3, n: number, r: number, jit: number, branch: number) => {
-    const pts = [a.clone()]; const side = V(1, 0, 0).cross(b.clone().sub(a)).normalize(), side2 = b.clone().sub(a).cross(side).normalize();
-    for (let i = 1; i < n; i++) { const u = i / n, p = a.clone().lerp(b, u), L = a.distanceTo(b); p.addScaledVector(side, (R() - 0.5) * jit * L / n * 2.2).addScaledVector(side2, (R() - 0.5) * jit * L / n * 2.2); pts.push(p); }
-    pts.push(b.clone());
-    for (let i = 0; i < pts.length - 1; i++) seg(pts[i], pts[i + 1], r * (1 - 0.5 * (i / pts.length)));
-    if (branch > 0) for (let k = 0; k < branch; k++) { const i = 1 + Math.floor(R() * (pts.length - 3)), from = pts[i], dir = b.clone().sub(a).normalize();
-      const to = from.clone().addScaledVector(dir, a.distanceTo(b) * (0.12 + 0.12 * R())).addScaledVector(side, (R() - 0.5) * a.distanceTo(b) * 0.35);
-      path(from, to, 5, r * 0.45, jit * 1.2, 0); }
-  };
-  path(top, hit, 14, rCore, 0.9, 4);
-  return { core: mergeGeometries(core, false)!, halo: mergeGeometries(halo, false)! };
+/** o raio desenhado como um raio de verdade: canal principal fractal (zigue-zague em várias escalas, deslocamento do ponto
+ *  médio), galhos que afinam e apagam (com sub-galhos), núcleo branco fino + brilho violeta em duas camadas desfocadas;
+ *  o topo some dentro da nuvem. "full" = líder com galhos (1º quadro); sem "full" = só o canal da descarga de retorno (2º quadro).
+ *  A textura vai num cartão que gira no eixo do raio para olhar a câmera (cada lado tem 1/4 do comprimento). */
+const BW = 512, BH = 2048;
+const boltTex = (seed: number, full: boolean, short: boolean) => {
+  const t = ctex(`raio31_${seed}_${full ? "f" : "c"}`, BW, BH, (g) => {
+    g.clearRect(0, 0, BW, BH); const R = rng(seed);
+    type P = [number, number];
+    const frac = (a: P, b: P, rough: number, minLen: number): P[] => {
+      const out: P[] = [a];
+      const rec = (p: P, q: P, d: number) => { const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy); if (L < minLen || d > 12) { out.push(q); return; }
+        const off = (R() - 0.5) * L * rough, m: P = [(p[0] + q[0]) / 2 - (dy / L) * off, (p[1] + q[1]) / 2 + (dx / L) * off];
+        m[0] = Math.max(BW * 0.06, Math.min(BW * 0.94, m[0])); rec(p, m, d + 1); rec(m, q, d + 1); };
+      rec(a, b, 0); return out;
+    };
+    // o canal principal: um desvio grande e lento + o zigue-zague fino
+    const x0 = BW * (0.42 + 0.16 * R()), x1 = BW * (0.44 + 0.12 * R());
+    const knots: P[] = [[x0, -20]]; for (let i = 1; i < 6; i++) knots.push([BW * (0.3 + 0.4 * R()), (BH * i) / 6]); knots.push([x1, BH]);
+    let main: P[] = []; for (let i = 0; i < knots.length - 1; i++) { const seg = frac(knots[i], knots[i + 1], 0.42, 5); main = main.concat(i ? seg.slice(1) : seg); }
+    type Br = { pts: P[]; w: number; a: number };
+    const brs: Br[] = [{ pts: main, w: 1, a: 1 }];
+    if (full) {
+      const nb = short ? 3 : 9 + Math.floor(R() * 5);
+      const grow = (from: P[], w: number, a: number, n: number, depth: number) => { for (let k = 0; k < n; k++) {
+        const i = Math.floor((0.08 + 0.8 * R()) * (from.length - 1)), p = from[i], side = R() < 0.5 ? -1 : 1, ang = (0.35 + 0.6 * R()) * side;
+        const L = BH * (depth ? 0.04 + 0.06 * R() : short ? 0.12 + 0.12 * R() : 0.08 + 0.17 * R());
+        const q: P = [p[0] + Math.sin(ang) * L, p[1] + Math.cos(ang) * L]; q[0] = Math.max(BW * 0.05, Math.min(BW * 0.95, q[0]));
+        const pts = frac(p, q, 0.55, 4), bw = w * (0.32 + 0.22 * R()), ba = a * (0.45 + 0.35 * R()); brs.push({ pts, w: bw, a: ba });
+        if (depth < 2 && R() < 0.7) grow(pts, bw, ba, 1 + Math.floor(R() * 2), depth + 1); } };
+      grow(main, 1, 1, nb, 0);
+    }
+    // cada camada é traçada numa tela auxiliar sem filtro e desfocada uma vez só ao compor (rápido)
+    const layer = (width: number, col: string, alpha: number) => { const cv = document.createElement("canvas"); cv.width = BW; cv.height = BH; const c = cv.getContext("2d")!;
+      c.globalCompositeOperation = "lighter"; c.lineJoin = "round"; c.lineCap = "round"; c.strokeStyle = col;
+      for (const br of brs) { const n = br.pts.length, isMain = br === brs[0];
+        for (let i = 0; i < n - 1; i++) { const u = i / (n - 1), taper = isMain ? 1 - 0.35 * u : 1 - 0.85 * u;   // os galhos afinam até sumir
+          c.globalAlpha = alpha * br.a * (isMain ? 1 : 1 - 0.6 * u); c.lineWidth = Math.max(0.6, width * br.w * taper);
+          c.beginPath(); c.moveTo(br.pts[i][0], br.pts[i][1]); c.lineTo(br.pts[i + 1][0], br.pts[i + 1][1]); c.stroke(); } }
+      return cv; };
+    g.globalCompositeOperation = "lighter";
+    g.filter = "blur(26px)"; g.drawImage(layer(30, "rgb(120,105,255)", 0.22), 0, 0);   // o halo largo (ar ionizado, violeta)
+    g.filter = "blur(6px)"; g.drawImage(layer(9, "rgb(190,185,255)", 0.65), 0, 0);     // o brilho perto do canal
+    g.filter = "none"; g.drawImage(layer(2.6, "rgb(255,255,255)", 1.0), 0, 0);         // o núcleo: branco, fino
+    g.globalAlpha = 1;
+    // o topo some dentro da nuvem
+    g.globalCompositeOperation = "destination-in"; const gr = g.createLinearGradient(0, 0, 0, BH * 0.16); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,1)");
+    g.fillStyle = gr; g.fillRect(0, 0, BW, BH * 0.16); g.fillStyle = "#000"; g.fillRect(0, BH * 0.16, BW, BH);
+    g.globalCompositeOperation = "source-over";
+  });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
 };
+/** o brilho do impacto (no chão ou no ombro) */
+const impactTex = () => ctex("impacto31", 256, 256, (g) => { const gr = g.createRadialGradient(128, 128, 2, 128, 128, 128); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.12, "rgba(220,215,255,0.8)"); gr.addColorStop(0.45, "rgba(130,115,255,0.22)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); });
 /** a textura da chuva: riscos finos, quase transparentes */
 const rainTex = () => { const t = ctex("chuva31", 256, 512, (g) => { g.clearRect(0, 0, 256, 512); const R = rng(31);
   for (let i = 0; i < 140; i++) { const x = R() * 256, y = R() * 512, L = 30 + R() * 50, a = 0.18 + 0.32 * R(); g.strokeStyle = `rgba(210,220,255,${a})`; g.lineWidth = 1 + R() * 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 4, y + L); g.stroke(); } });
@@ -97,7 +131,7 @@ export class World {
   private sun = new THREE.DirectionalLight("#c6bff0", 1.1); private hemi = new THREE.HemisphereLight("#8a84d6", "#4a4256", 1.15);
   private flashL = new THREE.PointLight("#dfe4ff", 0, 90, 1.2); private skyFlash = new THREE.HemisphereLight("#c8d0ff", "#3a3a5a", 0);
   private charFill = new THREE.PointLight("#8a96ff", 0, 6, 1.4);
-  private bolts: { g: THREE.Group; b: Bolt }[] = [];
+  private bolts: { card: THREE.Mesh; glow: THREE.Mesh; full: THREE.Texture; core: THREE.Texture; b: Bolt; ends: (t: number) => [THREE.Vector3, THREE.Vector3]; gs: number }[] = [];
   private scorch!: THREE.Mesh;
   private car!: CarParts; private dashL = new THREE.PointLight("#ffb46a", 0, 2.2, 1.5); private carFill = new THREE.PointLight("#8f94ff", 0, 5.0, 1.2);
   private rain: THREE.Mesh[] = []; private rainMat!: THREE.MeshBasicMaterial;
@@ -183,14 +217,15 @@ export class World {
 
     // ================= os raios (geometria pronta, ligados por quadro) =================
     BOLTS31.forEach((b, i) => {
-      let top = V(...W(b.set, b.top)), hit = V(...W(b.set, b.hit)), rc = 0.12;
-      if (b.car && i === 1) { const tz = TREE7[2]; hit = V(...W("C", [TREE7[0], 7.5, tz])); top = V(...W("C", [TREE7[0] - 8, 46, tz - 26])); rc = 0.1; }
-      if (b.car && i === 2) { top = V(...W("C", [TREE7[0] + 0.3, 2.2, TREE7[2]])); hit = V(...W("C", carL(b.t, [-0.5, 0.9, 0.22]))); rc = 0.03; }
-      const geo = boltGeo(b.seed, top, hit, rc), g = new THREE.Group();
-      const core = new THREE.Mesh(geo.core, new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 9, 12), fog: false, toneMapped: true }));
-      const halo = new THREE.Mesh(geo.halo, new THREE.MeshBasicMaterial({ color: new THREE.Color(0.9, 0.85, 1.6), transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-      for (const m of [core, halo]) { m.layers.set(NOINK); g.add(m); }
-      g.visible = false; R.add(g); this.bolts.push({ g, b });
+      // os extremos do raio por quadro (o arco da janela acompanha o carro andando)
+      let ends = (_t: number): [THREE.Vector3, THREE.Vector3] => [V(...W(b.set, b.top)), V(...W(b.set, b.hit))], gs = 2.4;
+      if (b.car && i === 1) { const tz = TREE7[2]; ends = () => [V(...W("C", [TREE7[0] - 8, 46, tz - 26])), V(...W("C", [TREE7[0], 7.5, tz]))]; gs = 3; }
+      if (b.car && i === 2) { ends = (tt) => [V(...W("C", [TREE7[0] + 0.3, 2.2, TREE7[2]])), V(...W("C", carL(tt, [-0.5, 0.9, 0.22])))]; gs = 0.35; }
+      const short = !!b.arc, full = boltTex(b.seed, true, short), core = boltTex(b.seed, false, short);
+      const card = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: full, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+      const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: impactTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+      for (const m of [card, glow]) { m.layers.set(NOINK); m.visible = false; m.renderOrder = 8; m.frustumCulled = false; R.add(m); }
+      this.bolts.push({ card, glow, full, core, b, ends, gs });
     });
 
     // ================= a chuva: três camadas presas à câmera =================
@@ -256,11 +291,25 @@ export class World {
 
     // ---- o raio e o flash (luz na cena; nunca véu branco) ----
     const bt = boltAt(t);
-    this.bolts.forEach(({ g, b }) => (g.visible = b.scene === sc && boltVisible(t, b)));
+    this.bolts.forEach((o) => {
+      const on = o.b.scene === sc && boltVisible(t, o.b), d = Math.round(t * FPS) - Math.round(o.b.t * FPS);
+      o.card.visible = on; const ge = o.b.scene === sc && d >= 0 && d < 4; o.glow.visible = ge;
+      if (!on && !ge) return;
+      const [top, hit] = o.ends(t), axis = top.clone().sub(hit), L = axis.length(); axis.normalize();
+      if (on) {   // o cartão gira no eixo do raio para olhar a câmera
+        const mid = top.clone().add(hit).multiplyScalar(0.5), toC = cam.position.clone().sub(mid); toC.addScaledVector(axis, -toC.dot(axis)).normalize();
+        const xA = axis.clone().cross(toC).normalize(); this.m4.makeBasis(xA, axis, toC);
+        o.card.position.copy(mid); o.card.quaternion.setFromRotationMatrix(this.m4); o.card.scale.set(L * (BW / BH), L, 1);
+        const mt = o.card.material as THREE.MeshBasicMaterial, tex = d === 0 ? o.full : o.core; if (mt.map !== tex) { mt.map = tex; mt.needsUpdate = true; }
+        mt.color.setScalar(d === 0 ? 3.2 : 2.2);   // acima de 1: o bloom acende o canal (o núcleo é fino; a tela não fica branca)
+      }
+      if (ge) { const k = FLASH_ENV[d]; o.glow.position.copy(hit).addScaledVector(axis, 0.05 * o.gs); o.glow.quaternion.copy(cam.quaternion); o.glow.scale.setScalar(o.gs * (0.7 + 0.5 * k));
+        (o.glow.material as THREE.MeshBasicMaterial).color.setScalar(1.6 * k); }
+    });
     this.flashL.intensity = 0; this.skyFlash.intensity = 0;
     if (bt && bt.b.scene === sc) {
-      const bb = this.bolts[bt.i]; const box = new THREE.Box3().setFromObject(bb.g.children[0]); const mid = box.getCenter(V(0, 0, 0));
-      const lowP = bt.i === 2 ? V(...W("C", carL(bt.b.t, [-0.5, 1.4, 0.0]))) : V(mid.x, Math.min(mid.y, box.min.y + 6), mid.z);
+      const [top0, hit0] = this.bolts[bt.i].ends(t);
+      const lowP = bt.i === 2 ? V(...W("C", carL(t, [-0.5, 1.4, 0.0]))) : hit0.clone().lerp(top0, 6 / Math.max(6, top0.distanceTo(hit0)));
       this.flashL.position.copy(lowP); this.flashL.intensity = (bt.i === 2 ? 25 : 520) * bt.k; this.flashL.distance = bt.i === 2 ? 6 : 90;
       this.skyFlash.intensity = (bt.i === 2 ? 0.6 : 1.6) * bt.k;
       (this.sky.material as THREE.MeshBasicMaterial).color.setRGB(...(L.skyTint.map((v) => v * (1 + 1.6 * bt.k)) as V3));

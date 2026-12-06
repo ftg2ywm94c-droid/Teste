@@ -50,7 +50,7 @@ export const SHOTS31: Shot[] = [
   // 7 o carro: de fora, ao lado do motorista, andando junto; o raio bate na árvore e entra pela janela (28,86 s); a câmera chega na janela
   { a: 27.9, b: 33.02, scene: 7, set: "C", light: "nightRain", follow: "car", rain: 1, keys: [
     [27.9, [-2.9, 1.25, -2.4], [-0.5, 0.95, 0.1], 40], [28.9, [-2.6, 1.22, -1.6], [-0.45, 0.95, 0.15], 40], [29.8, [-2.1, 1.12, -0.7], [-0.4, 0.95, 0.25], 36],
-    [31.2, [-1.9, 1.08, -0.35], [-0.4, 0.92, 0.3], 34], [33.02, [-1.75, 1.05, -0.2], [-0.42, 0.9, 0.3], 32]] },
+    [31.2, [-2.0, 1.1, -0.4], [-0.5, 0.95, 0.27], 34], [33.02, [-1.9, 1.08, -0.3], [-0.54, 0.95, 0.26], 32]] },   // fim: o rosto e o braço na porta com o relógio fumegando
 ];
 export const shotAt = (t: number) => SHOTS31.find((s) => t >= s.a && t < s.b) ?? SHOTS31[SHOTS31.length - 1];
 export const sceneAt = (t: number) => shotAt(t).scene;
@@ -69,7 +69,7 @@ const along = (ks: Key[], t: number) => {
 /** cada raio: instante (s), cenário, ponto de impacto (local), topo (local), semente; o flash dura poucos quadros */
 export type Bolt = { t: number; set: SetId; hit: V3; top: V3; seed: number; scene: number; car?: boolean; arc?: V3 };
 export const BOLTS31: Bolt[] = [
-  { t: 0.5, set: "A", hit: [0.75, 0, -0.35], top: [3.0, 34, -30], seed: 11, scene: 1 },
+  { t: 0.5, set: "A", hit: [0.6, 0, -0.6], top: [-1.2, 34, -30], seed: 11, scene: 1 },   // o traço inclina para dentro do quadro (antes cortado na beira direita)
   { t: 28.42, set: "C", hit: [-4.1, 0, 0], top: [-9, 40, -30], seed: 71, scene: 7, car: true },   // na árvore (x da árvore, z vem do carro)
   { t: 28.86, set: "C", hit: [-0.45, 1.05, 0.05], top: [-4.1, 1.7, 0], seed: 72, scene: 7, car: true, arc: [0, 0, 0] },   // da árvore para a janela
 ];
