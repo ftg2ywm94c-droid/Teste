@@ -100,8 +100,8 @@ const boltTex = (seed: number, full: boolean, short: boolean) => {
     g.filter = "none"; g.drawImage(layer(2.6, "rgb(255,255,255)", 1.0), 0, 0);         // o núcleo: branco, fino
     g.globalAlpha = 1;
     // o topo some dentro da nuvem
-    g.globalCompositeOperation = "destination-in"; const gr = g.createLinearGradient(0, 0, 0, BH * 0.16); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,1)");
-    g.fillStyle = gr; g.fillRect(0, 0, BW, BH * 0.16); g.fillStyle = "#000"; g.fillRect(0, BH * 0.16, BW, BH);
+    g.globalCompositeOperation = "destination-in"; const gr = g.createLinearGradient(0, 0, 0, BH); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(0.16, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,1)");
+    g.fillStyle = gr; g.fillRect(0, 0, BW, BH);   // um retângulo só: destination-in apaga tudo fora do que é pintado
     g.globalCompositeOperation = "source-over";
   });
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
@@ -220,7 +220,7 @@ export class World {
       // os extremos do raio por quadro (o arco da janela acompanha o carro andando)
       let ends = (_t: number): [THREE.Vector3, THREE.Vector3] => [V(...W(b.set, b.top)), V(...W(b.set, b.hit))], gs = 2.4;
       if (b.car && i === 1) { const tz = TREE7[2]; ends = () => [V(...W("C", [TREE7[0] - 8, 46, tz - 26])), V(...W("C", [TREE7[0], 7.5, tz]))]; gs = 3; }
-      if (b.car && i === 2) { ends = (tt) => [V(...W("C", [TREE7[0] + 0.3, 2.2, TREE7[2]])), V(...W("C", carL(tt, [-0.5, 0.9, 0.22])))]; gs = 0.35; }
+      if (b.car && i === 2) { ends = (tt) => [V(...W("C", carL(tt, [-1.45, 1.22, -1.35]))), V(...W("C", carL(tt, [-0.55, 0.82, 0.3])))]; gs = 0.35; }   // vem de fora (o clarão da árvore, fora do quadro) e entra pela janela até o ombro
       const short = !!b.arc, full = boltTex(b.seed, true, short), core = boltTex(b.seed, false, short);
       const card = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: full, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
       const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: impactTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
@@ -337,11 +337,11 @@ export class World {
     const st: Stage = { places: [], fx: [] };
     ep31(camInfo, t, st);
     // fumaça: do chapéu (cena 1), das sobrancelhas e do relógio (cena 7)
-    const smoke = (x: number, y: number, z: number, k: number, n: number, key: string, sz = 0.16) => { for (let i = 0; i < n; i++) { const u = ((t * 0.9 + i / n) % 1), q = [x + 0.06 * Math.sin(i * 2.3 + t * 2), y + 0.55 * u, z] as V3;
-      st.fx.push({ key, cw: 256, ch: 256, draw: (p) => fxGlow(p, "rgba(150,145,160,0.75)"), x: q[0], y: q[1], z: q[2], w: sz * (0.6 + u) * k, h: sz * (0.6 + u) * k, soft: true }); } };
+    const smoke = (x: number, y: number, z: number, k: number, n: number, key: string, sz = 0.16, col = "rgba(150,145,160,0.75)", rise = 0.55) => { for (let i = 0; i < n; i++) { const u = ((t * 0.9 + i / n) % 1), q = [x + 0.06 * Math.sin(i * 2.3 + t * 2), y + rise * u, z] as V3;
+      st.fx.push({ key, cw: 256, ch: 256, draw: (p) => fxGlow(p, col), x: q[0], y: q[1], z: q[2], w: sz * (0.6 + u) * k, h: sz * (0.6 + u) * k, soft: true }); } };
     if (sc === 1) { const k = hatSmoke1(t); if (k > 0) { const q = A([0.0, 1.95, 0.05]); smoke(q[0], q[1], q[2], k, 7, "fumo31"); const g2 = A([BOLTS31[0].hit[0], 0.1, BOLTS31[0].hit[2]]); smoke(g2[0], g2[1], g2[2], k, 6, "fumo31", 0.3); } }
     if (sc === 7 && t > N.ele) { const k = clamp01((t - N.ele) / 0.4); const hd = C(carL(t, [-0.4, 1.42, 0.42])); if (t > N.queimou - 0.3) smoke(hd[0], hd[1], hd[2], 0.6 * k, 5, "fumo31b", 0.1);
-      const w = C(watch7(t)); if (t > 31.8) smoke(w[0], w[1], w[2], 0.6 * k, 5, "fumo31c", 0.08); }
+      const w = C(watch7(t)); if (t > 31.6) smoke(w[0], w[1] + 0.03, w[2], clamp01((t - 31.6) / 0.4), 9, "fumo31c", 0.15, "rgba(225,222,235,0.95)", 0.3); }   // o relógio fumegando, na mão apoiada na porta
     CLOUD.uCamWorld.value.copy(cam.matrixWorld); CLOUD.uCloud.value.set(0, 0, 0, 0.035);
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     let ai = 0; const used: Actor[] = [];

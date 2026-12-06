@@ -41,7 +41,7 @@ export const ep31 = (cam: CamInfo, t: number, out: Stage) => {
   if (sc === 7) {
     // no banco do motorista: as mãos no volante (até apagar, 30,1 s); depois o braço esquerdo cai sobre a porta (o relógio fica no quadro) e o direito no colo; a cabeça pende
     const q = C(carL(t, DRIVER)), out1 = clamp01((t - N.apagou) / 0.35), hit = t >= N.ele;
-    const wl = C(carL(t, [-0.58, 0.95, -0.32])), wr = C(carL(t, [-0.22, 0.95, -0.32])), ll = C(carL(t, [-0.74, 0.99, 0.26])), lr = C(carL(t, [-0.18, 0.62, 0.05]));
+    const wl = C(carL(t, [-0.58, 0.95, -0.32])), wr = C(carL(t, [-0.22, 0.95, -0.32])), ll = C(carL(t, [-0.76, 0.99, -0.05])), lr = C(carL(t, [-0.2, 0.62, 0.35]));
     const hl: V3 = [wl[0] + (ll[0] - wl[0]) * out1, wl[1] + (ll[1] - wl[1]) * out1, wl[2] + (ll[2] - wl[2]) * out1];
     const hr: V3 = [wr[0] + (lr[0] - wr[0]) * out1, wr[1] + (lr[1] - wr[1]) * out1, wr[2] + (lr[2] - wr[2]) * out1];
     const expr = !hit ? "stern" : t < N.ele + 0.25 ? "shock" : "dazed";
@@ -50,4 +50,4 @@ export const ep31 = (cam: CamInfo, t: number, out: Stage) => {
   }
 };
 /** o pulso esquerdo (relógio) do motorista, para a fumaça (local do cenário C) */
-export const watch7 = (t: number): V3 => { const k = clamp01((t - N.apagou) / 0.35); return carL(t, [-0.58 + (-0.74 + 0.58) * k, 0.95 + (0.99 - 0.95) * k, -0.32 + (0.26 + 0.32) * k]); };
+export const watch7 = (t: number): V3 => { const k = clamp01((t - N.apagou) / 0.35); return carL(t, [-0.58 + (-0.76 + 0.58) * k, 0.95 + (0.99 - 0.95) * k, -0.32 + (-0.05 + 0.32) * k]); };
