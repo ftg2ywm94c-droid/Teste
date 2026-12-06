@@ -82,7 +82,7 @@ export const SHOTS31: Shot[] = [
     [31.2, [-2.5, 1.14, -0.55], [-0.5, 0.95, 0.2], 37], [33.02, [-2.35, 1.12, -0.5], [-0.52, 0.95, 0.18], 35]] },   // fim: o rosto e o braço na porta com o relógio fumegando
   // 8a dentro da guarita: o cabelo pega fogo, ele abafa
   { a: 33.02, b: 35.0, scene: 8, set: "B", light: "hutIn", keys: [
-    [33.02, [9.6, 1.35, 3.9], [8.7, 1.25, 2.5], 44], [35.0, [9.3, 1.3, 3.45], [8.7, 1.3, 2.5], 42]] },
+    [33.02, [10.35, 1.4, 4.15], [8.7, 1.15, 2.5], 42], [35.0, [10.1, 1.35, 3.95], [8.7, 1.2, 2.5], 40]] },
   // 8b sai com a lata d'água pendurada; a câmera vai recuando na frente
   { a: 35.0, b: 37.4, scene: 8, set: "B", light: "cloudy", keys: [
     [35.0, [10.1, 1.2, 7.4], [9.1, 0.95, 4.6], 40], [37.4, [10.4, 1.15, 9.4], [9.4, 0.85, 6.6], 40]] },
@@ -90,11 +90,11 @@ export const SHOTS31: Shot[] = [
   { a: 37.4, b: 38.47, scene: 8, set: "C", light: "cloudy", follow: "car8", keys: [
     [37.4, [-16, 20, 22], [0, 1, 0], 40], [38.47, [-15, 21, 18], [0, 2, -4], 40]] },
   // 9 a mata em tempestade vista do alto; raios em pontos distantes; a grua desce até ele, que segue andando
-  { a: 38.47, b: 45.56, scene: 9, set: "A", light: "storm", rain: 1, keys: [
+  { a: 38.47, b: 45.56, scene: 9, set: "A", light: "storm", rain: [0.45, 1, 41.5, 43.5], keys: [
     [38.47, [-40, 26, 24], [-60, 0, 1], 42], [41.0, [-46, 16, 15], [-58, 0.5, 1], 40], [44.0, [-52.0, 1.6, 3.8], [-56.3, 1.0, 1], 38], [45.56, [-50.5, 1.5, 3.6], [-54.6, 1.0, 1], 38]] },
   // 10 o lago: ele pesca sentado na pedra; o raio na cabeça; silêncio; "sobreviveu"
   { a: 45.56, b: 52.23, scene: 10, set: "D", light: "lake", keys: [
-    [45.56, [-2.2, 0.7, 3.0], [0, 0.95, -0.8], 38], [47.5, [-3.3, 0.6, 0.2], [0, 0.95, -0.3], 38], [49.2, [-1.6, 0.45, -3.4], [0, 1.0, 0], 36], [52.23, [-1.2, 0.5, -3.0], [0, 1.05, 0], 34]] },
+    [45.56, [-2.9, 0.95, 4.2], [0, 0.95, -0.8], 38], [47.5, [-3.3, 0.6, 0.2], [0, 0.95, -0.3], 38], [49.2, [-1.6, 0.45, -3.4], [0, 1.0, 0], 36], [52.23, [-1.2, 0.5, -3.0], [0, 1.05, 0], 34]] },
   // 11 as nuvens abrem, o sol volta: a água da lata no chapéu, o chapéu de volta, o sorriso; push-out
   { a: 52.23, b: 56.4, scene: 11, set: "D", light: ["lake", "sunset", 52.4, 54.8], keys: [
     [52.23, [-1.2, 0.5, -3.0], [0, 1.05, 0], 34], [54.3, [-1.9, 0.9, -4.6], [0, 1.2, 0], 38], [56.4, [-2.8, 1.5, -7.0], [0, 1.6, 2], 42]] },

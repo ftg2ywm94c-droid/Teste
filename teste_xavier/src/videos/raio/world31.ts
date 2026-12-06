@@ -227,10 +227,11 @@ export class World {
       for (let x = -12; x > -80; x -= 3 + r() * 5) { const z = TRAIL_Z + (r() < 0.5 ? -1 : 1) * (1.6 + r() * 1.6); add(rockGeo(600 + Math.round(-x), 0.18 + r() * 0.35), Mrock, M("A", x, hA(x, z) + 0.03, z, r() * 6)); }
       const place: Record<string, THREE.Matrix4[]> = {};
       const put = (k: string, x: number, z: number, sc: number) => (place[k] ??= []).push(M("A", x, hA(x, z) - 0.05, z, r() * 6.28, [sc, sc * (0.9 + r() * 0.2), sc]));
-      for (let i = 0; i < 260; i++) { const a = r() * Math.PI * 2, d = 9 + Math.pow(r(), 0.7) * 70, x = Math.cos(a) * d, z = Math.sin(a) * d - 2; if (z > 4 && Math.abs(x) < 9) continue; if (onTrail(x, z, 2.6)) continue; put("fir_tree_01", x, z, 0.32 + r() * 0.18); }
+      for (let i = 0; i < 260; i++) { const a = r() * Math.PI * 2, d = 9 + Math.pow(r(), 0.7) * 70, x = Math.cos(a) * d, z = Math.sin(a) * d - 2; if (z > 4 && Math.abs(x) < 9) continue; if (onTrail(x, z, 2.6)) continue; if (x < -44 && x > -64 && z > 1 && z < 9) continue; put("fir_tree_01", x, z, 0.32 + r() * 0.18); }
       // a mata dos dois lados da trilha (cenas 3, 4 e 9): o sol passa entre os troncos
-      for (let x = -8; x > -95; x -= 1.1 + r() * 1.6) for (const sd of [-1, 1]) { const z = TRAIL_Z + sd * (2.8 + r() * 4); if (r() < 0.85) put("fir_tree_01", x, z, 0.3 + r() * 0.2);
+      for (let x = -8; x > -95; x -= 1.1 + r() * 1.6) for (const sd of [-1, 1]) { const z = TRAIL_Z + sd * (2.8 + r() * 4); if (sd > 0 && x < -44 && x > -64 && z < 9) continue; if (r() < 0.85) put("fir_tree_01", x, z, 0.3 + r() * 0.2);
         if (r() < 0.6) put("fir_tree_01", x + r(), TRAIL_Z + sd * (7 + r() * 12), 0.3 + r() * 0.2); }
+      for (let i = 0; i < 160; i++) { const x = -96 - r() * 60, z = TRAIL_Z - 30 + r() * 60; put("fir_tree_01", x, z, 0.32 + r() * 0.2); }   // a trilha some na mata (sem horizonte vazio no fim)
       for (let x = -8; x > -95; x -= 0.8 + r()) { const z = TRAIL_Z + (r() < 0.5 ? -1 : 1) * (1.3 + r() * 2.2); put(r() < 0.5 ? "shrub_01" : r() < 0.5 ? "grass_medium_02" : "shrub_03", x, z, 0.4 + r() * 0.45); }
       for (let i = 0; i < 70; i++) { const a = r() * Math.PI * 2, d = 2.5 + r() * 9, x = Math.cos(a) * d, z = Math.sin(a) * d - 1; if (z > 1.5 && Math.abs(x) < 1.6) continue; if (onTrail(x, z, 1.2)) continue; put(r() < 0.5 ? "shrub_01" : "grass_medium_02", x, z, 0.45 + r() * 0.5); }
       impostors(G, place, new THREE.Color(0.78, 0.8, 0.86));
@@ -335,8 +336,8 @@ export class World {
       { const g = new THREE.PlaneGeometry(900, 300, 120, 40).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, -0.6 + 1.6 * smooth((-z + 110) / 40) + 1.4 * Math.sin(x * 0.03)); } g.computeVertexNormals(); add(g, Mground, M("D", 0, 0, -330), false); }
       ridges(G, "D", -150); ridges(G, "D", 60, 1);
       // a água: espelho (reflete o céu do quadro), ondinhas pela normal
-      this.water = new THREE.Mesh(new THREE.PlaneGeometry(1400, 420).rotateX(-Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: "#2a3646", roughness: 0.06, metalness: 0.0, normalMap: rippleTex(), normalScale: new THREE.Vector2(0.35, 0.35), envMapIntensity: 1.0, clearcoat: 0.6, clearcoatRoughness: 0.08 }));
-      (this.water.material as THREE.MeshPhysicalMaterial).normalMap!.repeat.set(140, 42); this.water.position.set(...D([0, -0.25, -211])); this.water.receiveShadow = true; G.add(this.water);
+      this.water = new THREE.Mesh(new THREE.PlaneGeometry(1400, 420).rotateX(-Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: "#2a3646", roughness: 0.06, metalness: 0.0, normalMap: rippleTex(), normalScale: new THREE.Vector2(0.18, 0.18), envMapIntensity: 1.0, clearcoat: 0.6, clearcoatRoughness: 0.08 }));
+      (this.water.material as THREE.MeshPhysicalMaterial).normalMap!.repeat.set(230, 69); this.water.position.set(...D([0, -0.25, -211])); this.water.receiveShadow = true; G.add(this.water);
       // a pedra onde ele senta (topo plano a 0,45 m) e pedras da margem
       { const g = rockGeo(777, 0.95, [1.15, 0.62, 0.95], 0.18), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > ROCK_TOP) p.setY(i, ROCK_TOP); g.computeVertexNormals(); add(g, Mrock, M("D", 0.15, 0, 0.05)); }
       for (let i = 0; i < 18; i++) { const x = -14 + r() * 28, z = -1.6 + r() * 2.6; if (Math.abs(x) < 1.6) continue; add(rockGeo(800 + i, 0.15 + r() * 0.4), Mrock, M("D", x, hD(x, z) + 0.02, z, r() * 6)); }
@@ -357,9 +358,14 @@ export class World {
       for (let i = 0; i < 22; i++) { const x = -20 + i * 1.9 + r(), z = -5.6 - r() * 0.6; add(rockGeo(900 + i, 0.3 + r() * 0.5, [1.2, 0.6, 1]), pbr("rock_face_03", 1), M("E", x, 0.0, z, r() * 6)); }
       // o vale e 5 camadas de cristas (a névoa azul faz as camadas)
       add(new THREE.PlaneGeometry(4000, 3000).rotateX(-Math.PI / 2), Mground, M("E", 0, -90, -1400), false);
-      for (let ring = 0; ring < 5; ring++) for (let i = 0; i < 11; i++) { const w = 120 + r() * 120, h = 60 + ring * 26 + r() * 30, g = new THREE.ConeGeometry(w, h, 8, 3), pp = g.attributes.position;
-        for (let j = 0; j < pp.count; j++) pp.setY(j, pp.getY(j) + (r() - 0.5) * 6); g.computeVertexNormals();
-        add(g, new THREE.MeshStandardMaterial({ color: ring < 2 ? "#3a4a3c" : "#3a4658", roughness: 1, flatShading: true }), M("E", (i - 5) * 150 + (r() - 0.5) * 80, -90 + h / 2, -140 - ring * 150 - r() * 50), false); }
+      // 6 camadas de serra: faixas recortadas (perfil de crista em várias escalas), cada vez mais longe e mais azul
+      for (let ring = 0; ring < 6; ring++) { const g = new THREE.PlaneGeometry(5000, 1, 400, 1), pp = g.attributes.position, ph = r() * 9, hgt = 70 + ring * 45;
+        for (let j = 0; j < pp.count; j++) { const x = pp.getX(j), top = pp.getY(j) > 0;
+          const prof = hgt * (0.55 + 0.3 * Math.sin(x * 0.004 + ph) + 0.12 * Math.sin(x * 0.013 + 2 * ph) + 0.05 * Math.sin(x * 0.041 + ph));
+          pp.setY(j, top ? prof : -300); pp.setZ(j, (r() - 0.5) * 6); }
+        g.computeVertexNormals();
+        const col = new THREE.Color("#2f4a3a").lerp(new THREE.Color("#7f9cc4"), ring / 5);
+        add(g, new THREE.MeshBasicMaterial({ color: col, fog: true }), M("E", (r() - 0.5) * 200, -90, -180 - ring * 170), false); }
       const place: Record<string, THREE.Matrix4[]> = {};
       for (let i = 0; i < 70; i++) { const x = (r() < 0.5 ? -1 : 1) * (7 + r() * 30), z = -4 + r() * 40; const sc = 0.3 + r() * 0.2; (place["fir_tree_01"] ??= []).push(M("E", x, 0, z, r() * 6.28, [sc, sc, sc])); }
       for (let i = 0; i < 26; i++) { const x = -60 + r() * 120, z = -110 - r() * 80; const sc = 0.5; (place["fir_tree_01"] ??= []).push(M("E", x, -90, z, r() * 6.28, [sc, sc, sc])); }
@@ -459,9 +465,9 @@ export class World {
     { const sm = this.sky2.material as THREE.MeshBasicMaterial; this.sky2.visible = !!L2 && lu > 0.001; if (L2) { if (sm.map !== envTo) { sm.map = envTo; sm.needsUpdate = true; } sm.color.setRGB(...L2.skyTint); sm.opacity = lu; this.sky2.position.copy(cam.position); this.sky2.rotation.y = L2.rot; } }
     const envNow = L2 && lu > 0.5 ? envTo : env;
     scene.environment = L.envI > 0 ? envNow : null; scene.environmentIntensity = L.envI;
-    scene.fog = new THREE.Fog(L.fog[0], L.fog[1], set === "E" ? 1100 : L.fog[2]);
+    scene.fog = new THREE.Fog(L.fog[0], set === "E" ? 60 : L.fog[1], set === "E" ? 1500 : L.fog[2]);
     CHAR.uCharTint.value.set(...L.char); CHAR.uCharShade.value = 0.94; CHAR.uGrad.value = 0.1; CHAR.uBodyGrad.value = 0.22; CHAR.uSideTint.value.set(...L.side);
-    if (this.water) { const wm = this.water.material as THREE.MeshPhysicalMaterial; if (wm.envMap !== envNow) { wm.envMap = envNow; wm.needsUpdate = true; } wm.envMapIntensity = L.hdr === "storm" ? 0.5 : 1.0;
+    if (this.water) { const wm = this.water.material as THREE.MeshPhysicalMaterial; if (wm.envMap !== envNow) { wm.envMap = envNow; wm.needsUpdate = true; } wm.envMapIntensity = L.hdr === "storm" ? 0.2 : L.hdr === "dusk" ? 0.85 : 0.6;
       wm.normalMap!.offset.set(t * 0.004, t * 0.007); }
 
     // ---- o raio e o flash (luz na cena; nunca véu branco) ----
@@ -513,7 +519,7 @@ export class World {
 
     // ---- a nuvem escura ----
     this.darkCloud.visible = this.cloudGlow.visible = false;
-    if (sc === 8 && set === "C") { const p = C(carPos8(t)); this.darkCloud.visible = true; this.darkCloud.position.set(p[0] + 1, p[1] + 11, p[2] + 7); this.darkCloud.scale.setScalar(26); this.darkCloud.quaternion.copy(cam.quaternion); }
+    if (sc === 8 && set === "C") { const p = C(carPos8(t)); this.darkCloud.visible = true; this.darkCloud.position.set(p[0] + 0.5, p[1] + 7.5, p[2] - 3); this.darkCloud.scale.setScalar(13); this.darkCloud.quaternion.copy(cam.quaternion); }
     if (sc === 12) { const p = D([60, 30, 220]); this.darkCloud.visible = this.cloudGlow.visible = true; this.darkCloud.position.set(...p); this.darkCloud.scale.setScalar(150); this.darkCloud.quaternion.copy(cam.quaternion);
       this.cloudGlow.position.set(p[0], p[1] + 5, p[2] + 2); this.cloudGlow.scale.setScalar(120); this.cloudGlow.quaternion.copy(cam.quaternion);
       const u = t - 57.0, gk = u < 0 ? 0 : 0.6 * Math.max(0, Math.sin(u * 2.1)) ** 2 * (u < 3 ? 1 : 0.5); (this.cloudGlow.material as THREE.MeshBasicMaterial).color.setScalar(gk); }
@@ -532,7 +538,7 @@ export class World {
     // fumaça: do chapéu (cena 1), das sobrancelhas e do relógio (cena 7)
     const smoke = (x: number, y: number, z: number, k: number, n: number, key: string, sz = 0.16, col = "rgba(150,145,160,0.75)", rise = 0.55) => { for (let i = 0; i < n; i++) { const u = ((t * 0.9 + i / n) % 1), q = [x + 0.06 * Math.sin(i * 2.3 + t * 2), y + rise * u, z] as V3;
       st.fx.push({ key, cw: 256, ch: 256, draw: (p) => fxGlow(p, col), x: q[0], y: q[1], z: q[2], w: sz * (0.6 + u) * k, h: sz * (0.6 + u) * k, soft: true }); } };
-    if (sc === 1) { const k = hatSmoke1(t); if (k > 0) { const q = A([0.0, 1.95, 0.05]); smoke(q[0], q[1], q[2], k, 7, "fumo31"); const g2 = A([BOLTS31[0].hit[0], 0.1, BOLTS31[0].hit[2]]); smoke(g2[0], g2[1], g2[2], k, 6, "fumo31", 0.3); } }
+    if (sc === 1) { const k = hatSmoke1(t); if (k > 0) { const q = A([0.0, t >= N.caiu && t < 1.3 ? 1.45 : 1.85, 0.05]); smoke(q[0], q[1], q[2], k, 7, "fumo31"); const g2 = A([BOLTS31[0].hit[0], 0.1, BOLTS31[0].hit[2]]); smoke(g2[0], g2[1], g2[2], k, 6, "fumo31", 0.3); } }
     if (sc === 7 && t > N.ele) { const k = clamp01((t - N.ele) / 0.4); const hd = C(carL(t, [-0.4, 1.42, 0.42])); if (t > N.queimou - 0.3) smoke(hd[0], hd[1], hd[2], 0.6 * k, 5, "fumo31b", 0.1);
       const w = C(watch7(t)); if (t > 31.6) smoke(w[0], w[1] + 0.03, w[2], clamp01((t - 31.6) / 0.4), 9, "fumo31c", 0.15, "rgba(225,222,235,0.95)", 0.3); }   // o relógio fumegando, na mão apoiada na porta
     // fogo: chamas em cartões (núcleo amarelo, borda laranja) que tremem e sobem
@@ -541,7 +547,7 @@ export class World {
       st.fx.push({ key: key + "o", cw: 256, ch: 256, draw: (pp) => fxGlow(pp, "rgba(255,120,30,0.9)"), x: q[0], y: q[1], z: q[2], w: ss, h: ss * 1.5, soft: true });
       st.fx.push({ key: key + "i", cw: 256, ch: 256, draw: (pp) => fxGlow(pp, "rgba(255,236,160,1)"), x: q[0], y: q[1] - 0.1 * ss, z: q[2], w: ss * 0.45, h: ss * 0.8, soft: true }); } };
     if (towerFire > 0) { const r0 = B([TOWER[0], 9.5, TOWER[2]]); flame(r0[0], r0[1], r0[2], towerFire, 14, 1.6, "fogo31", 1.2); smoke(r0[0], r0[1] + 1.2, r0[2], towerFire, 8, "fumo31d", 2.2, "rgba(60,58,70,0.7)", 4); }
-    if (hairFire > 0 && SPOTS31.head) { const h = SPOTS31.head; flame(h[0], h[1] + 0.05, h[2], hairFire, 6, 0.32, "fogo31b", 0.08); this.fireL.position.set(h[0], h[1] + 0.2, h[2] + 0.3); this.fireL.distance = 5; this.fireL.intensity = 6 * hairFire * flick(1); }
+    if (hairFire > 0 && SPOTS31.head) { const h = SPOTS31.head; flame(h[0], h[1] + 0.02, h[2], hairFire, 8, 0.45, "fogo31b", 0.12); this.fireL.position.set(h[0], h[1] + 0.2, h[2] + 0.3); this.fireL.distance = 5; this.fireL.intensity = 6 * hairFire * flick(1); }
     if (sc === 8 && t >= 34.4 && t < 35.0 && SPOTS31.head) { const h = SPOTS31.head; smoke(h[0], h[1] + 0.05, h[2], 1, 5, "fumo31e", 0.18); }
     if (sc === 6 && SPOTS31.legs) { const l = SPOTS31.legs; smoke(l[0], l[1], l[2], clamp01((t - 26.9) / 0.3), 6, "fumo31f", 0.16, "rgba(170,165,180,0.85)", 0.5); }
     if (sc === 10 && t > 48.45 && SPOTS31.hat) { const h = SPOTS31.hat; smoke(h[0], h[1] + 0.05, h[2], clamp01((t - 48.45) / 0.3), 8, "fumo31g", 0.2, "rgba(190,185,200,0.85)", 0.6); }
