@@ -118,11 +118,19 @@ const rainTex = () => { const t = ctex("chuva31", 256, 512, (g) => { g.clearRect
   t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
 /** as ondinhas da água: mapa de normais (linear) a partir de uma soma de senos */
-const rippleTex = () => { const S = 256, cv = document.createElement("canvas"); cv.width = cv.height = S; const g = cv.getContext("2d")!, im = g.createImageData(S, S), R = rng(77), w: [number, number, number, number][] = [];
+const rippleTex = (seed = 77) => { const S = 256, cv = document.createElement("canvas"); cv.width = cv.height = S; const g = cv.getContext("2d")!, im = g.createImageData(S, S), R = rng(seed), w: [number, number, number, number][] = [];
   for (let i = 0; i < 9; i++) w.push([Math.round(1 + R() * 5) * (R() < 0.5 ? -1 : 1), Math.round(1 + R() * 5), R() * 6.28, 0.4 + R()]);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let dx = 0, dy = 0; for (const [a, b, ph, k] of w) { const c = Math.cos((2 * Math.PI * (a * x + b * y)) / S + ph) * k; dx += c * a; dy += c * b; }
     const n = V(-dx * 0.05, -dy * 0.05, 1).normalize(), o = (y * S + x) * 4; im.data[o] = (n.x * 0.5 + 0.5) * 255; im.data[o + 1] = (n.y * 0.5 + 0.5) * 255; im.data[o + 2] = (n.z * 0.5 + 0.5) * 255; im.data[o + 3] = 255; }
   g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+/** uma língua de fogo: base arredondada, ponta fina e torta (3 variações), borda suave */
+const flameDraw = (g: CanvasRenderingContext2D, v: number, rgb: string, a: number) => {
+  g.clearRect(0, 0, 256, 256); const lean = [-18, 10, 26][v], tip = [8, 18, 4][v];
+  g.save(); g.filter = "blur(7px)"; g.beginPath(); g.moveTo(128, 236);
+  g.bezierCurveTo(48, 232, 52, 150, 96, 110); g.bezierCurveTo(118, 88, 120 + lean, 60, 128 + lean, tip);
+  g.bezierCurveTo(150 + lean, 70, 176, 104, 186, 140); g.bezierCurveTo(206, 200, 184, 238, 128, 236); g.closePath();
+  const gr = g.createLinearGradient(0, 236, 0, tip); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(0.65, `rgba(${rgb},${a * 0.8})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = gr; g.fill(); g.restore(); };
 /** a nuvem escura de tempestade: bolhas cinza-chumbo com a base mais escura */
 const darkCloudTex = () => ctex("nuvemescura31", 512, 280, (g) => { g.clearRect(0, 0, 512, 280); const R = rng(808);
   for (let i = 0; i < 70; i++) { const x = 60 + R() * 392, y = 70 + R() * 130 + Math.abs(x - 256) * 0.12, rr = 30 + R() * 50, sh = 70 + R() * 50, gr = g.createRadialGradient(x, y - rr * 0.3, 2, x, y, rr);
@@ -182,7 +190,7 @@ export class World {
   /** o céu de destino na passagem de luz (por cima, com opacidade) */
   private sky2 = new THREE.Mesh(new THREE.SphereGeometry(1490, 48, 24), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
   private hutL = new THREE.PointLight("#ffb060", 0, 9, 1.4); private fireL = new THREE.PointLight("#ff8a30", 0, 30, 1.3);
-  private water!: THREE.Mesh; private darkCloud!: THREE.Mesh; private cloudGlow!: THREE.Mesh;
+  private water!: THREE.Mesh; private water2: THREE.Texture | null = null; private darkCloud!: THREE.Mesh; private cloudGlow!: THREE.Mesh;
   private props!: { can: THREE.Group; hat: THREE.Group; rod: THREE.Mesh; line: THREE.Mesh; pour: THREE.Mesh };
 
   constructor(private kit: Kit) {
@@ -342,7 +350,8 @@ export class World {
         add(g, new THREE.MeshStandardMaterial({ color: "#34405a", roughness: 1, side: THREE.DoubleSide }), M("D", 0, -1, zc + sg * ring * 90), false); }
       // a água: espelho (reflete o céu do quadro), ondinhas pela normal
       this.water = new THREE.Mesh(new THREE.PlaneGeometry(1400, 420).rotateX(-Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: "#2a3646", roughness: 0.06, metalness: 0.0, normalMap: rippleTex(), normalScale: new THREE.Vector2(0.08, 0.08), envMapIntensity: 1.0, clearcoat: 0.6, clearcoatRoughness: 0.08 }));
-      (this.water.material as THREE.MeshPhysicalMaterial).normalMap!.repeat.set(230, 69); this.water.position.set(...D([0, -0.25, -211])); this.water.receiveShadow = true; G.add(this.water);
+      { const wm = this.water.material as THREE.MeshPhysicalMaterial, n2 = rippleTex(91); n2.repeat.set(97, 31); n2.rotation = -0.9; wm.normalMap!.repeat.set(230, 69); wm.normalMap!.rotation = 0.55;
+        wm.clearcoatNormalMap = n2; wm.clearcoatNormalScale = new THREE.Vector2(0.12, 0.12); this.water2 = n2; } this.water.position.set(...D([0, -0.25, -211])); this.water.receiveShadow = true; G.add(this.water);
       // a pedra onde ele senta (topo plano a 0,45 m) e pedras da margem
       { const g = rockGeo(777, 0.95, [1.15, 0.62, 0.95], 0.18), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > ROCK_TOP) p.setY(i, ROCK_TOP); g.computeVertexNormals(); add(g, Mrock, M("D", 0.15, 0, 0.05)); }
       for (let i = 0; i < 18; i++) { const x = -14 + r() * 28, z = -1.6 + r() * 2.6; if (Math.abs(x) < 1.6) continue; add(rockGeo(800 + i, 0.15 + r() * 0.4), Mrock, M("D", x, hD(x, z) + 0.02, z, r() * 6)); }
@@ -475,7 +484,7 @@ export class World {
     scene.fog = new THREE.Fog(L.fog[0], set === "E" ? 60 : L.fog[1], set === "E" ? 1500 : L.fog[2]);
     CHAR.uCharTint.value.set(...L.char); CHAR.uCharShade.value = 0.94; CHAR.uGrad.value = 0.1; CHAR.uBodyGrad.value = 0.22; CHAR.uSideTint.value.set(...L.side);
     if (this.water) { const wm = this.water.material as THREE.MeshPhysicalMaterial; if (wm.envMap !== envNow) { wm.envMap = envNow; wm.needsUpdate = true; } wm.envMapIntensity = L.hdr === "storm" ? 0.2 : L.hdr === "dusk" ? 0.85 : 0.6;
-      wm.normalMap!.offset.set(t * 0.004, t * 0.007); }
+      wm.normalMap!.offset.set(t * 0.004, t * 0.007); if (this.water2) this.water2.offset.set(-t * 0.006, t * 0.003); }
 
     // ---- o raio e o flash (luz na cena; nunca véu branco) ----
     const bt = boltAt(t);
@@ -516,7 +525,7 @@ export class World {
     this.fireL.intensity = 0;
     const flick = (k: number) => 0.75 + 0.25 * Math.sin(t * 23 + k) * Math.sin(t * 13.7 + 2 * k);
     const towerFire = sc === 6 && t > 23.5 ? smooth((t - 23.5) / 1.4) : 0;
-    if (towerFire > 0) { this.fireL.position.set(...B([TOWER[0], 9.2, TOWER[2] + 1.2])); this.fireL.distance = 30; this.fireL.intensity = 90 * towerFire * flick(0); }
+    if (towerFire > 0) { this.fireL.position.set(...B([TOWER[0], 9.2, TOWER[2] + 1.2])); this.fireL.distance = 30; this.fireL.intensity = 160 * towerFire * flick(0); }
     const hairFire = sc === 8 && t > N.cabelo && t < 34.6 ? clamp01((t - N.cabelo) / 0.2) * (1 - smooth((t - 34.1) / 0.5)) : 0;
     if (hairFire > 0 && SPOTS31.head === undefined) { /* o cast põe a cabeça */ }
 
@@ -551,9 +560,19 @@ export class World {
     // fogo: chamas em cartões (núcleo amarelo, borda laranja) que tremem e sobem
     const flame = (x: number, y: number, z: number, k: number, n: number, sz: number, key: string, spread = 0.1) => { for (let i = 0; i < n; i++) { const u = (t * 1.7 + i / n) % 1, ph = i * 2.39;
       const q: V3 = [x + spread * Math.sin(ph * 3.1) + 0.03 * Math.sin(t * 9 + ph), y + 0.5 * sz * u, z + spread * 0.6 * Math.cos(ph * 2.3)], ss = sz * k * (1 - 0.6 * u) * (0.8 + 0.2 * Math.sin(t * 17 + ph));
-      st.fx.push({ key: key + "o", cw: 256, ch: 256, draw: (pp) => fxGlow(pp, "rgba(255,120,30,0.9)"), x: q[0], y: q[1], z: q[2], w: ss, h: ss * 1.5, soft: true });
-      st.fx.push({ key: key + "i", cw: 256, ch: 256, draw: (pp) => fxGlow(pp, "rgba(255,236,160,1)"), x: q[0], y: q[1] - 0.1 * ss, z: q[2], w: ss * 0.45, h: ss * 0.8, soft: true }); } };
-    if (towerFire > 0) { const r0 = B([TOWER[0], 9.5, TOWER[2]]); flame(r0[0], r0[1], r0[2], towerFire, 14, 1.6, "fogo31", 1.2); smoke(r0[0], r0[1] + 1.2, r0[2], towerFire, 8, "fumo31d", 2.2, "rgba(60,58,70,0.7)", 4); }
+      const v = i % 3;
+      st.fx.push({ key: key + "o" + v, cw: 256, ch: 256, draw: (pp) => flameDraw(pp.g, v, "255,110,25", 0.85), x: q[0], y: q[1] + 0.2 * ss, z: q[2], w: ss * 0.8, h: ss * 1.6, soft: true });
+      st.fx.push({ key: key + "i" + v, cw: 256, ch: 256, draw: (pp) => flameDraw(pp.g, v, "255,232,150", 1), x: q[0], y: q[1] + 0.05 * ss, z: q[2], w: ss * 0.42, h: ss * 0.95, soft: true }); } };
+    if (towerFire > 0) {
+      // o fogo nasce no topo (onde o raio bateu) e desce pelas 4 águas do telhado; chamas de 1 a 2,6 m, brilho grande, fagulhas subindo
+      for (let i = 0; i < 26; i++) { const a = i * 2.39996 + 0.3, rr = 0.15 + 1.75 * ((i * 0.618) % 1), reach = clamp01((t - 23.5) / 1.0) * 2.0;
+        if (rr > reach) continue; const k = towerFire * smooth((reach - rr) / 0.5), q = B([TOWER[0] + Math.cos(a) * rr, 10.2 - (rr / 2.05) * 1.25, TOWER[2] + Math.sin(a) * rr]);
+        flame(q[0], q[1] - 0.1, q[2], k, 2, 1.0 + 1.6 * ((i * 0.37) % 1), "fogo31", 0.25); }
+      const c0 = B([TOWER[0], 10.0, TOWER[2]]);
+      st.fx.push({ key: "fogo31h", cw: 256, ch: 256, draw: (pp) => fxGlow(pp, "rgba(255,130,40,0.55)"), x: c0[0], y: c0[1], z: c0[2], w: 7.5 * towerFire * flick(2), h: 6 * towerFire * flick(2), soft: true });
+      for (let i = 0; i < 18; i++) { const u = (t * 0.6 + i / 18) % 1, a = i * 1.7; st.fx.push({ key: "brasa31", cw: 256, ch: 256, draw: (pp) => fxGlow(pp, "rgba(255,200,90,1)"),
+        x: c0[0] + Math.cos(a) * (0.4 + 1.6 * u) + 0.3 * Math.sin(t * 3 + i), y: c0[1] + 0.5 + 5 * u, z: c0[2] + Math.sin(a) * (0.4 + 1.6 * u), w: 0.09 * towerFire * (1 - u), h: 0.09 * towerFire * (1 - u), soft: true }); }
+      smoke(c0[0], c0[1] + 1.8, c0[2], towerFire, 10, "fumo31d", 2.8, "rgba(60,58,70,0.7)", 5); }
     if (hairFire > 0 && SPOTS31.head) { const h = SPOTS31.head; flame(h[0], h[1] + 0.02, h[2], hairFire, 8, 0.45, "fogo31b", 0.12); this.fireL.position.set(h[0], h[1] + 0.2, h[2] + 0.3); this.fireL.distance = 5; this.fireL.intensity = 6 * hairFire * flick(1); }
     if (sc === 8 && t >= 34.4 && t < 35.0 && SPOTS31.head) { const h = SPOTS31.head; smoke(h[0], h[1] + 0.05, h[2], 1, 5, "fumo31e", 0.18); }
     if (sc === 6 && SPOTS31.legs) { const l = SPOTS31.legs; smoke(l[0], l[1], l[2], clamp01((t - 26.9) / 0.3), 6, "fumo31f", 0.16, "rgba(170,165,180,0.85)", 0.5); }
