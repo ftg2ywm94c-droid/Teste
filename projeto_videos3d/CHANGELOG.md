@@ -350,3 +350,4 @@
 
 ## 06/12/2026 — V30 "O carteiro e a pedra"
 - Render final 1080x1920 nativo + montagem + QC (passou). Pente fino: removida árvore que tapava a câmera aos 4,3 s (cena 2 refeita). Capa com texto acima do carteiro. Aguardando o pente fino do usuário; não postado.
+- V30 agendado no Metricool para quarta 09/12 (YouTube/Instagram 13h, TikTok/Facebook 20h), após aprovação do usuário.

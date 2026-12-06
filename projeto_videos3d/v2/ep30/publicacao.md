@@ -70,3 +70,4 @@ Comenta A ou B — o que você faria?
 ## Agendamento (Metricool)
 - Só depois do storyboard aprovado, render final e QA (seção 9). MP4 no Google Drive (link público), um post por app.
 - Selo de IA desmarcado: YouTube isAiGeneratedContent, TikTok isAigc, Instagram isAiGenerated = false.
+- **Aprovado no pente fino pelo usuário e agendado em 06/12/2026** (pedido do usuário: quarta 09/12, horário de Brasília; MP4 do Drive do usuário, mesmo tamanho em bytes do render final): YouTube Short 456427083 (13h), Instagram Reel 456427247 (13h), TikTok 456427258 (20h), Facebook Reel 456427274 (20h). Capa: 48,67 s, o palácio pronto (YouTube/Instagram/Facebook) e 1,0 s, o gancho (TikTok). Selo de IA = false em todos. "Eu teria feito A. E você?" como 1º comentário no YouTube e no Instagram (fixar à mão).
