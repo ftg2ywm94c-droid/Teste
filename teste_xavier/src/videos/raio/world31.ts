@@ -81,8 +81,8 @@ const rainTex = () => { const t = ctex("chuva31", 256, 512, (g) => { g.clearRect
 
 type Light = { hdr: "storm" | "night"; bgI: number; envI: number; dir: V3; sunI: number; sunCol: string; sky: string; gnd: string; hemiI: number;
   fog: [string, number, number]; char: V3; side: V3; stage: "day" | "night"; skyTint: V3 };
-const L_STORM: Light = { hdr: "storm", bgI: 0.5, envI: 0.45, dir: [0.45, 0.55, 0.7], sunI: 1.1, sunCol: "#c6bff0", sky: "#8a84d6", gnd: "#4a4256", hemiI: 1.15, fog: ["#4e5068", 18, 230], char: [1.0, 0.95, 1.0], side: [0.82, 0.82, 1.0], stage: "day", skyTint: [0.11, 0.105, 0.17] };
-const L_NIGHTRAIN: Light = { hdr: "night", bgI: 0.2, envI: 0.16, dir: [-0.5, 0.75, 0.45], sunI: 1.3, sunCol: "#8fa6ff", sky: "#6a7ad8", gnd: "#2e2e4a", hemiI: 1.7, fog: ["#1e2644", 12, 95], char: [1.0, 0.9, 0.82], side: [0.74, 0.78, 1.0], stage: "night", skyTint: [0.05, 0.06, 0.115] };
+const L_STORM: Light = { hdr: "storm", bgI: 0.5, envI: 0.45, dir: [0.45, 0.55, 0.7], sunI: 1.9, sunCol: "#c6bff0", sky: "#9a94e6", gnd: "#5a5068", hemiI: 1.9, fog: ["#5c5e7a", 18, 230], char: [1.0, 0.95, 1.0], side: [0.82, 0.82, 1.0], stage: "day", skyTint: [0.16, 0.15, 0.24] };
+const L_NIGHTRAIN: Light = { hdr: "night", bgI: 0.2, envI: 0.16, dir: [-0.5, 0.75, 0.45], sunI: 2.2, sunCol: "#8fa6ff", sky: "#7484e0", gnd: "#363654", hemiI: 2.8, fog: ["#28325a", 12, 95], char: [1.0, 0.9, 0.82], side: [0.74, 0.78, 1.0], stage: "night", skyTint: [0.08, 0.095, 0.17] };
 const lightAt31 = (t: number): Light => (shotAt(t).light === "nightRain" ? L_NIGHTRAIN : L_STORM);
 
 type CarParts = { g: THREE.Group; wheels: THREE.Object3D[]; heads: THREE.MeshBasicMaterial; spots: THREE.SpotLight[] };
@@ -185,7 +185,7 @@ export class World {
     BOLTS31.forEach((b, i) => {
       let top = V(...W(b.set, b.top)), hit = V(...W(b.set, b.hit)), rc = 0.12;
       if (b.car && i === 1) { const tz = TREE7[2]; hit = V(...W("C", [TREE7[0], 7.5, tz])); top = V(...W("C", [TREE7[0] - 8, 46, tz - 26])); rc = 0.1; }
-      if (b.car && i === 2) { top = V(...W("C", [TREE7[0] + 0.3, 2.2, TREE7[2]])); hit = V(...W("C", carL(b.t, [-0.5, 1.12, 0.1]))); rc = 0.03; }
+      if (b.car && i === 2) { top = V(...W("C", [TREE7[0] + 0.3, 2.2, TREE7[2]])); hit = V(...W("C", carL(b.t, [-0.5, 0.9, 0.22]))); rc = 0.03; }
       const geo = boltGeo(b.seed, top, hit, rc), g = new THREE.Group();
       const core = new THREE.Mesh(geo.core, new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 9, 12), fog: false, toneMapped: true }));
       const halo = new THREE.Mesh(geo.halo, new THREE.MeshBasicMaterial({ color: new THREE.Color(0.9, 0.85, 1.6), transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
@@ -270,11 +270,11 @@ export class World {
     this.scorch.visible = set === "A" && t > BOLTS31[0].t;
     (this.cloudSprite.material as THREE.MeshBasicMaterial).color.setScalar(sc === 1 ? 1.4 * cloudGlow1(t) : 0);
     this.charFill.intensity = 0;
-    if (sc === 1) { this.charFill.position.set(...A([0.6, 1.6, 1.4])); this.charFill.intensity = 1.6; }
+    if (sc === 1) { this.charFill.position.set(...A([0.6, 1.6, 1.4])); this.charFill.intensity = 2.6; }
 
     // ---- C: o carro ----
     if (set === "C") { const p = carPos(t); this.car.g.position.set(...C(p)); this.car.g.rotation.y = SETS.C.yaw; const roll = -carSpin(t); this.car.wheels.forEach((w) => (w.rotation.x = roll));
-      this.dashL.intensity = 1.1; this.carFill.intensity = 5.0; } else { this.dashL.intensity = 0; this.carFill.intensity = 0; }
+      this.dashL.intensity = 1.1; this.carFill.intensity = 8.0; } else { this.dashL.intensity = 0; this.carFill.intensity = 0; }
 
     // ---- chuva ----
     const rk = shot.rain ?? 0;

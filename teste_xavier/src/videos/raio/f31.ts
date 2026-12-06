@@ -109,7 +109,7 @@ export const carS = (t: number) => {
 export const carPos = (t: number): V3 => [1.6, 0, -carS(t)];
 export const DRIVER: V3 = [-0.4, 0.3, 0.42];   // no referencial do carro
 /** a árvore atingida: à esquerda da estrada, onde o carro passa no instante do raio */
-export const TREE7: V3 = [-2.6, 0, -carS(28.42) - 1.2];
+export const TREE7: V3 = [-4.6, 0, -carS(28.42) - 1.2];
 
 export type Cam = { pos: V3; look: V3; fov: number };
 export const cam31 = (t: number): Cam => {
