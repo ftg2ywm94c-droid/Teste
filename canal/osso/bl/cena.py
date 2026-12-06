@@ -55,7 +55,7 @@ def math_(nt, op, a, b=None):
 
 # Valores globais animados (um nó Value por material, todos ajustados por set_g)
 G = {'W0': 99.0, 'W1': 99.0,      # janela do corte em x (metade da frente some entre W0 e W1)
-     'XRC': -99.0, 'XRW': 1.8, 'XRA': 0.0}   # faixa de raio-X: centro, meia-largura, intensidade
+     'XRC': -99.0, 'XRW': 1.8, 'XRA': 0.0, 'XRCAST': 1.0}   # faixa de raio-X: centro, meia-largura, intensidade
 GNODES = []
 def gval(nt, key):
     v = nt.nodes.new('ShaderNodeValue'); v.name = 'G_' + key; v.outputs[0].default_value = G[key]; GNODES.append((v, key)); return v.outputs[0]
@@ -82,6 +82,7 @@ def finish(nt, out, shader, cut=False, xr=None):
     s = shader
     if xr is not None:
         k = xr_mask(nt, 1.0 if xr == 'shell' else 3.0)
+        if xr in ('shell', 'film'): k = math_(nt, 'MULTIPLY', k, gval(nt, 'XRCAST'))
         if xr == 'skin':   # a mão (fora do gesso) nunca some
             spk = N(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(pos(nt), spk.inputs[0]); k = math_(nt, 'MULTIPLY', k, math_(nt, 'GREATER_THAN', spk.outputs['X'], CX0 + 1.0))
         if xr == 'film':
@@ -89,7 +90,10 @@ def finish(nt, out, shader, cut=False, xr=None):
         elif xr == 'shell':
             em = N(nt, 'ShaderNodeEmission', Color=(*L3((0.35, 0.6, 0.95)), 1), Strength=0.8); tr = N(nt, 'ShaderNodeBsdfTransparent')
             g = N(nt, 'ShaderNodeMixShader'); g.inputs[0].default_value = 0.85; nt.links.new(em.outputs[0], g.inputs[1]); nt.links.new(tr.outputs[0], g.inputs[2])
-        elif xr in ('hide', 'skin'):
+        elif xr == 'skin':   # braço sem gesso no raio-X: azul-escuro translúcido, ossos brilhando dentro
+            em = N(nt, 'ShaderNodeEmission', Color=(*L3((0.07, 0.15, 0.32)), 1), Strength=1.2); tr = N(nt, 'ShaderNodeBsdfTransparent')
+            g = N(nt, 'ShaderNodeMixShader'); g.inputs[0].default_value = 0.22; nt.links.new(em.outputs[0], g.inputs[1]); nt.links.new(tr.outputs[0], g.inputs[2])
+        elif xr == 'hide':
             em = N(nt, 'ShaderNodeEmission', Color=(*L3((0.2, 0.38, 0.65)), 1), Strength=0.5); tr = N(nt, 'ShaderNodeBsdfTransparent')
             g = N(nt, 'ShaderNodeMixShader'); g.inputs[0].default_value = 0.96; nt.links.new(em.outputs[0], g.inputs[1]); nt.links.new(tr.outputs[0], g.inputs[2])
         else:
@@ -273,11 +277,12 @@ CURL_AX = os.environ.get('CURLAX', 'X')
 def curl(name, a):
     pb = RIG.pose.bones.get(name)
     if pb: pb.rotation_quaternion = Quaternion(Vector({'X': (1, 0, 0), 'Y': (0, 1, 0), 'Z': (0, 0, 1)}[CURL_AX]), a)
-def hand_relax(k=1.0, spread=0.0):
+def hand_relax(k=1.0, spread=0.0, ks=None):
     for i, f in enumerate(('index', 'middle', 'ring', 'pinky')):
-        e = 1.0 + 0.18 * i
-        for j, a in ((1, 0.35), (2, 0.55), (3, 0.35)): curl('%s_0%d_r' % (f, j), k * a * e)
-    for j, a in ((1, 0.0), (2, 0.15), (3, 0.2)): curl('thumb_0%d_r' % j, k * a)
+        e = 1.0 + 0.18 * i; kk = ks[i] if ks else k
+        for j, a in ((1, 0.35), (2, 0.55), (3, 0.35)): curl('%s_0%d_r' % (f, j), kk * a * e)
+    kt = ks[4] if ks else k
+    for j, a in ((1, 0.0), (2, 0.15), (3, 0.2)): curl('thumb_0%d_r' % j, kt * a)
 REST = float(os.environ.get('RELAX', '1.0')); hand_relax(REST)
 bpy.context.view_layer.update()
 def arm_verts():

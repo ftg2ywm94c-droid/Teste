@@ -155,17 +155,23 @@ def mat_callus():
     fac = N(nt, 'ShaderNodeMapRange', interpolation_type='SMOOTHSTEP'); fac.inputs['To Min'].default_value = 0.0; fac.inputs['To Max'].default_value = 1.0
     nt.links.new(dd, fac.inputs['Value']); nt.links.new(math_(nt, 'SUBTRACT', thr, 0.12), fac.inputs['From Min']); nt.links.new(math_(nt, 'ADD', thr, 0.12), fac.inputs['From Max'])
     mx = N(nt, 'ShaderNodeMixShader'); nt.links.new(fac.outputs['Result'], mx.inputs[0]); nt.links.new(cart.outputs[0], mx.inputs[1]); nt.links.new(wov.outputs[0], mx.inputs[2])
-    nt.links.new(mx.outputs[0], out.inputs[0]); return m
+    # regeneração: o osso novo se organiza e fica igual ao osso antigo (marfim liso por fora)
+    rv = nt.nodes.new('ShaderNodeValue'); rv.name = 'REM'; rv.outputs[0].default_value = 0.0
+    mat_ = P(nt, **{'Base Color': (*L3((0.92, 0.88, 0.76)), 1), 'Roughness': 0.35, 'Subsurface Weight': 0.3, 'Subsurface Radius': (1.0, 0.7, 0.4), 'Subsurface Scale': 0.05, 'Coat Weight': 0.45, 'Coat Roughness': 0.1})
+    nb = noise(nt, 9.0, 8, 0.6, co); bpm = bump(nt, nb.outputs['Fac'], 0.25, 0.015); nt.links.new(bpm.outputs['Normal'], mat_.inputs['Normal'])
+    mx2 = N(nt, 'ShaderNodeMixShader'); nt.links.new(rv.outputs[0], mx2.inputs[0]); nt.links.new(mx.outputs[0], mx2.inputs[1]); nt.links.new(mat_.outputs[0], mx2.inputs[2])
+    finish(nt, out, mx2.outputs[0], False, 'bone'); return m
 M['callus'] = mat_callus()
 CAL = []
 def cmid(x):
     k = sstep(XF - 0.6, XF + 0.6, x); a, b = c_rad(x), c_rad_p(x); return (lerp(a[0], b[0], k), lerp(a[1], b[1], k))
-def callus_build(s):
+def callus_build(s, rem=0.0):
     for o in CAL: bpy.data.meshes.remove(o.data)
     CAL.clear()
     if s <= 0.001: return
     L = 0.5 + 1.5 * s
-    def th(x): u = clamp(1 - abs(x - XF) / L); return 0.04 + 0.62 * s * math.sin(u * math.pi / 2) ** 0.9 * (1 + 0.06 * vnoise(x * 2.5, 21))
+    shrink = 1 - 0.82 * rem                                   # sobra só um espessamento leve (adulto)
+    def th(x): u = clamp(1 - abs(x - XF) / L); return 0.04 + 0.62 * s * shrink * math.sin(u * math.pi / 2) ** (0.9 + 0.8 * rem) * (1 + 0.06 * vnoise(x * 2.5, 21) * (1 - rem))
     CAL.append(tube('cal_cuff', lambda p: XF - L, lambda p: XF + L, 40, lambda x, p: r_rad(x) + th(x) * (1 + 0.06 * vnoise(p * 3 + x, 22)), M['callus'], M['callus'],
                     rin=lambda x, p: r_rad(x) - 0.03, half=True, capy=-0.2, center=cmid, rows=8, bulge=0.04))
     sg = sstep(0.15, 0.9, s); rr = r_rad(XF) - 0.01
@@ -173,6 +179,44 @@ def callus_build(s):
     CAL.append(tube('cal_gap', lambda p: XF - GAP / 2, lambda p: XF + GAP / 2, 6, lambda x, p: rr, M['callus'], M['callus'], rin=rin_g, half=True, capy=-0.2,
                     center=lambda x: (RCX, RCZ + SHIFT[1] * 0.5), rows=10, xz=(lambda z: XF - GAP / 2 + jz(z) - 0.05, lambda z: XF + GAP / 2 + jz(z + SHIFT[1]) + 0.1)))
 def set_hard(h): bpy.data.materials['callus'].node_tree.nodes['HARD'].outputs[0].default_value = h
+def set_rem(r): bpy.data.materials['callus'].node_tree.nodes['REM'].outputs[0].default_value = r
+
+# ---------------- gesso abrindo: as duas metades rolam para fora e caem na mesa ----------------
+CAST_C = Vector((0.0, sum(CEN[x][0] for x in XS) / len(XS), sum(CEN[x][1] for x in XS) / len(XS)))
+def _sub(o): return [v.co.copy() for v in o.data.vertices][::7]
+CAST_V = {CAST_F.name: _sub(CAST_F), CAST_B.name: _sub(CAST_B)}
+def fall(t, t0, t1):
+    """Ângulo da queda: arranca devagar (gravidade), chega a 90° e quica pouco."""
+    if t < t0: return 0.0
+    u = (t - t0) / (t1 - t0)
+    if u < 1: return 0.5 * math.pi * u * u
+    v = t - t1; return 0.5 * math.pi - 0.12 * math.exp(-v * 7) * abs(math.sin(v * 16))
+def cast_state(t):
+    for o, sgn in ((CAST_F, 1), (CAST_B, -1)):
+        crack = 0.035 * win(t, T_SPLIT - 0.35, T_SPLIT - 0.1, T_SPLIT, T_SPLIT + 0.1)   # antecipação: abre uma fresta antes
+        th = sgn * (fall(t, T_SPLIT, T_LAND) + crack) * (1.0 if sgn > 0 else 0.92)
+        R = Matrix.Rotation(th, 4, 'X')
+        M0 = Matrix.Translation(CAST_C) @ R @ Matrix.Translation(-CAST_C)
+        if abs(th) > 1e-4:
+            low = min((M0 @ v).z for v in CAST_V[o.name])
+            dz = max(0.0, TABLE_Z + 0.02 - low) if True else 0
+            dy = -sgn * abs(th) * (6.0 if sgn > 0 else 2.6)
+            o.matrix_world = Matrix.Translation((0, dy, dz)) @ M0
+        else: o.matrix_world = Matrix.Identity(4)
+# ---------------- mão: depois que o gesso sai, abre (com antecipação) e o punho dobra ----------------
+T_HAND = 39.2
+def hand_state(t):
+    ks = []
+    for i in range(5):
+        d = 0.07 * i                                            # dedos fora de fase (sobreposição)
+        a = 1.0 + 0.15 * win(t, T_HAND + d, T_HAND + 0.35 + d, T_HAND + 0.45 + d, T_HAND + 0.6 + d)   # fecha antes (antecipação)
+        o = sstep(T_HAND + 0.5 + d, T_HAND + 1.3 + d, t)
+        a = a * (1 - o) + o * (0.35 - 0.08 * math.exp(-(t - T_HAND - 1.3 - d) * 4) * math.sin(max(0, t - T_HAND - 1.3 - d) * 9))
+        ks.append(a)
+    hand_relax(ks=ks)
+    w = 0.32 * win(t, T_HAND + 0.9, T_HAND + 1.9, T_HAND + 3.0, T_HAND + 4.0) - 0.05 * win(t, T_HAND + 0.6, T_HAND + 0.85, T_HAND + 0.9, T_HAND + 1.1)
+    pb = RIG.pose.bones['hand_r']; pb.rotation_quaternion = Quaternion(Vector((1, 0, 0)), w * WRIST_SIGN)
+WRIST_SIGN = float(os.environ.get('WSIGN', '1'))
 
 # ---------------- câmera (spline Catmull-Rom com easing nas pontas) ----------------
 K_CAM = [  # t, posição, alvo, lente
@@ -187,6 +231,12 @@ K_CAM = [  # t, posição, alvo, lente
     (23.2, (XF - 2.2, -9.5, RCZ + 1.6), (XF, 0, RCZ), 50),
     (25.5, (XF + 1.0, -7.5, RCZ + 0.9), (XF + 0.4, 0, RCZ + 0.3), 50),
     (30.0, (XF + 0.3, -9.0, RCZ + 0.4), (XF, 0, RCZ), 50),
+    (32.6, (XF - 0.5, -10.5, RCZ + 2.6), (XF, 0, RCZ + 1.6), 50),
+    (35.6, (XF + 0.4, -9.5, RCZ + 0.4), (XF, 0, RCZ), 50),
+    (37.6, (-6, -42, 18), (2.5, 0, -0.5), 50),
+    (40.5, (-15, -50, 22), (0.5, 0, -1.2), 50),
+    (42.5, (-12, -44, 19), (2.0, 0, -0.8), 50),
+    (44.5, (-11.5, -43, 18.5), (2.0, 0, -0.8), 50),
 ]
 def _cr(p0, p1, p2, p3, u):
     return 0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u ** 3)
@@ -226,7 +276,17 @@ def state(t):
     bpy.data.materials['clot'].node_tree.nodes['CLOTB'].inputs['Emission Strength'].default_value = 0.25 * win(t, T_REP0, T_REP0 + 0.5, T_REP1 - 0.5, T_REP1) * (0.5 + 0.5 * math.sin(t * 5))
     for ch in CHIPS: ch.hide_render = False
     cells(t)
-    callus_build(sstep(T_SOFT0, T_SOFT1, t))
+    rem = sstep(T_REM0, T_REM1, t)
+    callus_build(sstep(T_SOFT0, T_SOFT1, t), rem)
+    set_rem(sstep(T_REM0 + 1.0, T_REM1 - 0.5, t))
+    # depois que o corte fecha, só ficam os ossos (aparecem no raio-X final); o resto do interior sai
+    closed = t > T_CLOSE + 1.0
+    for o in TISS + CHIPS + DEFC + REPC + DROPS + CLOT: o.hide_render = o.hide_render or closed
+    cast_state(t); hand_state(t)
+    if t > T_CLOSE + 1.0:      # raio-X final do osso já curado
+        w2 = sstep(41.4, 42.3, t)
+        set_g(XRC=XF + 2.5, XRW=0.3 + 5.5 * w2, XRA=1.0 if w2 > 0.001 else 0.0, XRCAST=0.0)
+    else: set_g(XRCAST=1.0)
     set_hard(sstep(T_HARD0, T_HARD1, t) ** 0.6)
     # a luz da janela gira devagar (dias passando)
     ang = 0.5 * sstep(T_SOFT0, T_REM1, t); KEY.location = (-40 * math.cos(ang) + 40 * math.sin(ang) * 0.6, -40, 60 - 15 * math.sin(ang))
