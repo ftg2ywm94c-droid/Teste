@@ -16,5 +16,5 @@ for f in fs:
         l2 = Image.new('RGBA', im.size, (0, 0, 0, 0)); d2 = ImageDraw.Draw(l2)
         draw_text(d2, W, u * W, min(max(v * H, H * 0.08), H * 0.6), txt, int(64 * k))
         r, g, b, al = l2.split(); l2.putalpha(al.point(lambda x: int(x * a))); lay = Image.alpha_composite(lay, l2)
-    Image.alpha_composite(im, lay).convert('RGB').save(os.path.join(OUT, 'c_%04d.jpg' % f), quality=90)
+    Image.alpha_composite(im, lay).convert('RGB').save(os.path.join(OUT, 'c_%04d.jpg' % f), quality=95)
 print('frames', len(fs), fs[0], fs[-1])
