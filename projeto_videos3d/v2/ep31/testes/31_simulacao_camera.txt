@@ -1,0 +1,13 @@
+quadros: 1841; câmera em movimento: 99.9%; maior trecho parado: 0.03 s (termina em 2.30 s)
+cena 1: 99% em movimento; maior parado 0.03 s
+cena 2: 100% em movimento; maior parado 0.00 s
+cena 3: 100% em movimento; maior parado 0.00 s
+cena 4: 100% em movimento; maior parado 0.00 s
+cena 5: 100% em movimento; maior parado 0.00 s
+cena 6: 100% em movimento; maior parado 0.00 s
+cena 7: 100% em movimento; maior parado 0.00 s
+cena 8: 100% em movimento; maior parado 0.00 s
+cena 9: 100% em movimento; maior parado 0.00 s
+cena 10: 100% em movimento; maior parado 0.03 s
+cena 11: 100% em movimento; maior parado 0.00 s
+cena 12: 100% em movimento; maior parado 0.00 s
