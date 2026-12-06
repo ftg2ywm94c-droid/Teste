@@ -170,7 +170,7 @@ def callus_build(s, rem=0.0):
     CAL.clear()
     if s <= 0.001: return
     L = 0.5 + 1.5 * s
-    shrink = 1 - 0.82 * rem                                   # sobra só um espessamento leve (adulto)
+    shrink = 1 - 0.66 * rem                                   # sobra só um espessamento leve (adulto)
     def th(x): u = clamp(1 - abs(x - XF) / L); return 0.04 + 0.62 * s * shrink * math.sin(u * math.pi / 2) ** (0.9 + 0.8 * rem) * (1 + 0.06 * vnoise(x * 2.5, 21) * (1 - rem))
     CAL.append(tube('cal_cuff', lambda p: XF - L, lambda p: XF + L, 40, lambda x, p: r_rad(x) + th(x) * (1 + 0.06 * vnoise(p * 3 + x, 22)), M['callus'], M['callus'],
                     rin=lambda x, p: r_rad(x) - 0.03, half=True, capy=-0.2, center=cmid, rows=8, bulge=0.04))
@@ -214,7 +214,7 @@ def hand_state(t):
         a = a * (1 - o) + o * (0.35 - 0.08 * math.exp(-(t - T_HAND - 1.3 - d) * 4) * math.sin(max(0, t - T_HAND - 1.3 - d) * 9))
         ks.append(a)
     hand_relax(ks=ks)
-    w = 0.32 * win(t, T_HAND + 0.9, T_HAND + 1.9, T_HAND + 3.0, T_HAND + 4.0) - 0.05 * win(t, T_HAND + 0.6, T_HAND + 0.85, T_HAND + 0.9, T_HAND + 1.1)
+    w = float(os.environ.get("WAMP", "0.55")) * win(t, T_HAND + 0.9, T_HAND + 1.9, T_HAND + 3.0, T_HAND + 4.0) - 0.05 * win(t, T_HAND + 0.6, T_HAND + 0.85, T_HAND + 0.9, T_HAND + 1.1)
     pb = RIG.pose.bones['hand_r']; pb.rotation_quaternion = Quaternion(Vector((1, 0, 0)), w * WRIST_SIGN)
 WRIST_SIGN = float(os.environ.get('WSIGN', '1'))
 
