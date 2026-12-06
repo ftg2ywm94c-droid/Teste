@@ -200,7 +200,7 @@ def cast_state(t):
         if abs(th) > 1e-4:
             low = min((M0 @ v).z for v in CAST_V[o.name])
             dz = max(0.0, TABLE_Z + 0.02 - low) if True else 0
-            dy = -sgn * abs(th) * (6.0 if sgn > 0 else 2.6)
+            dy = -sgn * abs(th) * (float(os.environ.get("DYF", "11.0")) if sgn > 0 else 2.6)
             o.matrix_world = Matrix.Translation((0, dy, dz)) @ M0
         else: o.matrix_world = Matrix.Identity(4)
 # ---------------- mão: depois que o gesso sai, abre (com antecipação) e o punho dobra ----------------
