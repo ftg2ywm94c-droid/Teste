@@ -2,8 +2,8 @@
 """Títulos do vídeo 31 "O homem atingido por um raio 7 vezes" (pt, história real verificada) em 1080x1920 (camada RGBA sobre o 3D), Poppins + amarelo:
 - selo "HISTÓRIA DE FICÇÃO • FATOS REAIS", pequeno, no topo, uma vez só (0,25–3,4 s);
 - cartão do dilema (12,6–21,3 s, por cima do 3D desfocado em plan.BLUR): "E SE FOSSE VOCÊ?", A em cima e B embaixo, grandes;
-  A entra em "A:" (14,22 s) e B em "B:" (16,24 s); o custo de cada um aparece quando é dito ("arriscar a vida" 18,46 s, "abandonar o parque" 20,23 s);
-- cartão final do CTA (57,9 s até o fim): "E VOCÊ, SAIRIA NA TEMPESTADE?", A e B lado a lado, "COMENTA A OU B" (59,96 s).
+  A entra em "A:" (14,22 s) e B em "B:" (16,24 s); o custo de cada um entra junto com a opção ("arrisca a vida" 14,45 s, "abandona o parque" 16,45 s);
+- cartão final do CTA (57,9 s até o fim): "E VOCÊ, SAIRIA NA TEMPESTADE?", A e B lado a lado, "COMENTA A OU B" (58,3 s: o CTA inteiro fica 3 s na tela).
 Tempos: narracao/31_vozes/N1_palavras.json. Quadro 0 sem texto.
 Uso: python3 v2/ep31/mograph.py -> v2/ep31/mg/<lote>/NNNN.png."""
 import os, sys
@@ -53,16 +53,16 @@ def frame(t):
         text(d, W / 2, 330, 'E SE FOSSE', WHT, 120, k); text(d, W / 2, 470, 'VOCÊ?', YEL, 150, k)
         popA = 1.0 + (0.6 if 15.26 <= t < 15.56 else 0.0)        # "tempestade": o A pulsa
         card(d, env(t, 14.2, A1, 0.22, 0.2), 90, 720, 900, 'A', ['SAI NA', 'TEMPESTADE'], YEL, popA)
-        text(d, W / 2, 950, 'ARRISCA A VIDA', YEL, 60, env(t, 18.4, A1, 0.2, 0.2))
+        text(d, W / 2, 950, 'ARRISCA A VIDA', YEL, 60, env(t, 14.45, A1, 0.22, 0.2))   # junto com a opção A
         popB = 1.0 + (0.6 if 17.36 <= t < 17.66 else 0.0)        # "casa": o B pulsa
         card(d, env(t, 16.2, A1, 0.22, 0.2), 90, 1080, 900, 'B', ['FICA', 'EM CASA'], RED, popB)
-        text(d, W / 2, 1310, 'ABANDONA O PARQUE', RED, 60, env(t, 20.2, A1, 0.2, 0.2))
+        text(d, W / 2, 1310, 'ABANDONA O PARQUE', RED, 60, env(t, 16.45, A1, 0.22, 0.2))   # junto com a opção B
     if t >= C0:
         k = env(t, C0, 99, 0.3, 0.3)
         text(d, W / 2, 210, 'E VOCÊ, SAIRIA', WHT, 96, k); text(d, W / 2, 330, 'NA TEMPESTADE?', YEL, 96, k)
         cardv(d, env(t, C0 + 0.25, 99, 0.25, 0.3), 300, 470, 'A', 'SAIRIA', YEL)
         cardv(d, env(t, C0 + 0.5, 99, 0.25, 0.3), 780, 470, 'B', 'FICAVA', RED)
-        k2 = env(t, 59.9, 99, 0.25, 0.3); text(d, W / 2, 830, 'COMENTA A OU B', YEL, 104, k2)   # acima do guarda (ele fica no meio do quadro)
+        k2 = env(t, 58.3, 99, 0.25, 0.3)   # CTA inteiro montado aos 58,55 s: 2,85 s+ na tela até o fim (61,4 s); text(d, W / 2, 830, 'COMENTA A OU B', YEL, 104, k2)   # acima do guarda (ele fica no meio do quadro)
     return im
 def main():
     only = set(sys.argv[1:]); mg = os.path.join(HERE, 'mg'); os.makedirs(mg, exist_ok=True); empty = None

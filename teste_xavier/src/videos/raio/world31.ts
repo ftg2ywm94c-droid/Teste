@@ -14,7 +14,7 @@ import { Kit, V, Batch, boxGeo } from "./build";
 import { ctex, rng } from "./paint";
 import { CHAR, CLOUD } from "./shade";
 import { NOINK } from "./ink";
-import { Pool, Actor, Fx, stageSetup, Stage, fxGlow } from "./cast";
+import { Pool, Actor, Fx, stageSetup, Stage, fxGlow, fxWisp } from "./cast";
 import { ep31, carL, watch7, PROPS31, SPOTS31 } from "./cast31";
 import { FPS, SETS, SetId, W, A, B, C, D, E, shotAt, cam31, boltAt, boltVisible, BOLTS31, Bolt, FLASH_ENV, carPos, carPos8, TREE7, N, smooth, clamp01, hatSmoke1, cloudGlow1, hA, TRAIL_Z, HUT, TOWER, ROCK_TOP, type V3, type LightName } from "./f31";
 
@@ -552,8 +552,16 @@ export class World {
     const st: Stage = { places: [], fx: [] };
     ep31(camInfo, t, st);
     // fumaça: do chapéu (cena 1), das sobrancelhas e do relógio (cena 7)
-    const smoke = (x: number, y: number, z: number, k: number, n: number, key: string, sz = 0.16, col = "rgba(150,145,160,0.75)", rise = 0.55) => { for (let i = 0; i < n; i++) { const u = ((t * 0.9 + i / n) % 1), q = [x + 0.06 * Math.sin(i * 2.3 + t * 2), y + rise * u, z] as V3;
-      st.fx.push({ key, cw: 256, ch: 256, draw: (p) => fxGlow(p, col), x: q[0], y: q[1], z: q[2], w: sz * (0.6 + u) * k, h: sz * (0.6 + u) * k, soft: true }); } };
+    // fumaça (revisão do pente fino): fiapos macios que nascem, crescem e somem (opacidade em degraus no cache), empurrados
+    // 0,3 m para trás do personagem (longe da câmera: o desenho dele cobre) e levados para o lado; nunca bolhas na frente do rosto
+    const smoke = (x: number, y: number, z: number, k: number, n: number, key: string, sz = 0.16, col = "rgba(150,145,160,0.75)", rise = 0.55, back = 0.3) => {
+      const bx = x - cam.position.x, bz = z - cam.position.z, bl = Math.hypot(bx, bz) || 1, ux = bx / bl, uz = bz / bl;
+      for (let i = 0; i < n; i++) {
+        const u = (t * 0.7 + i / n) % 1, a = Math.round(4 * k * Math.sin(Math.PI * u) ** 1.3) / 4; if (a <= 0) continue;
+        const side = 0.1 * u + 0.035 * Math.sin(i * 2.3 + t * 1.7), q: V3 = [x + ux * back + right.x * side, y + rise * u, z + uz * back + right.z * side];
+        const sc = sz * (0.55 + 1.5 * u) * (0.6 + 0.4 * k), kk = `${key}|${a}`;
+        st.fx.push({ key: kk, cw: 256, ch: 256, draw: (p) => fxWisp(p, col, a), x: q[0], y: q[1], z: q[2], w: sc, h: sc * 1.35, soft: true });
+      } };
     if (sc === 1) { const k = hatSmoke1(t); if (k > 0) { const q = A([0.0, t >= N.caiu && t < 1.3 ? 1.45 : 1.85, 0.05]); smoke(q[0], q[1], q[2], k, 7, "fumo31"); const g2 = A([BOLTS31[0].hit[0], 0.1, BOLTS31[0].hit[2]]); smoke(g2[0], g2[1], g2[2], k, 6, "fumo31", 0.3); } }
     if (sc === 7 && t > N.ele) { const k = clamp01((t - N.ele) / 0.4); const hd = C(carL(t, [-0.4, 1.42, 0.42])); if (t > N.queimou - 0.3) smoke(hd[0], hd[1], hd[2], 0.6 * k, 5, "fumo31b", 0.1);
       const w = C(watch7(t)); if (t > 31.6) smoke(w[0], w[1] + 0.03, w[2], clamp01((t - 31.6) / 0.4), 9, "fumo31c", 0.15, "rgba(225,222,235,0.95)", 0.3); }   // o relógio fumegando, na mão apoiada na porta
@@ -576,7 +584,7 @@ export class World {
     if (hairFire > 0 && SPOTS31.head) { const h = SPOTS31.head; flame(h[0], h[1] + 0.02, h[2], hairFire, 8, 0.45, "fogo31b", 0.12); this.fireL.position.set(h[0], h[1] + 0.2, h[2] + 0.3); this.fireL.distance = 5; this.fireL.intensity = 6 * hairFire * flick(1); }
     if (sc === 8 && t >= 34.4 && t < 35.0 && SPOTS31.head) { const h = SPOTS31.head; smoke(h[0], h[1] + 0.05, h[2], 1, 5, "fumo31e", 0.18); }
     if (sc === 6 && SPOTS31.legs) { const l = SPOTS31.legs; smoke(l[0], l[1], l[2], clamp01((t - 26.9) / 0.3), 6, "fumo31f", 0.16, "rgba(170,165,180,0.85)", 0.5); }
-    if (sc === 10 && t > 48.45 && SPOTS31.hat) { const h = SPOTS31.hat; smoke(h[0], h[1] + 0.05, h[2], clamp01((t - 48.45) / 0.3), 8, "fumo31g", 0.2, "rgba(190,185,200,0.85)", 0.6); }
+    if (sc === 10 && t > 48.45 && SPOTS31.hat) { const h = SPOTS31.hat; smoke(h[0], h[1] + 0.3, h[2], clamp01((t - 48.45) / 0.3), 8, "fumo31g", 0.22, "rgba(200,196,210,0.7)", 0.7); }
     if (sc === 11 && t < 54.2 && SPOTS31.hat) { const h = SPOTS31.hat; smoke(h[0], h[1] + 0.06, h[2], 1 - smooth((t - 53.4) / 0.8), 7, "fumo31g", 0.18, "rgba(190,185,200,0.85)", 0.5); }
     // a água da lata: o fio + respingos que brilham
     if (PROPS31.pour) { const { a, b } = PROPS31.pour; for (let i = 0; i < 5; i++) { const u = (t * 3 + i / 5) % 1; st.fx.push({ key: "gota31", cw: 256, ch: 256, draw: (pp) => fxGlow(pp, "rgba(210,232,255,0.9)"), x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, z: a[2] + (b[2] - a[2]) * u, w: 0.05, h: 0.07, soft: true }); } }

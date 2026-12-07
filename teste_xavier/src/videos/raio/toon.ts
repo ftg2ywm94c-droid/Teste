@@ -561,7 +561,8 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
 };
 
 export type FrontOpts = {
-  phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall"; look?: number; blink?: boolean | number; lift?: number;
+  phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall" | "walk" | "run"; look?: number; blink?: boolean | number; lift?: number;
+  /** vídeo 31 (walk/run): degrau por passo em unidades do desenho (+ subindo, - descendo); 0 no chão */ rise?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
   /** vídeo 22: os dois braços para cima segurando algo acima da cabeça (0..1) */ liftArms?: number;
   /** vídeo 22: braço direito dobrado mostrando o músculo (0..1) */ flex?: number;
@@ -605,7 +606,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
   // body bob 5 % (march) / 3 % (stroll) of the height, lowest at contact (phase 0 and 0.5)
-  const bob = mode === "march" ? 0.025 * tall * Math.cos(2 * two * phase) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * phase) : 0;
+  const GAIT = mode === "walk" || mode === "run", RUN = mode === "run";
+  const bob = mode === "march" ? 0.025 * tall * Math.cos(2 * two * phase) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * phase)
+    : GAIT ? (RUN ? -0.03 : 0.02) * tall * Math.cos(2 * two * phase) : 0;   // andar: quadril mais baixo no apoio; correr: mais alto no voo
   const torsoBot = mode === "sit" ? sole - (seatH ?? 0.2 * HH) : sole - Bd.legs * HH + bob;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 6.2 * u;
@@ -642,6 +645,28 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       legS([[fx, sole - 0.4 * HH], [fx + side * u, fy]]);
       footStroke(p, [fx - side * 3 * u, fy], [fx + side * 12 * u, fy + u], footW, footCol);
     }
+  } else if (GAIT) {
+    // vídeo 31: ciclo de andar de frente (ou de costas). Cada pé: metade do ciclo plantado (desliza para trás exatamente como o
+    // corpo avança, então no mundo fica parado) e metade no ar (ciclóide: sai e pousa com velocidade zero), joelho dobrando.
+    // Profundidade -> tela: pé da frente um pouco mais baixo e maior (de costas, o contrário). Degraus: o pé plantado desce
+    // (subindo) ou sobe (descendo) um degrau enquanto o corpo passa por ele.
+    const R = opts.rise ?? 0, LH = (RUN ? 0.24 : 0.15) * HH + Math.abs(R) * 0.35, PD = (RUN ? 12 : 9) * u * (opts.back ? -1 : 1);
+    const legLen = sole - 4 * u - hipY;
+    const feet = ([[-1, 0], [1, 0.5]] as const).map(([side, ph]) => {
+      const c = (((phase + ph) % 1) + 1) % 1, st = c < 0.5, s = st ? c / 0.5 : (c - 0.5) / 0.5, cy = s - Math.sin(two * s) / two;
+      const z = st ? 1 - 2 * s : -1 + 2 * cy;
+      const lift = st ? 0 : Math.sin(Math.PI * s) * LH;
+      const yr = st ? -R / 2 + R * s : R / 2 - R * cy;
+      return { side, z, fx: 300 + side * (19 + 2 * z) * u, fy: sole - 4 * u + yr + z * PD - lift };
+    });
+    feet.sort((a, b) => (opts.back ? b.z - a.z : a.z - b.z));   // o pé mais perto da câmera por cima
+    for (const f of feet) {
+      const hx = 300 + f.side * 15 * u, d = Math.max(1, f.fy - hipY), bend = Math.sqrt(Math.max(0, legLen * legLen - d * d));
+      const k: P2 = [(hx + f.fx) / 2 + f.side * (1.5 * u + bend * 0.32), (hipY + f.fy) / 2 - bend * 0.18];
+      legS(curve([hx, hipY], k, [f.fx, f.fy]));
+      const fw = 1 + 0.1 * f.z * (opts.back ? -1 : 1);
+      footStroke(p, [f.fx - f.side * 3 * u * fw, f.fy], [f.fx + f.side * 13 * u * fw, f.fy + 0.5 * u], footW * fw, footCol);
+    }
   } else {
     const L = mode === "march" ? lift * 1.25 : mode === "stroll" ? lift * 0.55 : 0;
     for (const [side, ph] of [[-1, 0], [1, 0.5]] as const) {
@@ -653,7 +678,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     }
   }
   // ---- upper body: rotates about the hips (tilt + a small weight-shift sway on every step) ----
-  const sway = mode === "march" ? 1.6 * Math.sin(two * phase) : mode === "stroll" ? 1.0 * Math.sin(two * phase) : 0;
+  const sway = mode === "march" ? 1.6 * Math.sin(two * phase) : mode === "stroll" ? 1.0 * Math.sin(two * phase) : GAIT ? (RUN ? 2.2 : 1.4) * Math.cos(two * phase) : 0;
   const A = tilt + sway;
   p.rot = A ? [rad(A), 300, hipY] : null;
   const dress = !!o.dress && mode !== "sit" && mode !== "fall";
@@ -663,10 +688,12 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const sh = (side: number): P2 => [tcx + side * 0.85 * T.a, chin + 0.12 * HH];
   const hang = (side: number, fwd: number): [P2, P2, P2] => {
     const S = sh(side), ex = tcx + side * (1.12 * T.a + 4 * u);
-    const hx = ex + side * 3 * u - side * 6 * u * Math.max(0, fwd) + side * 4 * u * Math.max(0, -fwd);
-    return [S, [ex, S[1] + 0.48 * HH], [hx, chin + 1.04 * HH - Math.abs(fwd) * 9 * u]];
+    const g = GAIT ? (RUN ? 3.4 : 2.4) : 1;   // vídeo 31: braços em oposição às pernas, bem visíveis (a mão da frente vem para o centro e sobe)
+    const hx = ex + side * 3 * u - side * 6 * u * g * Math.max(0, fwd) + side * 4 * u * g * Math.max(0, -fwd);
+    const el = GAIT ? Math.max(0, fwd) * (RUN ? 0.16 : 0.08) * HH : 0;
+    return [S, [ex + side * (GAIT ? 3 * u * Math.max(0, -fwd) : 0), S[1] + 0.48 * HH - el], [hx, chin + 1.04 * HH - Math.abs(fwd) * 9 * u * g - el * 1.6]];
   };
-  const sw = mode === "march" || mode === "stroll" ? Math.sin(two * phase) : 0;
+  const sw = mode === "march" || mode === "stroll" ? Math.sin(two * phase) : GAIT ? Math.cos(two * phase) : 0;   // walk: braço direito à frente com o pé esquerdo
   // rifle at the order: butt by the right hip, held by the hanging right hand, muzzle past the crown
   const R0: P2 = [300 + 47 * u, torsoBot + 0.12 * HH], R1: P2 = [300 + 64 * u, crown - 0.32 * HH];
   const rifle = !!o.rifle && (mode === "march" || mode === "stand" || mode === "stroll");

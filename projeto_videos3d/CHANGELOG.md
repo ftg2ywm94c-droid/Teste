@@ -5,6 +5,14 @@
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.
 - Para recuperar: `git checkout be24c75 -- projeto_videos3d` (a tag não pôde ser enviada ao GitHub: o acesso desta sessão só permite o branch de trabalho).
 
+## V31 — revisão do pente fino (2026-12-07, em andamento; render final ainda não liberado)
+- `raio/toon.ts`: modos `walk`/`run` no desenho de frente/costas (pé plantado meio ciclo, ciclóide no ar, joelho dobrando, degrau por passo `rise`, braços em oposição, balanço). Os modos antigos não mudam.
+- `raio/cast31.ts`: `gait()` amarra o ciclo à distância percorrida (sem deslizar) e inclina o corpo para o lado em que ele anda na tela; mata, mirante, saída da cabana e floresta usam `walk`.
+- `raio/f31.ts`: torre com passos nos degraus (sobe 1 por passo, desce de 2 em 2 correndo, a partir de 24,4 s); câmera da torre em 25,1 s abre; cena 4 vira dolly-zoom; `guardFrame` mantém o guarda entre y=100 e 1360 (legenda fixa em 1385–1500), abaixo do selo no gancho e do "COMENTA A OU B" no CTA.
+- `raio/world31.ts` + `cast.ts` (`fxWisp`): fumaça em fiapos que nascem e somem, 0,3 m atrás do personagem; a do chapéu no lago nasce acima da aba.
+- `v2/ep31`: legenda em faixa fixa (`LEG_MV`), subtextos do A/B junto das opções, CTA inteiro aos 58,3 s.
+- Versões anteriores: `raio/*.bak_v31andar.ts`.
+
 ## v0.44: V29 "Seu motorista chegou" (ficção pura, Você decide), entregue (2026-12-05)
 - Primeiro vídeo no CLAUDE.md v3 (7 beats, selo só `HISTÓRIA DE FICÇÃO`, legendas de 1–2 palavras, `publicacao.md` para os 4 apps).
 - Mundo `teste_xavier/src/videos/corrida/` (festa, carro, avenida, posto); 16 cortes secos (`CUTS29`) com spline por trecho no lugar dos giros de 180°.

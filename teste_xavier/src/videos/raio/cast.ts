@@ -557,6 +557,13 @@ const fxSpark = (p: Pen, seed: number) => { const g = p.g; g.lineCap = "round";
   fxGlow(p, "rgba(220,235,255,0.95)"); };
 const fxDrip = (p: Pen) => { const g = p.g; g.fillStyle = "rgba(170,205,255,0.95)"; g.beginPath(); g.moveTo(32, 2); g.quadraticCurveTo(60, 60, 32, 62); g.quadraticCurveTo(4, 60, 32, 2); g.fill(); g.strokeStyle = "#241726"; g.lineWidth = 3; g.stroke(); };
 const fxRipple = (p: Pen, u: number) => { const g = p.g; g.strokeStyle = `rgba(190,215,255,${0.9 * (1 - u)})`; g.lineWidth = 5; g.beginPath(); g.ellipse(64, 64, 10 + 50 * u, 10 + 50 * u, 0, 0, 7); g.stroke(); };
+/** vídeo 31: fiapo de fumaça macio (sem borda de bolha): vários borrões alongados, sobrepostos, de opacidade baixa; a = 0..1 */
+export const fxWisp = (p: Pen, col: string, a: number) => { const g = p.g, m = col.match(/rgba?\(([^)]+)\)/), c = m ? m[1].split(",").map((v) => parseFloat(v)) : [180, 180, 190, 0.8];
+  const al = (c[3] ?? 1) * a * 0.42;
+  for (let i = 0; i < 7; i++) { const x = 128 + 46 * (hh(i, 61) - 0.5), y = 70 + 120 * hh(i, 62), r = 40 + 44 * hh(i, 63);
+    g.save(); g.translate(x, y); g.scale(0.8, 1.25); const gr = g.createRadialGradient(0, 0, 1, 0, 0, r);
+    gr.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},${al})`); gr.addColorStop(0.55, `rgba(${c[0]},${c[1]},${c[2]},${al * 0.45})`); gr.addColorStop(1, `rgba(${c[0]},${c[1]},${c[2]},0)`);
+    g.fillStyle = gr; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); } };
 /** fumaça: tufos irregulares (vários círculos esfumados sobrepostos), cinza escuro */
 const fxPuff = (p: Pen) => { const g = p.g;
   for (let i = 0; i < 9; i++) { const x = 70 + 116 * hh(i, 41), y = 70 + 116 * hh(i, 42), r = 30 + 40 * hh(i, 43), gr = g.createRadialGradient(x, y, 2, x, y, r);

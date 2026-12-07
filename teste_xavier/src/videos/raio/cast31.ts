@@ -34,6 +34,14 @@ const hand1 = (cam: CamInfo, x: number, y: number, z: number, a: V3, sc = 1) => 
   const pa = handPt(cam, x, y, z, a, sc), r = (a[0] - x) * cam.right.x + (a[2] - z) * cam.right.z;
   return r > 0 ? { reachR: pa } : { reachL: pa };
 };
+/** vídeo 31: ciclo de andar amarrado à distância percorrida (pé plantado sem deslizar) e inclinação para o lado em que ele
+ *  anda na tela. pf: posição no mundo por tempo; t0: início do trecho; cyc: metros por ciclo (2 passos). */
+const gait = (cam: CamInfo, pf: (t: number) => V3, t0: number, t: number, cyc = 1.2) => {
+  let d = 0, a = pf(t0);
+  for (let x = t0 + 1 / 60; x <= t + 1e-6; x += 1 / 60) { const b = pf(x); d += Math.hypot(b[0] - a[0], b[2] - a[2]); a = b; }
+  const v0 = pf(t - 0.05), v1 = pf(t + 0.05), lat = ((v1[0] - v0[0]) * cam.right.x + (v1[2] - v0[2]) * cam.right.z) / 0.1;
+  return { phase: d / cyc, tilt: Math.max(-6, Math.min(6, 3.2 * lat)) };
+};
 const put = (out: Stage, pl: Place, xyz: V3, shadow = true) => { out.places.push(pl); if (shadow) blob(out, xyz[0], xyz[1], xyz[2]); };
 const add3 = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const mix3 = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
@@ -61,14 +69,14 @@ export const ep31 = (cam: CamInfo, t: number, out: Stage) => {
     put(out, person(cam, RANGER, q[0], q[1], q[2], front, fo, {}, 1), q);
     return;
   }
-  if (sc === 2) { const q = E(ranger2(t)); P(RANGER, q, { mode: "stroll", phase: t * 1.5, expr: "smile", blink: blinkR() }); return; }
+  if (sc === 2) { const q = E(ranger2(t)); P(RANGER, q, { mode: "walk", ...gait(cam, (x) => E(ranger2(x)), 4.17, t), expr: "smile", blink: blinkR() }); return; }
   if (sc === 3) {
     const q = A(ranger3(t)), wet = t > N.chuva;
-    P(RANGER, q, { mode: "stroll", phase: t * 1.6, expr: wet ? "nervous" : "smile", blink: blinkR(), tilt: wet ? 0.03 : 0 }); return;
+    P(RANGER, q, { mode: "walk", ...gait(cam, (x) => A(ranger3(x)), 6.8, t), expr: wet ? "nervous" : "smile", blink: blinkR() }); return;
   }
   if (sc === 4) {
     const q = A(ranger3(t)), walking = t < 10.6;
-    P(RANGER, q, { mode: walking ? "stroll" : "stand", phase: t * 1.6, expr: t < N.sete ? "nervous" : "shock", blink: t < N.sete ? blinkR() : false, headTilt: -0.12 * smooth((t - 10.5) / 0.6) }); return;
+    P(RANGER, q, { mode: walking ? "walk" : "stand", ...gait(cam, (x) => A(ranger3(x)), 6.8, t), expr: t < N.sete ? "nervous" : "shock", blink: t < N.sete ? blinkR() : false, headTilt: -0.12 * smooth((t - 10.5) / 0.6) }); return;
   }
   if (sc === 5) {
     // na porta da guarita, chapéu na mão (do lado de fora da porta), olhando a tempestade
@@ -79,7 +87,8 @@ export const ep31 = (cam: CamInfo, t: number, out: Stage) => {
   if (sc === 6) {
     const s = ranger6(t), q = B(add3(s.p, [0, s.jump, 0]));
     const ex = t < N.incendiou - 0.25 ? "nervous" : t < N.correu ? "shock" : t < 26.85 ? "nervous" : "shock";
-    P(RANGER, q, { mode: s.walk > 0 ? "stroll" : "stand", phase: t * (s.walk > 1 ? 2.8 : 1.4), back: s.back, expr: ex, blink: s.back ? false : blinkR() }, s.jump < 0.05);
+    const g = gait(cam, (x) => B(ranger6(x).p), Math.max(26.3, t - 0.2), t);
+    P(RANGER, q, { mode: s.walk > 0 ? (s.run ? "run" : "walk") : "stand", phase: s.phase, rise: Math.round(s.rise / SU), tilt: t > 26.3 ? g.tilt : 0, back: s.back, expr: ex, blink: s.back ? false : blinkR() }, s.jump < 0.05);
     if (t > 26.9) SPOTS31.legs = B(add3(s.p, [0.05, 0.35 + s.jump, 0.1]));
     return;
   }
@@ -106,14 +115,14 @@ export const ep31 = (cam: CamInfo, t: number, out: Stage) => {
       // sai pela porta com a lata d'água pendurada na mão
       const p = ranger8b(t), q = B(p), hp = B(add3(p, [0.34, 0.62, 0.1]));
       PROPS31.can = { p: hp, tilt: 0.06 * Math.sin(t * 3.2) };
-      P(RANGER, q, { mode: "stroll", phase: t * 1.5, expr: "stern", blink: blinkR(), ...hand1(cam, q[0], q[1], q[2], hp) });
+      P(RANGER, q, { mode: "walk", ...gait(cam, (x) => B(ranger8b(x)), 35.0, t), expr: "stern", blink: blinkR(), ...hand1(cam, q[0], q[1], q[2], hp) });
       return;
     }
     return;   // 8c: só a caminhonete e a nuvem
   }
   if (sc === 9) {
     const p = ranger9(t), q = A(p), fix = t > 43.8 && t < 44.5;
-    P(RANGER, q, { mode: "stroll", phase: t * 1.4, expr: t < N.parar ? "nervous" : "stern", blink: blinkR(),
+    P(RANGER, q, { mode: "walk", ...gait(cam, (x) => A(ranger9(x)), 38.47, t), expr: t < N.parar ? "nervous" : "stern", blink: blinkR(),
       ...(fix ? hand1(cam, q[0], q[1], q[2], A(add3(p, [0.12, 1.78, 0.18]))) : {}) });
     return;
   }

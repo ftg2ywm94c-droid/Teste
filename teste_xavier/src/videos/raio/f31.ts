@@ -68,13 +68,13 @@ export const SHOTS31: Shot[] = [
     [6.8, [-36.6, 0.85, 1.75], [-40, 1.05, 1.0], 40], [8.5, [-34.7, 0.9, 1.65], [-38.05, 1.05, 1.0], 40], [10.28, [-32.5, 0.95, 1.55], [-36.0, 1.05, 1.0], 40]] },
   // 4 a trilha escurece: 7 raios ao fundo, push-in lento; ele olha o céu
   { a: 10.28, b: 12.6, scene: 4, set: "A", light: ["rain", "storm2", 10.28, 10.75], rain: 1, keys: [
-    [10.28, [-32.5, 0.95, 1.55], [-36.0, 1.05, 1.0], 40], [11.4, [-33.0, 0.85, 1.42], [-35.8, 1.2, 0.98], 37], [12.6, [-33.6, 0.75, 1.3], [-35.7, 1.35, 0.95], 33]] },
+    [10.28, [-32.5, 0.95, 1.55], [-36.0, 1.05, 1.0], 40], [11.4, [-31.4, 0.9, 1.45], [-35.8, 1.2, 0.98], 40], [12.6, [-31.6, 0.85, 1.35], [-35.7, 1.3, 0.95], 37]] },
   // 5 a porta da guarita (atrás dos cartões A/B, desfocado na montagem): órbita lenta
   { a: 12.6, b: 21.4, scene: 5, set: "B", light: "guarita", rain: 1, keys: [
     [12.6, [7.135, 1.25, 7.07], [9, 1.05, 4.1], 38], [15.5, [8.343, 1.3, 7.58], [9, 1.05, 4.1], 38], [18.5, [9.657, 1.3, 7.58], [9, 1.05, 4.1], 38], [21.4, [10.865, 1.25, 7.07], [9, 1.05, 4.1], 38]] },
   // 6 a torre à noite: sobe e se abriga; o raio incendeia a torre; ele desce correndo; o raio no chão ao lado do pé
   { a: 21.4, b: 27.9, scene: 6, set: "B", light: "nightFire", rain: 0.6, keys: [
-    [21.4, [5.0, 3.0, 6.5], [0, 4.2, -0.5], 40], [22.7, [5.5, 5.5, 6.0], [0, 7.2, -4.8], 40], [24.0, [5.8, 7.4, 5.2], [0, 8.5, -5.5], 46], [25.1, [5.6, 7.0, 6.2], [0, 8.1, -4.6], 48],
+    [21.4, [5.0, 3.0, 6.5], [0, 4.2, -0.5], 40], [22.7, [5.5, 5.5, 6.0], [0, 7.2, -4.8], 40], [24.0, [5.8, 7.4, 5.2], [0, 8.5, -5.5], 46], [25.1, [7.5, 6.5, 9.5], [0, 6.0, -3.0], 52],
     [26.3, [4.0, 2.8, 9.5], [0.1, 1.6, 3.0], 42], [27.9, [2.6, 1.2, 11.5], [0.6, 0.95, 7.2], 40]] },
   // 7 o carro: de fora, ao lado do motorista, andando junto; o raio bate na árvore e entra pela janela (28,86 s); a câmera chega na janela
   { a: 27.9, b: 33.02, scene: 7, set: "C", light: "nightRain", follow: "car", rain: 1, keys: [
@@ -186,18 +186,76 @@ export const HUT: V3 = [9, 0, 3];             // a guarita (porta em +z, z = 4,3
 export const TOWER: V3 = [0, 0, -6];          // a torre de vigia (plataforma a 7 m; escada desce para +z)
 export const stairAt = (u: number): V3 => [0, 7 * (1 - u), -4 + 7.5 * u];   // u = 0 no alto, 1 no chão
 /** cena 6: sobe de costas, fica na plataforma, desce correndo de frente e corre no chão */
-export const ranger6 = (t: number): { p: V3; back: boolean; walk: number; jump: number } => {
-  if (t < 22.7) return { p: stairAt(0.5 * (1 - smooth((t - 21.4) / 1.3))), back: true, walk: 1, jump: 0 };
-  if (t < 25.1) return { p: [0, 7, -5.0], back: false, walk: 0, jump: 0 };
-  if (t < 26.3) return { p: stairAt(clamp01((t - 25.1) / 1.2)), back: false, walk: 1.8, jump: 0 };
+/** cena 6, com o ciclo de passos amarrado aos degraus (vídeo 31, revisão do andar): sobe 6 degraus de costas (1 por passo),
+ *  anda até o meio da plataforma, espera o fogo, corre de volta e desce os 24 degraus de 2 em 2, correndo; no chão, corre.
+ *  phase = ciclos de passo (2 passos por ciclo); rise = degrau por passo em metros (+ subindo, - descendo). */
+export const TREAD = 7 / 24;
+export const ranger6 = (t: number): { p: V3; back: boolean; walk: number; jump: number; phase: number; rise: number; run: boolean } => {
+  const st = (p: V3, phase: number) => ({ p, back: false, walk: 0, jump: 0, phase, rise: 0, run: false });
+  if (t < 22.9) { const k = clamp01((t - 21.4) / 1.5); return { p: stairAt(0.25 * (1 - k)), back: true, walk: 1, jump: 0, phase: (6 * k) / 2, rise: TREAD, run: false }; }
+  if (t < 23.5) { const k = smooth((t - 22.9) / 0.6); return { p: [0, 7, -4 - k], back: false, walk: 1, jump: 0, phase: 3 + k / 1.2, rise: 0, run: false }; }
+  if (t < 24.1) return st([0, 7, -5.0], 3.83);
+  if (t < 24.4) { const k = (t - 24.1) / 0.3; return { p: [0, 7, -5 + k], back: false, walk: 1.8, jump: 0, phase: 3.83 + k / 1.6, rise: 0, run: true }; }
+  if (t < 26.3) { const u = (t - 24.4) / 1.9; return { p: stairAt(u), back: false, walk: 1.8, jump: 0, phase: 4.5 + (24 * u) / 4, rise: -2 * TREAD, run: true }; }
   const sx = 2.5 * (t - 26.3), j = t > 26.9 && t < 27.3 ? Math.sin(((t - 26.9) / 0.4) * Math.PI) : 0;
-  return { p: [0.8 * Math.min(1, sx / 4), 0, 3.5 + sx], back: false, walk: 1.8, jump: 0.35 * j };
+  return { p: [0.8 * Math.min(1, sx / 4), 0, 3.5 + sx], back: false, walk: 1.8, jump: 0.35 * j, phase: 10.5 + sx / 1.8, rise: 0, run: true };
 };
 export const ranger8b = (t: number): V3 => [9.0 + 0.17 * (t - 35.0), 0, 4.3 + 0.95 * (t - 35.0)];
 export const ranger9 = (t: number): V3 => { const x = -60 + 0.85 * (t - 38.47); return [x, hA(x, TRAIL_Z), TRAIL_Z]; };
 export const FISH: V3 = [0, 0, 0];             // a pedra onde ele senta (topo a 0,45 m); a água começa em z = -1,2
 export const ROCK_TOP = 0.45;
 
+/** vídeo 31 (revisão das legendas): onde está o guarda (mundo), a altura do cartão dele (m) e meia largura com os braços */
+export const rangerBox = (t: number): { p: V3; h: number; w: number } | null => {
+  const sc = sceneAt(t);
+  if (sc === 1) return { p: A(RANGER1), h: ranger1(t).mode === "sit" ? 1.5 : 1.95, w: 0.5 };
+  if (sc === 2) return { p: E(ranger2(t)), h: 1.95, w: 0.5 };
+  if (sc === 3 || sc === 4) return { p: A(ranger3(t)), h: 1.95, w: 0.5 };
+  if (sc === 5) return { p: B([HUT[0], 0, HUT[2] + 1.35]), h: 1.95, w: 0.5 };
+  if (sc === 6) { const s = ranger6(t); return { p: B([s.p[0], s.p[1] + s.jump, s.p[2]]), h: 1.95, w: 0.5 }; }
+  if (sc === 7) { const q = carPos(t); return { p: C([q[0] + DRIVER[0], q[1] + DRIVER[1], q[2] + DRIVER[2]]), h: 1.5 * 0.64, w: 0.5 * 0.64 }; }
+  if (sc === 8) return t < 35.0 ? { p: B([HUT[0] - 0.3, 0, HUT[2] - 0.5]), h: 1.95, w: 0.5 } : t < 37.4 ? { p: B(ranger8b(t)), h: 1.95, w: 0.5 } : null;
+  if (sc === 9) return { p: A(ranger9(t)), h: 1.95, w: 0.5 };
+  return { p: D([0, ROCK_TOP, 0]), h: sc === 12 ? 1.95 : 1.5, w: 0.5 };
+};
+/** faixa da legenda (1080x1920): o guarda tem de caber entre Y_TOP e Y_BOT; abaixo de Y_BOT fica a legenda */
+export const CAP_TOP = 1385, Y_BOT0 = 1360, Y_TOP0 = 100;
+const sub3 = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot3 = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const crs3 = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const nrm3 = (a: V3): V3 => { const L = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / L, a[1] / L, a[2] / L]; };
+/** caixa do guarda na tela para uma câmera (pos, mira, fov vertical em graus) */
+export const boxOnScreen = (pos: V3, look: V3, fov: number, rb: { p: V3; h: number; w: number }) => {
+  const fw = nrm3(sub3(look, pos)), rt = nrm3(crs3(fw, [0, 1, 0])), up = crs3(rt, fw), th = Math.tan((fov * Math.PI) / 360), asp = 1080 / 1920;
+  const sd = nrm3([-(rb.p[2] - pos[2]), 0, rb.p[0] - pos[0]]);
+  let y0 = 1e9, y1 = -1e9, x0 = 1e9, x1 = -1e9;
+  for (const dy of [0, rb.h]) for (const dx of [-rb.w, rb.w]) {
+    const P: V3 = [rb.p[0] + sd[0] * dx, rb.p[1] + dy, rb.p[2] + sd[2] * dx], d = sub3(P, pos), z = Math.max(0.05, dot3(d, fw));
+    const X = 540 + (540 * dot3(d, rt)) / (z * th * asp), Y = 960 - (960 * dot3(d, up)) / (z * th);
+    x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y);
+  }
+  return { x0, x1, y0, y1 };
+};
+/** a guarda do enquadramento: se o guarda invadiria a faixa da legenda, abre o fov (se ele não cabe) e inclina a mira (sobe o
+ *  quadro) só o necessário. Contínuo no tempo (depende só das posições), então a câmera continua deslizando. */
+const guardFrame = (t: number, c: { pos: V3; look: V3; fov: number }) => {
+  const rb = rangerBox(t); if (!rb) return c;
+  const cta = smooth((t - 57.0) / 0.9);   // CTA (57,9 s): o guarda desce para baixo do "COMENTA A OU B" (as legendas já sumiram)
+  const Y_TOP = t < 3.5 ? 235 : Y_TOP0 + (960 - Y_TOP0) * cta, Y_BOT = Y_BOT0 + (1560 - Y_BOT0) * cta;   // no gancho, o chapéu abaixo do selo
+  let { look, fov } = c; const pos = c.pos;
+  for (let it = 0; it < 3; it++) {
+    const b = boxOnScreen(pos, look, fov, rb), hgt = b.y1 - b.y0, room = Y_BOT - Y_TOP;
+    if (b.y1 <= Y_BOT + 0.5 && b.y0 >= Y_TOP - 0.5) break;
+    if (hgt > room) fov = (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * (hgt / room) * 1.01) * 180) / Math.PI;
+    const b2 = boxOnScreen(pos, look, fov, rb), dy = b2.y1 > Y_BOT ? b2.y1 - Y_BOT : b2.y0 < Y_TOP ? b2.y0 - Y_TOP : 0;   // px a subir (+) ou descer (-)
+    if (Math.abs(dy) < 0.5) continue;
+    const fw = nrm3(sub3(look, pos)), rt = nrm3(crs3(fw, [0, 1, 0])), up = crs3(rt, fw), th = Math.tan((fov * Math.PI) / 360);
+    const ang = -Math.atan((dy / 960) * th);   // mira para baixo: o guarda sobe na tela
+    const nf: V3 = [fw[0] * Math.cos(ang) + up[0] * Math.sin(ang), fw[1] * Math.cos(ang) + up[1] * Math.sin(ang), fw[2] * Math.cos(ang) + up[2] * Math.sin(ang)];
+    const L = Math.hypot(...sub3(look, pos)); look = [pos[0] + nf[0] * L, pos[1] + nf[1] * L, pos[2] + nf[2] * L];
+  }
+  return { pos, look, fov };
+};
 export type Cam = { pos: V3; look: V3; fov: number };
 export const cam31 = (t: number): Cam => {
   const s = shotAt(t), c = along(s.keys, t);
@@ -206,6 +264,6 @@ export const cam31 = (t: number): Cam => {
   // o tranco do raio (só 4 quadros, pequeno)
   const bt = boltAt(t);
   if (bt && bt.b.scene === s.scene) { const sh = 0.03 * bt.k * Math.sin(t * 90); pos = [pos[0] + sh, pos[1] + 0.6 * sh, pos[2]]; }
-  return { pos: W(s.set, pos), look: W(s.set, look), fov: c.fov };
+  return guardFrame(t, { pos: W(s.set, pos), look: W(s.set, look), fov: c.fov });
 };
 export const dof31 = (t: number) => { const s = shotAt(t); return { cInf: s.cInf ?? 6, far: !!s.farFocus }; };

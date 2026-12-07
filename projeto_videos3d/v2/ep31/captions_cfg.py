@@ -6,7 +6,7 @@ MAX_WORDS = 2
 LEG_TAGS = r'\fs96'
 KEYPH = []
 HLW = ()
-LEG_MV = []
+LEG_MV = [(0.0, 99.0, 420)]   # faixa fixa: caixa da legenda de y≈1385 a 1500; a câmera (f31.guardFrame) mantém o guarda acima de y=1360
 LEG_HIDE = [(12.6, 21.3), (57.9, 99.0)]
 def HUD(wt): return []
 def NOTES(wt): return []      # o selo "HISTÓRIA DE FICÇÃO • FATOS REAIS" está na camada de títulos (mograph.py), uma vez só
