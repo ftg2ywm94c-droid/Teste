@@ -303,7 +303,7 @@ export class World {
     for (const m of [this.shadowLm, this.shadowRm]) { const mt = m.material as THREE.MeshBasicMaterial; mt.blending = THREE.NormalBlending; mt.polygonOffset = true; mt.polygonOffsetFactor = -2; }
     for (let i = 0; i < 6; i++) { const m = plane(0.68, 0.21, keyCardTex(i, false), 7); this.keyCards.push(m); }
     this.contest = plane(1.05, 0.29, cardTex("contesta32", 760, 210, "Contestação aceita", "R$ 1.000,00 devolvido", TEAL), 7);
-    for (let i = 0; i < 2; i++) this.flies.push(plane(0.66, 0.22, cardTex("voa32", 600, 200, "Pix", "R$ 1.000,00", INKC), 8));
+    for (let i = 0; i < 2; i++) this.flies.push(plane(0.86, 0.287, cardTex("voa32", 600, 200, "Pix", "R$ 1.000,00", INKC), 8));
     this.two = plane(0.5, 0.37, twoTex(), 9);
     for (let i = 0; i < 4; i++) this.bubbles.push(plane(0.64, 0.2, bubbleTex(MSGS[1]), 8));
     this.mom = plane(0.48, 0.52, momTex(), 8);
@@ -409,11 +409,11 @@ export class World {
       const tx = shadowTex(pose); if (mt.map !== tx) { mt.map = tx; mt.needsUpdate = true; } const gs = t > 32.9 && t < 36.55 ? 0.75 + 0.3 * smooth((t - 32.9) / 1.2) : 1.0; m.scale.setScalar(gs); }
     { const m = this.shadowRm; m.visible = set === "Q" && sR > 0.001; (m.material as THREE.MeshBasicMaterial).opacity = 0.7 * sR; }
     this.keyCards.forEach((m, i) => { m.visible = set === "Q" && kc.on && i < kc.n; if (!m.visible) return; const mine = i === 5;
-      m.position.set(...Q([WALL_L + 0.03, 1.95 - 0.3 * Math.floor(i / 2), i % 2 ? -1.32 : -0.56])); m.rotation.set(0, Math.PI / 2, 0);
+      m.position.set(...Q([WALL_L + 0.03, 1.95 - 0.3 * Math.floor(i / 2), i % 2 ? -1.14 : -0.40])); m.rotation.set(0, Math.PI / 2, 0);
       const lit = mine && kc.mine > 0.5, mt = m.material as THREE.MeshBasicMaterial, tx = keyCardTex(i, lit); if (mt.map !== tx) { mt.map = tx; mt.needsUpdate = true; }
-      m.scale.setScalar(mine ? 1 + 0.35 * kc.mine : 1); mt.opacity = mine ? 1 : 1 - 0.5 * kc.mine; });
+      m.scale.setScalar(mine ? 1 + 0.2 * kc.mine : 1); mt.opacity = mine ? 1 : 1 - 0.5 * kc.mine; });
     { const k = contestAt(t), m = this.contest; m.visible = set === "Q" && k > 0.001; if (m.visible) { m.position.set(...Q([WALL_L + 0.04, 2.0, -0.85])); m.rotation.set(0, Math.PI / 2, 0); (m.material as THREE.MeshBasicMaterial).opacity = k; m.scale.setScalar(0.85 + 0.15 * k); } }
-    { const fl = flyAt(t), from = V(...phonePose(t).p), to = V(...Q([WALL_L + 0.05, 1.7, -0.35]));
+    { const fl = flyAt(t), from = V(...phonePose(t).p), to = V(...Q([WALL_L + 0.32, 1.7, -0.35]));
       [fl.a, fl.b].forEach((u, i) => { const m = this.flies[i]; m.visible = set === "Q" && t > 48.0 && t < 51.45 && u > 0; if (!m.visible) return;
         const p = from.clone().lerp(to, smooth(u)); p.y += 0.5 * Math.sin(Math.PI * u); m.position.copy(u >= 1 ? to.clone().add(V(0.02, -0.2 * i, 0.15 * i)) : p);
         m.quaternion.copy(cam.quaternion); m.rotateZ(0.25 * Math.sin(u * 6)); m.scale.setScalar(0.8 + 0.4 * Math.sin(Math.PI * Math.min(1, u))); });

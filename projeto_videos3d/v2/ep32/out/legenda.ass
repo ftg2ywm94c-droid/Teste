@@ -1,0 +1,124 @@
+[Script Info]
+; Texto: roteiro aprovado. Tempos: faster-whisper (medium) por palavra, alinhado ao roteiro.
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Leg,Poppins,92,&H00FFFFFF,&H00FFFFFF,&H00101010,&H78000000,-1,0,0,0,100,100,0,0,1,5,2,2,90,90,560,1
+Style: Nota,Poppins,38,&H00FFFFFF,&H00FFFFFF,&H64000000,&H64000000,-1,0,0,0,100,100,1,0,3,10,0,8,80,80,140,1
+Style: Hud,Poppins,62,&H00FFFFFF,&H00FFFFFF,&H50000000,&H50000000,-1,0,0,0,100,100,1,0,3,18,0,8,80,80,250,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:00.48,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CAIU UM
+Dialogue: 1,0:00:00.48,0:00:01.17,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PIX ERRADO
+Dialogue: 1,0:00:01.17,0:00:01.59,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NA SUA
+Dialogue: 1,0:00:01.59,0:00:02.14,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CONTA.
+Dialogue: 1,0:00:02.14,0:00:02.70,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DEVOLVER
+Dialogue: 1,0:00:02.70,0:00:03.48,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PODE CUSTAR
+Dialogue: 1,0:00:03.48,0:00:04.14,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O DOBRO.
+Dialogue: 1,0:00:04.14,0:00:04.98,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VOCÊ ACORDA
+Dialogue: 1,0:00:04.98,0:00:05.18,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}COM O
+Dialogue: 1,0:00:05.18,0:00:05.66,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CELULAR
+Dialogue: 1,0:00:05.66,0:00:06.44,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VIBRANDO.
+Dialogue: 1,0:00:06.44,0:00:07.04,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}MIL REAIS
+Dialogue: 1,0:00:07.04,0:00:07.49,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A MAIS
+Dialogue: 1,0:00:07.49,0:00:07.84,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NA SUA
+Dialogue: 1,0:00:07.84,0:00:08.43,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CONTA.
+Dialogue: 1,0:00:08.43,0:00:08.61,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE UM
+Dialogue: 1,0:00:08.61,0:00:09.56,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DESCONHECIDO.
+Dialogue: 1,0:00:09.56,0:00:09.96,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}AÍ CHEGA
+Dialogue: 1,0:00:09.96,0:00:10.76,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A MENSAGEM:
+Dialogue: 1,0:00:10.76,0:00:11.55,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}FOI ENGANO,
+Dialogue: 1,0:00:11.55,0:00:12.03,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PELO AMOR
+Dialogue: 1,0:00:12.03,0:00:12.70,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE DEUS,
+Dialogue: 1,0:00:12.70,0:00:13.16,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DEVOLVE
+Dialogue: 1,0:00:13.16,0:00:13.72,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PRA MIM.
+Dialogue: 1,0:00:13.72,0:00:14.10,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ELE DIZ
+Dialogue: 1,0:00:14.10,0:00:14.28,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}QUE ERA
+Dialogue: 1,0:00:14.28,0:00:14.90,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O ALUGUEL.
+Dialogue: 1,0:00:14.90,0:00:15.08,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}QUE A
+Dialogue: 1,0:00:15.08,0:00:15.65,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CONTA DELE
+Dialogue: 1,0:00:15.65,0:00:16.20,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}TRAVOU.
+Dialogue: 1,0:00:16.20,0:00:16.78,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DEVOLVE
+Dialogue: 1,0:00:16.78,0:00:17.35,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NESSA OUTRA
+Dialogue: 1,0:00:17.35,0:00:17.84,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CHAVE,
+Dialogue: 1,0:00:17.84,0:00:18.12,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A DO
+Dialogue: 1,0:00:18.12,0:00:18.76,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}MEU IRMÃO,
+Dialogue: 1,0:00:18.76,0:00:19.62,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}É URGENTE.
+Dialogue: 1,0:00:19.62,0:00:20.28,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A MENSAGEM
+Dialogue: 1,0:00:20.28,0:00:20.53,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CHEGA
+Dialogue: 1,0:00:20.53,0:00:21.12,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE NOVO.
+Dialogue: 1,0:00:21.12,0:00:22.00,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}E DE NOVO.
+Dialogue: 1,0:00:22.00,0:00:22.44,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VOCÊ OLHA
+Dialogue: 1,0:00:22.44,0:00:23.00,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O SALDO.
+Dialogue: 1,0:00:23.00,0:00:23.40,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PENSA NA
+Dialogue: 1,0:00:23.40,0:00:23.84,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}SUA MÃE
+Dialogue: 1,0:00:23.84,0:00:24.30,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}FALANDO
+Dialogue: 1,0:00:24.30,0:00:24.71,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PRA SER
+Dialogue: 1,0:00:24.71,0:00:25.38,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}HONESTO.
+Dialogue: 1,0:00:25.38,0:00:26.21,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}E DEVOLVE.
+Dialogue: 1,0:00:26.21,0:00:26.79,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NA HORA.
+Dialogue: 1,0:00:26.79,0:00:27.32,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PRA CHAVE
+Dialogue: 1,0:00:27.32,0:00:27.57,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}QUE ELE
+Dialogue: 1,0:00:27.57,0:00:28.16,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}MANDOU.
+Dialogue: 1,0:00:28.16,0:00:28.74,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VOCÊ DORME
+Dialogue: 1,0:00:28.74,0:00:29.33,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}TRANQUILO.
+Dialogue: 1,0:00:29.33,0:00:29.64,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}FEZ A
+Dialogue: 1,0:00:29.64,0:00:30.52,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}COISA CERTA.
+Dialogue: 1,0:00:30.52,0:00:31.10,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O DINHEIRO
+Dialogue: 1,0:00:31.10,0:00:31.52,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NÃO ERA
+Dialogue: 1,0:00:31.52,0:00:32.04,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}SEU.
+Dialogue: 1,0:00:32.60,0:00:33.12,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VOCÊ VÊ:
+Dialogue: 1,0:00:33.12,0:00:33.57,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ELE NÃO
+Dialogue: 1,0:00:33.57,0:00:33.82,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ERROU
+Dialogue: 1,0:00:33.82,0:00:34.46,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A CHAVE.
+Dialogue: 1,0:00:34.46,0:00:35.10,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ELE ESCOLHEU
+Dialogue: 1,0:00:35.10,0:00:35.74,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A SUA.
+Dialogue: 1,0:00:36.78,0:00:37.63,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DIAS DEPOIS,
+Dialogue: 1,0:00:37.63,0:00:38.18,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VOCÊ ABRE
+Dialogue: 1,0:00:38.18,0:00:38.58,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O BANCO
+Dialogue: 1,0:00:38.58,0:00:38.89,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}E LEVA
+Dialogue: 1,0:00:38.89,0:00:39.62,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}UM SUSTO.
+Dialogue: 1,0:00:39.62,0:00:40.11,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O BANCO
+Dialogue: 1,0:00:40.11,0:00:40.52,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DEBITOU
+Dialogue: 1,0:00:40.52,0:00:41.21,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}MIL REAIS
+Dialogue: 1,0:00:41.21,0:00:41.50,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DA SUA
+Dialogue: 1,0:00:41.50,0:00:42.09,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CONTA.
+Dialogue: 1,0:00:42.09,0:00:42.74,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE NOVO.
+Dialogue: 1,0:00:42.74,0:00:43.14,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PORQUE ELE
+Dialogue: 1,0:00:43.14,0:00:43.38,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PEDIU
+Dialogue: 1,0:00:43.38,0:00:43.89,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O ESTORNO
+Dialogue: 1,0:00:43.89,0:00:44.58,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}OFICIAL,
+Dialogue: 1,0:00:44.58,0:00:44.90,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DIZENDO
+Dialogue: 1,0:00:44.90,0:00:45.28,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}QUE FOI
+Dialogue: 1,0:00:45.28,0:00:45.86,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}GOLPE.
+Dialogue: 1,0:00:45.86,0:00:46.38,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}E O BANCO
+Dialogue: 1,0:00:46.38,0:00:46.90,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DEVOLVEU
+Dialogue: 1,0:00:46.90,0:00:47.48,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PRA ELE.
+Dialogue: 1,0:00:47.48,0:00:48.02,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}TAMBÉM.
+Dialogue: 1,0:00:48.02,0:00:48.78,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ELE RECEBEU
+Dialogue: 1,0:00:48.78,0:00:49.80,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DUAS VEZES.
+Dialogue: 1,0:00:49.80,0:00:50.54,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VOCÊ PAGOU
+Dialogue: 1,0:00:50.54,0:00:51.46,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DUAS VEZES.
+Dialogue: 1,0:00:51.46,0:00:51.93,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}E O BOTÃO
+Dialogue: 1,0:00:51.93,0:00:52.59,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE DEVOLVER
+Dialogue: 1,0:00:52.59,0:00:53.22,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ESTAVA ALI
+Dialogue: 1,0:00:53.22,0:00:53.79,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O TEMPO
+Dialogue: 1,0:00:53.79,0:00:54.20,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}TODO,
+Dialogue: 1,0:00:54.20,0:00:54.62,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DENTRO
+Dialogue: 1,0:00:54.62,0:00:55.14,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DO PRÓPRIO
+Dialogue: 1,0:00:55.14,0:00:55.75,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PIX.
+Dialogue: 1,0:00:55.75,0:00:56.26,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}QUEM PEDE
+Dialogue: 1,0:00:56.26,0:00:56.81,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PRA DEVOLVER
+Dialogue: 1,0:00:56.81,0:00:57.34,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}EM OUTRA
+Dialogue: 1,0:00:57.34,0:00:57.78,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CHAVE
+Dialogue: 1,0:00:57.78,0:00:58.22,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NÃO ERROU
+Dialogue: 1,0:00:58.22,0:00:58.78,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O PIX.
+Dialogue: 1,0:00:59.32,0:00:59.95,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ELE ACERTOU
+Dialogue: 1,0:00:59.95,0:01:00.43,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VOCÊ
+Dialogue: 1,0:01:00.43,0:01:01.20,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE PROPÓSITO.
