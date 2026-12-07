@@ -161,11 +161,11 @@ const KEYS_MASK = ["•••••@gmail.com", "(11) 9••••-••12", "
 const keyCardTex = (i: number, lit: boolean) => ctex(`chave32_${i}_${lit ? 1 : 0}`, 420, 130, (g) => {
   g.clearRect(0, 0, 420, 130); g.fillStyle = lit ? "#ffffff" : "rgba(236,238,244,0.92)"; g.beginPath(); g.roundRect(6, 6, 408, 118, 26); g.fill();
   if (lit) { g.strokeStyle = TEAL; g.lineWidth = 10; g.stroke(); }
-  pixIcon(g, 56, 65, 22, lit ? TEAL : "#9aa0ad"); g.fillStyle = lit ? INKC : "#6b7180"; font(g, lit ? 800 : 600, lit ? 46 : 32); g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(KEYS_MASK[i], 96, 66);
+  pixIcon(g, 56, 65, 22, lit ? TEAL : "#9aa0ad"); g.fillStyle = lit ? INKC : "#6b7180"; let fs = lit ? 54 : 38; font(g, lit ? 800 : 600, fs); while (fs > 24 && g.measureText(KEYS_MASK[i]).width > 306) { fs -= 2; font(g, lit ? 800 : 600, fs); } g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(KEYS_MASK[i], 96, 66);
 });
 const cardTex = (key: string, w: number, h: number, l1: string, l2: string, c2: string) => ctex(key, w, h, (g) => {
   g.clearRect(0, 0, w, h); g.fillStyle = "#ffffff"; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 32); g.fill(); g.strokeStyle = TEAL; g.lineWidth = 8; g.stroke();
-  pixIcon(g, 62, h / 2, 26); g.textAlign = "left"; g.textBaseline = "middle"; g.fillStyle = INKC; font(g, 700, 40); g.fillText(l1, 110, h / 2 - 32); g.fillStyle = c2; font(g, 800, 50); g.fillText(l2, 110, h / 2 + 30);
+  pixIcon(g, 62, h / 2, 26); g.textAlign = "left"; g.textBaseline = "middle"; g.fillStyle = INKC; font(g, 700, 44); g.fillText(l1, 110, h / 2 - 32, w - 130); g.fillStyle = c2; font(g, 800, 54); g.fillText(l2, 110, h / 2 + 30, w - 130);
 });
 const twoTex = () => ctex("dois32", 300, 220, (g) => { g.clearRect(0, 0, 300, 220); font(g, 900, 190); g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 22; g.strokeStyle = INKC; g.strokeText("2×", 150, 115); g.fillStyle = YEL; g.fillText("2×", 150, 115); });
 const bubbleTex = (txt: string) => ctex(`balao32_${txt}`, 640, 200, (g) => {
@@ -301,8 +301,8 @@ export class World {
     this.shadowLm = plane(0.9, 1.12, shadowTex("phone"), 2); this.shadowLm.position.set(...Q([WALL_L + 0.01, 1.28, 0.05])); this.shadowLm.rotation.y = Math.PI / 2;
     this.shadowRm = plane(1.2, 1.5, shadowTex("point"), 2); this.shadowRm.position.set(...Q([WALL_R - 0.01, 1.42, -0.55])); this.shadowRm.rotation.y = -Math.PI / 2;
     for (const m of [this.shadowLm, this.shadowRm]) { const mt = m.material as THREE.MeshBasicMaterial; mt.blending = THREE.NormalBlending; mt.polygonOffset = true; mt.polygonOffsetFactor = -2; }
-    for (let i = 0; i < 6; i++) { const m = plane(0.56, 0.173, keyCardTex(i, false), 7); this.keyCards.push(m); }
-    this.contest = plane(0.8, 0.26, cardTex("contesta32", 640, 210, "Contestação aceita", "R$ 1.000,00 devolvido", TEAL), 7);
+    for (let i = 0; i < 6; i++) { const m = plane(0.68, 0.21, keyCardTex(i, false), 7); this.keyCards.push(m); }
+    this.contest = plane(1.05, 0.29, cardTex("contesta32", 760, 210, "Contestação aceita", "R$ 1.000,00 devolvido", TEAL), 7);
     for (let i = 0; i < 2; i++) this.flies.push(plane(0.66, 0.22, cardTex("voa32", 600, 200, "Pix", "R$ 1.000,00", INKC), 8));
     this.two = plane(0.5, 0.37, twoTex(), 9);
     for (let i = 0; i < 4; i++) this.bubbles.push(plane(0.64, 0.2, bubbleTex(MSGS[1]), 8));
@@ -409,9 +409,9 @@ export class World {
       const tx = shadowTex(pose); if (mt.map !== tx) { mt.map = tx; mt.needsUpdate = true; } const gs = t > 32.9 && t < 36.55 ? 0.75 + 0.3 * smooth((t - 32.9) / 1.2) : 1.0; m.scale.setScalar(gs); }
     { const m = this.shadowRm; m.visible = set === "Q" && sR > 0.001; (m.material as THREE.MeshBasicMaterial).opacity = 0.7 * sR; }
     this.keyCards.forEach((m, i) => { m.visible = set === "Q" && kc.on && i < kc.n; if (!m.visible) return; const mine = i === 5;
-      m.position.set(...Q([WALL_L + 0.03, 1.95 - 0.3 * Math.floor(i / 2), i % 2 ? -1.2 : -0.6])); m.rotation.set(0, Math.PI / 2, 0);
+      m.position.set(...Q([WALL_L + 0.03, 1.95 - 0.3 * Math.floor(i / 2), i % 2 ? -1.32 : -0.56])); m.rotation.set(0, Math.PI / 2, 0);
       const lit = mine && kc.mine > 0.5, mt = m.material as THREE.MeshBasicMaterial, tx = keyCardTex(i, lit); if (mt.map !== tx) { mt.map = tx; mt.needsUpdate = true; }
-      m.scale.setScalar(mine ? 1 + 0.25 * kc.mine : 1); mt.opacity = mine ? 1 : 1 - 0.5 * kc.mine; });
+      m.scale.setScalar(mine ? 1 + 0.35 * kc.mine : 1); mt.opacity = mine ? 1 : 1 - 0.5 * kc.mine; });
     { const k = contestAt(t), m = this.contest; m.visible = set === "Q" && k > 0.001; if (m.visible) { m.position.set(...Q([WALL_L + 0.04, 2.0, -0.85])); m.rotation.set(0, Math.PI / 2, 0); (m.material as THREE.MeshBasicMaterial).opacity = k; m.scale.setScalar(0.85 + 0.15 * k); } }
     { const fl = flyAt(t), from = V(...phonePose(t).p), to = V(...Q([WALL_L + 0.05, 1.7, -0.35]));
       [fl.a, fl.b].forEach((u, i) => { const m = this.flies[i]; m.visible = set === "Q" && t > 48.0 && t < 51.45 && u > 0; if (!m.visible) return;
