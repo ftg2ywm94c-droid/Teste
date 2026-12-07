@@ -175,7 +175,7 @@ O vídeo é o MESMO MP4 1080x1920 para YouTube Shorts, Instagram Reels, TikTok e
 | Título | 55-60 caracteres, keyword no começo | 1ª linha = hook | 1ª linha = hook + emoji | 1ª linha = pergunta |
 | Descrição | 1-2 frases + 3-5 hashtags no fim | Legenda curta + 3-5 hashtags | Legenda 100-150 caracteres + 3-5 hashtags | 2-3 hashtags no máximo |
 | CTA | “Comenta A ou B” | “Comenta A ou B 👇” + comentário fixado | “A ou B?” + responder 5 primeiros comentários | “Comenta A ou B” |
-| Horário (Brasília) | 13h e 20h | 11h-13h e 19h-21h | 20h (18h-21h) | 12h e 20h |
+| Horário (Brasília, seg/qua/sex) | 13h | 18h | 20h | 20h |
 | Capa | Frame da reviravolta | Frame da reviravolta | Frame do hook | Frame da reviravolta |
 
 Para cada vídeo, gerar junto com o roteiro um arquivo `publicacao.md` com:
@@ -186,6 +186,11 @@ Para cada vídeo, gerar junto com o roteiro um arquivo `publicacao.md` com:
 - Legenda Facebook + hashtags
 - Tags YouTube (≤500 caracteres, só variações)
 - Texto do comentário fixado: “Eu teria feito A. E você?”
+
+**Regras de postagem fixas (07/12/2026, valem para todos os vídeos):**
+- Horários fixos (America/Sao_Paulo), seg/qua/sex: **13h YouTube · 18h Instagram · 20h TikTok + Facebook**. Pico da audiência é 18h-21h (ônibus viral saiu 18h15; Parte 2 às 18h11). Nenhum vídeo vai ao ar fora dessas janelas sem o Bruno pedir.
+- Fuso: Metricool e conta Meta sempre em **America/Sao_Paulo**; agendar sempre com timezone America/Sao_Paulo.
+- Arquivo que sobe para as 4 plataformas é sempre **1080x1920, sem bordas nem letterbox**. Se o render saiu em 720x1280, fazer upscale para 1080x1920 antes de postar (o Facebook limitou o Chernobyl por "qualidade do conteúdo" em 720x1280). Conferir com ffprobe o arquivo agendado.
 
 Referência de publicação (horários, títulos, descrições, hashtags, capa e checklist pré-postagem): `projeto_videos3d/GUIA_CANAL_ESE.md`. Seguir o checklist da seção 8 do guia antes de agendar.
 

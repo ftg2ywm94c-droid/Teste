@@ -10,13 +10,7 @@
 - **Regra:** mesmo dia, mesmo horário. O algoritmo e o público aprendem quando esperar você.
 
 **Calendário-base sugerido (postar o mesmo vídeo nos 4 apps, com adaptação de texto):**
-- Segunda 13h — YouTube + Instagram
-- Segunda 20h — TikTok + Facebook (repost do mesmo vídeo, texto adaptado)
-- Quarta 13h / 20h — mesmo esquema
-- Sexta 13h / 20h — mesmo esquema
-- Se for postar tudo no mesmo horário: **13h para YouTube/Instagram e 20h para TikTok/Facebook** no mesmo dia.
-
-> Você usa o Metricool — agenda tudo no domingo para a semana. Não poste na hora na correria.
+> **REGRA FIXA desde 07/12/2026 (vence as médias abaixo):** seg/qua/sex, horário de Brasília (America/Sao_Paulo): **13h YouTube · 18h Instagram · 20h TikTok + Facebook**. Nada fora dessas janelas sem o Bruno pedir. Arquivo sempre 1080x1920 sem bordas.
 
 ## 2. Horários por plataforma (Brasil, 2026)
 
@@ -141,7 +135,7 @@ Comenta A ou B — o que você faria?
 | Hashtags | 3-5 no fim da descrição | 3-5 no fim da legenda | 3-5 na legenda | 2-3 no máximo |
 | CTA | “Comenta A ou B” | “Comenta A ou B 👇” + comentário fixado | “A ou B?” + responder comentários | “Comenta A ou B” |
 | Capa | Frame da reviravolta | Frame da reviravolta | Frame do hook | Frame da reviravolta |
-| Melhor horário | 13h e 20h | 11h-13h e 19h-21h | 20h | 12h e 20h |
+| Horário fixo (seg/qua/sex) | 13h | 18h | 20h | 20h |
 | Postar | Agendar no Metricool | Agendar no Metricool | Agendar no Metricool | Agendar no Metricool |
 
 **Não re-renderize 4 vezes.** É o mesmo MP4 1080x1920. O que muda é só título, descrição e hashtags. Se um app cortar a legenda, é problema de texto, não de vídeo.
@@ -153,7 +147,8 @@ Comenta A ou B — o que você faria?
 - [ ] 3-5 hashtags, sem #viral / #fyp sozinhas?
 - [ ] Capa = frame da reviravolta, texto legível no celular?
 - [ ] Primeiro comentário fixado com a pergunta A/B?
-- [ ] Agendado no horário certo para cada app?
+- [ ] Agendado no horário fixo (13h YT · 18h IG · 20h TikTok/FB, America/Sao_Paulo)?
+- [ ] Arquivo agendado é 1080x1920 sem bordas (conferido com ffprobe)?
 - [ ] Legendas revisadas, sem erro de português?
 - [ ] Selo correto no vídeo (ficção só HISTÓRIA DE FICÇÃO)?
 
