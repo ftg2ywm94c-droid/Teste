@@ -359,3 +359,8 @@
 ## 06/12/2026 — V30 "O carteiro e a pedra"
 - Render final 1080x1920 nativo + montagem + QC (passou). Pente fino: removida árvore que tapava a câmera aos 4,3 s (cena 2 refeita). Capa com texto acima do carteiro. Aguardando o pente fino do usuário; não postado.
 - V30 agendado no Metricool para quarta 09/12 (YouTube/Instagram 13h, TikTok/Facebook 20h), após aprovação do usuário.
+
+## V32 — O Pix que voltou duas vezes (2026-12-07, roteiro + narração)
+- Pacote em `v2/ep32/` (historia, revisao, storyboard rascunho, publicacao placeholder) e `roteiros/32_pix.md`.
+- Narração eleven_v3, voz Luciano, 189 palavras, 61,2 s com pausas 0,5/1,0/0,5 s: `narracao/32_narracao.mp3`. Aguardando aprovação antes do storyboard.
+- Primeiro episódio sem dilema A/B (pedido do usuário).
