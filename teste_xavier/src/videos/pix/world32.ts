@@ -88,7 +88,7 @@ const screenTex = (s: Screen) => ctex(`tela32_${screenKey(s)}`, 540, 1120, (g) =
     g.fillStyle = TEAL; font(g, 800, 62); g.fillText("+ R$ 1.000,00", 26, 330);
     g.fillStyle = "#ffffff"; g.beginPath(); g.roundRect(26, 420, SW - 52, 250, 30); g.fill(); avatar(g, 100, 545, 50);
     g.fillStyle = GRAY; font(g, 600, 28); g.fillText("Recebido de", 172, 505); g.fillStyle = INKC; font(g, 800, 46); g.fillText(SENDER, 172, 560);
-    g.fillStyle = RED; font(g, 700, 28); g.fillText("Contato desconhecido", 172, 615);
+    g.fillStyle = RED; font(g, 700, 26); g.fillText("Desconhecido", 172, 615);
     return;
   }
   if (s.k === "chat") {
@@ -100,7 +100,7 @@ const screenTex = (s: Screen) => ctex(`tela32_${screenKey(s)}`, 540, 1120, (g) =
       const txt = MSGS[i];
       if (txt === "KEY") { items.push({ h: 176, draw: (y) => { g.fillStyle = "#ffffff"; g.strokeStyle = TEAL; g.lineWidth = 5; g.beginPath(); g.roundRect(22, y, SW - 90, 160, 26); g.fill(); g.stroke();
         pixIcon(g, 70, y + 52, 20); g.fillStyle = GRAY; font(g, 600, 26); g.textAlign = "left"; g.fillText("Chave Pix do irmão", 104, y + 52);
-        g.fillStyle = INKC; font(g, 800, 32); g.fillText(KEY, 40, y + 116); } }); continue; }
+        g.fillStyle = INKC; font(g, 800, 28); g.fillText(KEY, 38, y + 116); } }); continue; }
       const big = i === 0 || i === 3 || txt === "URGENTE"; font(g, big ? 700 : 600, big ? 40 : 38);
       const lines = wrap(g, txt, SW - 140), lh = big ? 50 : 48, h = lines.length * lh + 40;
       items.push({ h: h + 18, draw: (y) => { font(g, big ? 700 : 600, big ? 40 : 38); const w = Math.min(SW - 70, Math.max(...lines.map((l) => g.measureText(l).width)) + 56);
@@ -169,7 +169,7 @@ const cardTex = (key: string, w: number, h: number, l1: string, l2: string, c2: 
 });
 const twoTex = () => ctex("dois32", 300, 220, (g) => { g.clearRect(0, 0, 300, 220); font(g, 900, 190); g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 22; g.strokeStyle = INKC; g.strokeText("2×", 150, 115); g.fillStyle = YEL; g.fillText("2×", 150, 115); });
 const bubbleTex = (txt: string) => ctex(`balao32_${txt}`, 640, 200, (g) => {
-  g.clearRect(0, 0, 640, 200); font(g, 800, txt.length > 14 ? 52 : 64); const w = Math.min(620, g.measureText(txt).width + 80), x0 = (640 - w) / 2, urg = txt === "URGENTE";
+  g.clearRect(0, 0, 640, 200); font(g, 800, txt.length > 14 ? 64 : 84); const w = Math.min(620, g.measureText(txt).width + 80), x0 = (640 - w) / 2, urg = txt === "URGENTE";
   g.fillStyle = urg ? "#ffe3df" : "#ffffff"; g.strokeStyle = INKC; g.lineWidth = 8; g.beginPath(); g.roundRect(x0, 14, w, 140, 44); g.fill(); g.stroke();
   g.beginPath(); g.moveTo(x0 + 60, 150); g.lineTo(x0 + 44, 192); g.lineTo(x0 + 100, 152); g.fillStyle = urg ? "#ffe3df" : "#ffffff"; g.fill(); g.stroke();
   g.fillStyle = urg ? RED : INKC; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, 320, 86);
@@ -298,14 +298,14 @@ export class World {
 
     // ================= a sombra, os cartões, os balões =================
     const plane = (w: number, h: number, map: THREE.Texture, ro = 6) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, toneMapped: false })); m.renderOrder = ro; m.layers.set(NOINK); m.visible = false; Rt.add(m); return m; };
-    this.shadowLm = plane(1.0, 1.25, shadowTex("phone"), 2); this.shadowLm.position.set(...Q([WALL_L + 0.01, 1.32, 0.0])); this.shadowLm.rotation.y = Math.PI / 2;
+    this.shadowLm = plane(0.9, 1.12, shadowTex("phone"), 2); this.shadowLm.position.set(...Q([WALL_L + 0.01, 1.28, 0.05])); this.shadowLm.rotation.y = Math.PI / 2;
     this.shadowRm = plane(1.2, 1.5, shadowTex("point"), 2); this.shadowRm.position.set(...Q([WALL_R - 0.01, 1.42, -0.55])); this.shadowRm.rotation.y = -Math.PI / 2;
     for (const m of [this.shadowLm, this.shadowRm]) { const mt = m.material as THREE.MeshBasicMaterial; mt.blending = THREE.NormalBlending; mt.polygonOffset = true; mt.polygonOffsetFactor = -2; }
-    for (let i = 0; i < 6; i++) { const m = plane(0.46, 0.142, keyCardTex(i, false), 7); this.keyCards.push(m); }
-    this.contest = plane(0.9, 0.3, cardTex("contesta32", 640, 210, "Contestação aceita", "R$ 1.000,00 devolvido", TEAL), 7);
-    for (let i = 0; i < 2; i++) this.flies.push(plane(0.5, 0.17, cardTex("voa32", 600, 200, "Pix", "R$ 1.000,00", INKC), 8));
+    for (let i = 0; i < 6; i++) { const m = plane(0.56, 0.173, keyCardTex(i, false), 7); this.keyCards.push(m); }
+    this.contest = plane(0.8, 0.26, cardTex("contesta32", 640, 210, "Contestação aceita", "R$ 1.000,00 devolvido", TEAL), 7);
+    for (let i = 0; i < 2; i++) this.flies.push(plane(0.66, 0.22, cardTex("voa32", 600, 200, "Pix", "R$ 1.000,00", INKC), 8));
     this.two = plane(0.5, 0.37, twoTex(), 9);
-    for (let i = 0; i < 4; i++) this.bubbles.push(plane(0.56, 0.175, bubbleTex(MSGS[1]), 8));
+    for (let i = 0; i < 4; i++) this.bubbles.push(plane(0.64, 0.2, bubbleTex(MSGS[1]), 8));
     this.mom = plane(0.48, 0.52, momTex(), 8);
 
     // ================= o celular =================
@@ -409,15 +409,15 @@ export class World {
       const tx = shadowTex(pose); if (mt.map !== tx) { mt.map = tx; mt.needsUpdate = true; } const gs = t > 32.9 && t < 36.55 ? 0.75 + 0.3 * smooth((t - 32.9) / 1.2) : 1.0; m.scale.setScalar(gs); }
     { const m = this.shadowRm; m.visible = set === "Q" && sR > 0.001; (m.material as THREE.MeshBasicMaterial).opacity = 0.7 * sR; }
     this.keyCards.forEach((m, i) => { m.visible = set === "Q" && kc.on && i < kc.n; if (!m.visible) return; const mine = i === 5;
-      m.position.set(...Q([WALL_L + 0.03, 1.95 - 0.3 * Math.floor(i / 2), i % 2 ? -1.27 : -0.75])); m.rotation.set(0, Math.PI / 2, 0);
+      m.position.set(...Q([WALL_L + 0.03, 1.95 - 0.3 * Math.floor(i / 2), i % 2 ? -1.2 : -0.6])); m.rotation.set(0, Math.PI / 2, 0);
       const lit = mine && kc.mine > 0.5, mt = m.material as THREE.MeshBasicMaterial, tx = keyCardTex(i, lit); if (mt.map !== tx) { mt.map = tx; mt.needsUpdate = true; }
       m.scale.setScalar(mine ? 1 + 0.25 * kc.mine : 1); mt.opacity = mine ? 1 : 1 - 0.5 * kc.mine; });
-    { const k = contestAt(t), m = this.contest; m.visible = set === "Q" && k > 0.001; if (m.visible) { m.position.set(...Q([WALL_L + 0.04, 2.12, -0.75])); m.rotation.set(0, Math.PI / 2, 0); (m.material as THREE.MeshBasicMaterial).opacity = k; m.scale.setScalar(0.85 + 0.15 * k); } }
-    { const fl = flyAt(t), from = V(...phonePose(t).p), to = V(...Q([WALL_L + 0.05, 1.6, -0.55]));
+    { const k = contestAt(t), m = this.contest; m.visible = set === "Q" && k > 0.001; if (m.visible) { m.position.set(...Q([WALL_L + 0.04, 2.0, -0.85])); m.rotation.set(0, Math.PI / 2, 0); (m.material as THREE.MeshBasicMaterial).opacity = k; m.scale.setScalar(0.85 + 0.15 * k); } }
+    { const fl = flyAt(t), from = V(...phonePose(t).p), to = V(...Q([WALL_L + 0.05, 1.7, -0.35]));
       [fl.a, fl.b].forEach((u, i) => { const m = this.flies[i]; m.visible = set === "Q" && t > 48.0 && t < 51.45 && u > 0; if (!m.visible) return;
         const p = from.clone().lerp(to, smooth(u)); p.y += 0.5 * Math.sin(Math.PI * u); m.position.copy(u >= 1 ? to.clone().add(V(0.02, -0.2 * i, 0.15 * i)) : p);
         m.quaternion.copy(cam.quaternion); m.rotateZ(0.25 * Math.sin(u * 6)); m.scale.setScalar(0.8 + 0.4 * Math.sin(Math.PI * Math.min(1, u))); });
-      const m2 = this.two; m2.visible = set === "Q" && fl.two > 0; if (m2.visible) { m2.position.set(...Q([WALL_L + 0.3, 2.1, -1.0])); m2.quaternion.copy(cam.quaternion); m2.scale.setScalar(0.6 + 0.5 * fl.two); } }
+      const m2 = this.two; m2.visible = set === "Q" && fl.two > 0; if (m2.visible) { m2.position.set(...Q([WALL_L + 0.3, 2.05, -0.7])); m2.quaternion.copy(cam.quaternion); m2.scale.setScalar(0.6 + 0.5 * fl.two); } }
     // lado da tela onde há espaço: do personagem para o centro do quadro
     const toward = (p: V3) => { const r = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0); const sgn = Math.sign((focus.x - p[0]) * r.x + (focus.z - p[2]) * r.z) || 1; return r.multiplyScalar(sgn); };
     // ---- balões na rua (saem do celular e sobem ao lado da sua cabeça) e o pensamento com a mãe ----
