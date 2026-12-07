@@ -171,17 +171,17 @@ export const SHOTS32: Shot[] = [
   { a: 4.1, b: 6.4, scene: 2, set: "Q", light: "manha", guard: true, keys: [
     [4.1, [0.72, 1.05, -1.3], [0.85, 0.6, -1.9], 38], [4.9, [0.2, 1.1, -0.6], [1.1, 0.8, -1.2], 40], [6.4, [-0.45, 1.12, -0.25], [1.1, 0.95, -0.85], 40]] },
   // 3a a tela: o saldo com + R$ 1.000,00 (POV, empurra devagar)
-  { a: 6.4, b: 9.55, scene: 2, set: "Q", light: "manha", pov: { d: [0.5, 0.42], fov: 38 } },
+  { a: 6.4, b: 9.55, scene: 2, set: "Q", light: "manha", pov: { d: [0.4, 0.34], fov: 38 } },
   // 3b o seu rosto quando a mensagem chega (dúvida)
   { a: 9.55, b: 10.75, scene: 3, set: "Q", light: "manha", guard: true, keys: [
     [9.55, [-0.35, 1.15, -0.55], [1.1, 1.0, -0.85], 40], [10.75, [-0.15, 1.15, -0.7], [1.1, 1.02, -0.85], 38]] },
   // 3c a conversa: "foi engano, pelo amor de Deus, devolve pra mim"
-  { a: 10.75, b: 13.7, scene: 3, set: "Q", light: "manha", pov: { d: [0.46, 0.38], fov: 38 } },
+  { a: 10.75, b: 13.7, scene: 3, set: "Q", light: "manha", pov: { d: [0.38, 0.33], fov: 38 } },
   // 4 a rua: andando com o celular, a câmera recua na sua frente (3/4); balões saem do celular
   { a: 13.7, b: 16.15, scene: 4, set: "R", light: "rua", guard: true, keys: [
-    [13.7, [-0.75, 1.05, -5.4], [-0.32, 1.05, -8.5], 40], [16.15, [-0.7, 1.05, -2.6], [-0.32, 1.05, -5.7], 40]] },
+    [13.7, [-0.75, 1.05, -5.4], [0.32, 1.05, -8.5], 40], [16.15, [-0.7, 1.05, -2.6], [0.32, 1.05, -5.7], 40]] },
   // 5a POV andando: "devolve nessa outra chave" + o cartão da chave
-  { a: 16.15, b: 19.6, scene: 5, set: "R", light: "rua", pov: { d: [0.46, 0.4], fov: 38 } },
+  { a: 16.15, b: 19.6, scene: 5, set: "R", light: "rua", pov: { d: [0.38, 0.34], fov: 38 } },
   // 5b de lado, andando junto: os balões empilham ("??", "por favor", "responde", "URGENTE")
   { a: 19.6, b: 21.95, scene: 5, set: "R", light: "rua", guard: true, keys: [
     [19.6, [1.9, 1.05, -1.6], [0.0, 1.15, -1.4], 40], [21.95, [1.9, 1.05, 1.3], [0.0, 1.15, 1.1], 40]] },
@@ -189,29 +189,29 @@ export const SHOTS32: Shot[] = [
   { a: 21.95, b: 25.3, scene: 6, set: "R", light: "rua", guard: true, keys: [
     [21.95, [1.4, 1.05, 4.4], [0.1, 1.2, 0.9], 40], [25.3, [0.55, 1.1, 3.3], [0.05, 1.25, 0.9], 38]] },
   // 7 POV: Novo Pix para a outra chave -> Confirmar -> Pix enviado
-  { a: 25.3, b: 28.05, scene: 7, set: "R", light: "rua", pov: { d: [0.44, 0.38], fov: 38 } },
+  { a: 25.3, b: 28.05, scene: 7, set: "R", light: "rua", pov: { d: [0.37, 0.33], fov: 38 } },
   // 8 noite: você dorme sorrindo; dolly para trás
   { a: 28.05, b: 32.3, scene: 8, set: "Q", light: "noite", keys: [
     [28.05, [0.35, 1.35, -0.2], [1.7, 0.6, -1.3], 40], [32.3, [-0.9, 1.55, 1.7], [1.5, 0.75, -1.2], 44]] },
   // 9 o celular acende; a câmera desliza até a parede: a sombra escolhe a sua chave; segura na pausa de 1 s
   { a: 32.3, b: 36.55, scene: 9, set: "Q", light: "noite", keys: [
-    [32.3, [-0.9, 1.55, 1.7], [1.2, 0.7, -1.6], 44], [33.4, [-0.4, 1.45, 1.6], [-1.6, 1.3, -0.4], 42], [35.2, [-0.3, 1.42, 1.25], [-2.2, 1.45, -0.3], 40], [36.55, [-0.35, 1.42, 1.15], [-2.2, 1.45, -0.3], 38]] },
+    [32.3, [-0.9, 1.55, 1.7], [1.2, 0.7, -1.6], 44], [33.4, [0.2, 1.5, 1.4], [-1.6, 1.45, -0.3], 46], [35.2, [1.2, 1.5, 0.6], [-2.2, 1.55, -0.5], 50], [36.55, [1.35, 1.5, 0.45], [-2.2, 1.55, -0.5], 50]] },
   // 10a dias depois: você na beira da cama com o celular; o susto
   { a: 36.55, b: 39.4, scene: 10, set: "Q", light: "frio", guard: true, keys: [
     [36.55, [-0.9, 1.2, 0.6], [1.1, 0.95, -0.85], 42], [39.4, [-0.25, 1.15, -0.45], [1.1, 1.0, -0.85], 38]] },
   // 10b POV: o débito (- R$ 1.000,00) e o tremor em "De novo"
-  { a: 39.4, b: 42.6, scene: 10, set: "Q", light: "frio", pov: { d: [0.48, 0.4], fov: 38 } },
+  { a: 39.4, b: 42.6, scene: 10, set: "Q", light: "frio", pov: { d: [0.39, 0.34], fov: 38 } },
   // 11 da sua mão até a parede: a sombra com o celular e a contestação aceita
   { a: 42.6, b: 48.0, scene: 11, set: "Q", light: "frio", keys: [
-    [42.6, [-0.2, 1.2, -0.3], [1.1, 1.0, -0.85], 40], [44.2, [1.0, 1.55, 0.95], [-1.2, 1.25, -0.55], 42], [48.0, [1.15, 1.6, 0.9], [-2.2, 1.35, -0.45], 40]] },
+    [42.6, [-0.2, 1.2, -0.3], [1.1, 1.0, -0.85], 40], [44.2, [1.0, 1.55, 0.7], [-1.2, 1.4, -0.45], 46], [48.0, [1.35, 1.55, 0.55], [-2.2, 1.5, -0.4], 50]] },
   // 12a as duas transferências voam até a sombra; "2×"
   { a: 48.0, b: 51.4, scene: 12, set: "Q", light: "quente", keys: [
-    [48.0, [1.15, 1.6, 0.9], [-1.0, 1.2, -0.6], 44], [51.4, [1.3, 1.7, 1.4], [-0.8, 1.2, -0.7], 46]] },
+    [48.0, [1.35, 1.55, 0.55], [-2.2, 1.5, -0.4], 50], [51.4, [1.6, 1.55, 1.5], [-2.2, 1.5, -0.45], 50]] },
   // 12b POV: o Pix recebido com o botão Devolver aceso
-  { a: 51.4, b: 55.7, scene: 12, set: "Q", light: "quente", pov: { d: [0.5, 0.38], fov: 38 } },
+  { a: 51.4, b: 55.7, scene: 12, set: "Q", light: "quente", pov: { d: [0.4, 0.33], fov: 38 } },
   // 12c recua até você de frente; na pausa, a sombra aparece atrás e aponta; fim
   { a: 55.7, b: 61.7, scene: 12, set: "Q", light: "quente", guard: true, keys: [
-    [55.7, [-0.05, 1.12, -0.9], [1.1, 1.02, -0.85], 38], [58.8, [-0.7, 1.15, -0.65], [1.3, 1.1, -0.85], 40], [61.7, [-1.0, 1.18, -0.6], [1.4, 1.15, -0.85], 42]] },
+    [55.7, [-0.05, 1.12, -0.9], [1.1, 1.02, -0.85], 38], [58.8, [-0.9, 1.2, -0.7], [1.3, 1.15, -0.8], 42], [61.7, [-1.4, 1.25, -0.7], [1.4, 1.2, -0.75], 44]] },
 ];
 export const shotAt = (t: number) => SHOTS32.find((s) => t >= s.a && t < s.b) ?? SHOTS32[SHOTS32.length - 1];
 export const sceneAt = (t: number) => shotAt(t).scene;
@@ -229,7 +229,7 @@ const along = (ks: Key[], t: number) => {
 /** caixa de você na tela (para a faixa da legenda) */
 export const youBox = (t: number): { p: V3; h: number; w: number } => {
   const y = youAt(t);
-  return { p: y.p, h: y.mode === "sit" ? 1.55 : y.mode === "lie" ? 0.6 : 1.95, w: 0.5 };
+  return { p: y.p, h: y.mode === "sit" ? 1.95 : y.mode === "lie" ? 0.6 : 1.95, w: 0.5 };
 };
 export const CAP_TOP = 1385, Y_BOT0 = 1360, Y_TOP0 = 100;
 export const boxOnScreen = (pos: V3, look: V3, fov: number, rb: { p: V3; h: number; w: number }) => {
