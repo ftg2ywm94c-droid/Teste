@@ -62,7 +62,7 @@ def frame(t):
         text(d, W / 2, 210, 'E VOCÊ, SAIRIA', WHT, 96, k); text(d, W / 2, 330, 'NA TEMPESTADE?', YEL, 96, k)
         cardv(d, env(t, C0 + 0.25, 99, 0.25, 0.3), 300, 470, 'A', 'SAIRIA', YEL)
         cardv(d, env(t, C0 + 0.5, 99, 0.25, 0.3), 780, 470, 'B', 'FICAVA', RED)
-        k2 = env(t, 58.3, 99, 0.25, 0.3)   # CTA inteiro montado aos 58,55 s: 2,85 s+ na tela até o fim (61,4 s); text(d, W / 2, 830, 'COMENTA A OU B', YEL, 104, k2)   # acima do guarda (ele fica no meio do quadro)
+        k2 = env(t, 58.3, 99, 0.25, 0.3); text(d, W / 2, 830, 'COMENTA A OU B', YEL, 104, k2)   # CTA inteiro montado aos 58,55 s (2,85 s+ na tela); acima do guarda
     return im
 def main():
     only = set(sys.argv[1:]); mg = os.path.join(HERE, 'mg'); os.makedirs(mg, exist_ok=True); empty = None
