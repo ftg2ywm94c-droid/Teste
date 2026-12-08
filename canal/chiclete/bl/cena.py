@@ -54,7 +54,7 @@ def math_(nt, op, a, b=None):
 # ================= valores globais animados =================
 # Raio-X vertical: faixa centrada em z=XRC (meia-largura XRW, intensidade XRA). XALL=1 deixa o tronco todo em raio-X.
 # HIDE=1 esconde o corpo (câmera dentro do corpo). ZMAXR: o raio-X nunca sobe acima do queixo.
-G = {'XRC': -99.0, 'XRW': 4.0, 'XRA': 0.0, 'XALL': 0.0, 'HIDE': 0.0, 'GUMCOL': 0.0, 'ORG': 0.0}
+G = {'XRC': -99.0, 'XRW': 4.0, 'XRA': 0.0, 'XALL': 0.0, 'HIDE': 0.0, 'GUMCOL': 0.0, 'ORG': 0.0, 'BFO': 1.0, 'STOA': 1.0, 'CUTA': 1.0}
 GNODES = []
 def gval(nt, key):
     v = nt.nodes.new('ShaderNodeValue'); v.name = 'G_' + key; v.outputs[0].default_value = G[key]; GNODES.append((v, key)); return v.outputs[0]
@@ -84,7 +84,7 @@ def finish(nt, out, shader, xr=None):
         em = N(nt, 'ShaderNodeEmission', Color=(*L3((0.2, 0.36, 0.62)), 1), Strength=1.0); tr = N(nt, 'ShaderNodeBsdfTransparent', Color=(*L3((0.9, 0.95, 1.0)), 1))
         gf = N(nt, 'ShaderNodeMixShader'); gf.inputs[0].default_value = 0.9; nt.links.new(em.outputs[0], gf.inputs[1]); nt.links.new(tr.outputs[0], gf.inputs[2])
         eb = N(nt, "ShaderNodeEmission", Color=(*L3((0.21, 0.35, 0.58)), 1), Strength=1.0)
-        gm = nt.nodes.new('ShaderNodeNewGeometry'); g = N(nt, 'ShaderNodeMixShader'); nt.links.new(gm.outputs['Backfacing'], g.inputs[0])
+        gm = nt.nodes.new('ShaderNodeNewGeometry'); g = N(nt, 'ShaderNodeMixShader'); nt.links.new(math_(nt, 'MULTIPLY', gm.outputs['Backfacing'], gval(nt, 'BFO')), g.inputs[0])
         nt.links.new(gf.outputs[0], g.inputs[1]); nt.links.new(eb.outputs[0], g.inputs[2])
         mx = N(nt, 'ShaderNodeMixShader'); nt.links.new(k, mx.inputs[0]); nt.links.new(s, mx.inputs[1]); nt.links.new(g.outputs[0], mx.inputs[2]); s = mx.outputs[0]
         tr2 = N(nt, 'ShaderNodeBsdfTransparent'); mx2 = N(nt, 'ShaderNodeMixShader'); nt.links.new(gval(nt, 'HIDE'), mx2.inputs[0])
@@ -117,7 +117,7 @@ def mat_cloth(name, col, xr='skin'):
     b = P(nt, **{'Roughness': 0.85, 'Sheen Weight': 0.6, 'Sheen Roughness': 0.4})
     nt.links.new(c.outputs[0], b.inputs['Base Color']); nt.links.new(bump(nt, h, 0.15, 0.02).outputs['Normal'], b.inputs['Normal'])
     finish(nt, out, b.outputs[0], xr); return m
-def mat_mucosa(name, stops, folds=0.0, villi=False, glow=0.0, alpha=1.0, sss=0.5):
+def mat_mucosa(name, stops, folds=0.0, villi=False, glow=0.0, alpha=1.0, sss=0.5, fade=None):
     """Parede do tubo digestivo: rosa úmido com dobras (pregas), vilosidades aveludadas e verniz molhado.
     glow: brilho próprio (para ler no raio-X); alpha<1: translúcido (deixa ver a bolinha por dentro no raio-X)."""
     m, nt, out = node_mat(name); co = pos(nt)
@@ -148,6 +148,9 @@ def mat_mucosa(name, stops, folds=0.0, villi=False, glow=0.0, alpha=1.0, sss=0.5
     # os órgãos de raio-X só aparecem quando ORG=1 (fora do raio-X ficam escondidos dentro do corpo)
     if name.endswith('_xr'):
         tr = N(nt, 'ShaderNodeBsdfTransparent'); mx = N(nt, 'ShaderNodeMixShader'); nt.links.new(gval(nt, 'ORG'), mx.inputs[0])
+        nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(s, mx.inputs[2]); s = mx.outputs[0]
+    if fade:        # aparece aos poucos com o valor global G[fade] (0 = invisível, 1 = inteiro)
+        tr = N(nt, 'ShaderNodeBsdfTransparent'); mx = N(nt, 'ShaderNodeMixShader'); nt.links.new(gval(nt, fade), mx.inputs[0])
         nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(s, mx.inputs[2]); s = mx.outputs[0]
     nt.links.new(s, out.inputs[0]); return m
 def mat_gum(name):
@@ -181,10 +184,10 @@ EOS = [(0.3, (0.78, 0.42, 0.42)), (0.75, (0.9, 0.58, 0.55))]
 M['eso_xr'] = mat_mucosa('eso_xr', [(0.3, (0.9, 0.55, 0.42)), (0.75, (0.98, 0.7, 0.55))], glow=1.3, alpha=0.32)
 M['sto_xr'] = mat_mucosa('sto_xr', EOS, folds=1.6, glow=2.0, alpha=0.55)
 M['gut_xr'] = mat_mucosa('gut_xr', [(0.3, (0.85, 0.52, 0.5)), (0.75, (0.95, 0.68, 0.62))], glow=1.8, alpha=0.65)
-M['gut_in'] = mat_mucosa('gut_in', [(0.25, (0.72, 0.3, 0.32)), (0.6, (0.9, 0.5, 0.48)), (0.9, (0.97, 0.7, 0.64))], villi=True, sss=0.6)
-M['gut_out'] = mat_mucosa('gut_out', [(0.3, (0.86, 0.55, 0.52)), (0.8, (0.96, 0.74, 0.68))], sss=0.6)
-M['gut_cut'] = mat_mucosa('gut_cut', [(0.2, (0.8, 0.38, 0.38)), (0.5, (0.95, 0.72, 0.62)), (0.8, (0.85, 0.45, 0.42))], sss=0.4)
-M['back'] = mat_mucosa('back', [(0.3, (0.9, 0.66, 0.58)), (0.8, (0.98, 0.82, 0.72))], folds=0.15, sss=0.5)
+M['gut_in'] = mat_mucosa('gut_in', [(0.25, (0.72, 0.3, 0.32)), (0.6, (0.9, 0.5, 0.48)), (0.9, (0.97, 0.7, 0.64))], villi=True, sss=0.6, fade='CUTA')
+M['gut_out'] = mat_mucosa('gut_out', [(0.3, (0.86, 0.55, 0.52)), (0.8, (0.96, 0.74, 0.68))], sss=0.6, fade='CUTA')
+M['gut_cut'] = mat_mucosa('gut_cut', [(0.2, (0.8, 0.38, 0.38)), (0.5, (0.95, 0.72, 0.62)), (0.8, (0.85, 0.45, 0.42))], sss=0.4, fade='CUTA')
+M['back'] = mat_mucosa('back', [(0.3, (0.9, 0.66, 0.58)), (0.8, (0.98, 0.82, 0.72))], folds=0.15, sss=0.5, fade='HIDE')
 M['gum'] = mat_gum('gum')
 
 # ================= personagem (MPFB inteiro) =================
@@ -296,8 +299,8 @@ def spline(pts, n):
 class Tube:
     """Tubo ao longo de um caminho. half=True: só a metade de trás (corte para a câmera), com parede grossa e face de corte.
     rfun(s, phi) -> raio externo (s em cm ao longo do caminho)."""
-    def __init__(self, name, path, length, rfun, na, mats, half=False, wall=0.0, ridge=0.0):
-        self.ridge = ridge; self.path, self.len, self.rfun, self.na, self.half, self.wall = path, length, rfun, na, half, wall
+    def __init__(self, name, path, length, rfun, na, mats, half=False, wall=0.0, ridge=0.0, s_off=0.0):
+        self.ridge = ridge; self.s_off = s_off; self.path, self.len, self.rfun, self.na, self.half, self.wall = path, length, rfun, na, half, wall
         self.fr = frames(path); self.n = len(path)
         V, F, MI = self.build(); me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.update()
         for m in mats: me.materials.append(m)
@@ -309,7 +312,7 @@ class Tube:
     def verts(self):
         V = []; ph = self.phis()
         for i, p in enumerate(self.path):
-            T, Fv, Bv = self.fr[i]; s = self.len * i / (self.n - 1)
+            T, Fv, Bv = self.fr[i]; s = self.len * i / (self.n - 1) + self.s_off
             for f in ph:
                 r = self.rfun(s, f); d = Fv * math.cos(f) + Bv * math.sin(f); V.append(p + d * r)
             if self.half:
@@ -453,4 +456,5 @@ sc.cycles.seed = 0
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = 0.0
 res = os.environ.get('RES', '360x640').split('x'); sc.render.resolution_x, sc.render.resolution_y = int(res[0]), int(res[1]); sc.render.resolution_percentage = 100
 sc.render.fps = 30
+exec(open(os.path.join(HERE, 'cena2.py')).read())
 print('CENA OK')

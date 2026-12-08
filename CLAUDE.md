@@ -186,6 +186,7 @@ Roteiro de referência, já validado na estrutura:
 - Sem texto pequeno duplicado no rodapé. Uma legenda por vez.
 
 ### Voz (ElevenLabs)
+- **VOZ FIXA — regra travada pelo Bruno (08/12/2026):** usar sempre exatamente a mesma voz do vídeo da abelha, em todos os vídeos, sem trocar nunca: **"Mark", voice ID `AER0pA6w0SVtfnFMyfXG`**, modelo `eleven_v3`, `language_code: pt`, `stability 0.5`, `similarity_boost 0.8` (ver `canal/abelha/tts.py`). Se essa voz não estiver disponível por qualquer motivo (erro da API, voz removida, ID recusado), **PARAR e avisar o Bruno antes de gerar narração com qualquer outra voz.** Nunca substituir por uma voz "parecida".
 - **Uma voz só, calma, clara, mesma voz em todos os vídeos.** Ritmo ~2,7 palavras por segundo (o ritmo medido do Zack D. Films). Não é voz de suspense, não é voz energética de vendedor.
 - Nunca acelerar a voz para caber no tempo. Se não couber, cortar palavras.
 - Pausas curtas e naturais: 0,3 s entre frases, 0,5 s antes do fato final. Pausa longa demais vira tédio; sem pausa vira atropelo.

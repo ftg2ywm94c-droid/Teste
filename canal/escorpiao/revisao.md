@@ -21,3 +21,6 @@ Nenhum na narração. OK.
 
 ## Legendas
 1 a 2 palavras por vez (regra deste vídeo), fora do rosto.
+
+## Decisão do Bruno (08/12/2026)
+Narração aprovada como está (37,3 s, voz fixa do canal), mesmo com os 3 avisos acima. Ainda em aberto antes do render final: a frase "o animal que mais pica no Brasil" contraria a regra de fatos do CLAUDE.md (o dado oficial é sobre animais peçonhentos). A correção mínima é trocar por "o animal peçonhento que mais pica no Brasil" (cerca de +0,5 s, só essa frase muda).
