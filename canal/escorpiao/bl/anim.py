@@ -119,12 +119,25 @@ def check_shoe(t0, t1, step):
                 if os.environ.get('DBG') and n <= 12: q = SHOE_M.inverted() @ p; print('  X', round(q.x - FR_C.x, 2), round(q.y, 2), round(q.z - ZB, 2), [o.name for o, b in zip(SHOE_PARTS, bvhs) if inside(b, p)])
         ev.to_mesh_clear(); worst = max(worst, n); print('PE_X_TENIS t=%.2f atravessando=%d' % (t, n))
     print('PIOR', worst)
+# narração regravada (08/12, "o animal peçonhento"): a animação foi cronometrada no áudio aprovado (som/v1).
+# WARP leva o tempo do áudio novo para o tempo da animação, palavra por palavra, então cada ação continua na sua palavra.
+def _anchors():
+    nw = json.load(open(os.path.join(HERE, '..', 'words.json'))); ow = json.load(open(os.path.join(HERE, '..', 'som', 'v1', 'words.json')))
+    nw = [w for w in nw if not w[0].lower().startswith('peçonhento')]
+    assert len(nw) == len(ow), (len(nw), len(ow))
+    A = [(0.0, 0.0)] + [(n[1], o[1]) for n, o in zip(nw, ow) if n[1] > 0] + [(nw[-1][2], ow[-1][2]), (DUR, DUR)]
+    return sorted(set(A))
+WARP_A = _anchors()
+def warp(t):
+    for (n0, o0), (n1, o1) in zip(WARP_A, WARP_A[1:]):
+        if t <= n1: return o0 + (o1 - o0) * (t - n0) / max(1e-6, n1 - n0)
+    return t
 def render_frames(times, outdir, names):
     os.makedirs(outdir, exist_ok=True)
     for t, nm in zip(times, names):
         fp = os.path.join(outdir, nm + '.png')
         if os.path.exists(fp) and not os.environ.get('FORCE'): continue
-        state(t); sc.render.filepath = fp; bpy.ops.render.render(write_still=True)
+        state(warp(t)); sc.render.filepath = fp; bpy.ops.render.render(write_still=True)
         json.dump(LABELS, open(os.path.join(outdir, nm.replace('f_', 'l_') + '.json'), 'w'))
 OUTA = os.environ.get('OUTA', os.path.join(HERE, 'out'))
 if os.environ.get('CHECK'): check_shoe(float(os.environ.get('C0', 1.5)), float(os.environ.get('C1', T_S2)), int(os.environ.get('CST', 2)))

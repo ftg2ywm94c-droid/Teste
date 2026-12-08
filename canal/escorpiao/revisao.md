@@ -24,3 +24,6 @@ Nenhum na narração. OK.
 
 ## Decisão do Bruno (08/12/2026)
 Narração aprovada como está (37,3 s, voz fixa do canal), mesmo com os 3 avisos acima. Ainda em aberto antes do render final: a frase "o animal que mais pica no Brasil" contraria a regra de fatos do CLAUDE.md (o dado oficial é sobre animais peçonhentos). A correção mínima é trocar por "o animal peçonhento que mais pica no Brasil" (cerca de +0,5 s, só essa frase muda).
+
+### Resolvido (08/12/2026)
+Bruno decidiu corrigir. A narração foi regravada inteira na voz fixa do canal (Mark, `AER0pA6w0SVtfnFMyfXG`, `eleven_v3`, pt, stability 0.5, similarity 0.8) com "E ele é o animal **peçonhento** que mais pica no Brasil." Foram 4 tomadas; ficou a mais próxima do ritmo aprovado (37,23 s, 98 palavras, 2,63 palavras/s, sem acelerar). A versão anterior ficou guardada em `som/v1/`. O storyboard, as legendas (`caps.json`) e a animação foram re-cronometrados palavra por palavra no áudio novo.

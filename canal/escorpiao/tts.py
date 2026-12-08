@@ -7,7 +7,7 @@ S = ["Isso é o que acontece por dentro quando um escorpião-amarelo te pica.",
      "Mas o pior não é a dor.",
      "É o relógio.",
      "Em criança, esse veneno pode chegar ao coração e ao pulmão em poucas horas.",
-     "E ele é o animal que mais pica no Brasil.",
+     "E ele é o animal peçonhento que mais pica no Brasil.",
      "Picou, é hospital na hora.",
      "O soro só funciona se chegar a tempo."]
 FINAL = 9  # índice da primeira frase do fato final
