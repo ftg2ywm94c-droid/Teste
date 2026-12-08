@@ -564,6 +564,7 @@ export type FrontOpts = {
   phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall" | "walk" | "run"; look?: number; blink?: boolean | number; lift?: number;
   /** vídeo 31 (walk/run): degrau por passo em unidades do desenho (+ subindo, - descendo); 0 no chão */ rise?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
+  /** vídeo 32: ganho extra do balanço (braço livre e peso de um pé para o outro); 1 = padrão */ swingK?: number;
   /** vídeo 22: os dois braços para cima segurando algo acima da cabeça (0..1) */ liftArms?: number;
   /** vídeo 22: braço direito dobrado mostrando o músculo (0..1) */ flex?: number;
   /** falando: abertura da boca 0..1 (sincronizada com a voz do personagem) */ talk?: number;
@@ -678,7 +679,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     }
   }
   // ---- upper body: rotates about the hips (tilt + a small weight-shift sway on every step) ----
-  const sway = mode === "march" ? 1.6 * Math.sin(two * phase) : mode === "stroll" ? 1.0 * Math.sin(two * phase) : GAIT ? (RUN ? 2.2 : 1.4) * Math.cos(two * phase) : 0;
+  const swingK = opts.swingK ?? 1;
+  const sway = mode === "march" ? 1.6 * Math.sin(two * phase) : mode === "stroll" ? 1.0 * Math.sin(two * phase) : GAIT ? (RUN ? 2.2 : 1.4) * swingK * Math.cos(two * phase) : 0;
   const A = tilt + sway;
   p.rot = A ? [rad(A), 300, hipY] : null;
   const dress = !!o.dress && mode !== "sit" && mode !== "fall";
@@ -688,7 +690,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const sh = (side: number): P2 => [tcx + side * 0.85 * T.a, chin + 0.12 * HH];
   const hang = (side: number, fwd: number): [P2, P2, P2] => {
     const S = sh(side), ex = tcx + side * (1.12 * T.a + 4 * u);
-    const g = GAIT ? (RUN ? 3.4 : 2.4) : 1;   // vídeo 31: braços em oposição às pernas, bem visíveis (a mão da frente vem para o centro e sobe)
+    const g = (GAIT ? (RUN ? 3.4 : 2.4) : 1) * swingK;   // vídeo 31: braços em oposição às pernas, bem visíveis (a mão da frente vem para o centro e sobe)
     const hx = ex + side * 3 * u - side * 6 * u * g * Math.max(0, fwd) + side * 4 * u * g * Math.max(0, -fwd);
     const el = GAIT ? Math.max(0, fwd) * (RUN ? 0.16 : 0.08) * HH : 0;
     return [S, [ex + side * (GAIT ? 3 * u * Math.max(0, -fwd) : 0), S[1] + 0.48 * HH - el], [hx, chin + 1.04 * HH - Math.abs(fwd) * 9 * u * g - el * 1.6]];

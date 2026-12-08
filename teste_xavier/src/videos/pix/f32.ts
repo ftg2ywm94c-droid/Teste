@@ -112,8 +112,7 @@ const IN_HAND_WALK = (t: number): PhonePose => {
 };
 /** dormindo à noite: no criado-mudo; de dia (dias depois) e no fim: na mão, sentado */
 export const phonePose = (t: number): PhonePose => {
-  if (t < 4.75) return ON_STAND;
-  if (t < 4.95) { const u = smooth((t - 4.75) / 0.2), a = ON_STAND, b = IN_HAND_SIT(t); return { p: lerp3(a.p, b.p, u), n: nrm(lerp3(a.n, b.n, u)), up: nrm(lerp3(a.up, b.up, u)) }; }
+  if (t < 4.5) return ON_STAND;   // no corte do "acorda" o celular já está na mão
   if (t < 13.7) return IN_HAND_SIT(t);
   if (t < 28.05) return IN_HAND_WALK(t);
   if (t < 36.55) return ON_STAND;
@@ -124,7 +123,7 @@ export const phonePose = (t: number): PhonePose => {
 export type YouPose = { set: SetId; p: V3; mode: "lie" | "sit" | "walk" | "stand"; expr: "neutral" | "nervous" | "shock" | "smile" | "smile_closed" | "relief" | "stern" | "dazed"; eyes: "open" | "closed"; hands: boolean };
 export const youAt = (t: number): YouPose => {
   if (t < N.acorda + 0.05) return { set: "Q", p: Q(LIE), mode: "lie", expr: t < 3.0 ? "smile_closed" : "neutral", eyes: "closed", hands: false };
-  if (t < 13.7) return { set: "Q", p: Q(SEAT), mode: "sit", expr: t < N.desconhecido ? (t < 6.5 ? "neutral" : "smile") : "nervous", eyes: "open", hands: t > 4.75 };
+  if (t < 13.7) return { set: "Q", p: Q(SEAT), mode: "sit", expr: t < N.desconhecido ? (t < 6.5 ? "neutral" : "smile") : "nervous", eyes: "open", hands: true };
   if (t < 22.1) return { set: "R", p: R(you4(t)), mode: "walk", expr: t < 19.6 ? "nervous" : "nervous", eyes: "open", hands: true };
   if (t < 28.05) return { set: "R", p: R(you4(t)), mode: "stand", expr: t < 24.6 ? "nervous" : "stern", eyes: "open", hands: true };
   if (t < 36.55) return { set: "Q", p: Q(LIE), mode: "lie", expr: "smile_closed", eyes: "closed", hands: false };
@@ -168,8 +167,12 @@ export const SHOTS32: Shot[] = [
   { a: 0, b: 4.1, scene: 1, set: "Q", light: "manha", keys: [
     [0.0, [-0.45, 0.78, 0.75], [1.05, 0.5, -1.55], 44], [2.2, [0.12, 0.86, -0.45], [0.86, 0.58, -1.8], 42], [3.3, [0.62, 1.0, -1.3], [0.79, 0.6, -1.9], 38], [4.1, [0.76, 1.0, -1.52], [0.79, 0.59, -1.93], 36]] },
   // 2 você acorda e pega o celular: a câmera recua do criado-mudo e sobe em arco até o seu rosto (3/4 de frente)
-  { a: 4.1, b: 6.4, scene: 2, set: "Q", light: "manha", guard: true, keys: [
-    [4.1, [0.72, 1.05, -1.3], [0.85, 0.6, -1.9], 38], [4.9, [0.2, 1.1, -0.6], [1.1, 0.8, -1.2], 40], [6.4, [-0.45, 1.12, -0.25], [1.1, 0.95, -0.85], 40]] },
+  // 2a: o celular vibrando no criado-mudo (o push continua) — corte limpo no "acorda" (sem a câmera atravessar o quarto)
+  { a: 4.1, b: 4.5, scene: 2, set: "Q", light: "manha", keys: [
+    [4.1, [0.76, 1.0, -1.52], [0.79, 0.59, -1.93], 36], [4.5, [0.775, 0.97, -1.6], [0.79, 0.59, -1.93], 34]] },
+  // 2b: você já sentado na beira da cama, com o celular na mão; a câmera desliza de frente, de longe (a lente não abre de uma vez)
+  { a: 4.5, b: 6.4, scene: 2, set: "Q", light: "manha", guard: true, keys: [
+    [4.5, [-0.75, 1.1, -0.55], [1.1, 0.95, -0.85], 40], [6.4, [-0.45, 1.12, -0.25], [1.1, 0.95, -0.85], 40]] },
   // 3a a tela: o saldo com + R$ 1.000,00 (POV, empurra devagar)
   { a: 6.4, b: 9.55, scene: 2, set: "Q", light: "manha", pov: { d: [0.4, 0.34], fov: 38 } },
   // 3b o seu rosto quando a mensagem chega (dúvida)
