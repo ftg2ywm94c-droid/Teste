@@ -179,11 +179,17 @@ for k in range(34):
 FIB = bpy.data.objects.new('fibers', cu); COL.objects.link(FIB); cu.materials.append(M['fiber']); FIB.parent = GUM_B; FIB.hide_render = True
 
 # ================= saída do intestino: luz branca suave =================
-m, nt, out = node_mat('exitlight'); em = N(nt, 'ShaderNodeEmission', Color=(*L3((1.0, 0.98, 0.95)), 1), Strength=6.0); nt.links.new(em.outputs[0], out.inputs[0]); M['exit'] = m
+m, nt, out = node_mat('exitlight'); em = N(nt, 'ShaderNodeEmission', Color=(*L3((1.0, 0.98, 0.95)), 1), Strength=6.0); M['exit'] = m
+# borda macia: o brilho cai do centro para a borda e some (nada de disco branco de borda dura)
+_tc = nt.nodes.new('ShaderNodeTexCoord'); _vl = nt.nodes.new('ShaderNodeVectorMath'); _vl.operation = 'LENGTH'; nt.links.new(_tc.outputs['Object'], _vl.inputs[0])
+_mr = N(nt, 'ShaderNodeMapRange', interpolation_type='SMOOTHSTEP'); nt.links.new(_vl.outputs['Value'], _mr.inputs['Value'])
+_mr.inputs['From Min'].default_value = 0.0; _mr.inputs['From Max'].default_value = 1.0; _mr.inputs['To Min'].default_value = 1.0; _mr.inputs['To Max'].default_value = 0.0
+_tr = N(nt, 'ShaderNodeBsdfTransparent'); _mx = N(nt, 'ShaderNodeMixShader'); nt.links.new(_mr.outputs['Result'], _mx.inputs[0])
+nt.links.new(_tr.outputs[0], _mx.inputs[1]); nt.links.new(em.outputs[0], _mx.inputs[2]); nt.links.new(_mx.outputs[0], out.inputs[0])
 EXIT_EM = em
-bpy.ops.mesh.primitive_circle_add(vertices=48, radius=3.0, fill_type='NGON'); EXITD = bpy.context.object; EXITD.name = 'exitdisc'; EXITD.data.materials.append(m); EXITD.hide_render = True
+bpy.ops.mesh.primitive_circle_add(vertices=48, radius=1.0, fill_type='NGON'); EXITD = bpy.context.object; EXITD.name = 'exitdisc'; EXITD.data.materials.append(m); EXITD.hide_render = True
 _pe, _Te, _, _ = gut_at(GCUT_LEN - 0.6)
-EXITD.location = _pe; EXITD.rotation_euler = _Te.to_track_quat('Z', 'Y').to_euler()
+EXITD.scale = (GUT_R * 0.92,) * 3; EXITD.location = _pe; EXITD.rotation_euler = _Te.to_track_quat('Z', 'Y').to_euler()
 EXITL = bpy.data.objects.new('exitl', bpy.data.lights.new('exitl', 'POINT')); COL.objects.link(EXITL); EXITL.data.energy = 0.0; EXITL.data.shadow_soft_size = 1.0
 EXITL.data.color = (1.0, 0.97, 0.92); EXITL.location = _pe - _Te * 0.5
 

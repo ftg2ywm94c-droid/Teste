@@ -342,7 +342,7 @@ def state(t):
         xr = [ESO.ob, GUT_A.ob, GUT_B.ob, GCUT_FULL.ob] if hd < 1 else []
         cut = [ESOC.ob, GUTA_C.ob, GCUT.ob, GUTB_C.ob, BACKW] if hd > 0 else []
         objs = [CHAR if hd < 1 else None, ROOM if hd < 0.6 else None, STOC.ob, JUICE, xr, cut]
-        cal_set(CAL_IN, flips_s2(T_S3), CAL_IN_S); objs += [CAL_BACK, *CAL_PAGES]
+        cal_set(CAL_IN, flips_s2(T_S3), CAL_IN_S); objs += [CAL_BACK, *CAL_PAGES] if t < 8.6 else []
         set_g(XRA=1.0 - hd, XRC=120.0, XRW=14.0, XALL=1.0, HIDE=hd, ORG=1.0 - hd, CUTA=hd, BFO=lerp(0.3, 1.0, sstep(T_S3, 8.2, t)),
               GUMCOL=keys(t, [(20.0, 0.0), (23.2, 1.0)]))
         BACKW.location.y = 3.0
@@ -415,6 +415,7 @@ def state(t):
         set_g(XRA=0.0, XALL=0.0, HIDE=1.0, ORG=0.0, GUMCOL=1.0)
         lights(0.0, 1.0)
         show(GUTA_C.ob, GCUT.ob, BACKW, GUM, EXITD)
+        BACKW.scale = (4.0, 4.0, 1.0)                 # a parede do fundo cobre todo o quadro no fim do tubo
         peri(t); s = ball_s(t); p, T, Fv, Bv = gut_at(s)
         place_gum(p, T, 1.15, 0.92)
         loc, tgt, pc, Fc, Tc = cam7(t, s)
