@@ -92,10 +92,11 @@ XR_ORG = [ESO.ob, STO.ob, GUT_A.ob, GUT_B.ob, GCUT_FULL.ob]
 CUT_ORG = [STOC.ob, ESOC.ob, GUTA_C.ob, GCUT.ob, GUTB_C.ob]
 
 # ---------------- calendário ----------------
-def cal_set(c, angles):
-    CAL_BACK.location = c + Vector((0, 0.6, 0))
+def cal_set(c, angles, s=1.0):
+    CAL_BACK.location = c + Vector((0, 0.6 * s, 0)); CAL_BACK.scale = (s, s, s)
     for k, o in enumerate(CAL_PAGES):
-        o.location = c + Vector((0, -0.02 * k, CAL_H / 2)); o.rotation_euler = (angles.get(k, 0.0), 0, 0)
+        o.location = c + Vector((0, -0.02 * k * s, CAL_H / 2 * s)); o.rotation_euler = (angles.get(k, 0.0), 0, 0); o.scale = (s, s, s)
+CAL_IN, CAL_IN_S = Vector((1.2, -6.0, 113.0)), 0.17      # dentro do corpo (cenas 2 e 3): pequeno, na parede do fundo, ao lado do estômago
 FLIP_T = [4.89 + 2.42 * (j / 11) ** 0.62 for j in range(12)]       # folhas viram cada vez mais rápido ("sete anos" … "estômago")
 def flips_s2(t):
     A = {}
@@ -270,7 +271,14 @@ INL_STO = (REST_B + Vector((-3, -15, 9)), REST_B + Vector((0, 0, 2)), REST_B + V
 def set_inl(a, aim_at, b):
     aim(INL, a, aim_at); aim(INL2, b, aim_at)
 R0 = REST_B
-CAM_S2 = ((6, -52, 116), (6, -5, 114.5))
+CAM_S2 = ((8.5, -60, 117), (8.5, -5, 115))
+def follow_ball(t, loc, tgt):
+    """cenas 2 e 3: a câmera chega perto da bolinha quando ela gruda e acompanha a queda até o suco."""
+    w = sstep(7.5, 8.5, t) * (1 - sstep(10.9, 11.8, t))     # até "Mas" a câmera fica aberta (estômago inteiro + calendário)
+    if w <= 0: return loc, tgt
+    pb = ball_state(min(t, 11.89))[0]
+    t2 = Vector(tgt).lerp(pb, 0.8 * w); off = (Vector(loc) - Vector(tgt)) * (1 - 0.45 * w)
+    return t2 + off, t2
 CAM_S3 = ((R0.x + 1.0, R0.y - 15, R0.z + 3.0), (R0.x + 0.5, R0.y, R0.z - 1.0))
 CAM_S6 = ((2.5, -38, 112), (2.5, -7, 107.5))
 
@@ -287,10 +295,10 @@ def relief(t):
     SK_JAW.value = 0.35 * win(t, T_S9 + 0.3, T_S9 + 0.5, T_S9 + 1.0, T_S9 + 1.4); SK_GRIND.value = 0.0
     SK_BROW.value = 0.25 * win(t, T_S9 + 0.3, T_S9 + 0.6, T_S9 + 1.2, T_S9 + 1.8)
     for o in BROWS: o.location.z = 0.5 * SK_BROW.value
-HAND_BELLY = Vector((4.5, -17.0, 104.0))
+HAND_BELLY = Vector((12.0, -20.0, 117.0))
 
 def state(t):
-    LABELS.clear(); body_state(t); IK.influence = 0.0; sc.view_settings.exposure = 0.0
+    LABELS.clear(); body_state(t); IK.influence = 0.0; HTRK.influence = 0.0; sc.view_settings.exposure = 0.0
     set_g(BFO=1.0, STOA=1.0, CUTA=1.0); STW['a'] = 0.0; RIP['src'] = []
     BACKW.location.y = -1.0; BACKW.scale = (1.4, 1.4, 1.0); BACKW.location.z = 100.0
     if t < T_S2:                                   # ---- cena 1: gancho ----
@@ -308,31 +316,38 @@ def state(t):
     elif t < T_S3:                                 # ---- cena 2: cai no estômago e "gruda"; o calendário dispara ----
         for g in GUTS: g.ob.data.materials[0] = M['gut_xr']
         sta = sstep(T_S2 + 0.05, T_S2 + 0.7, t)
-        show(CHAR, ROOM, ESO.ob, STO.ob if sta < 1 else None, GUT_A.ob, GUT_B.ob, GCUT_FULL.ob, STOC.ob, JUICE if sta > 0.5 else None, GUM)
-        cal_set(CAL_S2, flips_s2(t)); lights(1.0, 0.55 * sta)
+        hd = sstep(5.0, 5.7, t)                      # o corpo some quando a câmera entra no estômago: a mucosa fica com a cor real
+        xr = [ESO.ob, GUT_A.ob, GUT_B.ob, GCUT_FULL.ob] if hd < 1 else []
+        cut = [ESOC.ob, GUTA_C.ob, GCUT.ob, GUTB_C.ob, BACKW] if hd > 0 else []
+        if hd > 0: BACKW.location.y = 3.0
+        CAL = [CAL_BACK, *CAL_PAGES] if hd > 0 else []
+        if hd > 0: cal_set(CAL_IN, flips_s2(t), CAL_IN_S)
+        else: cal_set(CAL_S2, flips_s2(t))
+        show(CHAR if hd < 1 else None, ROOM if hd < 0.6 else None, xr, cut, STO.ob if sta < 1 else None, STOC.ob, JUICE if sta > 0.5 else None, GUM, CAL)
+        lights(1.0 - hd, lerp(0.55, 1.0, sstep(4.4, 5.4, t)) * sta)
         set_inl(*INL_STO)
         p, n, sq, ph, T = ball_state(t)
         w = keys(t, [(T_S2, 11.0), (4.4, 14.0)])
-        set_g(XRA=1.0, XRC=keys(t, [(T_S2, p.z - 2.0), (4.4, 120.0)]), XRW=w, XALL=sstep(T_S2, 4.5, t), HIDE=0.0, ORG=1.0, GUMCOL=0.0,
+        set_g(XRA=1.0, XRC=keys(t, [(T_S2, p.z - 2.0), (4.4, 120.0)]), XRW=w, XALL=sstep(T_S2, 4.5, t) * (1 - hd), HIDE=hd, ORG=1.0 - hd, CUTA=hd, GUMCOL=0.0,
               STOA=sta, BFO=lerp(1.0, 0.3, sstep(T_S2, 4.8, t)))
         if ph == 'eso': place_gum(p, T, lerp(1.3, 1.0, sstep(T_S2, 4.6, t)), lerp(1.15, 1.0, sstep(T_S2, 4.6, t)))
         else: place_gum_n(p, n, sq)
         juice_update(t)
-        loc, tgt = cam_keys(t, [(T_S2, ((3, -50, 134), (1, 0, 129))), (5.0, CAM_S2), (T_S3, ((6, -50, 115.5), (6.2, -5, 114.2)))])
-        cam_set(loc, tgt, 50, 4.0)
+        loc, tgt = cam_keys(t, [(T_S2, ((3, -50, 134), (1, 0, 129))), (5.0, CAM_S2), (T_S3, ((8.8, -58, 116.5), (8.8, -5, 114.8)))])
+        loc, tgt = follow_ball(t, loc, tgt); cam_set(loc, tgt, 50, 4.0)
     elif t < T_S6:                                 # ---- cenas 3 a 5: suco, enzimas, corte da bolinha, açúcar e sabor ----
-        hd = sstep(8.2, 9.0, t)
+        hd = 1.0
         room = 1.0 - hd
         for g in GUTS: g.ob.data.materials[0] = M['gut_xr']
         xr = [ESO.ob, GUT_A.ob, GUT_B.ob, GCUT_FULL.ob] if hd < 1 else []
         cut = [ESOC.ob, GUTA_C.ob, GCUT.ob, GUTB_C.ob, BACKW] if hd > 0 else []
         objs = [CHAR if hd < 1 else None, ROOM if hd < 0.6 else None, STOC.ob, JUICE, xr, cut]
-        cal_set(CAL_S2, flips_s2(T_S3))
+        cal_set(CAL_IN, flips_s2(T_S3), CAL_IN_S); objs += [CAL_BACK, *CAL_PAGES]
         set_g(XRA=1.0 - hd, XRC=120.0, XRW=14.0, XALL=1.0, HIDE=hd, ORG=1.0 - hd, CUTA=hd, BFO=lerp(0.3, 1.0, sstep(T_S3, 8.2, t)),
               GUMCOL=keys(t, [(20.0, 0.0), (23.2, 1.0)]))
         BACKW.location.y = 3.0
         PERI['ball'] = -99.0; PERI['waves'] = []; GCUT.update()
-        lights(room, lerp(0.55, 1.0, hd)); set_inl(*INL_STO)
+        lights(room, 1.0); set_inl(*INL_STO)
         if t >= 10.43: RIP['src'] = [(E_PT, 10.43, 0.22)]
         if t < 12.85 or t >= 19.47:                # bolinha inteira
             p, n, sq, ph, _ = ball_state(t) if t < 11.9 else (REST_B, hug_dir(S_REST), 0.0, 'rest', None)
@@ -347,11 +362,11 @@ def state(t):
         show(*objs); juice_update(t)
         # câmera: segue a queda até o suco, entra no corte da bolinha, segue uma enzima, recua para ver o açúcar e o sabor
         B_ = REST_B
-        K = [(T_S3, ((6, -50, 115.5), (6.2, -5, 114.2))), (9.1, ((9, -36, 114.5), (9.5, -6, 111.5))), (11.0, CAM_S3), (T_S4, ((B_.x + 0.5, B_.y - 13, B_.z + 2.4), (B_.x + 0.4, B_.y, B_.z - 0.9))),
+        K = [(T_S3, ((8.8, -58, 116.5), (8.8, -5, 114.8))), (9.1, ((9, -36, 114.5), (9.5, -6, 111.5))), (11.0, CAM_S3), (T_S4, ((B_.x + 0.5, B_.y - 13, B_.z + 2.4), (B_.x + 0.4, B_.y, B_.z - 0.9))),
              (14.2, ((B_.x + 0.6, B_.y - 7.5, B_.z + 1.2), (B_.x + 0.1, B_.y, B_.z - 0.55))), (16.0, ((B_.x + 0.3, B_.y - 5.6, B_.z + 0.7), (B_.x + 0.05, B_.y, B_.z - 0.5))),
              (17.3, ((B_.x - 0.7, B_.y - 6.0, B_.z + 0.8), (B_.x - 0.45, B_.y, B_.z - 0.45))), (19.2, ((B_.x - 0.3, B_.y - 8.5, B_.z + 1.5), (B_.x, B_.y, B_.z - 0.7))),
              (21.4, ((B_.x + 0.2, B_.y - 15, B_.z + 3.2), (B_.x + 0.3, B_.y + 0.5, B_.z + 0.1))), (T_S6, ((B_.x + 0.9, B_.y - 16, B_.z + 3.4), (B_.x + 0.6, B_.y + 0.5, B_.z + 0.2)))]
-        loc, tgt = cam_keys(t, K); cam_set(loc, tgt, 50, lerp(4.0, 5.6, hd))
+        loc, tgt = cam_keys(t, K); loc, tgt = follow_ball(t, loc, tgt); cam_set(loc, tgt, 50, lerp(4.0, 5.6, hd))
         a = win(t, 12.95, 13.25, 15.9, 16.3)
         if a > 0.01:
             bpy.context.view_layer.update(); u, v = proj(REST_B + Vector((0, 0, 1.2))); LABELS.append(['base do chiclete', u, v, a])
@@ -420,6 +435,7 @@ def state(t):
         circ = Vector((0.9 * math.sin((t - 39.6) * 3.2), 0, 0.6 * math.cos((t - 39.6) * 3.2) - 0.6)) * sstep(39.6, 39.9, t)
         HAND_T.location = hb.lerp(HAND_BELLY, k) + circ + Vector((0, 0, 0.8)) * math.sin(k * math.pi) * (1 - k)
         IK.influence = sstep(T_S9 + 0.2, T_S9 + 0.6, t)
+        HTRK.influence = 0.85 * sstep(T_S9 + 0.5, T_S9 + 1.0, t); HAND_A.location = HAND_BELLY + Vector((-20, -1.5, -2.0)) + circ
         xa = win(t, 39.6, 39.95, 40.75, 41.0)
         set_g(XRA=xa, XRC=116.0, XRW=7.5, XALL=0.0, HIDE=0.0, ORG=1.0 if xa > 0 else 0.0, GUMCOL=1.0)
         show(CHAR, ROOM, ESO.ob, STO.ob, GUT_A.ob, GUT_B.ob, GCUT_FULL.ob)

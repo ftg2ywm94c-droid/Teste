@@ -74,7 +74,10 @@ def xr_mask(nt):
     k = math_(nt, 'ADD', math_(nt, 'MULTIPLY', k, math_(nt, 'SUBTRACT', 1.0, bf)), math_(nt, 'MULTIPLY', kb, bf))
     ch = N(nt, 'ShaderNodeMapRange', interpolation_type='SMOOTHSTEP'); nt.links.new(sp.outputs['Z'], ch.inputs['Value'])
     ch.inputs['From Min'].default_value = ZCHIN - 0.6; ch.inputs['From Max'].default_value = ZCHIN + 0.6; ch.inputs['To Min'].default_value = 1.0; ch.inputs['To Max'].default_value = 0.0
-    return math_(nt, 'MULTIPLY', k, ch.outputs['Result'])
+    k = math_(nt, 'MULTIPLY', k, ch.outputs['Result'])
+    # braços e mãos nunca entram no raio-X (a faixa da barriga não pode pintar o braço que passa na frente)
+    at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'noxr'
+    return math_(nt, 'MULTIPLY', k, math_(nt, 'SUBTRACT', 1.0, at.outputs['Fac']))
 def finish(nt, out, shader, xr=None):
     """xr=None: sem raio-X. 'skin': pele/roupa viram azul-escuro translúcido no raio-X e somem com HIDE."""
     s = shader

@@ -213,6 +213,16 @@ HAND_T = bpy.data.objects.new('hand_t', None); COL.objects.link(HAND_T)
 HAND_P = bpy.data.objects.new('hand_p', None); COL.objects.link(HAND_P); HAND_P.location = (40, 10, 112)
 _ik = RIG.pose.bones['lowerarm_l'].constraints.new('IK'); _ik.target = HAND_T; _ik.pole_target = HAND_P; _ik.chain_count = 2; _ik.influence = 0.0; _ik.pole_angle = 0.0
 IK = _ik
+# a mão deita sobre a barriga: aponta para o centro do corpo, quase na horizontal
+HAND_A = bpy.data.objects.new('hand_a', None); COL.objects.link(HAND_A); HAND_A.location = (-8, -21, 115)
+HTRK = RIG.pose.bones['hand_l'].constraints.new('DAMPED_TRACK'); HTRK.target = HAND_A; HTRK.track_axis = 'TRACK_Y'; HTRK.influence = 0.0
+# atributo 'noxr' = peso dos ossos do braço (0 no tronco, 1 no braço e na mão)
+_ARMK = ('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky')
+for _o in [o for o in bpy.data.objects if o.type == 'MESH' and (o.parent == RIG or o is BODY)]:
+    _gi = {g.index for g in _o.vertex_groups if any(s in g.name for s in _ARMK)}
+    if not _gi: continue
+    _at = _o.data.attributes.new('noxr', 'FLOAT', 'POINT')
+    _at.data.foreach_set('value', [min(1.0, sum(g.weight for g in v.groups if g.group in _gi)) for v in _o.data.vertices])
 CHAR = [o for o in bpy.data.objects if o.type == 'MESH' and o.parent == RIG] + [BODY]
 CHAR = list(dict.fromkeys(CHAR))
 print('CENA2 OK', len(CHAR), 'juice rows', J_I0, J_I1)
