@@ -1,0 +1,68 @@
+L01_gancho ok 125 quadros
+L02_mirante ok 79 quadros
+L03_trilha ok 104 quadros
+L04_sete_raios ok 70 quadros
+L05_dilema ok 264 quadros
+L06_torre ok 195 quadros
+L07_carro ok 154 quadros
+L08_cabelo ok 163 quadros
+L09_floresta ok 213 quadros
+L10_pescaria ok 200 quadros
+L11_jarro ok 125 quadros
+L12_final ok 150 quadros
+$ ffmpeg -y -v error -i /home/user/Teste/projeto_videos3d/narracao/31_narracao.mp3 ...
+$ ffmpeg -y -v error -f concat ...
+ok /home/user/Teste/projeto_videos3d/v2/ep31/out/31_raio_7_vezes_1080x1920.mp4 faltando: 0
+{
+ "file": "v2/ep31/out/31_raio_7_vezes_1080x1920.mp4",
+ "duration": 61.4,
+ "video": {
+  "codec": "h264",
+  "w": 1080,
+  "h": 1920,
+  "fps": "30/1",
+  "frames": 1842,
+  "pix_fmt": "yuv420p",
+  "unreadable": 0
+ },
+ "audio": {
+  "codec": "aac",
+  "sample_rate": "48000",
+  "channels": 2
+ },
+ "black_segments": 0,
+ "freeze_segments": 0,
+ "motion": {
+  "mean": 10.498,
+  "min": 0.0265,
+  "static_frames": 0
+ },
+ "loudness_lufs": -14.7,
+ "true_peak_dbfs": -1.7,
+ "narration": {
+  "lag_ms": 0,
+  "drift_ms": 0,
+  "envelope_corr": 0.954
+ },
+ "caption_start_max_err_s": 0.0,
+ "collision_min_gap_m": "n/a",
+ "render_resolution": "1080x1920 nativo (Remotion + three.js, skill Xavier)",
+ "checks": {
+  "duration": true,
+  "frames": true,
+  "h264": true,
+  "aac": true,
+  "size_1080x1920": true,
+  "fps30": true,
+  "no_black": true,
+  "no_freeze": true,
+  "no_unreadable": true,
+  "loudness": true,
+  "no_clipping": true,
+  "narration_aligned": true,
+  "narration_present": true,
+  "captions_on_words": true,
+  "no_collision": true
+ },
+ "pass": true
+}
