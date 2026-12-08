@@ -292,7 +292,7 @@ def relief(t):
     rot('spine_03', (1, 0, 0), -0.02 * inh + 0.03 * exh + 0.01 * math.sin(t * 2.0))
     rot('head', (1, 0, 0), -0.05 * exh + 0.01 * ovs)
     rot('neck_01', (0, 1, 0), 0.05 * exh)
-    SK_JAW.value = 0.35 * win(t, T_S9 + 0.3, T_S9 + 0.5, T_S9 + 1.0, T_S9 + 1.4); SK_GRIND.value = 0.0
+    SK_JAW.value = 0.12 * win(t, T_S9 + 0.3, T_S9 + 0.5, T_S9 + 1.0, T_S9 + 1.4); SK_GRIND.value = 0.0
     SK_BROW.value = 0.25 * win(t, T_S9 + 0.3, T_S9 + 0.6, T_S9 + 1.2, T_S9 + 1.8)
     for o in BROWS: o.location.z = 0.5 * SK_BROW.value
 HAND_BELLY = Vector((12.0, -20.0, 117.0))
