@@ -2,14 +2,15 @@
 import json, subprocess, base64, re, numpy as np, wave
 S = ["Isso é o que acontece por dentro quando você engole um chiclete.",
      "Dizem que ele fica sete anos grudado no seu estômago.",
-     "Mas o seu corpo nem tenta digerir ele.",
-     "A base do chiclete é feita de borracha e resina, e nenhuma enzima sua consegue quebrar isso.",
+     "Mas o seu corpo até tenta digerir ele.",
+     "O suco do estômago ataca.",
+     "Só que a base do chiclete é feita de borracha e resina, e nenhuma enzima sua consegue quebrar isso.",
      "O açúcar e o sabor dissolvem, mas a bolinha continua inteira.",
      "Então o estômago faz o que faz com tudo que não presta: empurra pra frente.",
-     "As paredes do intestino vão apertando e empurrando, empurrando, até ele sair do outro lado, do mesmo jeito que entrou.",
+     "As paredes do intestino vão apertando e empurrando, empurrando, até ele sair do outro lado, praticamente do mesmo jeito que entrou.",
      "Ele nunca ficou sete anos.",
      "Só estava de passagem."]
-FINAL = 7  # índice da primeira frase do fato final
+FINAL = 8  # índice da primeira frase do fato final
 req = {'text': ' '.join(S), 'model_id': 'eleven_v3', 'language_code': 'pt', 'voice_settings': {'stability': 0.5, 'similarity_boost': 0.8}}
 json.dump(req, open('req.json', 'w'), ensure_ascii=False)
 subprocess.run(['curl', '-s', '-o', 'resp.json', '-X', 'POST', 'https://api.elevenlabs.io/v1/text-to-speech/AER0pA6w0SVtfnFMyfXG/with-timestamps?output_format=mp3_44100_128',
