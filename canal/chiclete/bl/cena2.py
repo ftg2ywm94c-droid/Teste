@@ -216,13 +216,18 @@ SFILL = area('sfill', STAGE + Vector((35, -30, 15)), STAGE, 50, 0.0, (0.95, 0.95
 
 # ================= mão na barriga (cena 9): IK no antebraço esquerdo =================
 HAND_T = bpy.data.objects.new('hand_t', None); COL.objects.link(HAND_T)
-HAND_P = bpy.data.objects.new('hand_p', None); COL.objects.link(HAND_P); HAND_P.location = (52, 6, 122)
+HAND_P = bpy.data.objects.new('hand_p', None); COL.objects.link(HAND_P); HAND_P.location = (48, 2, 116)
 _ik = RIG.pose.bones['lowerarm_l'].constraints.new('IK'); _ik.target = HAND_T; _ik.pole_target = HAND_P; _ik.chain_count = 2; _ik.influence = 0.0; _ik.pole_angle = 0.0
 IK = _ik
 # camiseta: os painéis vêm soltos na costura do ombro; soldar os vértices fecha os furinhos
 for _o in [o for o in bpy.data.objects if o.type == 'MESH' and 'casualsuit' in o.name]:
-    _b = bmesh.new(); _b.from_mesh(_o.data); _r = bmesh.ops.remove_doubles(_b, verts=_b.verts, dist=0.15); _b.to_mesh(_o.data); _b.free()
+    _b = bmesh.new(); _b.from_mesh(_o.data); bmesh.ops.remove_doubles(_b, verts=_b.verts, dist=0.5)
+    _b.to_mesh(_o.data); _b.free()
     print('WELD', _o.name, len(_o.data.vertices))
+    # camiseta 0,5 cm mais folgada: cobre a pele do ombro quando o braço sobe
+    _dm = _o.modifiers.new('folga', 'DISPLACE'); _dm.strength = 0.5; _dm.mid_level = 0.0
+    bpy.context.view_layer.objects.active = _o
+    while _o.modifiers.find('folga') > _o.modifiers.find('sub') >= 0: bpy.ops.object.modifier_move_up(modifier='folga')
 # a mão deita sobre a barriga: aponta para o centro do corpo, quase na horizontal
 HAND_A = bpy.data.objects.new('hand_a', None); COL.objects.link(HAND_A); HAND_A.location = (-8, -21, 115)
 HTRK = RIG.pose.bones['hand_l'].constraints.new('DAMPED_TRACK'); HTRK.target = HAND_A; HTRK.track_axis = 'TRACK_Y'; HTRK.influence = 0.0
