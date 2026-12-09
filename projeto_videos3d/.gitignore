@@ -221,3 +221,8 @@ v2/ep32/frames/
 v2/ep32/mg/
 v2/ep32/out/*.mp4
 v2/ep32/out/*.wav
+v2/ep33/frames/
+v2/ep33/mg/
+v2/ep33/out_previa/*.wav
+v2/ep33/out_previa/*.mp4
+v2/ep33/out/*.wav

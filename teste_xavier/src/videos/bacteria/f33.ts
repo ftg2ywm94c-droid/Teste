@@ -231,4 +231,4 @@ export const cam33 = (t: number): Cam => {
   const s = shotAt(t), c = along(s.keys, t), cw = { pos: W(s.set, c.pos), look: W(s.set, c.look), fov: c.fov };
   return s.guard ? guardFrame(t, cw) : cw;
 };
-export const dof33 = (t: number) => { const s = shotAt(t); return { cInf: s.set === "V" ? 2 : 6, far: false }; };
+export const dof33 = (t: number) => { const s = shotAt(t), card = (t >= 14.4 && t < 23.4) || t >= 58.5; return { cInf: card ? 14 : s.set === "V" ? 2 : 6, far: card }; };   // cartão A/B e CTA: o 3D atrás desfoca
