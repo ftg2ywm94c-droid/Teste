@@ -10,23 +10,23 @@ Pausas (silêncio inserido depois da geração): 0,5 s antes de "E se fosse voc�
 Um médico bebeu um copo cheio de bactérias. E escondeu da esposa.
 
 **2. Setup (3,5–14 s)**
-Austrália. Os médicos tinham certeza: úlcera no estômago vem do estresse. Ele achava que não. Achava que a culpa era de um bicho minúsculo, morando lá dentro. Quando tentou mostrar isso num congresso, recusaram o trabalho. Riram dele.
+Austrália. Todo médico jurava: úlcera vem do estresse. Ele dizia que era um bicho minúsculo, morando no estômago. Levou isso a um congresso. Recusaram. Riram dele.
 
 **3. Dilema E se? (14–22 s)** — A e B grandes na tela, 1 s de respiro
-E se fosse você? A: você bebe a bactéria e prova no próprio corpo. Mas pode ficar doente de verdade. B: você espera. Anos de pesquisa, com todo mundo te chamando de louco.
+E se fosse você? A: bebe a bactéria e prova no próprio corpo, correndo o risco de adoecer. B: espera anos, com todo mundo te chamando de louco.
 
 **4. Escalada (22–38 s)** — 3 degraus: o gole → o hálito → o vômito
-Ele pediu um caldo morno, cheio de bactéria viva. E bebeu num gole só. Sem avisar o hospital. Nem a esposa. Poucos dias depois, o hálito ficou podre. A mãe dele percebeu. Aí veio o enjoo. Ele vomitava toda manhã. Os colegas acharam que ele tinha enlouquecido.
+Ele bebeu um caldo cheio de bactéria viva. Num gole só. Sem avisar ninguém. Nem a esposa. Dias depois, o hálito ficou podre. Veio o enjoo. Ele vomitava toda manhã.
 
 **5. "Você vê" (38–46 s)**
-Você vê, é igual goteira: ninguém acredita no buraco no telhado até ver a água pingando. Ele fez um exame do estômago. E lá estavam elas. As bactérias. E o estômago todo inflamado.
+Você vê, é igual goteira: ninguém acredita no buraco até ver a água pingando. No exame do estômago, lá estavam elas. As bactérias. E o estômago inflamado.
 
 **6. Reviravolta (46–56 s)** — 1 s de pausa antes de "Vinte e um anos depois"
-Ele tomou antibiótico e ficou curado. E a ideia ridícula virou a cura da úlcera.
-Vinte e um anos depois, o médico que todo mundo chamava de louco subiu num palco na Suécia. Barry Marshall ganhou o Prêmio Nobel.
+Um antibiótico e ele ficou curado. A ideia ridícula virou a cura da úlcera.
+Vinte e um anos depois, o médico chamado de louco subiu num palco na Suécia. Barry Marshall ganhou o Prêmio Nobel.
 
 **7. Payoff + CTA (56–63 s)**
 Por causa de um copo que ele bebeu escondido.
 E você, teria bebido? Comenta A ou B.
 
-Contagem: 217 palavras → ~62 s com as pausas (alvo 58–64 s).
+Contagem: 175 palavras → 61,8 s com as pausas (dentro de 58–64 s). 1ª geração (219 palavras) deu 76,6 s — a voz do Luciano fica em ~2,9 palavras/s; texto enxugado sem mudar a velocidade.
