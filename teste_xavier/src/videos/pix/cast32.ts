@@ -43,26 +43,38 @@ const gait = (cam: CamInfo, pf: (t: number) => V3, t0: number, t: number, cyc = 
 const behind = (cam: CamInfo, p: V3, f: V3) => { const dx = cam.pos.x - p[0], dz = cam.pos.z - p[2], al = dx * f[0] + dz * f[2], side = Math.abs(dx * f[2] - dz * f[0]); return al < -0.15 && -al > 0.7 * side; };
 
 const tq = new THREE.Quaternion(), tm = new THREE.Matrix4();
+/** altura das costas (centro do cartão deitado) acima do chão: colchão 0,55 + meia espessura do corpo */
+const LIE_BACK = 0.75;
+/** quanto puxar o cartão sentado para a câmera (m) */
+export const PULL = 0.32;
+export const pullK = (cam: CamInfo, x: number, y: number, z: number) => { const d = Math.hypot(cam.pos.x - x, cam.pos.y - (y + 0.9), cam.pos.z - z); return Math.max(0.5, 1 - PULL / Math.max(d, 0.6)); };
+const pull = <T extends Place>(p: T, cam: CamInfo, k: number): T => ({ ...p, x: cam.pos.x + k * (p.x - cam.pos.x), y: cam.pos.y + k * (p.y - cam.pos.y), z: cam.pos.z + k * (p.z - cam.pos.z), scale: (p.scale ?? 1) * k, yaw: Math.atan2(cam.pos.x - p.x, cam.pos.z - p.z) });
 export const ep32 = (cam: CamInfo, t: number, out: Stage) => {
   const y = youAt(t), [x, yy, z] = y.p, front = { side: false, mirror: false };
   const blink = y.eyes === "closed" ? true : lidAt(t, YOU.i);
   if (y.mode === "lie") {
-    // deitado: cabeça para -z (travesseiro); o cartão olha para cima e um pouco para a câmera
-    // a cabeça sobe do travesseiro (o cartão inclina ~11°): o rosto fica fora da fronha, virado para a câmera
-    const sc = 0.86, head: V3 = [0, 0.191, -0.982], hx = cam.pos.x - x, hz = cam.pos.z - z, hl = Math.hypot(hx, hz) || 1;
-    const nn = new THREE.Vector3(0.62 * (hx / hl), 0.8, 0.62 * (hz / hl)); nn.addScaledVector(new THREE.Vector3(...head), -nn.dot(new THREE.Vector3(...head))).normalize();
-    const Y = new THREE.Vector3(...head), Z = nn, X = new THREE.Vector3().crossVectors(Y, Z).normalize();
+    // deitado (v2): o cartão fica EM PÉ ao longo da cama, de lado para a câmera, como num desenho 2D de alguém deitado
+    // (nunca chapado sobre o colchão). A cabeça vai para o travesseiro (-z), levemente erguida; as costas encostam no
+    // colchão; o cobertor 3D (um volume arredondado) cobre do quadril para baixo, então as pernas nunca aparecem cortadas.
+    const sc = 0.86, up = 0.12, Y = new THREE.Vector3(0, Math.sin(up), -Math.cos(up));
+    // o cartão gira em volta do próprio eixo (cabeça-pés) para ficar de frente para a câmera, mas nunca deita mais que ~30°
+    const Z = new THREE.Vector3(cam.pos.x - x, cam.pos.y - LIE_BACK, cam.pos.z - (z + 0.2)); Z.addScaledVector(Y, -Z.dot(Y));
+    { const h = Math.hypot(Z.x, Z.z) || 1e-3, e = Math.min(Math.atan2(Z.y, h), 0.52); Z.set((Z.x / h) * Math.cos(e), Math.sin(e), (Z.z / h) * Math.cos(e)); Z.addScaledVector(Y, -Z.dot(Y)).normalize(); }
+    const X = new THREE.Vector3().crossVectors(Y, Z).normalize();
     tm.makeBasis(X, Y, Z); tq.setFromRotationMatrix(tm);
-    const feet: V3 = [x, yy + 0.02, z + 0.95];
+    const feet: V3 = [x, LIE_BACK, z + 0.95];
     const pl: Place = person(cam, YOU, feet[0], feet[1], feet[2], front, { mode: "stand", expr: y.expr, blink, look: 0 }, {}, sc);
-    out.places.push({ ...pl, quat: [tq.x, tq.y, tq.z, tq.w] });
-    return;
+    out.places.push({ ...pl, quat: [tq.x, tq.y, tq.z, tq.w], mirror: X.y < 0 });
+    void yy; return;
   }
   if (y.mode === "sit") {
     const f: V3 = [-1, 0, 0], ph = phonePose(t), bz = buzzAt(t);
     const pa: V3 = [ph.p[0] + 0.02, ph.p[1] - 0.06, ph.p[2] - 0.045 + bz], pb: V3 = [ph.p[0] + 0.02, ph.p[1] - 0.06, ph.p[2] + 0.045 + bz];
     const fo: FrontOpts = { mode: "sit", seatH: Math.round(SEAT_H / SU), expr: y.expr, blink, back: behind(cam, y.p, f), ...(y.hands ? hands(cam, x, yy, z, pa, pb) : {}) };
-    out.places.push(person(cam, YOU, x, yy, z, front, fo, {}, 1)); blob(out, x, yy, z);
+    // sentado na beira da cama: o cartão é puxado para a frente da cama ao longo do raio da câmera e reduzido na mesma
+    // proporção (homotetia em torno da câmera): a imagem é idêntica, mas o cartão nunca entra no colchão (a perna não some).
+    const k = pullK(cam, x, yy, z);
+    out.places.push(pull(person(cam, YOU, x, yy, z, front, fo, {}, 1), cam, k)); blob(out, x, yy, z);
     return;
   }
   // na rua: andando (+z) ou parado na faixa, o celular na mão direita na frente do peito

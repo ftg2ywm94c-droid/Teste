@@ -5,13 +5,14 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { staticFile } from "remotion";
 import { Kit, V, Batch, boxGeo, quad } from "./build";
 import { ctex, rng } from "./paint";
 import { CHAR } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stageSetup, Stage } from "./cast";
-import { ep32 } from "./cast32";
+import { ep32, pullK } from "./cast32";
 import {
   FPS, SETS, SetId, W, Q, R, shotAt, cam32, N, smooth, clamp01, lerp3, ROOM, BED, STAND, WIN, SEAT, WALL_L, WALL_R, screenAt, Screen,
   phonePose, PHONE_W, PHONE_H, buzzAt, MSGS, KEY, SENDER, shadowL, shadowR, keyCardsAt, contestAt, flyAt, bubblesAt, momAt, youAt, type V3, type LightName,
@@ -20,6 +21,7 @@ import {
 type Tex = { map: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture };
 type Imp = { tex: THREE.Texture; w: number; h: number; base: number };
 type HdrName = "day" | "night" | "overcast" | "dusk";
+let DUVET: THREE.BufferGeometry | null = null;
 let ASSETS: { imp: Record<string, Imp>; tex: Record<string, Tex>; hdr: Record<HdrName, THREE.Texture> } | null = null;
 const TEXS: [string, string][] = [["brown_planks_04", "raio"], ["painted_plaster_wall", "corrida"], ["concrete_pavement", "corrida"],
   ["asphalt_02", "corrida"], ["red_brick_03", "corrida"], ["clay_roof_tiles_02", "corrida"], ["wood_table_001", "carteiro"]];
@@ -41,6 +43,9 @@ export const loadKit = () => {
     ]).then(([ms, ts, day, night, overcast, dusk]) => {
       ASSETS = { imp: Object.fromEntries(ms), tex: Object.fromEntries(ts), hdr: { day, night, overcast, dusk } };
       return {} as Kit; });
+    // o cobertor simulado como tecido no Blender (projeto_videos3d/v2/ep32/blender/cobertor32.py), já na posição do quarto
+    const dl = new GLTFLoader().loadAsync(staticFile("pix/cobertor32.glb")).then((g) => { g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) DUVET = m.geometry.clone().applyMatrix4(m.matrixWorld); }); });
+    kitP = Promise.all([kitP, dl]).then(([kk]) => kk);
   }
   return kitP;
 };
@@ -226,7 +231,7 @@ export class World {
   private phone = new THREE.Group(); private screenMat!: THREE.MeshBasicMaterial;
   private shadowLm!: THREE.Mesh; private shadowRm!: THREE.Mesh;
   private keyCards: THREE.Mesh[] = []; private contest!: THREE.Mesh; private flies: THREE.Mesh[] = []; private two!: THREE.Mesh;
-  private bubbles: THREE.Mesh[] = []; private mom!: THREE.Mesh; private blanket!: THREE.Mesh;
+  private bubbles: THREE.Mesh[] = []; private mom!: THREE.Mesh; private blanket!: THREE.Mesh; private duvet!: THREE.Mesh;
 
   constructor(_kit: Kit) {
     const As = ASSETS!, Rt = this.root;
@@ -275,6 +280,8 @@ export class World {
       // o cobertor: dobrado no pé da cama (de dia) / sobre você (deitado)
       this.blanket = new THREE.Mesh(boxGeo(V(BED.x0 - 0.02, 0, -1.25), V(BED.x1 - 0.03, 0.14, BED.z1 + 0.02), 0, true), solid("#5a6a8c", 0.95));
       this.blanket.position.set(0, BED.top - 0.02, 0); this.blanket.castShadow = this.blanket.receiveShadow = true; this.G.Q.add(this.blanket);
+      // deitado: o cobertor de tecido simulado no Blender, caído sobre o corpo (pernas e quadril do cartão ficam por baixo)
+      this.duvet = new THREE.Mesh(DUVET!, solid("#5a6a8c", 0.95)); this.duvet.position.set(...Q([0, 0, 0])); this.duvet.castShadow = this.duvet.receiveShadow = true; this.G.Q.add(this.duvet);
       // o criado-mudo e o abajur
       b.add(boxGeo(V(STAND.x0, 0, STAND.z0), V(STAND.x1, STAND.top - 0.03, STAND.z1)), solid("#ece6dc", 0.6), T(0, 0, 0)); b.add(boxGeo(V(STAND.x0 - 0.01, STAND.top - 0.03, STAND.z0 - 0.01), V(STAND.x1 + 0.01, STAND.top, STAND.z1 + 0.01)), woodTop, T(0, 0, 0));
       b.add(boxGeo(V(STAND.x0 + 0.03, 0.32, STAND.z1), V(STAND.x1 - 0.03, 0.34, STAND.z1 + 0.005)), solid("#3a2c22"), T(0, 0, 0));
@@ -400,7 +407,9 @@ export class World {
       const lit = scr.k !== "off"; this.screenMat.color.setScalar(shot.pov ? 1.0 : 1.15);
       this.phoneL.position.copy(this.phone.position).addScaledVector(n, 0.25); this.phoneL.intensity = lit ? (night ? 1.4 : 0.5) : 0; }
     // o cobertor: sobre você quando deitado, dobrado no pé da cama quando não
-    { const y = youAt(t); this.blanket.scale.set(1, 1, y.mode === "lie" ? 1 : 0.35); this.blanket.position.z = y.mode === "lie" ? 0 : -0.75; }
+    { const y = youAt(t), lie = y.mode === "lie"; this.blanket.visible = !lie; this.duvet.visible = lie; this.blanket.scale.set(1, 1, 0.35); this.blanket.position.z = -0.75;
+      // sentado: o celular acompanha a homotetia do cartão (mesma imagem, mas na frente da cama)
+      if (y.mode === "sit" && set === "Q" && ph.p[0] < 200) { const k = pullK({ pos: cam.position } as never, y.p[0], y.p[1], y.p[2]); this.phone.position.sub(cam.position).multiplyScalar(k).add(cam.position); this.phone.scale.setScalar(k); this.phoneL.position.sub(cam.position).multiplyScalar(k).add(cam.position); } else this.phone.scale.setScalar(1); }
 
     // ---- a sombra e os cartões (parede esquerda), a sombra atrás de você (direita) ----
     const sL = shadowL(t), sR = shadowR(t), kc = keyCardsAt(t);

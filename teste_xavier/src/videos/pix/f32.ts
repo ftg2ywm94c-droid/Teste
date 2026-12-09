@@ -165,7 +165,7 @@ export type Shot = { a: number; b: number; scene: number; set: SetId; light: Lig
 export const SHOTS32: Shot[] = [
   // 1 o celular vibra no criado-mudo; você dorme ao fundo; push-in até a notificação
   { a: 0, b: 4.1, scene: 1, set: "Q", light: "manha", keys: [
-    [0.0, [-0.45, 0.78, 0.75], [1.05, 0.5, -1.55], 44], [2.2, [0.12, 0.86, -0.45], [0.86, 0.58, -1.8], 42], [3.3, [0.62, 1.0, -1.3], [0.79, 0.6, -1.9], 38], [4.1, [0.76, 1.0, -1.52], [0.79, 0.59, -1.93], 36]] },
+    [0.0, [-0.45, 0.78, 0.75], [1.22, 0.55, -1.6], 44], [2.2, [0.12, 0.86, -0.45], [0.86, 0.58, -1.8], 42], [3.3, [0.62, 1.0, -1.3], [0.79, 0.6, -1.9], 38], [4.1, [0.76, 1.0, -1.52], [0.79, 0.59, -1.93], 36]] },
   // 2 você acorda e pega o celular: a câmera recua do criado-mudo e sobe em arco até o seu rosto (3/4 de frente)
   // 2a: o celular vibrando no criado-mudo (o push continua) — corte limpo no "acorda" (sem a câmera atravessar o quarto)
   { a: 4.1, b: 4.5, scene: 2, set: "Q", light: "manha", keys: [
