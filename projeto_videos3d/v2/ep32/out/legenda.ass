@@ -33,23 +33,23 @@ Dialogue: 1,0:00:08.43,0:00:08.61,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,9
 Dialogue: 1,0:00:08.61,0:00:09.56,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DESCONHECIDO.
 Dialogue: 1,0:00:09.56,0:00:09.96,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}AÍ CHEGA
 Dialogue: 1,0:00:09.96,0:00:10.76,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A MENSAGEM:
-Dialogue: 1,0:00:10.76,0:00:11.55,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}FOI ENGANO,
+Dialogue: 1,0:00:10.76,0:00:11.55,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}"FOI ENGANO,
 Dialogue: 1,0:00:11.55,0:00:12.03,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PELO AMOR
 Dialogue: 1,0:00:12.03,0:00:12.70,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE DEUS,
 Dialogue: 1,0:00:12.70,0:00:13.16,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DEVOLVE
-Dialogue: 1,0:00:13.16,0:00:13.72,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PRA MIM.
+Dialogue: 1,0:00:13.16,0:00:13.72,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PRA MIM".
 Dialogue: 1,0:00:13.72,0:00:14.10,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ELE DIZ
 Dialogue: 1,0:00:14.10,0:00:14.28,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}QUE ERA
 Dialogue: 1,0:00:14.28,0:00:14.90,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O ALUGUEL.
 Dialogue: 1,0:00:14.90,0:00:15.08,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}QUE A
 Dialogue: 1,0:00:15.08,0:00:15.65,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CONTA DELE
 Dialogue: 1,0:00:15.65,0:00:16.20,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}TRAVOU.
-Dialogue: 1,0:00:16.20,0:00:16.78,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DEVOLVE
+Dialogue: 1,0:00:16.20,0:00:16.78,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}"DEVOLVE
 Dialogue: 1,0:00:16.78,0:00:17.35,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NESSA OUTRA
 Dialogue: 1,0:00:17.35,0:00:17.84,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CHAVE,
 Dialogue: 1,0:00:17.84,0:00:18.12,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A DO
 Dialogue: 1,0:00:18.12,0:00:18.76,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}MEU IRMÃO,
-Dialogue: 1,0:00:18.76,0:00:19.62,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}É URGENTE.
+Dialogue: 1,0:00:18.76,0:00:19.62,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}É URGENTE."
 Dialogue: 1,0:00:19.62,0:00:20.28,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A MENSAGEM
 Dialogue: 1,0:00:20.28,0:00:20.53,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CHEGA
 Dialogue: 1,0:00:20.53,0:00:21.12,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE NOVO.

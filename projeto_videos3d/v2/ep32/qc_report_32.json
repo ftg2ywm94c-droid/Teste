@@ -18,9 +18,9 @@
  "black_segments": 0,
  "freeze_segments": 0,
  "motion": {
-  "mean": 3.684,
-  "min": 0.0198,
-  "static_frames": 1
+  "mean": 9.58,
+  "min": 0.021,
+  "static_frames": 0
  },
  "loudness_lufs": -14.6,
  "true_peak_dbfs": -1.8,
