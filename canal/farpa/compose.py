@@ -10,7 +10,8 @@ for f in fs:
     t = f / 30; im = Image.open(os.path.join(SRC, 'f_%04d.png' % f)).convert('RGB').resize((W, H), Image.LANCZOS).convert('RGBA')
     k = W / 1080; lay = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     s = cap_at(t)
-    if s: draw_text(d, W, W / 2, H * 1305 / 1920, s, int(72 * k))
+    top = False                                                # dedo no alto em todas as cenas: legenda sempre no terço inferior (tábua ou gordura)
+    if s: draw_text(d, W, W / 2, H * (300 if top else 1460) / 1920, s, int(72 * k))
     lp = os.path.join(SRC, 'l_%04d.json' % f)
     for txt, u, v, a in (json.load(open(lp)) if os.path.exists(lp) else []):
         l2 = Image.new('RGBA', im.size, (0, 0, 0, 0)); d2 = ImageDraw.Draw(l2)
