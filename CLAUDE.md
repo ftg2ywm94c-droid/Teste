@@ -257,6 +257,7 @@ Valem junto com as seções acima. Onde houver conflito, as seções 1 a 13 venc
 - Não destruir o que já funciona. Manter versões recuperáveis e registrar mudanças em `projeto_videos3d/CHANGELOG.md` e no `LIMITACOES.md` do episódio.
 - Voz: só ElevenLabs `eleven_v3` (`pt`, ou `en` no canal em inglês). Não gerar outra voz e não mudar a velocidade da narração.
 - Não declarar render nativo 1080x1920 quando for ampliação. Não declarar sucesso sem verificar o arquivo produzido.
+- **Idioma (11/12/2026):** toda mensagem para o Bruno é escrita somente em português — inclusive avisos curtos de andamento, legendas de arquivos enviados e qualquer texto. Nunca escrever para ele em inglês.
 - **Entrega de arquivo final (11/12/2026, os dois canais):** exportação final sempre 1080x1920, sem bordas. Toda entrega vem com a saída do ffprobe do arquivo entregue (largura, altura, duração e fps) e o sha256. Nunca afirmar resolução sem medir o arquivo entregue. O envio pelo app pode reduzir o vídeo (o V32 chegou ao Bruno em 720x1280 a partir de um arquivo 1080x1920): mandar como anexo e também deixar cópia intacta em `projeto_videos3d/entregas/` no repositório.
 - Não inventar fatos históricos ou científicos.
 - Agendamento (Metricool): nunca marcar o selo de IA (YouTube isAiGeneratedContent, TikTok isAigc, Instagram isAiGenerated = false).
