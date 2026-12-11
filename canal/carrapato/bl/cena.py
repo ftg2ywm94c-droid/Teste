@@ -41,7 +41,7 @@ orn = noise(nt, 5.5, 6, 0.62, co); orn2 = noise(nt, 22, 4, 0.5, co)
 ovr = nt.nodes.new('ShaderNodeTexVoronoi'); ovr.feature = 'DISTANCE_TO_EDGE'; ovr.inputs['Scale'].default_value = 9; ovr.inputs['Randomness'].default_value = 0.8; nt.links.new(co, ovr.inputs['Vector'])
 ornm = ramp(nt, math_(nt, 'MULTIPLY_ADD', orn2.outputs['Fac'], 0.25, math_(nt, 'MULTIPLY_ADD', ovr.outputs['Distance'], -0.9, orn.outputs['Fac'])), [(0.58, (0, 0, 0)), (0.63, (1, 1, 1))])
 brown = mixc(nt, 0.3, (0.4, 0.17, 0.08), noise(nt, 14, 5, 0.6, co).outputs['Color'], 'OVERLAY')
-dark = mixc(nt, 0.25, (0.42, 0.13, 0.03), noise(nt, 9, 5, 0.6, co).outputs['Color'], 'OVERLAY')
+dark = mixc(nt, 0.25, (0.46, 0.17, 0.05), noise(nt, 9, 5, 0.6, co).outputs['Color'], 'OVERLAY')
 cream = mixc(nt, 0.2, (0.72, 0.64, 0.5), noise(nt, 30, 4, 0.5, co).outputs['Color'], 'OVERLAY')
 sc_col = mixc(nt, ornm.outputs['Color'], brown, cream)
 col = mixc(nt, scutum, dark, sc_col)
@@ -49,33 +49,47 @@ col = mixc(nt, scutum, dark, sc_col)
 engv = value(nt, 'ENG', 0.0)
 engf = math_(nt, 'MULTIPLY', engv, math_(nt, 'SUBTRACT', 1.0, scutum))
 col = mixc(nt, engf, col, (0.52, 0.55, 0.6))
-# rugas do aloescudo (sulcos ao longo do corpo) e pontuações no escudo
-wr = nt.nodes.new('ShaderNodeTexWave'); wr.bands_direction = 'Y'; wr.inputs['Scale'].default_value = 70; wr.inputs['Distortion'].default_value = 12; wr.inputs['Detail'].default_value = 6; nt.links.new(co, wr.inputs['Vector'])
-pun = nt.nodes.new('ShaderNodeTexVoronoi'); pun.inputs['Scale'].default_value = 70; nt.links.new(co, pun.inputs['Vector'])
-punm = ramp(nt, pun.outputs['Distance'], [(0.0, (0, 0, 0)), (0.18, (1, 1, 1))])
-hgt = mixc(nt, scutum, wr.outputs['Fac'], punm.outputs['Color'])
-hgt = mixc(nt, engf, hgt, (0.73, 0.73, 0.73))
-rg = math_(nt, 'MULTIPLY_ADD', noise(nt, 40, 4, 0.5, co).outputs['Fac'], 0.3, 0.36)
+# rugas do aloescudo: sulcos finos que acompanham o contorno do corpo (dobras da cutícula), mais escuros no fundo
+mpr = nt.nodes.new('ShaderNodeMapping'); mpr.inputs['Scale'].default_value = (2.0, 2.8, 0.0); mpr.inputs['Location'].default_value = (0.1, 0.0, 0.0); nt.links.new(co, mpr.inputs['Vector'])
+wr = nt.nodes.new('ShaderNodeTexWave'); wr.wave_type = 'RINGS'; wr.rings_direction = 'SPHERICAL'; wr.inputs['Scale'].default_value = 13; wr.inputs['Distortion'].default_value = 11.0; wr.inputs['Detail'].default_value = 4; wr.inputs['Detail Scale'].default_value = 3.0; nt.links.new(mpr.outputs[0], wr.inputs['Vector'])
+wr2 = nt.nodes.new('ShaderNodeTexWave'); wr2.bands_direction = 'X'; wr2.inputs['Scale'].default_value = 45; wr2.inputs['Distortion'].default_value = 9; wr2.inputs['Detail'].default_value = 5; nt.links.new(co, wr2.inputs['Vector'])
+fold = ramp(nt, mixc(nt, 0.45, wr.outputs['Fac'], wr2.outputs['Fac']), [(0.15, (0, 0, 0)), (0.5, (0.8, 0.8, 0.8)), (0.85, (1, 1, 1))])
+# pontuações do escudo: poços pequenos e densos, mais escuros por dentro
+pun = nt.nodes.new('ShaderNodeTexVoronoi'); pun.inputs['Scale'].default_value = 150; pun.inputs['Randomness'].default_value = 1.0; nt.links.new(co, pun.inputs['Vector'])
+punm = ramp(nt, pun.outputs['Distance'], [(0.0, (0, 0, 0)), (0.22, (1, 1, 1))])
+# pontinhos castanhos dentro do esmalte creme
+spk = ramp(nt, noise(nt, 60, 3, 0.5, co).outputs['Fac'], [(0.62, (1, 1, 1)), (0.68, (0, 0, 0))])
+col = mixc(nt, math_(nt, 'MULTIPLY', math_(nt, 'MULTIPLY', scutum, ornm.outputs['Color']), math_(nt, 'SUBTRACT', 1.0, spk.outputs['Color'])), col, (0.5, 0.26, 0.12))
+cav = mixc(nt, scutum, fold.outputs['Color'], punm.outputs['Color'])         # 0 no fundo do sulco/poço
+col = mixc(nt, math_(nt, 'MULTIPLY', math_(nt, 'SUBTRACT', 1.0, cav), 0.3), col, (0.16, 0.05, 0.02))
+hgt = mixc(nt, engf, cav, (0.73, 0.73, 0.73))
+rg = math_(nt, 'MULTIPLY_ADD', noise(nt, 40, 4, 0.5, co).outputs['Fac'], 0.2, math_(nt, 'MULTIPLY_ADD', scutum, -0.18, 0.46))
 rg = math_(nt, 'MULTIPLY_ADD', math_(nt, 'SUBTRACT', 0.12, rg), engf, rg)
-bt = P(nt, **{'Coat Weight': 0.15, 'Coat Roughness': 0.3, 'Subsurface Weight': 0.15, 'Subsurface Radius': (1.0, 0.4, 0.2), 'Subsurface Scale': 0.01, 'Specular IOR Level': 0.55})
+bt = P(nt, **{'Coat Weight': 0.25, 'Coat Roughness': 0.22, 'Subsurface Weight': 0.3, 'Subsurface Radius': (1.0, 0.35, 0.15), 'Subsurface Scale': 0.02, 'Specular IOR Level': 0.5, 'Sheen Weight': 0.1, 'Sheen Roughness': 0.4, 'Sheen Tint': (1.0, 0.8, 0.6, 1)})
 nt.links.new(col, bt.inputs['Base Color']); nt.links.new(rg, bt.inputs['Roughness'])
-hgt = mixc(nt, 0.35, hgt, noise(nt, 160, 6, 0.65, co).outputs['Fac'], 'OVERLAY')
-bpt = bump(nt, hgt, 0.55, 0.004); nt.links.new(bpt.outputs['Normal'], bt.inputs['Normal'])
+hgt = mixc(nt, 0.25, hgt, noise(nt, 220, 6, 0.65, co).outputs['Fac'], 'OVERLAY')
+bpt = bump(nt, hgt, 0.5, 0.004); nt.links.new(bpt.outputs['Normal'], bt.inputs['Normal'])
 # raio-X do corpo (cena 4): mistura com vidro levemente fosco
 xr = value(nt, 'TXR', 0.0); gl = nt.nodes.new('ShaderNodeBsdfGlass'); gl.inputs['Roughness'].default_value = 0.25; gl.inputs['Color'].default_value = (0.95, 0.88, 0.82, 1)
 mxs = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(xr, mxs.inputs[0]); nt.links.new(bt.outputs[0], mxs.inputs[1]); nt.links.new(gl.outputs[0], mxs.inputs[2]); nt.links.new(mxs.outputs[0], out.inputs[0])
 # patas: castanho com anéis claros na ponta de cada segmento (índice 1)
 m, nt, out = node_mat('leg'); co = texco(nt)
-bl_ = P(nt, **{'Roughness': 0.42, 'Coat Weight': 0.5, 'Coat Roughness': 0.15, 'Subsurface Weight': 0.1, 'Subsurface Radius': (1, 0.4, 0.2), 'Subsurface Scale': 0.005})
-nt.links.new(mixc(nt, 0.35, (0.42, 0.2, 0.09), noise(nt, 60, 4, 0.5, co).outputs['Color'], 'OVERLAY'), bl_.inputs['Base Color'])
-bpl = bump(nt, noise(nt, 300, 5, 0.6, co).outputs['Fac'], 0.5, 0.001); nt.links.new(bpl.outputs['Normal'], bl_.inputs['Normal']); nt.links.new(bl_.outputs[0], out.inputs[0])
-simple('legpale', (0.5, 0.36, 0.24), 0.35, 0.1, (1, 0.6, 0.3), 0.5, 0.005, 300)
-simple('mouth', (0.5, 0.26, 0.12), 0.3, 0.1, (1, 0.5, 0.3), 0.5, 0.005, 300)
+bl_ = P(nt, **{'Roughness': 0.5, 'Coat Weight': 0.12, 'Coat Roughness': 0.3, 'Subsurface Weight': 0.2, 'Subsurface Radius': (1, 0.4, 0.2), 'Subsurface Scale': 0.006, 'Sheen Weight': 0.3, 'Sheen Roughness': 0.4})
+lp = nt.nodes.new('ShaderNodeTexVoronoi'); lp.inputs['Scale'].default_value = 400; nt.links.new(co, lp.inputs['Vector'])
+lpm = ramp(nt, lp.outputs['Distance'], [(0.0, (0, 0, 0)), (0.25, (1, 1, 1))])
+lc = mixc(nt, 0.35, (0.34, 0.15, 0.06), noise(nt, 40, 4, 0.5, co).outputs['Color'], 'OVERLAY')
+lc = mixc(nt, math_(nt, 'MULTIPLY', math_(nt, 'SUBTRACT', 1.0, lpm.outputs['Color']), 0.4), lc, (0.12, 0.05, 0.02))
+nt.links.new(lc, bl_.inputs['Base Color'])
+bpl = bump(nt, mixc(nt, 0.4, lpm.outputs['Color'], noise(nt, 300, 5, 0.6, co).outputs['Fac']), 0.9, 0.0015); nt.links.new(bpl.outputs['Normal'], bl_.inputs['Normal']); nt.links.new(bl_.outputs[0], out.inputs[0])
+simple('legpale', (0.52, 0.37, 0.23), 0.5, 0.25, (1, 0.6, 0.3), 0.12, 0.005, 300)
+_mm = bpy.data.materials['leg'].copy(); _mm.name = 'mouth'
 simple('hypo', (0.62, 0.36, 0.18), 0.28, 0.15, (1, 0.5, 0.3), 0.6, 0.005, 400)
 # cimento: branco-leitoso translúcido
 m, nt, out = node_mat('cement'); co = texco(nt)
-bc = P(nt, **{'Base Color': (*L3((0.93, 0.91, 0.8)), 1), 'Roughness': 0.35, 'Subsurface Weight': 0.5, 'Subsurface Radius': (1, 1, 0.95), 'Subsurface Scale': 0.04, 'Transmission Weight': 0.65, 'Coat Weight': 0.5, 'Coat Roughness': 0.1})
-bpc = bump(nt, noise(nt, 90, 5, 0.6, co).outputs['Fac'], 0.25, 0.003); nt.links.new(bpc.outputs['Normal'], bc.inputs['Normal']); nt.links.new(bc.outputs[0], out.inputs[0])
+bc = P(nt, **{'Base Color': (*L3((0.92, 0.89, 0.78)), 1), 'Roughness': 0.5, 'Subsurface Weight': 0.85, 'Subsurface Radius': (1, 0.95, 0.8), 'Subsurface Scale': 0.06, 'Transmission Weight': 0.25, 'Coat Weight': 0.4, 'Coat Roughness': 0.15})
+cn = noise(nt, 30, 6, 0.65, co); cn2 = noise(nt, 120, 4, 0.5, co)
+nt.links.new(mixc(nt, 0.25, (0.92, 0.89, 0.78), cn.outputs['Color'], 'OVERLAY'), bc.inputs['Base Color'])
+bpc = bump(nt, mixc(nt, 0.4, cn.outputs['Fac'], cn2.outputs['Fac']), 0.5, 0.006); nt.links.new(bpc.outputs['Normal'], bc.inputs['Normal']); nt.links.new(bc.outputs[0], out.inputs[0])
 # pocinha de sangue: vermelho com volume
 m, nt, out = node_mat('pool'); co = texco(nt)
 bpo = P(nt, **{'Base Color': (*L3((0.55, 0.03, 0.04)), 1), 'Roughness': 0.12, 'Subsurface Weight': 0.6, 'Subsurface Radius': (1, 0.15, 0.1), 'Subsurface Scale': 0.03, 'Coat Weight': 0.8, 'Coat Roughness': 0.05})
@@ -206,7 +220,7 @@ def setae(ob, count, length):
     """Pelinhos curtos e finos (cerdas) saindo da quitina."""
     ob.modifiers.new('setae', 'PARTICLE_SYSTEM'); st = ob.particle_systems[-1].settings
     st.type = 'HAIR'; st.count = count; st.hair_length = length; st.use_advanced_hair = False
-    st.root_radius = 1.0; st.tip_radius = 0.1; st.radius_scale = length * 0.04; st.hair_step = 3; st.child_type = 'NONE'
+    st.root_radius = 1.0; st.tip_radius = 0.1; st.radius_scale = length * 0.05; st.hair_step = 3; st.child_type = 'NONE'
     ob.data.materials.append(bpy.data.materials['legpale']); st.material = len(ob.data.materials)
 class Tick:
     def __init__(self, name, scale, loc, pitch_deg, yaw_deg, ground, foot_clamp=None, hide_legs=(), palps=(1, -1)):
@@ -215,14 +229,14 @@ class Tick:
         self.root.location = loc; self.root.rotation_euler = (0, math.radians(pitch_deg), math.radians(yaw_deg)); self.root.scale = (scale,) * 3
         self.body = tick_body(name + '_body'); self.body.parent = self.root
         self.body.modifiers.new('sub', 'SUBSURF').levels = 1
-        setae(self.body, 500, 0.02 * scale)
+        setae(self.body, 1800, 0.016 * scale)
         self.mouth, self.tip_l, self.dh_l = build_mouth(name + '_mouth', palps=palps); self.mouth.parent = self.root
         self.legs = None; self.update_legs()
     def update_legs(self, lifts=None):
         if self.legs: kill(self.legs)
         bpy.context.view_layer.update()
         self.legs = build_legs(self.name + '_legs', self.root.matrix_world.copy(), self.ground, lifts, self.foot_clamp, self.hide_legs)
-        setae(self.legs, int(900 * self.root.scale[0] / 0.42 if self.root.scale[0] < 1 else 1500), 0.035 * self.root.scale[0] / 0.42 * 0.42)
+        setae(self.legs, 2600, 0.03 * self.root.scale[0])
     def tip_world(self):
         bpy.context.view_layer.update(); return self.root.matrix_world @ self.tip_l
 
