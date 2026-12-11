@@ -13,7 +13,7 @@ def look(cam_loc, tgt, lens, focus=None, fstop=4.0):
     CAM.location = cam_loc; CAM.rotation_euler = (Vector(tgt) - Vector(cam_loc)).to_track_quat('-Z', 'Y').to_euler()
     CAM.data.lens = lens; CAM.data.dof.focus_distance = ((Vector(focus) if focus else Vector(tgt)) - Vector(cam_loc)).length; CAM.data.dof.aperture_fstop = fstop
 def world(a_on):
-    for l, e in ((KEY, 2600), (RIM, 900), (FILL, 300), (FRONT, 350), (BOUNCE, 120)): l.data.energy = e * a_on
+    for l, e in ((KEY, 5.5), (RIM, 1400), (FILL, 140), (FRONT, 110), (BOUNCE, 70)): l.data.energy = e * a_on
     for l, e in ((BKEY, 900), (BFILL, 450), (BRIM, 300)): l.data.energy = e * (1 - a_on)
 DIR_IN = Vector((0.85, 0.0, 0.5)).normalized()   # direção em que a farpa entra na polpa (para frente e para cima)
 def splinter_a(depth):
@@ -47,7 +47,7 @@ def state(t):
             k = sstep(0.0, 2.1, t); SPL.location = tip_w - dir_w * 0.4 * (1 - k)
         nodes = bpy.data.materials['skin'].node_tree.nodes; nodes['RED'].outputs[0].default_value = 0.5 * sstep(2.3, 4.0, t)
         cx = -0.9 - 0.05 * sstep(0, 4.3, t)
-        look(Vector((cx + 0.35, -4.4 + 0.4 * sstep(0, 4.3, t), -0.85)), Vector((cx + 0.15, 0.0, -0.5)), 34, M @ ENTRY, 2.8)
+        look(Vector((cx + 0.35, -4.4 + 0.4 * sstep(0, 4.3, t), -0.85)), Vector((cx + 0.15, 0.0, -0.5)), 34, M @ ENTRY + Vector((0, -0.3, 0.05)), 0.32)
     else:
         # ---------- cena 4: células e bolsinha de pus (teste) ----------
         world(0.0)
@@ -63,7 +63,7 @@ def state(t):
             kk = sstep(11.5 + 0.05 * k, 13.0 + 0.05 * k, t)
             c.location = src.lerp(ring, kk) + Vector((0, 0, 0.05 * math.sin(kk * math.pi)))
         cen = BX + Vector((SPC[0], 0, SPC[1]))
-        look(BX + Vector((-0.7, -3.4, 0.35)), cen + Vector((0.05, 0, -0.2)), 34, cen, 60.0)
+        look(BX + Vector((-0.9, -3.0, 1.35)), cen + Vector((0.05, 0, -0.25)), 34, cen + Vector((0, -0.05, 0)), 0.6)
         label('pus', cen + Vector((-0.1, -0.1, 0.42)), sstep(15.2, 15.6, t))
 def render_frames(times, outdir, names):
     os.makedirs(outdir, exist_ok=True)

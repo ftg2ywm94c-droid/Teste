@@ -56,6 +56,13 @@ def dist_from(nt, center, scale=(1, 1, 1), name=None):
     ln = nt.nodes.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; nt.links.new(mul.outputs[0], ln.inputs[0]); return ln.outputs['Value']
 def value(nt, name, v=0.0):
     n = nt.nodes.new('ShaderNodeValue'); n.name = name; n.outputs[0].default_value = v; return n.outputs[0]
+TEX = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'tex')
+def boximg(nt, f, scale, non_color=False, blend=0.25):
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(TEX, f), check_existing=True)
+    if non_color: t.image.colorspace_settings.name = 'Non-Color'
+    t.projection = 'BOX'; t.projection_blend = blend
+    mp_ = nt.nodes.new('ShaderNodeMapping'); mp_.inputs['Scale'].default_value = (scale,) * 3; nt.links.new(texco(nt), mp_.inputs['Vector']); nt.links.new(mp_.outputs[0], t.inputs['Vector'])
+    return t
 def sstep(a, b, x):
     if b == a: return 1.0 if x >= b else 0.0
     u = min(1.0, max(0.0, (x - a) / (b - a))); return u * u * (3 - 2 * u)
@@ -67,7 +74,7 @@ R = random.Random(11)
 ENTRY = Vector((-0.95, 0.0, -0.56))   # ponto de entrada da farpa na polpa do dedo (espaço do objeto do dedo)
 m, nt, out = node_mat('skin'); co = texco(nt)
 cv = noise(nt, 2.0, 4, 0.5, co); cv2 = noise(nt, 14.0, 5, 0.55, co)
-base = mixc(nt, 0.25, (0.8, 0.55, 0.45), cv.outputs['Color'], 'MULTIPLY')
+base = mixc(nt, 0.25, (0.78, 0.56, 0.47), cv.outputs['Color'], 'MULTIPLY')
 base = mixc(nt, 0.07, base, cv2.outputs['Color'], 'OVERLAY')
 # digital: anéis distorcidos em volta do centro da polpa
 mp = nt.nodes.new('ShaderNodeMapping'); mp.name = 'FPC'; mp.inputs['Location'].default_value = (1.05, 0.0, 0.62); mp.inputs['Scale'].default_value = (0.8, 1.15, 1.0); nt.links.new(co, mp.inputs['Vector'])
@@ -91,8 +98,18 @@ rf = math_(nt, 'MULTIPLY', rr.outputs['Result'], red)
 col = mixc(nt, rf, col, (0.78, 0.3, 0.26))
 rg = nt.nodes.new('ShaderNodeMapRange'); rg.inputs['To Min'].default_value = 0.4; rg.inputs['To Max'].default_value = 0.46; nt.links.new(ridm, rg.inputs['Value'])
 b = P(nt, **{'Subsurface Weight': 1.0, 'Subsurface Radius': (1.0, 0.32, 0.16), 'Subsurface Scale': 0.045, 'Specular IOR Level': 0.45, 'Coat Weight': 0.18, 'Coat Roughness': 0.38})
-nt.links.new(col, b.inputs['Base Color']); nt.links.new(rg.outputs['Result'], b.inputs['Roughness'])
-bp = bump(nt, h2, 0.45, 0.003); nt.links.new(bp.outputs['Normal'], b.inputs['Normal']); nt.links.new(b.outputs[0], out.inputs[0])
+# pele real (foto) fora da polpa: cor sutil, sulcos em losango e poros do mapa normal
+skc = boximg(nt, 'skin_c.webp', 3.6); skn = boximg(nt, 'skin_n.webp', 3.6, True); skr = boximg(nt, 'skin_r.webp', 3.6, True)
+col = mixc(nt, 0.3, col, skc.outputs['Color'], 'OVERLAY')
+zt = nt.nodes.new('ShaderNodeMapRange'); zt.inputs['From Min'].default_value = -0.6; zt.inputs['From Max'].default_value = 0.6; nt.links.new(sepf.outputs['Z'], zt.inputs['Value'])
+col = mixc(nt, math_(nt, 'MULTIPLY', zt.outputs['Result'], 0.45), col, (0.8, 0.62, 0.5), 'MIX')
+nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 0.35; nt.links.new(skn.outputs['Color'], nm.inputs['Color'])
+inv = math_(nt, 'SUBTRACT', 1.0, ridm)
+nmix = nt.nodes.new('ShaderNodeMix'); nmix.data_type = 'VECTOR'; nt.links.new(inv, nmix.inputs[0])
+geo = nt.nodes.new('ShaderNodeNewGeometry'); nt.links.new(geo.outputs['Normal'], nmix.inputs[4]); nt.links.new(nm.outputs['Normal'], nmix.inputs[5])
+rgh = math_(nt, 'MULTIPLY_ADD', skr.outputs['Color'], 0.25, rg.outputs['Result'])
+nt.links.new(col, b.inputs['Base Color']); nt.links.new(rgh, b.inputs['Roughness'])
+bp = bump(nt, h2, 0.45, 0.003, nmix.outputs[1]); nt.links.new(bp.outputs['Normal'], b.inputs['Normal']); nt.links.new(b.outputs[0], out.inputs[0])
 # unha
 m, nt, out = node_mat('nail'); co = texco(nt)
 sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(co, sep.inputs[0])
@@ -119,6 +136,11 @@ def wood(name, scale_len=1.0, base_dark=(0.62, 0.43, 0.24), base_light=(0.9, 0.7
     hh = math_(nt, 'MULTIPLY_ADD', fib.outputs['Fac'], 1.0, wvw.outputs['Fac'])
     bp = bump(nt, hh, 0.4, 0.004); nt.links.new(bp.outputs['Normal'], b.inputs['Normal']); nt.links.new(b.outputs[0], out.inputs[0]); return m
 wood('splinter', 1.0); wood('board', 0.12, (0.55, 0.36, 0.2), (0.88, 0.72, 0.5))
+_bn = bpy.data.materials['board'].node_tree; _bb = [n for n in _bn.nodes if n.type == 'BSDF_PRINCIPLED'][0]
+_wn = boximg(_bn, 'wood_n.webp', 0.12, True, 0.1); _wr = boximg(_bn, 'wood_r.webp', 0.12, True, 0.1)
+_nm = _bn.nodes.new('ShaderNodeNormalMap'); _nm.inputs['Strength'].default_value = 0.8; _bn.links.new(_wn.outputs['Color'], _nm.inputs['Color'])
+_old = _bb.inputs['Normal'].links[0].from_node; _bn.links.new(_nm.outputs['Normal'], _old.inputs['Normal'])
+_bn.links.new(_wr.outputs['Color'], _bb.inputs['Roughness'])
 # tecidos do corte (coordenadas de objeto; z = profundidade, superfície em z=0)
 def tissue(name, stops, z0, z1, fiber=False, cells=False, sss=0.5, sscale=0.01, redc=None):
     m, nt, out = node_mat(name); co = texco(nt); sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(co, sep.inputs[0])
@@ -151,10 +173,13 @@ def simple(name, col, rough, sss=0.0, sssr=(1, 0.4, 0.2), coat=0.3, scale=0.01, 
 m, nt, out = node_mat('pus'); co = texco(nt)
 vo = nt.nodes.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 55; vo.feature = 'SMOOTH_F1'; nt.links.new(co, vo.inputs['Vector'])
 nzp = noise(nt, 9, 6, 0.6, co)
-cp = ramp(nt, nzp.outputs['Fac'], [(0.3, (0.93, 0.84, 0.52)), (0.7, (0.98, 0.93, 0.7))])
+cp = ramp(nt, nzp.outputs['Fac'], [(0.25, (0.86, 0.78, 0.42)), (0.5, (0.95, 0.88, 0.58)), (0.75, (0.99, 0.95, 0.76))])
+gr_ = nt.nodes.new('ShaderNodeTexVoronoi'); gr_.inputs['Scale'].default_value = 160; nt.links.new(co, gr_.inputs['Vector'])
+grc = ramp(nt, gr_.outputs['Distance'], [(0.0, (0.82, 0.74, 0.5)), (0.25, (1, 1, 1))])
+cp = type('o', (), {'outputs': {'Color': mixc(nt, 0.35, cp.outputs['Color'], grc.outputs['Color'], 'MULTIPLY')}})()
 b = P(nt, **{'Roughness': 0.18, 'Subsurface Weight': 0.9, 'Subsurface Radius': (1.0, 0.85, 0.5), 'Subsurface Scale': 0.05, 'Coat Weight': 0.7, 'Coat Roughness': 0.06, 'Specular IOR Level': 0.5})
 nt.links.new(cp.outputs['Color'], b.inputs['Base Color'])
-bp = bump(nt, vo.outputs['Distance'], 0.35, 0.01); nt.links.new(bp.outputs['Normal'], b.inputs['Normal']); nt.links.new(b.outputs[0], out.inputs[0])
+bp = bump(nt, math_(nt, 'MULTIPLY_ADD', gr_.outputs['Distance'], 0.4, vo.outputs['Distance']), 0.35, 0.01); nt.links.new(bp.outputs['Normal'], b.inputs['Normal']); nt.links.new(b.outputs[0], out.inputs[0])
 # célula de defesa: branca translúcida, membrana com relevo
 m, nt, out = node_mat('cell'); co = texco(nt)
 b = P(nt, **{'Base Color': (*L3((0.95, 0.93, 0.92)), 1), 'Roughness': 0.42, 'Subsurface Weight': 0.5, 'Subsurface Radius': (0.95, 0.9, 1.0), 'Subsurface Scale': 0.006, 'Coat Weight': 0.15, 'Coat Roughness': 0.3, 'Transmission Weight': 0.3})
@@ -295,7 +320,7 @@ bv = BOARD.modifiers.new('bev', 'BEVEL'); bv.width = 0.05; bv.segments = 3
 # ================= MUNDO B: PELE EM CORTE =================
 BX = Vector((300.0, 0.0, 0.0))
 XB, YB = 1.4, 1.6
-def zsurf(x, y): return 0.011 * (math.cos(x * 2 * math.pi / 0.09 + 0.6 * math.sin(y * 9)) - 0.6) + 0.003 * math.sin(x * 37 + y * 13)
+def zsurf(x, y): return 0.008 * (math.cos(2 * math.pi * (x + 0.18 * math.sin(y * 2.2) + 0.05 * y * y) / 0.085) - 0.6) + 0.003 * math.sin(x * 37 + y * 13)
 Z_SC = 0.08; Z_EP = 0.17; Z_DE = 0.85; Z_FAT = 1.3          # camada córnea, epiderme viva, derme, gordura (profundidades)
 def junc(x, y): return -(Z_EP + 0.025 * (0.5 + 0.5 * math.cos(x * 2 * math.pi / 0.07) * math.cos(y * 2 * math.pi / 0.07 + 0.4)) ** 1.5)
 def dbot(x, y): return -(Z_DE + 0.02 * math.sin(x * 7) + 0.01 * math.sin(x * 19 + 1))
@@ -322,6 +347,9 @@ tissue('epid', [(0.0, (0.72, 0.46, 0.36)), (0.6, (0.86, 0.62, 0.5)), (1.0, (0.9,
 tissue('derm', [(0.0, (0.84, 0.48, 0.46)), (0.6, (0.9, 0.56, 0.52)), (1.0, (0.94, 0.66, 0.6))], -Z_EP, -Z_DE, fiber=True, sss=0.45, sscale=0.01, redc=(SPC[0], 0.0, SPC[1]))
 # camada córnea em lamelas (cada lamela uma placa fina: as camadas que sobem e descamam na cena 6)
 CORNEUM = solid('corneum', lambda x, y: zsurf(x, y), lambda x, y: -Z_SC + 0.3 * zsurf(x, y), xs, ys, 'corneum')
+CORNEUM.data.materials.append(bpy.data.materials['skin'])
+for f in CORNEUM.data.polygons:
+    if f.normal.z > 0.5 and f.center.z > -0.02: f.material_index = 1
 EPID = solid('epid', lambda x, y: -Z_SC + 0.3 * zsurf(x, y) - 0.0004, junc, xs, ys, 'epid')
 DERM = solid('derm', lambda x, y: junc(x, y) - 0.0004, dbot, xs, ys, 'derm')
 xs2 = list(np.linspace(-XB, XB, 281))
@@ -432,15 +460,19 @@ def cell_ring(k, n, s=1.0):
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; wn = w.node_tree; bgn = wn.nodes['Background']
 tcw = wn.nodes.new('ShaderNodeTexCoord'); sepw = wn.nodes.new('ShaderNodeSeparateXYZ'); wn.links.new(tcw.outputs['Generated'], sepw.inputs[0])
 grw = wn.nodes.new('ShaderNodeValToRGB'); wn.links.new(sepw.outputs['Z'], grw.inputs[0])
-ge = grw.color_ramp.elements; ge[0].position = 0.4; ge[0].color = (*L3((0.93, 0.88, 0.8)), 1); ge[1].position = 0.7; ge[1].color = (*L3((1.0, 0.99, 0.97)), 1)
-wn.links.new(grw.outputs['Color'], bgn.inputs['Color']); bgn.inputs['Strength'].default_value = 2.6; WORLD_BG = bgn
+ge = grw.color_ramp.elements; ge[0].position = 0.4; ge[0].color = (*L3((0.62, 0.6, 0.55)), 1); ge[1].position = 0.7; ge[1].color = (*L3((0.8, 0.84, 0.9)), 1)
+et = wn.nodes.new('ShaderNodeTexEnvironment'); et.image = bpy.data.images.load(os.path.join(TEX, 'garden_env.png'))
+mpw = wn.nodes.new('ShaderNodeMapping'); mpw.inputs['Rotation'].default_value = (0, 0, 1.2); wn.links.new(tcw.outputs['Generated'], mpw.inputs['Vector']); wn.links.new(mpw.outputs[0], et.inputs['Vector'])
+lpw = wn.nodes.new('ShaderNodeLightPath'); mxw = wn.nodes.new('ShaderNodeMixRGB'); wn.links.new(lpw.outputs['Is Camera Ray'], mxw.inputs['Fac'])
+wn.links.new(grw.outputs['Color'], mxw.inputs['Color1']); wn.links.new(et.outputs['Color'], mxw.inputs['Color2'])
+wn.links.new(mxw.outputs[0], bgn.inputs['Color']); bgn.inputs['Strength'].default_value = 1.0; WORLD_BG = bgn
 def light(kind, name, loc, energy, size, color, target):
     ld = bpy.data.lights.new(name, kind); ld.energy = energy; ld.color = color
     if kind == 'AREA': ld.size = size
     ob = bpy.data.objects.new(name, ld); COL.objects.link(ob); ob.location = loc
     ob.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return ob
 # mundo A: janela quente à esquerda, contorno frio por trás, preenchimento suave
-KEY = light('AREA', 'key', (-5, -2.5, 9), 2600, 5, (1.0, 0.9, 0.76), (-1, 0, -0.3))
+KEY = light('SUN', 'key', (-5, -2.5, 9), 4.5, 0, (1.0, 0.9, 0.78), (-1, 0, -0.3)); KEY.data.angle = math.radians(2.5)
 RIM = light('AREA', 'rim', (-2, 7, 3), 900, 3, (0.85, 0.92, 1.0), (-1, 0, -0.4))
 FILL = light('AREA', 'fill', (4, -8, -1), 300, 6, (0.95, 0.96, 1.0), (-1, 0, -0.4))
 FRONT = light('AREA', 'front', (0.5, -6, -0.7), 350, 4, (1.0, 0.97, 0.93), (-0.9, 0, -0.5))
