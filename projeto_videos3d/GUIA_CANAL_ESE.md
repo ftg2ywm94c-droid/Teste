@@ -1,6 +1,8 @@
 # Guia completo do canal E se? — YouTube, Instagram, TikTok e Facebook
 ## 1 vídeo, 4 plataformas — mesma base, adaptação leve por app
 
+> **Formato desde o V34 (11/12/2026):** estilo Rick Clips, igual ao V32 — sem cartão A/B, sem pergunta de escolha no vídeo, na legenda ou no comentário fixado. O comentário nasce da própria história.
+
 > Horários em Brasília (GMT-3). São médias de 2026 para o Brasil — use como ponto de partida e depois ajuste pelo seu próprio Analytics / Insights. Conteúdo bom pesa mais que horário.
 
 ## 1. Frequência — o que dá para sustentar com Blender
@@ -45,7 +47,7 @@
 - Palavra-chave no começo + promessa específica. Ex.: “Ele tropeçou numa pedra e construiu um castelo”
 - Não use ALL CAPS, não use #Shorts no título (o YouTube já classifica sozinho), não prometa o que o vídeo não entrega.
 - Fórmulas que funcionam para o E se?:
-  - “E se você [estivesse nessa situação]?”
+  - “[Você estava numa situação comum]. Aí [algo estranho acontece].”
   - “[Ele fez algo estranho]. O final ninguém esperava.”
   - “Ele [ação ridícula]. 33 anos depois…”
 
@@ -65,31 +67,28 @@
 ```
 [Frase do hook em 1 linha]
 
-[1 frase explicando a história com outras palavras]
+[1 frase explicando a história com outras palavras, sem entregar a virada]
 
-E você, teria feito A ou B? Comenta aqui.
-
-#Shorts #Ese #HistoriasDeSuspense #Suspense3D #VoceDecide
+#Shorts #Ese #HistoriasDeSuspense #Suspense3D #[tema]
 ```
 - 3 a 5 hashtags, no fim. Não encha de palavras-chave — o YouTube penaliza.
-- Tags (campo Tags, 500 caracteres no total): use só variações e erros comuns. Ex.: `e se, ese, histórias de suspense, suspense 3d, voce decide, shorts suspense, historia real`
+- Tags (campo Tags, 500 caracteres no total): use só variações e erros comuns. Ex.: `e se, ese, histórias de suspense, suspense 3d, historia com reviravolta, shorts suspense, historia real`
 
 ### Instagram Reels — legenda
 ```
 [Hook — 1 linha]
 
-E você, teria ficado ou descido?
-Comenta A ou B 👇
+[1 frase que aumenta a curiosidade, sem entregar a virada]
 
-#Ese #HistoriasDeSuspense #Suspense3D #Reels #VoceDecide
+#Ese #HistoriasDeSuspense #Suspense3D #Reels #[tema]
 ```
 - 3 a 5 hashtags. No Instagram, coloque as hashtags no fim da legenda, não no primeiro comentário.
-- Fixe um comentário seu: “Eu teria feito A. E você?”
+- Fixe um comentário seu tirado da própria história: uma pergunta sobre a virada ou um detalhe real que não coube no vídeo. Ex. (V32): “Você teria devolvido na hora?” Nunca pergunta A/B.
 - Capa: escolha o frame da reviravolta, não o primeiro frame.
 
 ### TikTok — legenda
 ```
-Ele tropeçou numa pedra e construiu um castelo 😱 E você, teria levado a pedra? A ou B? #Ese #HistoriasDeSuspense #Suspense #Storytime #VoceDecide
+Ele tropeçou numa pedra e construiu um castelo 😱 Espera o final. #Ese #HistoriasDeSuspense #Suspense #Storytime #HistoriaReal
 ```
 - Legenda curta, 100-150 caracteres + hashtags. TikTok lê a legenda para entender o tema.
 - Som: deixe o áudio original ligado. Não tire o som para por música por cima.
@@ -97,9 +96,9 @@ Ele tropeçou numa pedra e construiu um castelo 😱 E você, teria levado a ped
 
 ### Facebook Reels — legenda
 ```
-E se você tropeçasse numa pedra e decidisse construir um castelo?
+Já imaginou tropeçar numa pedra e decidir construir um castelo?
 
-Comenta A ou B — o que você faria?
+Ele fez isso. E o final ninguém esperava.
 
 #Ese #HistoriasDeSuspense
 ```
@@ -110,7 +109,7 @@ Comenta A ou B — o que você faria?
 ## 5. Hashtags-base (troque só a do tema)
 
 **Fixas do canal (use em todos):**
-`#Ese #HistoriasDeSuspense #Suspense3D #VoceDecide`
+`#Ese #HistoriasDeSuspense #Suspense3D`
 
 **Por vídeo, troque 1-2:**
 - V29 motorista: `#MotoristaDeApp #Suspense`
@@ -122,7 +121,7 @@ Comenta A ou B — o que você faria?
 ## 6. Thumb / capa — 1080x1920
 
 - 1 personagem, 1 emoção forte (medo, choque), fundo com contraste.
-- Texto na capa: 3-4 palavras no máximo, fonte grossa, branco com contorno preto. Ex.: “VOCÊ IRIA?”, “ELE CONSTRUIU ISSO?”
+- Texto na capa: 3-4 palavras no máximo, fonte grossa, branco com contorno preto. Ex.: “ELE CONSTRUIU ISSO?”, “NÃO ERA ENGANO”
 - Nunca use o primeiro frame escuro como capa. Use o frame da reviravolta.
 - No YouTube Shorts, a thumb quase não aparece no feed — o primeiro frame do vídeo É a thumb. Por isso o hook visual nos 0-1s importa mais que a thumb.
 
@@ -133,7 +132,7 @@ Comenta A ou B — o que você faria?
 | Duração | 55-65s ok | 55-65s ok | 55-65s ok, até 90s aceita | 55-65s ok |
 | Título | 55-60 caracteres, keyword no começo | 1ª linha = hook | 1ª linha = hook + emoji | 1ª linha = pergunta |
 | Hashtags | 3-5 no fim da descrição | 3-5 no fim da legenda | 3-5 na legenda | 2-3 no máximo |
-| CTA | “Comenta A ou B” | “Comenta A ou B 👇” + comentário fixado | “A ou B?” + responder comentários | “Comenta A ou B” |
+| Comentários | comentário fixado | comentário fixado | comentário fixado + responder 5 primeiros | comentário fixado |
 | Capa | Frame da reviravolta | Frame da reviravolta | Frame do hook | Frame da reviravolta |
 | Horário fixo (seg/qua/sex) | 13h | 18h | 20h | 20h |
 | Postar | Agendar no Metricool | Agendar no Metricool | Agendar no Metricool | Agendar no Metricool |
@@ -146,7 +145,8 @@ Comenta A ou B — o que você faria?
 - [ ] Descrição única por vídeo (não copiar a do vídeo anterior)?
 - [ ] 3-5 hashtags, sem #viral / #fyp sozinhas?
 - [ ] Capa = frame da reviravolta, texto legível no celular?
-- [ ] Primeiro comentário fixado com a pergunta A/B?
+- [ ] Comentário fixado tirado da história (sem pergunta A/B)?
+- [ ] Vídeo sem cartão A/B e sem “comenta A ou B”?
 - [ ] Agendado no horário fixo (13h YT · 18h IG · 20h TikTok/FB, America/Sao_Paulo)?
 - [ ] Arquivo agendado é 1080x1920 sem bordas (conferido com ffprobe)?
 - [ ] Legendas revisadas, sem erro de português?
@@ -156,7 +156,7 @@ Comenta A ou B — o que você faria?
 
 - **Retenção / tempo médio:** se cai antes dos 12s, o problema é o hook. Se cai aos 40s, é a escalada.
 - **Loop:** Shorts/Reels/TikTok que fazem loop (pessoa assiste de novo) são empurrados. Final em loop ajuda — o V29 termina com o prata piscando de novo por isso.
-- **Comentários A vs B:** conte A e B. Se ninguém comenta, o dilema não foi claro.
+- **Comentários:** quantos e sobre o quê. Se ninguém comenta, a virada não surpreendeu ou o comentário fixado não puxou conversa.
 - **Swipe-away nos 3s:** se alto, troque o hook, não a animação.
 - **Meta de teste:** 3 vídeos no formato novo. Se nenhum passar de 10 mil views em 7 dias, troque a história, não a ferramenta.
 
