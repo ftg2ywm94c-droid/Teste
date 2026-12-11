@@ -320,9 +320,8 @@ def state(t):
         xr = [ESO.ob, GUT_A.ob, GUT_B.ob, GCUT_FULL.ob] if hd < 1 else []
         cut = [ESOC.ob, GUTA_C.ob, GCUT.ob, GUTB_C.ob, BACKW] if hd > 0 else []
         if hd > 0: BACKW.location.y = 3.0
-        CAL = [CAL_BACK, *CAL_PAGES] if hd > 0 else []
-        if hd > 0: cal_set(CAL_IN, flips_s2(t), CAL_IN_S)
-        else: cal_set(CAL_S2, flips_s2(t))
+        CAL = []                                     # o calendário fica só na parede do quarto (nunca dentro do estômago)
+        cal_set(CAL_S2, flips_s2(t))
         show(CHAR if hd < 1 else None, ROOM if hd < 0.6 else None, xr, cut, STO.ob if sta < 1 else None, STOC.ob, JUICE if sta > 0.5 else None, GUM, CAL)
         lights(1.0 - hd, lerp(0.55, 1.0, sstep(4.4, 5.4, t)) * sta)
         set_inl(*INL_STO)
@@ -342,7 +341,6 @@ def state(t):
         xr = [ESO.ob, GUT_A.ob, GUT_B.ob, GCUT_FULL.ob] if hd < 1 else []
         cut = [ESOC.ob, GUTA_C.ob, GCUT.ob, GUTB_C.ob, BACKW] if hd > 0 else []
         objs = [CHAR if hd < 1 else None, ROOM if hd < 0.6 else None, STOC.ob, JUICE, xr, cut]
-        cal_set(CAL_IN, flips_s2(T_S3), CAL_IN_S); objs += [CAL_BACK, *CAL_PAGES] if t < 8.6 else []
         set_g(XRA=1.0 - hd, XRC=120.0, XRW=14.0, XALL=1.0, HIDE=hd, ORG=1.0 - hd, CUTA=hd, BFO=lerp(0.3, 1.0, sstep(T_S3, 8.2, t)),
               GUMCOL=keys(t, [(20.0, 0.0), (23.2, 1.0)]))
         BACKW.location.y = 3.0
