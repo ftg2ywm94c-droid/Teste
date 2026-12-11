@@ -21,9 +21,8 @@ Dialogue: 1,0:00:01.58,0:00:01.89,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,9
 Dialogue: 1,0:00:01.89,0:00:03.00,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE BACTÉRIAS.
 Dialogue: 1,0:00:03.00,0:00:03.63,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}E ESCONDEU
 Dialogue: 1,0:00:03.63,0:00:04.32,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DA ESPOSA.
-Dialogue: 1,0:00:04.32,0:00:05.10,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}AUSTRÁLIA.
 Dialogue: 1,0:00:05.10,0:00:05.88,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}TODO MÉDICO
-Dialogue: 1,0:00:05.88,0:00:06.40,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}JURAVA:
+Dialogue: 1,0:00:05.88,0:00:06.40,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}JURAVA,
 Dialogue: 1,0:00:06.56,0:00:07.15,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ÚLCERA VEM
 Dialogue: 1,0:00:07.15,0:00:07.90,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DO ESTRESSE.
 Dialogue: 1,0:00:07.90,0:00:08.60,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ELE DIZIA
@@ -56,7 +55,7 @@ Dialogue: 1,0:00:32.49,0:00:33.36,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,9
 Dialogue: 1,0:00:33.36,0:00:34.31,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}TODA MANHÃ.
 Dialogue: 1,0:00:34.31,0:00:34.98,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VOCÊ VÊ,
 Dialogue: 1,0:00:34.98,0:00:35.30,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}É IGUAL
-Dialogue: 1,0:00:35.30,0:00:35.98,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}GOTEIRA:
+Dialogue: 1,0:00:35.30,0:00:35.98,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}GOTEIRA,
 Dialogue: 1,0:00:35.98,0:00:36.85,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NINGUÉM ACREDITA
 Dialogue: 1,0:00:36.85,0:00:37.50,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NO BURACO
 Dialogue: 1,0:00:37.50,0:00:38.06,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ATÉ VER
