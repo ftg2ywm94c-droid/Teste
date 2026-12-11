@@ -143,7 +143,8 @@ _old = _bb.inputs['Normal'].links[0].from_node; _bn.links.new(_nm.outputs['Norma
 _bn.links.new(_wr.outputs['Color'], _bb.inputs['Roughness'])
 # tecidos do corte (coordenadas de objeto; z = profundidade, superfície em z=0)
 def tissue(name, stops, z0, z1, fiber=False, cells=False, sss=0.5, sscale=0.01, redc=None):
-    m, nt, out = node_mat(name); co = texco(nt); sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(co, sep.inputs[0])
+    m, nt, out = node_mat(name); mz = nt.nodes.new('ShaderNodeMapping'); mz.name = 'MAPZ'; nt.links.new(texco(nt), mz.inputs['Vector']); co = mz.outputs[0]
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(co, sep.inputs[0])
     n = noise(nt, 90, 8, 0.6, co); add = math_(nt, 'MULTIPLY_ADD', n.outputs['Fac'], 0.012, sep.outputs['Z'])
     mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = z1; mr.inputs['From Max'].default_value = z0; nt.links.new(add, mr.inputs['Value'])
     col = ramp(nt, mr.outputs['Result'], stops).outputs['Color']; h = n.outputs['Fac']
@@ -274,12 +275,12 @@ for i, v in enumerate(FINGER.data.vertices):
 NAIL = None; FINGER_ROOT = FINGER
 # farpa: lasca de pinho; eixo local +X da ponta (enterrada, x=0) até a ponta quebrada (x=L)
 SL = 0.95
-def splinter_mesh(name, L, wy=0.1, wz=0.055, nseg=60):
+def splinter_mesh(name, L, wy=0.1, wz=0.055, nseg=60, sharp=True):
     V = []; F = []; ns = 10; rs = random.Random(5)
     prof = []
     for i in range(nseg + 1):
         u = i / nseg; x = u * L
-        taper = min(1.0, (u / 0.28) ** 0.8)                      # ponta afiada na entrada
+        taper = min(1.0, (u / 0.28) ** 0.8) if sharp else 1.0       # ponta afiada na entrada
         jag = 1.0 + 0.06 * math.sin(u * 37) + 0.04 * math.sin(u * 71 + 1)
         prof.append((x, wy * taper * jag, wz * taper * (1.0 + 0.05 * math.sin(u * 23))))
     for x, a, bb in prof:
@@ -341,7 +342,7 @@ def solid(name, ftop, fbot, xs, ys, mat):
     me = ob.data; me.transform(Matrix.Translation(-BX)); ob.location = BX
     return ob
 xs = list(np.linspace(-XB, XB, 561)); ys = [0.0, 0.003, 0.008, 0.02, 0.04, 0.08, 0.15, 0.3, 0.6, 1.0, YB]
-SPC = (-0.05, -0.30)        # centro da farpa enterrada (x, z) no corte
+SPC = (0.08, -0.21)        # centro da farpa enterrada (x, z) no corte
 tissue('corneum', [(0.0, (0.86, 0.72, 0.58)), (1.0, (0.95, 0.86, 0.74))], 0.0, -Z_SC, sss=0.2, sscale=0.004)
 tissue('epid', [(0.0, (0.72, 0.46, 0.36)), (0.6, (0.86, 0.62, 0.5)), (1.0, (0.9, 0.7, 0.56))], -Z_SC, -Z_EP - 0.05, cells=True, sss=0.3, sscale=0.006)
 tissue('derm', [(0.0, (0.84, 0.48, 0.46)), (0.6, (0.9, 0.56, 0.52)), (1.0, (0.94, 0.66, 0.6))], -Z_EP, -Z_DE, fiber=True, sss=0.45, sscale=0.01, redc=(SPC[0], 0.0, SPC[1]))
@@ -374,10 +375,7 @@ def sphere_cloud(name, pts, mat, seg=(12, 7), flat=(1, 0.95, 0.85), ymin=-0.006)
             V.append(q)
         F += [[o + k for k in f] for f in SF]
     return mesh_obj(name, V, F, mat)
-rr = random.Random(3); pts = []
-for i in range(40000):
-    p = Vector((rr.uniform(-XB, XB), rr.uniform(-0.002, 0.002), rr.uniform(-2.2, -Z_DE - 0.04))) + BX; r = rr.uniform(0.045, 0.07)
-    if all((p - q).length > (r + s) * 0.9 for q, s in pts[-500:]): pts.append((p, r))
+pts = []
 pass  # gordura agora é textura de células empacotadas no próprio bloco
 def tube(name, path, r, mat, n=14, ymin=-0.006):
     P_ = [Vector(p) for p in path]; V = []; F = []
@@ -403,20 +401,23 @@ for i in range(-19, 20):
     x = i * 0.07
     pts_ = [(x - 0.008, 0.0, -0.17)] + [(x - 0.008 * math.cos(a), 0.0, -0.125 - 0.01 * (1 - math.sin(a))) for a in np.linspace(0, math.pi, 10)] + [(x + 0.008, 0.0, -0.17)]
     tube('cap%d' % (i + 19), [(BX.x + p[0], BX.y + 0.003, BX.z + p[2]) for p in pts_], 0.004, 'vessel', 8, ymin=None)
-VES = (0.62, -0.36)
-tube('vbig', [(BX.x + VES[0] + 0.01 * i, BX.y - 0.05 + 0.05 * i, BX.z + VES[1]) for i in range(6)], 0.06, 'vessel', 24, ymin=-0.03)
-tube('vbigL', [(BX.x + VES[0] + 0.01 * i, BX.y - 0.05 + 0.05 * i, BX.z + VES[1]) for i in range(6)], 0.045, 'blood', 24, ymin=-0.031)
-rr2 = random.Random(8); rb = [(BX + Vector((VES[0] + rr2.uniform(-0.03, 0.03), rr2.uniform(0.0, 0.01), VES[1] + rr2.uniform(-0.03, 0.03))), 0.012) for _ in range(10)]
+VES = (0.98, -0.52)
+tube('vbig', [(BX.x + VES[0] + 0.01 * i, BX.y - 0.05 + 0.05 * i, BX.z + VES[1]) for i in range(6)], 0.135, 'vessel', 32, ymin=-0.03)
+tube('vbigL', [(BX.x + VES[0] + 0.01 * i, BX.y - 0.05 + 0.05 * i, BX.z + VES[1]) for i in range(6)], 0.115, 'blood', 32, ymin=-0.031)
+rr2 = random.Random(8); rb = [(BX + Vector((VES[0] + rr2.uniform(-0.07, 0.07), rr2.uniform(0.0, 0.01), VES[1] + rr2.uniform(-0.07, 0.07))), 0.022) for _ in range(14)]
 sphere_cloud('rbcs', rb, 'rbc', flat=(1, 0.5, 1), ymin=None).location = (0, -0.004, 0)
-# farpa enterrada no corte (cópia da farpa, metade saindo do plano do corte)
-SPL_B = splinter_mesh('splinterB', SL)
-SPL_B.rotation_mode = 'QUATERNION'
-ANG_B = math.radians(-14)
-def place_spl_b(cx, cz, ang=ANG_B, scale=1.0):
-    q = Quaternion(Vector((0, 1, 0)), -ang)
-    SPL_B.rotation_quaternion = q; SPL_B.scale = (scale,) * 3
-    SPL_B.location = BX + Vector((cx, -0.045, cz)) - q @ Vector((SL * scale * 0.5, 0, 0))
-place_spl_b(*SPC)
+# farpa no corte: parte enterrada (SPL_B, ponta afiada embaixo) + pedaço de fora (SPL_OUT) que quebra e cai na cena 2
+E_B = Vector((-0.45, 0.0, 0.0)); A_B = math.radians(22); D_B = Vector((math.cos(A_B), 0.0, -math.sin(A_B)))
+LB = 0.8; LOUT = 0.18
+SPL_B = splinter_mesh('splinterB', LB); SPL_B.rotation_mode = 'QUATERNION'
+SPL_OUT = splinter_mesh('splinterOut', LOUT, sharp=False); SPL_OUT.rotation_mode = 'QUATERNION'
+YSPL = -0.045
+def place_spl_b(upper, d, scale=1.0):
+    """upper: ponta quebrada (perto da superfície), d: direção para dentro (unitária, no plano xz)."""
+    q = Vector((1, 0, 0)).rotation_difference(-d); SPL_B.rotation_quaternion = q; SPL_B.scale = (scale,) * 3
+    SPL_B.location = BX + Vector((upper.x, YSPL, upper.z)) + d * (LB * scale)
+SPC = (0.08, -0.21)
+place_spl_b(E_B + D_B * 0.17, D_B)
 # bolsinha de pus: elipsoide em volta da farpa, só a metade de trás + uma saliência na frente do corte; PUSS = escala
 def pus_mesh():
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=40, radius=1)
@@ -426,6 +427,7 @@ def pus_mesh():
         p = Vector((c.x * 0.62 * n_, c.y * 0.2, c.z * 0.2 * n_))
         if p.y < 0: p.y *= 0.3           # na frente do corte, só uma saliência baixa (a farpa aparece por cima)
         V.append(p)
+    ANG_B = -A_B
     F = [[v.index for v in f.verts] for f in bm.faces]; bm.free()
     ob = mesh_obj('pus', V, F, 'pus'); ob.rotation_euler = (0, -ANG_B, 0); ob.location = BX + Vector((SPC[0], 0.0, SPC[1])); return ob
 PUS = pus_mesh(); PUS.scale = (1, 1, 1)
@@ -451,10 +453,79 @@ def make_cell(name, r):
     return ob
 for k in range(34):
     c = make_cell('cell%02d' % k, 0.05 * random.Random(k).uniform(0.75, 1.15)); CELLS.append(c)
-def cell_ring(k, n, s=1.0):
+def cell_ring(k, n, s=1.0, cen=None, ang=None):
+    cen = cen if cen is not None else Vector((SPC[0], 0, SPC[1])); ang = ang if ang is not None else A_B
     rs = random.Random(k * 7 + 1); a = 2 * math.pi * (k + rs.uniform(-0.35, 0.35)) / n; lay = 1.0 + (0.16 if k % 3 == 0 else 0.0) + rs.uniform(-0.05, 0.05); ex, ez = 0.64 * s * lay, 0.22 * s * lay
-    p = Vector((ex * math.cos(a), -0.01 * (k % 4), ez * math.sin(a))); p = Matrix.Rotation(-ANG_B, 3, 'Y') @ p
-    return BX + Vector((SPC[0], -0.02, SPC[1])) + p
+    p = Vector((ex * math.cos(a), -0.01 * (k % 4), ez * math.sin(a))); p = Matrix.Rotation(ang, 3, 'Y') @ p
+    return BX + Vector((cen.x, -0.02, cen.z)) + p
+
+
+# cápsula fibrosa (cena 9): 3 anéis concêntricos no plano do corte, que se fecham varrendo o ângulo (CAPR)
+m, nt, out = node_mat('capsule'); co = texco(nt); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(co, sp.inputs[0])
+wvc = nt.nodes.new('ShaderNodeTexWave'); wvc.wave_type = 'RINGS'; wvc.rings_direction = 'Y'; wvc.inputs['Scale'].default_value = 9; wvc.inputs['Distortion'].default_value = 6; wvc.inputs['Detail'].default_value = 5; nt.links.new(co, wvc.inputs['Vector'])
+cc = ramp(nt, wvc.outputs['Fac'], [(0.0, (0.86, 0.78, 0.78)), (0.5, (0.97, 0.94, 0.92)), (1.0, (0.9, 0.82, 0.82))])
+bc = P(nt, **{'Roughness': 0.3, 'Subsurface Weight': 0.6, 'Subsurface Radius': (1.0, 0.7, 0.6), 'Subsurface Scale': 0.01, 'Coat Weight': 0.6, 'Coat Roughness': 0.15, 'Sheen Weight': 0.4})
+nt.links.new(cc.outputs['Color'], bc.inputs['Base Color']); bpc = bump(nt, wvc.outputs['Fac'], 0.4, 0.004); nt.links.new(bpc.outputs['Normal'], bc.inputs['Normal'])
+at2 = math_(nt, 'ARCTAN2', sp.outputs['Z'], sp.outputs['X']); capr = value(nt, 'CAPR', 4.0)
+msk = math_(nt, 'LESS_THAN', at2, capr); trc = nt.nodes.new('ShaderNodeBsdfTransparent'); mxc = nt.nodes.new('ShaderNodeMixShader')
+nt.links.new(msk, mxc.inputs[0]); nt.links.new(trc.outputs[0], mxc.inputs[1]); nt.links.new(bc.outputs[0], mxc.inputs[2]); nt.links.new(mxc.outputs[0], out.inputs[0])
+DEEP = Vector((0.3, 0.0, -1.3)); A_DEEP = math.radians(8)
+CAPS = []
+for k, (ri, ro) in enumerate([((0.5, 0.1), (0.54, 0.135)), ((0.555, 0.14), (0.6, 0.18)), ((0.61, 0.185), (0.66, 0.225))]):
+    V = []; F = []; n = 96
+    for j, y in enumerate((-0.025 - 0.004 * k, 0.25)):
+        for (ax, az) in (ri, ro):
+            for i in range(n):
+                a = 2 * math.pi * i / n; V.append((ax * math.cos(a), y, az * math.sin(a)))
+    def idx(j, r, i): return j * 2 * n + r * n + i % n
+    for i in range(n):
+        F.append((idx(0, 0, i), idx(0, 1, i), idx(0, 1, i + 1), idx(0, 0, i + 1)))      # face no corte
+        F.append((idx(0, 1, i), idx(1, 1, i), idx(1, 1, i + 1), idx(0, 1, i + 1)))      # parede de fora
+        F.append((idx(0, 0, i + 1), idx(1, 0, i + 1), idx(1, 0, i), idx(0, 0, i)))      # parede de dentro
+    ob = mesh_obj('caps%d' % k, V, F, 'capsule'); ob.location = BX + Vector((DEEP.x, 0, DEEP.z)); ob.rotation_euler = (0, A_DEEP, 0); CAPS.append(ob)
+    nt.nodes['CAPR'].outputs[0].default_value = 4.0
+# cada anel com o seu próprio material (para fechar um depois do outro)
+for k, ob in enumerate(CAPS):
+    mm = bpy.data.materials['capsule'].copy(); mm.name = 'capsule%d' % k; ob.data.materials[0] = mm
+# escamas da camada córnea que se soltam na cena 6
+FLAKES = []
+for k in range(12):
+    rs = random.Random(50 + k); V = []; F = []; n = 7; r = rs.uniform(0.035, 0.06)
+    for i in range(n):
+        a = 2 * math.pi * i / n; V.append((r * math.cos(a) * rs.uniform(0.8, 1.1), r * math.sin(a) * rs.uniform(0.8, 1.1), 0.0))
+    V.append((0, 0, 0.004)); F = [(i, (i + 1) % n, n) for i in range(n)]
+    ob = mesh_obj('flake%d' % k, V, F, 'corneum'); so = ob.modifiers.new('sol', 'SOLIDIFY'); so.thickness = 0.006; FLAKES.append(ob); ob.hide_render = True
+# pinça (cena 7): duas hastes de aço afinando até a ponta, unidas atrás; sem logo, sem texto
+m, nt, out = node_mat('steel'); co = texco(nt)
+bs = P(nt, **{'Base Color': (*L3((0.78, 0.78, 0.8)), 1), 'Metallic': 1.0, 'Roughness': 0.28, 'Anisotropic': 0.6})
+nzs = noise(nt, 1.0, 6, 0.6); mps = nt.nodes.new('ShaderNodeMapping'); mps.inputs['Scale'].default_value = (2, 400, 400); nt.links.new(co, mps.inputs['Vector']); nt.links.new(mps.outputs[0], nzs.inputs['Vector'])
+bps = bump(nt, nzs.outputs['Fac'], 0.08, 0.002); nt.links.new(bps.outputs['Normal'], bs.inputs['Normal']); nt.links.new(bs.outputs[0], out.inputs[0])
+def tweezer_arm(name, side):
+    V = []; F = []; n = 40
+    for i in range(n + 1):
+        u = i / n; x = -u * 8.5; w = 0.08 + 0.3 * min(1, u / 0.25); th = 0.06
+        y = side * (0.03 + 0.55 * min(1, u / 0.55) ** 1.3 if u < 0.9 else side * 0.58)
+        y = side * (0.03 + 0.6 * (u ** 1.4)) if u < 0.92 else side * (0.03 + 0.6 * 0.92 ** 1.4)
+        for (dy, dz) in ((-w / 2 * 0.25, 0), (w / 2 * 0.25, 0), (w / 2 * 0.25, th), (-w / 2 * 0.25, th)):
+            V.append((x, y + dy, dz + w * 0.0))
+    for i in range(n):
+        for k in range(4): a0 = i * 4 + k; a1 = i * 4 + (k + 1) % 4; F.append((a0, a1, a1 + 4, a0 + 4))
+    F.append((0, 1, 2, 3)); F.append((n * 4 + 3, n * 4 + 2, n * 4 + 1, n * 4))
+    return mesh_obj(name, V, F, 'steel', smooth=False)
+TWZ = bpy.data.objects.new('tweezers', None); COL.objects.link(TWZ)
+for sd in (-1, 1):
+    a_ = tweezer_arm('tw%d' % sd, sd); a_.parent = TWZ; a_.modifiers.new('bev', 'BEVEL').width = 0.015
+TWZ.location = (-0.2, 1.4, BOARD.location.z + 0.0); TWZ.rotation_euler = (0, 0, math.radians(200))
+# cápsula pequena dentro do dedo (cena 10, raio-X)
+bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=1)
+V = [Vector((v.co.x * 0.34, v.co.y * 0.12, v.co.z * 0.12)) for v in bm.verts]; F = [[v.index for v in f.verts] for f in bm.faces]; bm.free()
+MINICAP = mesh_obj('minicap', V, F, 'capsule'); MINICAP.location = ENTRY + Vector((-0.45, 0.0, 0.32)); MINICAP.rotation_euler = (0, math.radians(-10), 0); MINICAP.hide_render = True
+MINISPL = splinter_mesh('minispl', 0.5, 0.05, 0.028); MINISPL.location = MINICAP.location + Vector((-0.25, 0, 0.04)); MINISPL.rotation_euler = (0, math.radians(-10), 0); MINISPL.hide_render = True
+# raio-X da pele do dedo (XR): mistura com transparente
+_sk = bpy.data.materials['skin'].node_tree; _so = _sk.nodes['Material Output']; _bsdf = _so.inputs['Surface'].links[0].from_node
+_xr = _sk.nodes.new('ShaderNodeValue'); _xr.name = 'XR'; _xr.outputs[0].default_value = 0.0
+_tr = _sk.nodes.new('ShaderNodeBsdfTransparent'); _mx = _sk.nodes.new('ShaderNodeMixShader'); _sk.links.new(_xr.outputs[0], _mx.inputs[0])
+_sk.links.new(_bsdf.outputs[0], _mx.inputs[1]); _sk.links.new(_tr.outputs[0], _mx.inputs[2]); _sk.links.new(_mx.outputs[0], _so.inputs['Surface'])
 
 # ================= LUZ, MUNDO, CÂMERA =================
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; wn = w.node_tree; bgn = wn.nodes['Background']
@@ -484,7 +555,7 @@ BRIM = light('AREA', 'brim', tuple(BX + Vector((0.5, 1.5, 2.0))), 300, 2, (1.0, 
 CAM = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); COL.objects.link(CAM); sc.camera = CAM
 CAM.data.sensor_fit = 'VERTICAL'; CAM.data.sensor_height = 24; CAM.data.clip_start = 0.01; CAM.data.clip_end = 300; CAM.data.dof.use_dof = True; CAM.data.dof.aperture_fstop = 4.0
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = int(os.environ.get('SPP', 16)); sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'
-sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.03; sc.cycles.max_bounces = 6; sc.cycles.transparent_max_bounces = 8
+sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.03; sc.cycles.max_bounces = 6; sc.cycles.transparent_max_bounces = 12
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = 0.0
 RES = os.environ.get('RES', '540x960').split('x'); sc.render.resolution_x, sc.render.resolution_y = int(RES[0]), int(RES[1]); sc.render.resolution_percentage = 100
 sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('THREADS', 4))

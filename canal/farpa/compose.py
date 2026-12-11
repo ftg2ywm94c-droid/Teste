@@ -5,9 +5,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from overlay import cap_at, draw_text
 SRC, OUT, W, H = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 os.makedirs(OUT, exist_ok=True)
-fs = sorted(int(f[2:6]) for f in os.listdir(SRC) if f.startswith('f_') and f.endswith('.png'))
+fs = sorted(int(f[2:6]) for f in os.listdir(SRC) if f.startswith('f_') and f.endswith('.png') and len(f) == 10)
 for f in fs:
-    t = f / 30; im = Image.open(os.path.join(SRC, 'f_%04d.png' % f)).convert('RGB').resize((W, H), Image.LANCZOS).convert('RGBA')
+    t = f / 30; im = Image.open(os.path.join(SRC, 'f_%04d.png' % f)).convert('RGB')
+    mp, bp = os.path.join(SRC, 'm_%04d.json' % f), os.path.join(SRC, 'f_%04d_b.png' % f)
+    if os.path.exists(mp) and os.path.exists(bp):              # transição entre os dois mundos: mistura com o quadro do outro mundo
+        im = Image.blend(im, Image.open(bp).convert('RGB'), json.load(open(mp))['w'])
+    im = im.resize((W, H), Image.LANCZOS).convert('RGBA')
     k = W / 1080; lay = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     s = cap_at(t)
     top = False                                                # dedo no alto em todas as cenas: legenda sempre no terço inferior (tábua ou gordura)
