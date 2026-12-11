@@ -322,7 +322,7 @@ def state(t):
         if hd > 0: BACKW.location.y = 3.0
         CAL = []                                     # o calendário fica só na parede do quarto (nunca dentro do estômago)
         cal_set(CAL_S2, flips_s2(t))
-        show(CHAR if hd < 1 else None, ROOM if hd < 0.6 else None, xr, cut, STO.ob if sta < 1 else None, STOC.ob, JUICE if sta > 0.5 else None, GUM, CAL)
+        show(CHAR if hd < 1 else None, [WALL, *BOKEH] if hd < 0.6 else None, xr, cut, STO.ob if sta < 1 else None, STOC.ob, JUICE if sta > 0.5 else None, GUM, CAL)
         lights(1.0 - hd, lerp(0.55, 1.0, sstep(4.4, 5.4, t)) * sta)
         set_inl(*INL_STO)
         p, n, sq, ph, T = ball_state(t)
