@@ -1,18 +1,22 @@
 # CLAUDE.md — E se? (@Eselab.3D)
 
 > 3ª versão, mesclada em 05/12/2026 a pedido do usuário (seções 12 e 13 novas; 1 e 8 atualizadas). Versões anteriores: `projeto_videos3d/CLAUDE_antigo_v2_ate_05-12-2026.md` e `projeto_videos3d/CLAUDE_antigo_ate_05-12-2026.md`.
+> Atualizado em 11/12/2026: removido o formato A/B para os vídeos novos (V34 em diante, estilo Rick Clips igual ao V32).
 > Todo Short novo DEVE seguir este arquivo. Se uma regra conflitar com um pedido pontual, a regra deste arquivo vence.
 
 ## 1. Quem somos
 
 Canal **E se?** — @Eselab.3D — YouTube Shorts + Instagram Reels + TikTok + Facebook Reels. Mesmo vídeo nos 4 apps (ver Seção 12).
 Formato: história de suspense — real e pouco conhecida, ou ficção claramente sinalizada como ficção — com reviravolta, contada em 3D no Blender com personagens flat 2D.
-Diferencial do canal (não copiar o Rick, diferenciar dele): **no final, o espectador decide — A ou B.**
+**Formato atual (11/12/2026, do V34 em diante): SOMENTE estilo Rick Clips, igual ao V32 do Pix.** História em 2ª pessoa ou fato real com reviravolta: gancho nos 3 primeiros segundos, escalada, virada (“Você vê:” / revelação) e a última frase é a maior revelação, sem moral depois.
+- **Proibido nos vídeos novos:** cartão A/B, pergunta “comenta A ou B”, qualquer CTA de escolha no final.
+- O comentário nasce da própria história e do comentário fixado, nunca de pergunta A/B dentro do vídeo.
+- O V33 (Barry Marshall) foi o último com A/B e fica como está — não refazer.
 
 Posicionamento único, em todo vídeo, banner, descrição e roteiro:
-> Histórias de suspense em 3D. No final, você decide.
+> Histórias de suspense em 3D. Com uma virada no final.
 
-Não usar mais “Recorte Curioso” nem “aprenda como as coisas funcionam”. É suspense + decisão, não aula.
+Não usar mais “Recorte Curioso” nem “aprenda como as coisas funcionam”. É suspense + reviravolta, não aula.
 
 ## 2. O formato que viraliza (referência: RicksClips3000)
 
@@ -41,10 +45,8 @@ Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprova
    Quem, onde, UM número exato e o que está em jogo. A câmera viaja pelo cenário enquanto o narrador fala.
    Ex.: Chernobyl, maio de 1986, uma piscina embaixo do reator derretido. Se a água encontrar o material, vem uma segunda explosão.
 
-3. **Dilema E se? — 12 a 20s**
-   É o nosso “mocker” adaptado. Colocar o espectador no lugar do herói:
-   “E você trabalha na usina. A: você levanta a mão. B: você fica. Ninguém vai te culpar.”
-   Mostrar A e B na tela, grandes, legíveis. Pausa de 1s para o espectador pensar.
+3. **Você no lugar dele — 12 a 20s**
+   Colocar o espectador dentro da história, em 2ª pessoa (“Você acorda.”, “Você abre o app.”), como no V32. Sem cartão A/B, sem pergunta de escolha na tela: a tensão vem do que está para acontecer.
 
 4. **Escalada — 20 a 40s**
    Fica mais estranho 3 vezes. Cada vez, o risco sobe.
@@ -60,11 +62,10 @@ Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprova
    No Chernobyl: “Dizem que os três morreram dias depois. MENTIRA.”
    Pausa. Depois: Baranov viveu até 2005. Ananenko dava entrevista em 2019.
 
-7. **Payoff + CTA — 55 a 62s**
+7. **Payoff — 55 a 62s**
    Mostrar, não explicar. Última frase é a maior revelação, sem moral depois.
    Ex.: Ananenko: “Eu não sou herói.”
-   CTA fixo, sempre igual: “E você, teria levantado a mão? Comenta A ou B.”
-   Fim. Nada depois do CTA.
+   Sem CTA de escolha. Fim na revelação. Nada depois dela.
 
 ## 4. Regras duras de roteiro
 
@@ -115,7 +116,7 @@ Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprova
 ## 7. Voz / narração
 
 - Uma voz só, narrador energético, rápido mas natural. Mesma voz em todos os vídeos.
-- Pausas: 0,5s antes do dilema A/B, 1s antes da reviravolta (“MENTIRA”), 0,5s antes da última frase.
+- Pausas: 1s antes da reviravolta (“MENTIRA”), 0,5s antes da última frase.
 - Não acelerar a voz para caber no tempo. Se não couber, cortar palavras.
 - O áudio é gerado separado do vídeo e sincronizado por palavra — nunca embutir narração provisória no render final.
 
@@ -146,24 +147,24 @@ Comando para começar um vídeo novo:
 - [ ] Nenhuma cena ilegível / preta no celular com brilho em 50%?
 - [ ] Nenhum plano parado por mais de 3s?
 - [ ] Câmera em movimento em pelo menos 80% do vídeo?
-- [ ] Dilema A/B aparece na tela, grande e legível?
+- [ ] Nenhum cartão A/B, nenhum “comenta A ou B”, nenhum CTA de escolha no vídeo?
 - [ ] Reviravolta tem pausa e pelo menos 7s de respiro?
-- [ ] Última frase é a revelação, sem moral depois? CTA é sempre “Comenta A ou B”?
+- [ ] Última frase é a revelação, sem moral depois e sem nada depois dela?
 - [ ] Selo correto aparece só uma vez, no topo? Ficção pura = só “HISTÓRIA DE FICÇÃO”.
 
 ## 10. O que NÃO fazer (erros do vídeo Chernobyl)
 
-1. Não começar com descrição técnica. Começar com o dilema.
+1. Não começar com descrição técnica. Começar com o gancho.
 2. Não deixar cena escura sem luz de preenchimento.
 3. Não colocar 3 nomes + data + números no mesmo vídeo.
 4. Não apressar o final. A reviravolta é o vídeo — dar tempo para ela.
 5. Não duplicar legenda no rodapé.
-6. Não mudar o conceito do canal por vídeo (suspense 3D + você decide, sempre).
+6. Não mudar o conceito do canal por vídeo (suspense 3D + virada no final, sempre).
 7. Não postar sem o teste de luz no celular.
 
 ## 11. Como medir se melhorou
 
-Depois de cada post, anotar em `metricas.md`: views em 24h, retenção média, % que chegou ao CTA, comentários A vs B.
+Depois de cada post, anotar em `metricas.md`: views em 24h, retenção média, % que chegou ao final, número de comentários.
 Meta de teste: 3 vídeos seguindo este arquivo. Se nenhum passar de 10 mil views em 7 dias, o problema é a escolha da história, não o render — trocar o tema, não a ferramenta.
 
 ## 12. Multi-plataforma — 1 vídeo, 4 apps
@@ -174,7 +175,7 @@ O vídeo é o MESMO MP4 1080x1920 para YouTube Shorts, Instagram Reels, TikTok e
 |---|---|---|---|---|
 | Título | 55-60 caracteres, keyword no começo | 1ª linha = hook | 1ª linha = hook + emoji | 1ª linha = pergunta |
 | Descrição | 1-2 frases + 3-5 hashtags no fim | Legenda curta + 3-5 hashtags | Legenda 100-150 caracteres + 3-5 hashtags | 2-3 hashtags no máximo |
-| CTA | “Comenta A ou B” | “Comenta A ou B 👇” + comentário fixado | “A ou B?” + responder 5 primeiros comentários | “Comenta A ou B” |
+| Comentários | comentário fixado | comentário fixado | comentário fixado + responder 5 primeiros comentários | comentário fixado |
 | Horário (Brasília, seg/qua/sex) | 13h | 18h | 20h | 20h |
 | Capa | Frame da reviravolta | Frame da reviravolta | Frame do hook | Frame da reviravolta |
 
@@ -185,26 +186,26 @@ Para cada vídeo, gerar junto com o roteiro um arquivo `publicacao.md` com:
 - Legenda TikTok + hashtags
 - Legenda Facebook + hashtags
 - Tags YouTube (≤500 caracteres, só variações)
-- Texto do comentário fixado: “Eu teria feito A. E você?”
+- Texto do comentário fixado: tirado da própria história (ex.: uma pergunta sobre a virada ou um detalhe real que não coube no vídeo). Nunca pergunta A/B.
 
 **Regras de postagem fixas (07/12/2026, valem para todos os vídeos):**
 - Horários fixos (America/Sao_Paulo), seg/qua/sex: **13h YouTube · 18h Instagram · 20h TikTok + Facebook**. Pico da audiência é 18h-21h (ônibus viral saiu 18h15; Parte 2 às 18h11). Nenhum vídeo vai ao ar fora dessas janelas sem o Bruno pedir.
 - Fuso: Metricool e conta Meta sempre em **America/Sao_Paulo**; agendar sempre com timezone America/Sao_Paulo.
 - Arquivo que sobe para as 4 plataformas é sempre **1080x1920, sem bordas nem letterbox**. Se o render saiu em 720x1280, fazer upscale para 1080x1920 antes de postar (o Facebook limitou o Chernobyl por "qualidade do conteúdo" em 720x1280). Conferir com ffprobe o arquivo agendado.
 
-Referência de publicação (horários, títulos, descrições, hashtags, capa e checklist pré-postagem): `projeto_videos3d/GUIA_CANAL_ESE.md`. Seguir o checklist da seção 8 do guia antes de agendar.
+Referência de publicação (horários, títulos, descrições, hashtags, capa e checklist pré-postagem): `projeto_videos3d/GUIA_CANAL_ESE.md`. Seguir o checklist da seção 8 do guia antes de agendar. Onde o guia ainda falar em “A ou B”, “Você decide” ou #VoceDecide, isso não vale mais (formato sem A/B desde o V34).
 
-Nunca usar #viral / #fyp sozinhas. Nunca usar #Shorts no título. Hashtags fixas: #Ese #HistoriasDeSuspense #Suspense3D #VoceDecide + 1-2 do tema.
+Nunca usar #viral / #fyp sozinhas. Nunca usar #Shorts no título. Hashtags fixas: #Ese #HistoriasDeSuspense #Suspense3D + 1-2 do tema (#VoceDecide saiu junto com o A/B).
 
 ## 13. Modo autônomo — gerar roteiro sozinho, nível Oscar, sem o Muse
 
 > Se o Bruno não puder falar com o Muse, o Claude Code DEVE conseguir gerar um roteiro bom sozinho seguindo esta seção. Não pular nenhuma etapa.
 
 ### Princípios de roteiro digno de Oscar (em 60 segundos)
-Um roteiro bom não é só informação — é emoção + escolha. Todo roteiro precisa ter:
+Um roteiro bom não é só informação — é emoção + virada. Todo roteiro precisa ter:
 1. **Um personagem com um desejo claro.** O que ele quer? (Ex.: o carteiro quer provar que não é louco.)
 2. **Um obstáculo que parece impossível.** (33 anos, sem dinheiro, todos rindo.)
-3. **Uma escolha moral.** A ou B — e as duas têm custo. Se uma opção for óbvia, não é dilema.
+3. **Uma tensão que cresce.** O espectador, em 2ª pessoa, sente o risco subir 3 vezes. Sem escolha A/B na tela.
 4. **Uma reviravolta que reescreve tudo que veio antes.** O espectador tem que pensar “ah, então era isso”.
 5. **Uma última imagem que fica na cabeça.** Não uma moral. Uma imagem. (O palácio pronto. O prata piscando de novo.)
 6. **Verdade emocional, mesmo na ficção.** O espectador precisa sentir “e se fosse eu?”.
@@ -215,7 +216,7 @@ Um roteiro bom não é só informação — é emoção + escolha. Todo roteiro 
 - Procure uma história real, pouco conhecida, com fonte confiável. Critérios: alguém faz algo ridículo → riem dele → no final ele estava certo.
 - Se não achar fonte confiável em 5 minutos, DESCARTE a história e escolha outra. Nunca invente fato, fala ou número.
 - Temas que funcionam: invenções improváveis, sobrevivência, enganação, teimosia, justiça tardia.
-- Temas que NÃO funcionam: curiosidade sem personagem, lista de fatos, explicação técnica, história sem escolha.
+- Temas que NÃO funcionam: curiosidade sem personagem, lista de fatos, explicação técnica, história sem virada.
 
 **Passo 2 — Gerar 10 hooks e escolher 1**
 - Escreva 10 ganchos de 9-14 palavras. Cada um tem que se entender em 3s sem som.
@@ -226,13 +227,13 @@ Um roteiro bom não é só informação — é emoção + escolha. Todo roteiro 
 
 **Passo 3 — Escrever o roteiro nos 7 beats (Seção 3)**
 - 185-230 palavras, duração manda (55-65s). 1 número exato, no máximo 1 nome falado.
-- Dilema A/B tem que ter custo dos dois lados. Reviravolta com pausa de 1s. Final sem moral.
+- Sem dilema A/B e sem CTA de escolha. Reviravolta com pausa de 1s. Final sem moral: a última frase é a maior revelação.
 
 **Passo 4 — Auto-revisão (ler em voz alta, como se fosse o Muse)**
 Faça estas perguntas e só avance se todas forem SIM:
 - [ ] O hook se entende em 3s sem som?
 - [ ] Eu me importo com o personagem nos primeiros 12s?
-- [ ] O dilema A/B é difícil de verdade?
+- [ ] A tensão sobe 3 vezes e o vídeo não tem nenhum A/B nem CTA de escolha?
 - [ ] A reviravolta é verdadeira e muda tudo?
 - [ ] A última frase é uma imagem, não uma lição?
 - [ ] Li todas as legendas em voz alta sem erro de português?
