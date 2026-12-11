@@ -4,7 +4,7 @@ Formato sem A/B (do V34 em diante). Postagem: seg/qua/sex — 13h YouTube · 18h
 Arquivo: 1080x1920, sem bordas, com ffprobe conferido. Selo de IA: falso em todas as plataformas.
 
 ## YouTube
-**Título (52):** Ele molhou a parede pronta e riram dele. 7 dias depois…
+**Título (55):** Ele molhou a parede pronta e riram dele. 7 dias depois…
 **Descrição:** O encarregado riu. Os pedreiros riram. No sétimo dia, a parede bonita começou a estalar.
 #Ese #HistoriasDeSuspense #Suspense3D #Obra #Construcao
 **Tags:** pedreiro, obra, concreto, cura do concreto, parede rachada, rachadura, construção civil, molhar concreto, história de suspense, e se, ese, suspense 3d, historia com reviravolta
