@@ -67,7 +67,7 @@ Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprova
 4. **Escalada — 20 a 40s**
    3 tempos, com repetição que piora (a mesma ação, e a cada vez o risco e a plateia rindo crescem). Plateia rindo em cena pelo menos 2 vezes no vídeo.
    Ex.: água no joelho → escuro total → água radioativa → luz da lanterna some no cano.
-   Nunca mais de 3 segundos com o personagem parado sem ação ou movimento de câmera.
+   Nada parado por mais de 0,5 s: composição nova a cada ~2 s, sem corte duro (Seção 0, item 8).
 
 5. **“Você vê,” / explicação — 40 a 48s (ou cedo, no setup)**
    “Você vê:” é a dobradiça: cedo para montar o tabuleiro, ou atrasado (~70%) quando a explicação é o payoff. Explicar o truque UMA vez, por analogia doméstica (soprar a sopa, bolo no forno) — ou nem nomear. 3 a 5 frases curtas.
