@@ -188,7 +188,7 @@ export class World {
       b.add(new THREE.CylinderGeometry(0.3, 0.3, 0.88, 20), solid("#2f6fb8", 0.45), T(BARREL[0], 0.44, BARREL[2]));
       b.add(new THREE.CylinderGeometry(0.31, 0.31, 0.04, 20), solid("#24569a", 0.45), T(BARREL[0], 0.86, BARREL[2]));
       // baldes, enxada e uma colher de pedreiro no chão
-      for (const [bx, bz] of [[-3.9, 0.3], [2.9, 0.9], [-0.15, -0.4]] as [number, number][]) { b.add(new THREE.CylinderGeometry(0.15, 0.12, 0.28, 16, 1, true), solid("#2a2a2e", 0.6, { side: THREE.DoubleSide }), T(bx, 0.14, bz)); b.add(new THREE.CylinderGeometry(0.12, 0.12, 0.01, 16), solid("#6a6660", 0.9), T(bx, 0.02, bz)); }
+      for (const [bx, bz] of [[-3.9, 0.3], [3.35, -0.25], [-0.15, -0.4]] as [number, number][]) { b.add(new THREE.CylinderGeometry(0.15, 0.12, 0.28, 16, 1, true), solid("#2a2a2e", 0.6, { side: THREE.DoubleSide }), T(bx, 0.14, bz)); b.add(new THREE.CylinderGeometry(0.12, 0.12, 0.01, 16), solid("#6a6660", 0.9), T(bx, 0.02, bz)); }
       b.add(new THREE.CylinderGeometry(0.018, 0.018, 1.3, 8).rotateZ(1.45), solid("#a87a4a", 0.6), T(-4.0, 0.03, 1.4)); b.add(boxGeo(V(-4.72, 0, 1.28), V(-4.6, 0.02, 1.52)), solid("#5a5e66", 0.4, { metalness: 0.6 }), T(0, 0, 0));
       // guarda-corpo na borda da laje (tubos + rodapé de madeira)
       { const tube = solid("#d8b02a", 0.5, { metalness: 0.3 });

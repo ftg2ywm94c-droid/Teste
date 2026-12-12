@@ -146,7 +146,7 @@ export const vizAt = (t: number): (Pose & { roller: boolean }) | null => {
   if (t >= 15.7 && t < 19.24) return { ...base, p: VIZ, expr: "grin", hands: "none", roller: false };
   if (t >= 23.2 && t < 31.15) return { ...base, p: VIZ, expr: t < 26.9 ? "smile" : "grin", hands: "none", roller: t < 27.2 };
   if (t >= 31.15 && t < 34.68) return { ...base, p: [1.3, 0, 0.9], expr: "nervous", hands: "none", look: -0.6, roller: false };
-  if (t >= 34.68 && t < 43.15) return { ...base, p: [2.05, 0, 0.75], expr: t < 37.4 ? "nervous" : "shock", hands: "none", look: -0.6, roller: false };
+  if (t >= 34.68 && t < 43.15) return { ...base, p: [2.4, 0, 0.55], expr: t < 37.4 ? "nervous" : "shock", hands: "none", look: -0.6, roller: false };
   if (t >= 53.1) return { ...base, p: [2.1, 0, 0.6], expr: "nervous", hands: "none", look: -0.7, roller: false };
   return null;
 };
@@ -158,13 +158,13 @@ export const walkerExpr = (k: 0 | 1, t: number): Expr => (t > N.rindo - 0.2 ? (k
 
 /** o rolo de tinta do vizinho: sobe e desce na faixa ainda sem tinta */
 export const rollerAt = (t: number): { top: V3; hand: V3 } => {
-  const paint = wall2At(t).paint, y = 0.15 + WALL.h * paint - 0.1 + 0.18 * Math.sin(t * 4.2), x = VIZ[0] - 0.15 + 0.35 * Math.sin(t * 1.3);
-  return { top: [x, Math.min(2.55, y), WALL.z + 0.06], hand: [VIZ[0] + 0.22, 1.0, VIZ[2] + 0.25] };
+  const paint = wall2At(t).paint, y = 0.15 + WALL.h * paint - 0.1 + 0.18 * Math.sin(t * 4.2), x = VIZ[0] + 0.55 + 0.18 * Math.sin(t * 1.3);
+  return { top: [x, Math.min(2.55, y), WALL.z + 0.06], hand: [VIZ[0] + 0.4, 1.02, VIZ[2] + 0.22] };   // cabo pelo lado direito, nunca na frente do rosto
 };
 /** o bico da mangueira nas mãos dele e o ponto onde o jato bate */
 export const nozzleAt = (t: number): { p: V3; hit: V3 } => {
   const sw = Math.sin(t * 1.7);
-  return { p: [PED[0] + 0.28, 1.0, PED[2] + 0.28], hit: [PED[0] + 0.1 + 0.45 * sw, 1.25 + 0.5 * Math.sin(t * 1.1 + 1), WALL.z + 0.02] };
+  return { p: [PED[0] + 0.36, 0.98, PED[2] + 0.26], hit: [PED[0] + 0.78 + 0.22 * sw, 1.0 + 0.4 * Math.sin(t * 1.1 + 1), WALL.z + 0.02] };   // jato para o lado direito dele, longe do rosto
 };
 
 // ================= o mergulho (V) =================
@@ -213,8 +213,8 @@ export const SHOTS34: Shot[] = [
     [31.15, [-0.15, 0.8, 7.4], [-0.15, 1.9, -3.0], 50], [34.68, [-0.2, 1.05, 6.8], [-0.15, 1.6, -3.0], 49]] },
   // 10 a virada: fecha no primeiro estalo, desce junto com a rachadura, abre nas reações
   { a: 34.68, b: 43.15, scene: 10, set: "O", light: "obra7", keys: [
-    [34.68, [1.0, 2.0, 1.2], [1.75, 2.15, -1.5], 42], [37.2, [1.35, 2.25, 0.25], [1.85, 2.35, -1.5], 40], [39.6, [1.45, 2.2, 0.05], [1.85, 2.2, -1.5], 40],
-    [41.4, [1.4, 1.1, 0.1], [1.8, 0.7, -1.5], 42], [43.15, [0.75, 1.55, 3.4], [0.9, 1.1, -0.6], 46]] },
+    [34.68, [1.0, 2.0, 1.2], [1.75, 2.15, -1.5], 42], [37.2, [1.35, 2.25, 0.25], [1.85, 2.35, -1.5], 40], [39.6, [1.45, 2.0, 1.6], [1.85, 1.95, -1.5], 42],
+    [40.6, [1.45, 1.6, 2.6], [1.85, 1.4, -1.5], 44], [41.6, [1.4, 1.35, 2.7], [1.82, 1.15, -1.5], 44], [43.15, [0.75, 1.55, 3.4], [0.9, 1.1, -0.6], 46]] },   // a rachadura inteira cabe no quadro enquanto desce
   // 11 "A dele?": da parede rachada até a dele, lisa; ele passa a mão. No fim, entra na parede
   { a: 43.15, b: 45.05, scene: 11, set: "O", light: "obra7", keys: [
     [43.15, [0.2, 1.5, 2.6], [0.3, 1.2, -1.5], 44], [44.3, [-1.3, 1.45, 2.3], [-2.0, 1.2, -1.2], 44], [45.05, [-1.55, 1.35, -0.95], [-1.7, 1.3, -1.5], 40]] },
