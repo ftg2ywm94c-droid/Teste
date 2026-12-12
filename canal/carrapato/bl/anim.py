@@ -78,8 +78,16 @@ simple_mat('wsec', (0.75, 0.08, 0.06), 0.35)
 simple_mat('dot', (0.5, 0.03, 0.03), 0.25, 0.4, 0.0, None, 0.6)                             # pontinho vermelho
 simple_mat('jar', (0.93, 0.93, 0.9), 0.35, 0.35, 0.0, None, 0.2)                          # potinho de plástico branco
 TICKN = bpy.data.materials['tick'].node_tree.nodes
-for n in TICKN:
-    if n.type == 'BSDF_GLASS': n.inputs['Roughness'].default_value = 0.06; n.inputs['Color'].default_value = (0.97, 0.94, 0.9, 1)
+# raio-X do carrapato: casca transparente com brilho leve (sem refração), para os órgãos lerem nítidos
+_tnt = bpy.data.materials['tick'].node_tree
+for n in list(TICKN):
+    if n.type == 'BSDF_GLASS':
+        _mx = [l.to_node for l in n.outputs[0].links][0]; _sock = n.outputs[0].links[0].to_socket
+        _tr = TICKN.new('ShaderNodeBsdfTransparent'); _tr.inputs['Color'].default_value = (0.96, 0.92, 0.88, 1)
+        _gy = TICKN.new('ShaderNodeBsdfGlossy'); _gy.inputs['Roughness'].default_value = 0.3
+        _m2 = TICKN.new('ShaderNodeMixShader'); _m2.inputs[0].default_value = 0.06
+        _tnt.links.new(_tr.outputs[0], _m2.inputs[1]); _tnt.links.new(_gy.outputs[0], _m2.inputs[2]); _tnt.links.new(_m2.outputs[0], _sock)
+        TICKN.remove(n)
 NERVEN = bpy.data.materials['nerve'].node_tree.nodes
 
 # ================= O RELÓGIO DE PULSO (mundo A) =================
@@ -383,6 +391,9 @@ def state_B(t):
     xr = sstep(16.2, 16.9, t) * (1 - sstep(29.9, 30.4, t))
     TICKN['TXR'].outputs[0].default_value = 0.93 * xr
     GUT.hide_render = xr < 0.02; GLAND.hide_render = xr < 0.02
+    for _o in (TICK_B.body, TICK_B.legs):                       # sem cerdas no raio-X (atrapalham a leitura dos órgãos)
+        for _md in _o.modifiers:
+            if _md.type == 'PARTICLE_SYSTEM': _md.show_render = xr < 0.3
     NERVEN['NERVE'].outputs[0].default_value = 0.0
     cool = sstep(16.14, 16.6, t) * (1 - sstep(21.0, 22.0, t)); deep = sstep(21.3, 22.0, t)
     lights_B(cool, deep)
@@ -449,15 +460,15 @@ def state_B(t):
                 (11.2, TB_W + V(0.02, -1.05, 0.12), TB_W, 40), (12.6, b(-0.02, -1.35, -0.12), b(-0.08, 0, -0.32), 40),
                 (15.9, b(0.08, -1.55, -0.04), b(0.0, 0, -0.28), 40),
                 (16.95, b(-1.3, -2.3, 3.0), RB.location + V(0.15, 0, 0.0), 34), (18.9, b(-1.05, -2.1, 2.8), RB.location + V(0.25, 0, 0.0), 34),
-                (20.2, G + V(0.25, -1.45, 0.85), G, 40), (22.0, G + V(0.12, -0.85, 0.5), G, 45), (23.2, G + V(0.1, -0.78, 0.45), G, 45)]
-        cam_path(keys, t, 0.7 if t < 16.2 else 1.2)
+                (20.2, G + V(0.25, -1.45, 0.85), G, 40), (22.0, G + V(0.18, -1.2, 0.7), G, 45), (23.2, G + V(0.15, -1.1, 0.65), G, 45)]
+        cam_path(keys, t, 0.7 if t < 16.2 else (1.2 if t < 19.5 else 2.8))
         label_none = True
     else:
         G = RB.matrix_world @ V(0.22, -0.11, 0.03); Mb = RB.matrix_world; mouth_base = Mb @ V(0.56, 0, -0.02)
-        keys = [(24.8, G + V(0.1, -0.78, 0.45), G, 45), (25.3, G + V(0.12, -0.85, 0.5), G, 45),
-                (26.1, mouth_base + V(0.15, -1.1, 0.25), mouth_base.lerp(TB_W, 0.5), 40), (27.3, TB_W + V(0.2, -1.05, 0.05), TB_W + V(0.25, 0, -0.1), 40),
+        keys = [(24.8, G + V(0.15, -1.1, 0.65), G, 45), (25.3, G + V(0.18, -1.2, 0.7), G, 45),
+                (26.1, mouth_base + V(0.2, -1.4, 0.35), mouth_base.lerp(TB_W, 0.5), 40), (27.3, TB_W + V(0.2, -1.05, 0.05), TB_W + V(0.25, 0, -0.1), 40),
                 (28.5, VES_W + V(-0.08, -1.05, 0.12), VES_W, 40), (30.45, VES_W + V(0.0, -0.95, 0.1), VES_W, 40)]
-        cam_path(keys, t, 1.0)
+        cam_path(keys, t, 2.8 if t < 26.0 else 1.6)
 
 def state(t, w):
     LABELS.clear()
