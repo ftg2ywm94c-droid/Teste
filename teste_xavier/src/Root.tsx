@@ -26,6 +26,7 @@ import { CarteiroShort, CARTEIRO_FRAMES } from "./videos/carteiro/Carteiro";
 import { RaioShort, RAIO_FRAMES } from "./videos/raio/Raio";
 import { PixShort, PIX_FRAMES } from "./videos/pix/Pix";
 import { BacteriaShort, BACTERIA_FRAMES } from "./videos/bacteria/Bacteria";
+import { PedreiroShort, PEDREIRO_FRAMES } from "./videos/pedreiro/Pedreiro";
 import { ChernoShort, CHERNO_FRAMES } from "./videos/cherno/Cherno";
 import { AvatarToon } from "./videos/avatar/Avatar";
 import { Onibus2Short, ONIBUS2_FRAMES } from "./videos/onibus2/Onibus2";
@@ -57,6 +58,7 @@ export const Root: React.FC = () => (
     <Composition id="RaioShort" component={RaioShort} durationInFrames={RAIO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PixShort" component={PixShort} durationInFrames={PIX_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BacteriaShort" component={BacteriaShort} durationInFrames={BACTERIA_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="PedreiroShort" component={PedreiroShort} durationInFrames={PEDREIRO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ChernoShort" component={ChernoShort} durationInFrames={CHERNO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="AvatarToon" component={AvatarToon} durationInFrames={1} fps={30} width={1080} height={1080} />
     <Composition id="Onibus2Short" component={Onibus2Short} durationInFrames={ONIBUS2_FRAMES} fps={30} width={1080} height={1920} />
