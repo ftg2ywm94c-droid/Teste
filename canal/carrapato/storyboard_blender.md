@@ -93,3 +93,10 @@ O carrapato é o **carrapato-estrela** (*Amblyomma sculptum*), fêmea, o princip
 ## Som
 - Música de biblioteca calma, cerca de 105 BPM, do primeiro ao último quadro e bem abaixo da voz.
 - Efeitos no quadro da ação: grama ao vento leve (cena 1), estalinho úmido na cravada, pulsos líquidos baixos do sangue subindo, gotejar suave da saliva, whoosh suave na virada, tique-taque acelerado do relógio nas cenas 5 e 6, rangido elástico do corpo inchando, clique metálico da pinça e "tic" do carrapato caindo no potinho.
+
+## Notas da animação (12/12)
+- **Relógio:** fica no braço, perto do punho. Na cena 5, o "algumas horas" é um mergulho rápido para fora do corte (22,6 a 25,2 s): a câmera olha ao longo do braço, com o carrapato embaixo do quadro e o relógio no alto, e os ponteiros giram. Depois ela mergulha de volta no corte para o "transmite".
+- **Cena 6:** usa o mesmo enquadramento (carrapato embaixo, relógio no alto).
+- **Cena 7:** em vez de um corte rápido, a câmera desce para um close lateral bem baixo, na altura da pele, e mostra as pontas da pinça rentes à pele.
+- **Potinho:** de plástico branco, apoiado no braço atrás do carrapato. O vidro ficava ilegível.
+- **Legendas:** ficam no terço superior nas cenas do corte e no meio do quadro nos planos do relógio (com o carrapato embaixo e o relógio no alto). No resto, ficam no terço inferior.
