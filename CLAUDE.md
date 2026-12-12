@@ -32,51 +32,33 @@ Números medidos em 119 Shorts dele (fonte: valueanimate.com, estudo com 119 tra
 - Nova imagem a cada ~3 segundos.
 - Quase nenhuma etiqueta extra além das legendas: em 8 de 10 vídeos, zero rótulos nos substantivos.
 - Música de biblioteca, ~105 BPM, 19 LU abaixo da voz, do primeiro ao último frame.
-- Shorts de 35-50 s rendem 1,46x a mediana do ano; Shorts de até 35 s rendem 0,93x.
+- Shorts de 35-50 s rendem 1,46x a mediana do ano; Shorts de até 35 s rendem 0,93x. (Dado antigo do estudo; o alvo do canal desde 11/12/2026 é 30–38 s — ver Seção 3.)
 - Títulos: exatamente 1 emoji em 98,5% dos 4.150 vídeos.
 - Os maiores outliers são dois tipos: mecanismos do corpo e razões escondidas por trás de objetos familiares — 49 dos 104 Shorts com 70 milhões de views ou mais.
 - **Uma ideia por vídeo.** Quem ouve uma vez tem que conseguir imaginar cada frase e recontar a história. Se não dá para dizer a ideia em uma frase, são dois vídeos.
 
 Regra de ouro que resume tudo: **a abertura é uma cena em que você já está dentro.** Não é "hoje vou explicar...". É a cena acontecendo.
 
-## 3. Fórmula de roteiro viral — estrutura obrigatória em 6 beats
+## 3. Fórmula de roteiro viral — formato atualizado (análise do Zack, 11/12/2026)
+
+> Vale para todos os vídeos a partir de 11/12/2026. Vídeos já prontos (ex.: a farpa) ficam como estão; não refazer.
 
 Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprovado, não renderizar.
 
-**Duração-alvo: 40-60 s. Palavras: 110-165 (ritmo ~2,7 palavras/s). A duração manda, a contagem é referência. O vídeo do caixa eletrônico tem 43,3 s — está no alvo.**
+**Duração-alvo: 30–38 s. Narração: 75–95 palavras (ritmo ~2,7 palavras/s). A duração manda, a contagem é referência. Se passar, cortar texto com aprovação do Bruno — nunca acelerar a voz.**
 
-### Beat 1 — Gancho "O que acontece se..." — 0 a 3 s
-Uma pergunta ou uma cena em movimento que já coloca o espectador dentro da situação. Nomear o assunto na primeira frase.
-- Bom: "Isso é o que acontece se você tentar roubar um caixa eletrônico."
-- Bom: "Quando você engole um chiclete, ele não gruda no seu estômago. Ele faz isso."
-- Ruim: "Hoje vamos falar sobre caixas eletrônicos." (ninguém fica por isso)
-- Ruim: "Você sabia que os caixas eletrônicos têm um segredo?" (pergunta sem cena, sem assunto nomeado)
+### Estrutura obrigatória
+1. **Gancho-cena em 2ª pessoa — 0 a 3 s.** O assunto é nomeado e o processo já está andando na tela nos 3 primeiros segundos (ex.: a agulha já atravessando a pele em corte transversal). Nada de apresentação.
+   - Bom: "Isso é o que acontece por dentro quando você leva pontos."
+   - Ruim: "Hoje vamos falar sobre pontos." / "Você sabia que...?"
+   - Teste do gancho: quem ouve só os 3 primeiros segundos sabe do que é o vídeo? Se não, reescrever.
+2. **Virada "Mas..." — até os 5 s.** O que parecia simples tem um truque escondido.
+3. **O processo em 4–5 passos visuais.** Uma ideia, 5 passos: cada frase é um passo novo da câmera viajando no corte transversal, sem corte seco. **Frase sem imagem nova sai do roteiro.** Tempo só anda para a frente.
+4. **Payoff sem CTA.** Termina no estado final do processo, conversando com a primeira imagem para fechar o loop. Sem moral, sem pedir inscrição, sem "comenta aí" dentro do vídeo — a pergunta vai no comentário fixado. Última frase = última imagem.
 
-Teste do gancho: uma pessoa que ouve só os 3 primeiros segundos consegue dizer do que é o vídeo? Se não, reescrever.
-
-### Beat 2 — Por fora — 3 a 10 s
-O objeto ou o corpo por fora, como todo mundo conhece. Uma frase por imagem. Mostrar a parte de fora antes de entrar.
-- Ex. caixa eletrônico: "Por fora, parece só uma tela e um teclado."
-
-### Beat 3 — O corte "por dentro" — 10 a 18 s
-A câmera entra. Corte transversal / raio-X. Mostrar a parte escondida e nomear cada peça, uma por vez.
-- Ex.: "Mas por dentro tem um cofre de aço blindado. E dentro dele ficam os cassettes de dinheiro."
-- Regra: **1 peça nova por frase.** Nunca nomear 3 peças na mesma frase. O espectador precisa ver a peça enquanto ouve o nome dela.
-
-### Beat 4 — O mecanismo, passo a passo — 18 a 35 s
-O processo acontecendo, em ordem cronológica, sem pular etapa. Cada passo é uma frase curta + uma imagem nova.
-- Ex.: "Aí você força a porta. Sensores de vibração detectam. E o cartucho dispara."
-- A virada "Mas..." entra aqui, por volta dos 10 s: o que parecia simples tem um truque escondido.
-- Tempo só anda para a frente. Nada de voltar atrás para explicar o que já passou.
-
-### Beat 5 — A consequência — 35 a 48 s
-O que acontece com a pessoa / com o objeto depois do mecanismo. É aqui que o vídeo fica memorável.
-- Ex.: "A tinta explode e mancha todas as notas, de ponta a ponta. Nota manchada não serve nem no banco. E a tinta gruda na pele por dias."
-
-### Beat 6 — Fato final + parada — 48 a 60 s
-A maior revelação por último, em uma frase. Depois dela, o vídeo **para**. Sem moral, sem resumo, sem "se inscreva", sem pergunta para os comentários.
-- Ex.: "Enquanto isso, o alarme silencioso já chamou a polícia. E as suas mãos roxas contam para todo mundo o que você fez."
-- Última frase = última imagem. Nada depois dela. O loop do Short faz o resto.
+### Tema (fila de temas)
+- Só entram: **ferimento pequeno + corpo se conserta**, ou **bicho que entra na casa brasileira**.
+- Tema distante ou abstrato não entra na fila.
 
 ## 4. Regras duras de roteiro
 
@@ -90,8 +72,8 @@ A maior revelação por último, em uma frase. Depois dela, o vídeo **para**. S
 - Sem moral no final. Sem "então nunca faça isso". O fato final já é a conclusão.
 - Legendas e narração dizem a mesma coisa, palavra por palavra. Nunca legendar uma coisa e narrar outra.
 
-### Exemplo trabalhado — o vídeo do caixa eletrônico (43,3 s)
-Roteiro de referência, já validado na estrutura:
+### Exemplo antigo — o vídeo do caixa eletrônico (43,3 s, formato anterior a 11/12/2026)
+Fica só como referência de checagem de fatos. A estrutura e a duração dele NÃO valem mais (ver Seção 3):
 1. Gancho: "Isso é o que acontece se você tentar roubar um caixa eletrônico."
 2. Por fora: "Parece só uma tela e um teclado."
 3. Por dentro: "Mas por dentro tem um cofre de aço blindado. Dentro dele ficam os cassettes de dinheiro, cada um com um cartucho de tinta."
@@ -105,6 +87,7 @@ Roteiro de referência, já validado na estrutura:
 > Decisão do Bruno (05/12/2026): o visual é **mais realista**. Manter a estrutura do Zack (mundo claro, legível, câmera que viaja, corte por dentro), mas com materiais e texturas realistas — não o desenho estilizado/cartunesco. O realismo nunca pode atrapalhar a leitura: farpas, saco de veneno e peças internas continuam óbvios em 3 segundos.
 
 ### Materiais e texturas realistas
+- **Realismo acima do vídeo da abelha** em todo vídeo novo. Corte transversal claro e legível com o brilho do celular em 50%. Máximo 2 rótulos e no máximo 1 número exato por vídeo.
 - Abelha/insetos: pelos de verdade no tórax e abdômen, quitina com variação de rugosidade e brilho suave, proporções anatomicamente corretas, asas semitransparentes com veias.
 - Ferrão: quitina realista, farpas anatomicamente corretas — grandes o suficiente para ler, com luz de contorno, sem parecer dente de desenho animado.
 - Pele/corpo: poros, pelos finos, subsurface scattering, tom quente e natural. O corte transversal com camadas realistas (epiderme, derme, gordura).
@@ -115,7 +98,7 @@ Roteiro de referência, já validado na estrutura:
 - Todo vídeo tem **pelo menos 1 corte transversal** em que a câmera entra no objeto/corpo. Sem corte por dentro, não é Raio-X Curioso.
 - O corte tem que ser legível: fora opaco, dentro visível, com luz própria dentro. Usar transparência ou corte em seção, nunca "a câmera atravessa a parede e fica tudo preto".
 - Cada peça interna tem cor própria e constante no vídeo inteiro. O cassette é sempre da mesma cor. A tinta é sempre da mesma cor. Não trocar a cor da peça no meio do vídeo.
-- Rótulos: quase nenhum. No máximo 3 rótulos por vídeo, só para nomes de peças ou números. O resto é legenda da narração. Se a peça precisa de rótulo para ser entendida, a cena está mal desenhada.
+- Rótulos: quase nenhum. **No máximo 2 rótulos por vídeo**, só para nomes de peças ou números. O resto é legenda da narração. Se a peça precisa de rótulo para ser entendida, a cena está mal desenhada.
 
 ### Luz
 - Luz limpa e brilhante, com rim light no assunto e gradiente suave atrás. **Sombras nunca pretas.** A referência medida: cerca de 4-11% de pixels quase pretos por frame — nunca mais que isso.
@@ -132,7 +115,7 @@ Roteiro de referência, já validado na estrutura:
 - Motor: **Blender Cycles** (o realismo precisa de pelo de verdade e subsurface scattering — o motor anterior não faz).
 - Entrega: 1080x1920, 30 fps, H.264/HEVC, áudio AAC.
 - **Plano de render (travado 05/12/2026):** renderizar em 720x1280 com menos amostras + denoise do Blender, depois ampliar para 1080x1920 (~10–12h em vez de ~60h). Antes do render final, mostrar 1 quadro nessa qualidade para o Bruno comparar. Nunca renderizar 1080x1920 nativo sem a ordem dele.
-- Duração final: 40-60 s. Se passar de 65 s, cortar texto, não acelerar a voz.
+- Duração final: 30–38 s. Se passar, cortar texto com aprovação do Bruno, não acelerar a voz.
 
 ## 6. Animação de personagem e física — SEÇÃO TRAVADA
 
@@ -202,7 +185,7 @@ Roteiro de referência, já validado na estrutura:
 Para cada vídeo novo, seguir nesta ordem e não pular etapa:
 
 1. `historia.md` — pergunta, fato, fonte (link + o que ela confirma), fato final, por que é surpreendente.
-2. `roteiro.md` — 110-165 palavras, com timestamps dos 6 beats. Não gerar nenhuma cena no Blender antes da aprovação do roteiro.
+2. `roteiro.md` — 75–95 palavras, com timestamps (gancho até 3 s, "Mas" até 5 s, 4–5 passos, payoff). Não gerar nenhuma cena no Blender antes da aprovação do roteiro.
 3. `revisao.md` — checagem de fatos (cada afirmação com fonte) + revisão de português das legendas + checagem de cor/número absoluto.
 4. `storyboard_blender.md` — lista de cenas (máx. 10), com luz, câmera, corte por dentro e ação por cena. Marcar qual é a cena mais escura e qual é a cena do gancho.
 5. `publicacao.md` — título, descrição e hashtags só para YouTube (Seção 9).
@@ -212,13 +195,17 @@ Para cada vídeo novo, seguir nesta ordem e não pular etapa:
 9. Render final + legendas + voz.
 10. QA (Seção 10). Se falhar em 1 item, corrigir e renderizar de novo. Não postar com "só esse errinho".
 
+**Aprovações do Bruno (obrigatórias, nesta ordem):** 1) narração na voz fixa; 2) storyboard palavra por palavra com timestamps; 3) quadros de teste das cenas principais; 4) prévia completa para pente fino. **Nenhum render final sem aprovação explícita do Bruno.**
+
+**Entrega:** arquivo 1080x1920 sem bordas, com a saída do `ffprobe` colada na mensagem (width, height, duração e fps). Sem essa comprovação, a entrega não vale.
+
 Comando para começar um vídeo novo:
 > Crie um Short para o Raio-X Curioso sobre [tema] seguindo este CLAUDE.md. Primeiro entregue historia.md e roteiro.md com timestamps. Não gere nenhuma cena no Blender antes da minha aprovação do roteiro.
 
 ## 9. Publicação — só YouTube
 
 O canal é **só no YouTube**. Não gerar legendas para Instagram, TikTok ou Facebook. Para cada vídeo, gerar junto com o roteiro um arquivo `publicacao.md` com:
-- Título YouTube (≤60 caracteres, 1 emoji, palavra-chave no começo)
+- Título YouTube: pergunta curta em PT-BR + exatamente 1 emoji. Sem empilhar hashtags no título.
 - Descrição YouTube (1-2 frases + 3-5 hashtags no fim)
 - Tags YouTube (≤500 caracteres, só variações: raio x, o que acontece quando, corpo humano, ciencia, animacao 3d, como funciona por dentro, shorts de ciencia)
 - Texto do comentário fixado: uma pergunta sobre o tema, sem pedir "parte 2"
@@ -238,7 +225,7 @@ Nunca usar #viral / #fyp sozinhas. Nunca usar #Shorts no título.
 - [ ] Gancho nomeia o assunto nos 3 primeiros segundos?
 - [ ] Cada afirmação tem fonte em `historia.md`? Cor e número absoluto checados?
 - [ ] No máximo 1 número exato no vídeo inteiro?
-- [ ] Roteiro tem 110-165 palavras e 40-60 s?
+- [ ] Narração tem 75–95 palavras e 30–38 s? O "Mas" cai até os 5 s?
 - [ ] Fato final é a maior revelação e o vídeo para depois dele, sem moral e sem pedir inscrição?
 
 ### Visual e luz
@@ -269,7 +256,7 @@ Nunca usar #viral / #fyp sozinhas. Nunca usar #Shorts no título.
 7. Nunca animar o personagem com movimento linear, sem antecipação, sem follow-through, com pé deslizando ou tronco travado. É o erro que o Bruno já corrigiu — não voltar.
 8. Nunca reutilizar animação de caminhada anterior à correção do Bruno. Usar sempre `acao_caminhar_corrigida`.
 9. Nunca trocar a cor de uma peça no meio do vídeo.
-10. Nunca colocar mais de 3 rótulos por vídeo. Se precisa de mais, a cena está mal desenhada.
+10. Nunca colocar mais de 2 rótulos por vídeo. Se precisa de mais, a cena está mal desenhada.
 11. Nunca postar sem o teste de luz no celular e sem o teste de movimento em velocidade real.
 12. Nunca mudar o conceito do canal por vídeo: "o que acontece por dentro", sempre.
 
@@ -282,7 +269,7 @@ Nunca usar #viral / #fyp sozinhas. Nunca usar #Shorts no título.
 **Passo 1 — Escolher o tema (não inventar)**
 - Procure uma pergunta "o que acontece se..." / "o que acontece por dentro..." com fonte confiável e com uma cena visual clara por dentro. Critérios: objeto ou corpo que todo mundo conhece + mecanismo escondido + consequência surpreendente.
 - Se não achar fonte confiável em 5 minutos, DESCARTE o tema e escolha outro. Nunca invente fato, fala ou número.
-- Temas que funcionam: mecanismos do corpo (abelha que pica, chiclete engolido, osso que quebra, ponto, espirro), razões escondidas por trás de objetos familiares (caixa eletrônico, fechadura, elevador, micro-ondas, airbag), processos do dia a dia com um truque dentro.
+- Temas que entram na fila (desde 11/12/2026): ferimento pequeno + corpo se conserta (ponto, corte, bolha, casquinha, hematoma), ou bicho que entra na casa brasileira (barata, escorpião, mosquito, carrapato). Tema distante/abstrato não entra.
 - Temas que NÃO funcionam: lista de curiosidades, opinião, história sem mecanismo, tema sem cena "por dentro".
 
 **Passo 2 — Gerar 10 ganchos e escolher 1**
@@ -290,8 +277,8 @@ Nunca usar #viral / #fyp sozinhas. Nunca usar #Shorts no título.
 - Elimine os que precisam de contexto, data ou nome para entender, e os que são pergunta vazia ("Você sabia?").
 - Fique com o que cria a maior imagem na cabeça: o espectador já vê a cena.
 
-**Passo 3 — Escrever o roteiro nos 6 beats (Seção 3)**
-- 110-165 palavras, 40-60 s. 1 número exato no máximo. 1 fato por frase. Fato final por último, sem moral.
+**Passo 3 — Escrever o roteiro na estrutura da Seção 3**
+- 75–95 palavras, 30–38 s. Gancho-cena em 2ª pessoa, "Mas" até 5 s, 4–5 passos visuais, payoff sem CTA. 1 número exato no máximo. 1 passo novo por frase.
 
 **Passo 4 — Auto-revisão (ler em voz alta, como se fosse o Muse)**
 Faça estas perguntas e só avance se todas forem SIM:
@@ -302,7 +289,7 @@ Faça estas perguntas e só avance se todas forem SIM:
 - [ ] Todos os fatos têm fonte? Cor e número checados?
 - [ ] O fato final é a maior revelação e o vídeo para depois dele?
 - [ ] Li todas as legendas em voz alta sem erro de português?
-- [ ] Contei as palavras (110-165) e estimei 40-60 s?
+- [ ] Contei as palavras (75–95), estimei 30–38 s e o "Mas" cai até 5 s?
 - [ ] O checklist de movimento (Seção 6) está planejado para as ações deste vídeo?
 - Se qualquer resposta for NÃO, reescrever aquele beat. Não avançar para o Blender.
 
@@ -310,7 +297,7 @@ Faça estas perguntas e só avance se todas forem SIM:
 - Junto com o roteiro, gere título, descrição e hashtags só para YouTube (Seção 9). Não deixar a publicação para depois.
 
 ### Comando autônomo
-> Gere um Short para o Raio-X Curioso sozinho seguindo este CLAUDE.md, sem ajuda externa. Escolha um tema "o que acontece por dentro" com fonte, gere 10 ganchos e escolha 1, escreva o roteiro nos 6 beats (110-165 palavras, 40-60 s), faça a auto-revisão da Seção 12 e só então gere historia.md, roteiro.md e publicacao.md. Não gere nenhuma cena no Blender antes de passar na auto-revisão. Use sempre a ação de caminhada corrigida (acao_caminhar_corrigida) e o checklist de movimento da Seção 6.
+> Gere um Short para o Raio-X Curioso sozinho seguindo este CLAUDE.md, sem ajuda externa. Escolha um tema "o que acontece por dentro" com fonte, gere 10 ganchos e escolha 1, escreva o roteiro na estrutura da Seção 3 (75–95 palavras, 30–38 s, "Mas" até 5 s), faça a auto-revisão da Seção 12 e só então gere historia.md, roteiro.md e publicacao.md. Não gere nenhuma cena no Blender antes de passar na auto-revisão. Use sempre a ação de caminhada corrigida (acao_caminhar_corrigida) e o checklist de movimento da Seção 6.
 
 ## 13. Plano de monetização até 31/12/2026
 
@@ -319,15 +306,14 @@ Regras atuais: **1.000 inscritos + 4.000 horas de exibição em 12 meses OU 10 m
 Atenção ao prazo: a partir de 1º de fevereiro de 2027, as exigências sobem (8.000 horas ou 20 milhões de Shorts views para novos candidatos). Dezembro é o prazo — depois fica mais difícil.
 
 ### Frequência
-- Mínimo: 3 vídeos por semana (segunda, quarta, sexta), às 13h no YouTube. Se der, 4-5 por semana — o formato é curto (40-60 s) e um tema = um vídeo, então volume é possível sem perder qualidade, desde que o roteiro passe na auto-revisão.
+- Mínimo: 3 vídeos por semana (segunda, quarta, sexta), às 13h no YouTube. Se der, 4-5 por semana — o formato é curto (30–38 s) e um tema = um vídeo, então volume é possível sem perder qualidade, desde que o roteiro passe na auto-revisão.
 - Não postar 2 vídeos no mesmo dia para "compensar". Consistência vale mais que rajada.
 - O Claude Code faz agendamento e postagens automáticas — mas **nenhum vídeo vai ao ar sem o pente fino do Bruno/Muse**. O agendamento só acontece depois da aprovação do render final.
 
-### Temas que mais viralizam neste formato (priorizar nesta ordem)
-1. Mecanismos do corpo: o que acontece por dentro quando algo entra, quebra, pica, engole, corta.
-2. Razões escondidas por trás de objetos familiares: caixa eletrônico, fechadura, elevador, airbag, micro-ondas, semáforo, impressora.
-3. "O que acontece se você..." com consequência física visível e imediata (tinta, choque, pressão, calor, frio).
-4. Processos do dia a dia com um truque dentro que ninguém imagina.
+### Temas da fila (desde 11/12/2026 — só estes dois tipos)
+1. Ferimento pequeno + o corpo se conserta: ponto, corte, bolha, casquinha, hematoma, farpa.
+2. Bicho que entra na casa brasileira: barata, escorpião, mosquito, carrapato, formiga.
+Tema distante ou abstrato não entra na fila.
 
 ### O que medir (anotar em `metricas.md` depois de cada post)
 - Views em 24h e em 7 dias; retenção média; % que chegou ao fato final.
