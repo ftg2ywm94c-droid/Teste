@@ -75,3 +75,5 @@ Vídeo 27 (Vire à direita): ElevenLabs, efeitos sonoros (prompt_influence 0,6),
 Vídeo 28 (A piscina embaixo do reator): ElevenLabs, efeitos sonoros (prompt_influence 0,6), 04/12/2026. Pedidos em `gerar_28.py`: reator_noite, porao_alagado, passos_agua, valvula_gira, agua_escoando, geiger, lanterna_clique, porta_metal.
 
 Vídeo 29 (Seu motorista chegou): ElevenLabs, efeitos sonoros (prompt_influence 0,6), 05/12/2026. Pedidos em `gerar_29.py`: festa_abafada, teclado_celular, mensagem_enviada, trava_carro, destrava_carro, nota_suspense, acelera_motor, pop_cartao, posto_ambiente, carro_passa, respira, notificacao, tique (reaproveitados: carro_interior, carro_externo, motor_marcha_lenta, celular_vibra, farol_acende, freada, porta_abre, passos_calcada).
+
+Vídeo 34 (O pedreiro que molhava a parede pronta): ElevenLabs, efeitos sonoros (prompt_influence 0,6), 12/12/2026. Pedidos em `gerar_34.py`: balde_parede, risada_encarregado, risada_dois, mangueira, obra_ambiente, cigarras, estalo_fino, racha_parede, rolo_tinta, giz_risco, forno_ding, balde_chao.
