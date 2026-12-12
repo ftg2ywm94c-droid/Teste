@@ -2,7 +2,23 @@
 
 > 3ª versão, mesclada em 05/12/2026 a pedido do usuário (seções 12 e 13 novas; 1 e 8 atualizadas). Versões anteriores: `projeto_videos3d/CLAUDE_antigo_v2_ate_05-12-2026.md` e `projeto_videos3d/CLAUDE_antigo_ate_05-12-2026.md`.
 > Atualizado em 11/12/2026: removido o formato A/B para os vídeos novos (V34 em diante, estilo Rick Clips igual ao V32).
+> Atualizado em 12/12/2026: nova Seção 0 (formato Rick Clips, base na análise do RicksClips3000 de 11/12/2026). Ela substitui qualquer instrução contrária nas seções abaixo. Versão anterior: `projeto_videos3d/CLAUDE_antigo_v3_ate_12-12-2026.md`.
 > Todo Short novo DEVE seguir este arquivo. Se uma regra conflitar com um pedido pontual, a regra deste arquivo vence.
+
+## 0. Formato Rick Clips — regras de 12/12/2026 (vencem qualquer instrução contrária deste arquivo)
+
+Vale para TODOS os próximos vídeos. Formato somente estilo Rick Clips, sem A/B (o V33 foi o último com A/B e fica como está).
+
+1. **Gancho:** a primeira frase é uma ação absurda ou um paradoxo, já com a aposta, nos 3 primeiros segundos. Nunca abrir com data, nome ou contexto. “Você vê:” é a dobradiça: entra cedo para montar o tabuleiro, ou atrasado (~70% do vídeo) quando a explicação é o payoff.
+2. **Motor da história:** protagonista desacreditado + plateia rindo em cena pelo menos 2 vezes + vingança da física/da história no final. Sem alguém sendo ridicularizado e depois provado certo, o roteiro não entra na fila. Explicador puro de ciência/curiosidade está proibido.
+3. **Escalada em 3 tempos**, com repetição que piora. Explicação por analogia doméstica, ou nem nomeada. Um número exato por vídeo.
+4. **Tema:** alternar vida real brasileira (trabalho, banco, trânsito, família — gera comentário) com mecanismo de objeto do dia a dia (gera view). Não copiar temas nem títulos do Rick.
+5. **Título:** 5 a 7 palavras, SEM emoji, objeto concreto + consequência impossível. Manter a palavra-chave de busca quando houver volume, sem quebrar a fórmula.
+6. **Duração:** 40 a 65 s conforme o mecanismo. Um mecanismo só = 40-48 s (~125-150 palavras); história com rival e escalada = 58-66 s (~180-230 palavras). Se passar, cortar texto com aprovação do Bruno, nunca acelerar a voz.
+7. **Última frase = imagem/sentença final, nada depois:** sem moral, sem CTA, sem “comenta A ou B”, sem pedido de inscrição. O comentário fixado pede um relato do espectador sobre a história, nunca uma escolha.
+8. **Movimento em camadas (item de QA):** composição nova a cada ~2 s sem corte duro, câmera sempre deslizando com leve inclinação, rosto mudando de expressão, personagem reagindo, ambiente vivo, nada parado por mais de 0,5 s. Caminhada de verdade, pés plantados sem deslizar. Legendas de 1-2 palavras em faixa segura, nunca sobre rosto/corpo. Música ~20 dB abaixo da voz, mudando de clima na virada; SFX sincronizado à ação.
+9. **Selo:** ficção = `HISTÓRIA DE FICÇÃO`; fato real verificado = `HISTÓRIA DE FICÇÃO • FATOS REAIS`. Nunca “FATOS REAIS” em história inventada.
+10. **Entrega:** 1080x1920 sem bordas, com ffprobe colado (width, height, duração, fps). Nenhum render final sem aprovação explícita do Bruno, com pente fino da prévia antes.
 
 ## 1. Quem somos
 
@@ -21,9 +37,9 @@ Não usar mais “Recorte Curioso” nem “aprenda como as coisas funcionam”.
 ## 2. O formato que viraliza (referência: RicksClips3000)
 
 O RicksClips fez 167M de views em 15 Shorts (5 acima de 10M) com este formato. Copiamos a mecânica, não o conteúdo:
-- 55 a 65 segundos, vertical 1080x1920, 30 fps. O vídeo de Chernobyl tem 59,5s — o tamanho está certo.
-- ~200 a 230 palavras narradas, ritmo rápido e natural.
-- Uma história real, um fato estranho, uma reviravolta no final.
+- 40 a 65 segundos conforme o mecanismo (Seção 0, item 6), vertical 1080x1920, 30 fps.
+- ~125 a 230 palavras narradas, ritmo rápido e natural.
+- Um protagonista desacreditado, plateia rindo, uma reviravolta no final (Seção 0, item 2).
 - Personagens flat 2D dentro de cenários 3D iluminados.
 - Legendas de 1 a 2 palavras por vez, sincronizadas com a voz.
 - Câmera sempre em movimento, poucos cortes duros.
@@ -34,10 +50,10 @@ Números do Rick para mirar: vídeo top 33M views. Nosso ritmo atual é ~1 mil v
 
 Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprovado, não renderizar.
 
-**Duração-alvo: 58-64s. Palavras: 185-230 — a duração manda, a contagem de palavras é referência. Se a voz for mais lenta, 188 palavras em ~63s está certo; se for mais rápida, pode chegar a 230.**
+**Duração-alvo (Seção 0, item 6): um mecanismo só = 40-48s (~125-150 palavras); história com rival e escalada = 58-66s (~180-230 palavras). A duração manda, a contagem de palavras é referência. Os tempos dos beats abaixo são do formato longo; no curto, encolher na mesma proporção.**
 
 1. **Hook — 0 a 3s, 9 a 14 palavras**
-   Uma frase sobre algo que não faz sentido, com o motivo escondido. Sem data, sem título, sem contexto.
+   Uma ação absurda ou um paradoxo, já com a aposta, com o motivo escondido. Sem data, sem nome, sem contexto.
    Ruim: “Embaixo de um reator que ainda está... tem uma piscina.”
    Bom: “Três homens entraram numa piscina radioativa. E você teria ido junto?”
 
@@ -49,12 +65,12 @@ Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprova
    Colocar o espectador dentro da história, em 2ª pessoa (“Você acorda.”, “Você abre o app.”), como no V32. Sem cartão A/B, sem pergunta de escolha na tela: a tensão vem do que está para acontecer.
 
 4. **Escalada — 20 a 40s**
-   Fica mais estranho 3 vezes. Cada vez, o risco sobe.
+   3 tempos, com repetição que piora (a mesma ação, e a cada vez o risco e a plateia rindo crescem). Plateia rindo em cena pelo menos 2 vezes no vídeo.
    Ex.: água no joelho → escuro total → água radioativa → luz da lanterna some no cano.
    Nunca mais de 3 segundos com o personagem parado sem ação ou movimento de câmera.
 
-5. **“Você vê,” / explicação — 40 a 48s**
-   Explicar o truque UMA vez, com algo que o espectador já fez (soprar a sopa, celular escorregando da mesa). 3 a 5 frases curtas.
+5. **“Você vê,” / explicação — 40 a 48s (ou cedo, no setup)**
+   “Você vê:” é a dobradiça: cedo para montar o tabuleiro, ou atrasado (~70%) quando a explicação é o payoff. Explicar o truque UMA vez, por analogia doméstica (soprar a sopa, bolo no forno) — ou nem nomear. 3 a 5 frases curtas.
    No Chernobyl: a válvula estava lá embaixo, no porão alagado. Abrir era esvaziar a piscina.
 
 6. **Reviravolta — 48 a 55s**
@@ -65,7 +81,7 @@ Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprova
 7. **Payoff — 55 a 62s**
    Mostrar, não explicar. Última frase é a maior revelação, sem moral depois.
    Ex.: Ananenko: “Eu não sou herói.”
-   Sem CTA de escolha. Fim na revelação. Nada depois dela.
+   Sem moral, sem CTA, sem pedido de inscrição. Fim na imagem/sentença final. Nada depois dela.
 
 ## 4. Regras duras de roteiro
 
@@ -93,13 +109,13 @@ Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprova
 
 ### Câmera
 - Câmera baixa, ampla, sempre deslizando. Poucos cortes duros.
-- Corte a cada mudança de ideia, nunca por tédio. Plano máximo: 3 segundos parado.
+- Corte a cada mudança de ideia, nunca por tédio. Composição nova a cada ~2 s, nada parado por mais de 0,5 s (Seção 0, item 8).
 - Se o personagem anda, a câmera anda junto. Se ele para, a câmera faz push-in ou muda o ângulo.
 - Erro do Chernobyl (15-23s): personagem parado no corredor escuro, câmera parada, 8 segundos sem novidade. Cortar para 2s por plano nesse trecho.
 
 ### Render
 - 1080x1920, 30 fps, H.264/HEVC, áudio AAC.
-- Duração final: 55-65s. Se passar de 70s, cortar texto, não acelerar a voz.
+- Duração final: 40-65s conforme o tipo (Seção 0, item 6). Se passar, cortar texto com aprovação do Bruno, nunca acelerar a voz.
 
 ## 6. Legendas
 
@@ -125,7 +141,7 @@ Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprova
 Para cada vídeo novo, seguir nesta ordem e não pular etapa:
 
 1. `historia.md` — fato, fonte, reviravolta, por que é surpreendente.
-2. `roteiro.md` — 185-230 palavras, com timestamps dos 7 beats.
+2. `roteiro.md` — palavras e duração pelo tipo (Seção 0, item 6), com timestamps dos 7 beats.
 3. `revisao.md` — checagem de fatos + revisão de português das legendas.
 4. `storyboard_blender.md` — lista de cenas (máx. 12), com luz, câmera e ação por cena.
 5. `publicacao.md` — título, descrições e hashtags para YouTube, Instagram, TikTok e Facebook (Seção 12).
@@ -140,16 +156,19 @@ Comando para começar um vídeo novo:
 ## 9. Checklist de QA — não postar se falhar em qualquer item
 
 - [ ] Hook entende-se em 3s sem som, só com a legenda?
-- [ ] Roteiro tem 185-230 palavras e 55-65s? Duração é a regra dura.
+- [ ] Duração certa para o tipo (40-48s um mecanismo / 58-66s rival + escalada)? Duração é a regra dura.
+- [ ] Protagonista desacreditado + plateia rindo em cena 2 vezes + provado certo no final?
 - [ ] No máximo 1 nome falado e 1 data?
 - [ ] Fatos checados com fonte? Reviravolta é verdadeira?
 - [ ] Todas as legendas lidas em voz alta, sem erro de português?
 - [ ] Nenhuma cena ilegível / preta no celular com brilho em 50%?
-- [ ] Nenhum plano parado por mais de 3s?
-- [ ] Câmera em movimento em pelo menos 80% do vídeo?
+- [ ] Movimento em camadas: composição nova a cada ~2s sem corte duro, câmera deslizando com leve inclinação, expressões mudando, ambiente vivo, nada parado por mais de 0,5s?
+- [ ] Caminhada de verdade, pés plantados sem deslizar?
+- [ ] Legendas de 1-2 palavras na faixa segura, nunca sobre rosto/corpo?
+- [ ] Música ~20 dB abaixo da voz, mudando de clima na virada; SFX sincronizado?
 - [ ] Nenhum cartão A/B, nenhum “comenta A ou B”, nenhum CTA de escolha no vídeo?
 - [ ] Reviravolta tem pausa e pelo menos 7s de respiro?
-- [ ] Última frase é a revelação, sem moral depois e sem nada depois dela?
+- [ ] Última frase é a imagem/sentença final, sem moral, sem CTA, sem pedido de inscrição e sem nada depois dela?
 - [ ] Selo correto aparece só uma vez, no topo? Ficção pura = só “HISTÓRIA DE FICÇÃO”.
 
 ## 10. O que NÃO fazer (erros do vídeo Chernobyl)
@@ -173,20 +192,20 @@ O vídeo é o MESMO MP4 1080x1920 para YouTube Shorts, Instagram Reels, TikTok e
 
 | Item | YouTube | Instagram | TikTok | Facebook |
 |---|---|---|---|---|
-| Título | 55-60 caracteres, keyword no começo | 1ª linha = hook | 1ª linha = hook + emoji | 1ª linha = pergunta |
+| Título | 5-7 palavras, sem emoji: objeto concreto + consequência impossível (palavra-chave de busca se tiver volume) | 1ª linha = hook | 1ª linha = hook | 1ª linha = pergunta |
 | Descrição | 1-2 frases + 3-5 hashtags no fim | Legenda curta + 3-5 hashtags | Legenda 100-150 caracteres + 3-5 hashtags | 2-3 hashtags no máximo |
 | Comentários | comentário fixado | comentário fixado | comentário fixado + responder 5 primeiros comentários | comentário fixado |
 | Horário (Brasília, seg/qua/sex) | 13h | 18h | 20h | 20h |
 | Capa | Frame da reviravolta | Frame da reviravolta | Frame do hook | Frame da reviravolta |
 
 Para cada vídeo, gerar junto com o roteiro um arquivo `publicacao.md` com:
-- Título YouTube (≤60 caracteres)
+- Título YouTube (5-7 palavras, sem emoji, objeto concreto + consequência impossível)
 - Descrição YouTube + hashtags
 - Legenda Instagram + hashtags
 - Legenda TikTok + hashtags
 - Legenda Facebook + hashtags
 - Tags YouTube (≤500 caracteres, só variações)
-- Texto do comentário fixado: tirado da própria história (ex.: uma pergunta sobre a virada ou um detalhe real que não coube no vídeo). Nunca pergunta A/B.
+- Texto do comentário fixado: pede um relato do espectador ligado à história (ex.: “Já te chamaram de louco no trabalho e depois você estava certo? Conta aqui.”). Nunca pergunta de escolha nem A/B.
 
 **Regras de postagem fixas (07/12/2026, valem para todos os vídeos):**
 - Horários fixos (America/Sao_Paulo), seg/qua/sex: **13h YouTube · 18h Instagram · 20h TikTok + Facebook**. Pico da audiência é 18h-21h (ônibus viral saiu 18h15; Parte 2 às 18h11). Nenhum vídeo vai ao ar fora dessas janelas sem o Bruno pedir.
@@ -213,20 +232,20 @@ Um roteiro bom não é só informação — é emoção + virada. Todo roteiro p
 ### Processo autônomo em 5 passos (obrigatório)
 
 **Passo 1 — Escolher a história (não inventar)**
-- Procure uma história real, pouco conhecida, com fonte confiável. Critérios: alguém faz algo ridículo → riem dele → no final ele estava certo.
+- Procure uma história real, pouco conhecida, com fonte confiável — ou ficção sinalizada. Critério obrigatório (Seção 0, item 2): alguém faz algo ridículo → riem dele em cena pelo menos 2 vezes → no final a física/a história prova que ele estava certo. Sem isso, não entra na fila.
 - Se não achar fonte confiável em 5 minutos, DESCARTE a história e escolha outra. Nunca invente fato, fala ou número.
-- Temas que funcionam: invenções improváveis, sobrevivência, enganação, teimosia, justiça tardia.
-- Temas que NÃO funcionam: curiosidade sem personagem, lista de fatos, explicação técnica, história sem virada.
+- Alternar os temas: vida real brasileira (trabalho, banco, trânsito, família — gera comentário) e mecanismo de objeto do dia a dia (gera view). Não copiar temas nem títulos do Rick.
+- Temas que NÃO funcionam (proibidos): explicador puro de ciência/curiosidade, curiosidade sem personagem, lista de fatos, história sem ninguém ridicularizado e depois provado certo.
 
 **Passo 2 — Gerar 10 hooks e escolher 1**
-- Escreva 10 ganchos de 9-14 palavras. Cada um tem que se entender em 3s sem som.
+- Escreva 10 ganchos de 9-14 palavras: ação absurda ou paradoxo já com aposta. Cada um tem que se entender em 3s sem som.
 - Elimine os que precisam de contexto, data ou nome para entender.
 - Fique com o que cria a maior pergunta na cabeça: “como assim?”.
 - Exemplo bom: “Ele tropeçou numa pedra. E decidiu construir um castelo.”
 - Exemplo ruim: “Em 1879, um carteiro francês começou um projeto arquitetônico.”
 
 **Passo 3 — Escrever o roteiro nos 7 beats (Seção 3)**
-- 185-230 palavras, duração manda (55-65s). 1 número exato, no máximo 1 nome falado.
+- Duração pelo tipo (Seção 0, item 6): 40-48s (~125-150 palavras) ou 58-66s (~180-230 palavras). 1 número exato, no máximo 1 nome falado. Escalada em 3 tempos com repetição que piora.
 - Sem dilema A/B e sem CTA de escolha. Reviravolta com pausa de 1s. Final sem moral: a última frase é a maior revelação.
 
 **Passo 4 — Auto-revisão (ler em voz alta, como se fosse o Muse)**
@@ -237,14 +256,15 @@ Faça estas perguntas e só avance se todas forem SIM:
 - [ ] A reviravolta é verdadeira e muda tudo?
 - [ ] A última frase é uma imagem, não uma lição?
 - [ ] Li todas as legendas em voz alta sem erro de português?
-- [ ] Contei as palavras (185-230) e estimei 55-65s?
+- [ ] Tem protagonista desacreditado, plateia rindo 2 vezes e vingança da física/história no final?
+- [ ] Contei as palavras e a duração estimada bate com o tipo (40-48s ou 58-66s)?
 - Se qualquer resposta for NÃO, reescreva aquele beat. Não avance para o Blender.
 
 **Passo 5 — Gerar `publicacao.md` junto**
 - Junto com o roteiro, gere título, descrições e hashtags para YouTube, Instagram, TikTok e Facebook (Seção 12). Não deixe a publicação para depois.
 
 ### Comando autônomo
-> Gere um Short sozinho seguindo este CLAUDE.md, sem ajuda externa. Escolha uma história real com fonte, gere 10 hooks e escolha 1, escreva o roteiro nos 7 beats (185-230 palavras), faça a auto-revisão da Seção 13 e só então gere historia.md, roteiro.md e publicacao.md. Não gere nenhuma cena no Blender antes de passar na auto-revisão.
+> Gere um Short sozinho seguindo este CLAUDE.md, sem ajuda externa. Escolha uma história real com fonte, gere 10 hooks e escolha 1, escreva o roteiro nos 7 beats (duração pela Seção 0, item 6), faça a auto-revisão da Seção 13 e só então gere historia.md, roteiro.md e publicacao.md. Não gere nenhuma cena no Blender antes de passar na auto-revisão.
 
 ## 14. Regras técnicas que continuam valendo (das versões anteriores)
 
