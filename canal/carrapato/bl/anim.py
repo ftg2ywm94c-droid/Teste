@@ -215,6 +215,11 @@ for k in range(NS):
 NP = 7; PULSE = [blob('pulse%d' % k, 'npulse', (0.03, 0.03, 0.03), (12, 6)) for k in range(NP)]
 NBD = 6; BEADS = [blob('bead%d' % k, 'bead', (0.028, 0.022, 0.028), (12, 6)) for k in range(NBD)]
 VES_W = BX + V(VES[0], -0.03, VES[1])
+# inchaço leve do carrapato B no raio-X (começa a encher enquanto bebe): a frente fica parada, a traseira enche e sobe
+TICK_B.body.shape_key_add(name='basis'); KENGB = TICK_B.body.shape_key_add(name='engB')
+for i, vv in enumerate(TICK_B.body.data.vertices):
+    c = vv.co; w = min(1.0, max(0.0, (0.45 - c.x) / 0.7))
+    KENGB.data[i].co = (c.x - 0.05 * w, c.y * (1 + 0.22 * w), c.z * (1 + 0.3 * w) + (0.015 * w if c.z > 0 else 0.0))
 TB_W = TICK_B.tip_world()
 def path_pt(pts, u):
     """Ponto ao longo de uma polilinha (u de 0 a 1, por comprimento)."""
@@ -395,6 +400,9 @@ def state_B(t):
         for _md in _o.modifiers:
             if _md.type == 'PARTICLE_SYSTEM': _md.show_render = xr < 0.3
     NERVEN['NERVE'].outputs[0].default_value = 0.0
+    KENGB.value = sstep(16.6, 21.5, t) * 0.9                   # o corpo começa a inchar enquanto o sangue entra
+    GUT.scale = (0.8 + 0.28 * sstep(16.4, 21.0, t),) * 3          # o intestino enche (começa vazio e termina cheio)
+    GLAND.scale = (1 + 0.05 * math.sin(2 * math.pi * 1.4 * (t - 18.6)) * win(t, 18.6, 19.0, 22.6, 23.2),) * 3   # a glândula pulsa
     cool = sstep(16.14, 16.6, t) * (1 - sstep(21.0, 22.0, t)); deep = sstep(21.3, 22.0, t)
     lights_B(cool, deep)
     bpy.context.view_layer.update()
@@ -407,6 +415,15 @@ def state_B(t):
             p = TB_W.lerp(SP, u); p.y = TB_W.y - 0.075
             bd.location = p; bd.hide_render = a < 0.05 or t < 7.19 + (k / NBD) / 0.55 * 0.0
             sc_ = a * (0.7 + 0.3 * math.sin(math.pi * u)); bd.scale = (sc_, sc_, sc_)
+    elif 16.5 <= t < 21.8:
+        POOL.scale = (1 + 0.08 * math.sin(t * 2 * math.pi * 1.3),) * 3
+        Mb = RB.matrix_world; mb = Mb @ V(0.56, 0, -0.02); gw = Mb @ V(0.0, 0.0, 0.02)
+        bpts = [TB_W + V(0, -0.075, 0), SP + V(0, -0.075, 0), mb + V(0, -0.05, 0), gw + V(0.12, -0.05, 0.09), gw + V(-0.2, -0.05, 0.07)]
+        a = (1 - sstep(21.2, 21.8, t))
+        for k, bd in enumerate(BEADS):
+            u = ((t - 16.5) * 0.42 + k / NBD) % 1.0
+            bd.location = path_pt(bpts, u); sc_ = 1.8 * a * (0.75 + 0.35 * math.sin(math.pi * u)) * (1 - sstep(0.85, 1.0, u))
+            bd.scale = (sc_, sc_, sc_); bd.hide_render = sc_ < 0.05
     else:
         POOL.scale = (1, 1, 1)
     # ---------- cena 3: saliva azul sai da ponta; pulsos do nervo param um por um ----------
@@ -454,13 +471,13 @@ def state_B(t):
             ob.scale = (gs,) * 3; ob.hide_render = not vis or gs < 0.05
     # ---------- câmera ----------
     if t < 23.2:
-        G = RB.matrix_world @ V(0.22, -0.11, 0.03)
+        G = RB.matrix_world @ V(0.22, -0.11, 0.03); GW = RB.matrix_world @ V(0.0, 0.0, 0.02)
         keys = [(5.4, SP + V(0.06, -0.42, 0.42), SP, 50), (6.6, SP + V(0.57, -2.2, 0.17), SP + V(0.12, 0, -0.18), 40),
                 (9.0, SP + V(0.42, -2.0, 0.06), SP + V(0.06, 0, -0.2), 40), (10.55, SP + V(0.25, -1.65, -0.05), SP + V(0.1, 0, -0.26), 40),
                 (11.2, TB_W + V(0.02, -1.05, 0.12), TB_W, 40), (12.6, b(-0.02, -1.35, -0.12), b(-0.08, 0, -0.32), 40),
                 (15.9, b(0.08, -1.55, -0.04), b(0.0, 0, -0.28), 40),
-                (16.95, b(-1.3, -2.3, 3.0), RB.location + V(0.15, 0, 0.0), 34), (18.9, b(-1.05, -2.1, 2.8), RB.location + V(0.25, 0, 0.0), 34),
-                (20.2, G + V(0.25, -1.45, 0.85), G, 40), (22.0, G + V(0.18, -1.2, 0.7), G, 45), (23.2, G + V(0.15, -1.1, 0.65), G, 45)]
+                (16.95, b(-1.0, -2.2, 2.4), RB.location + V(0.35, 0, 0.0), 34), (18.3, GW + V(0.75, -1.75, 1.25), GW + V(0.1, 0, 0), 36),
+                (19.6, GW + V(-0.55, -1.65, 1.15), GW.lerp(G, 0.5), 38), (20.6, G + V(0.3, -1.45, 0.85), G, 40), (22.0, G + V(0.18, -1.2, 0.7), G, 45), (23.2, G + V(0.15, -1.1, 0.65), G, 45)]
         cam_path(keys, t, 0.7 if t < 16.2 else (1.2 if t < 19.5 else 2.8))
         label_none = True
     else:

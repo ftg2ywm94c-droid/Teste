@@ -83,7 +83,7 @@ nt.links.new(lc, bl_.inputs['Base Color'])
 bpl = bump(nt, mixc(nt, 0.4, lpm.outputs['Color'], noise(nt, 300, 5, 0.6, co).outputs['Fac']), 0.9, 0.0015); nt.links.new(bpl.outputs['Normal'], bl_.inputs['Normal']); nt.links.new(bl_.outputs[0], out.inputs[0])
 simple('legpale', (0.52, 0.37, 0.23), 0.5, 0.25, (1, 0.6, 0.3), 0.12, 0.005, 300)
 _mm = bpy.data.materials['leg'].copy(); _mm.name = 'mouth'
-simple('hypo', (0.62, 0.36, 0.18), 0.28, 0.15, (1, 0.5, 0.3), 0.6, 0.005, 400)
+simple('hypo', (0.4, 0.2, 0.1), 0.3, 0.2, (1, 0.5, 0.3), 0.35, 0.005, 400)        # mesma família de cor do corpo
 # cimento: branco-leitoso translúcido
 m, nt, out = node_mat('cement'); co = texco(nt)
 bc = P(nt, **{'Base Color': (*L3((0.92, 0.89, 0.78)), 1), 'Roughness': 0.5, 'Subsurface Weight': 0.85, 'Subsurface Radius': (1, 0.95, 0.8), 'Subsurface Scale': 0.06, 'Transmission Weight': 0.25, 'Coat Weight': 0.4, 'Coat Roughness': 0.15})
@@ -208,11 +208,20 @@ def build_mouth(name, s_hypo=1.0, palps=(1, -1)):
     for row in range(7):
         u = 0.18 + 0.11 * row; c = h0 + ax * Lh * u; rad = 0.034 - 0.024 * u ** 1.5
         for col_ in range(-2, 3):
-            ang = col_ * 0.55; nrm = (dn * math.cos(ang) + sd * math.sin(ang)).normalized()
+            ang = col_ * 0.55; nrm = (-dn * math.cos(ang) + sd * math.sin(ang)).normalized()   # dentes na face de baixo (ventral)
             base = c + nrm * rad * 0.9; tipp = base + nrm * 0.02 - ax * 0.026
             bb = [base + (sd if abs(col_) < 2 else dn) * 0.006, base - ax * 0.006, base - (sd if abs(col_) < 2 else dn) * 0.006, base + ax * 0.006]
             v = bb + [tipp]; f = [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]
             add(v, f, [1] * 4)
+    # quelíceras: um par de hastes por cima do hipostômio, cada uma com o dígito em gancho na ponta (cortam a pele)
+    for sgn in (1, -1):
+        cp = [h0 + dn * (0.034 + 0.008) + sd * sgn * 0.017 + ax * Lh * 0.82 * u - dn * 0.02 * u ** 2 for u in np.linspace(0, 1, 10)]
+        add(*ttube(cp, [0.017 - 0.006 * u for u in np.linspace(0, 1, 10)], 10, [0] * 9))
+        tip_c = cp[-1]
+        for j, (side, back) in enumerate(((1.0, 0.0), (0.6, 0.35))):
+            base = tip_c + ax * 0.004 * (1 - j); hook = base + ax * 0.03 * (1 - back) + sd * sgn * 0.016 * side - ax * 0.012 * back - dn * 0.012
+            mid = base.lerp(hook, 0.5) + dn * 0.006
+            add(*ttube([base, mid, hook], [0.008, 0.006, 0.0015], 6, [1, 1]))
     ob = mesh_obj(name, V, F, 'mouth'); ob.data.materials.append(bpy.data.materials['hypo'])
     for p, mi in zip(ob.data.polygons, FM): p.material_index = mi
     return ob, h0 + dh * Lh, dh
@@ -297,7 +306,7 @@ def cement_mesh():
     c0 = len(V); V.append(surf_pt - HB * 0.03); c1 = len(V); V.append(surf_pt + HB * L)
     for k in range(n): F.append(((k + 1) % n, k, c0)); a0 = (rows - 1) * n; F.append((a0 + k, a0 + (k + 1) % n, c1))
     return mesh_obj('cement', V, F, 'cement')
-CEMENT = cement_mesh()
+CEMENT = cement_mesh(); CEMENT.hide_render = True   # sem o cone branco: a boca aparece como é
 # pocinha de sangue aberta na derme na ponta da boca
 bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=20, radius=1)
 rsp = random.Random(2)
