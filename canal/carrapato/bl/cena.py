@@ -254,7 +254,7 @@ ARM = mesh_obj('arm', V, F, 'armskin')
 # pelinhos do antebraço: deitados apontando para o punho (+X), mais ralos perto do carrapato
 vg = ARM.vertex_groups.new(name='dens')
 for v in ARM.data.vertices:
-    d = math.hypot(v.co.x, v.co.y); vg.add([v.index], (0.0 if d < 0.33 else min(1.0, (d - 0.33) / 0.3)) * (1.0 if abs(v.co.x) < 8 and abs(v.co.y) < 3 else 0.0) * (0.0 if 1.75 < v.co.x < 4.05 else 1.0), 'REPLACE')   # sem pelos sob a pulseira do relógio
+    d = math.hypot(v.co.x, v.co.y); vg.add([v.index], (0.0 if d < 0.33 else min(1.0, (d - 0.33) / 0.3)) * (1.0 if abs(v.co.x) < 8 and abs(v.co.y) < 3 else 0.0) * (0.0 if 1.75 < v.co.x < 4.05 else 1.0) * (0.0 if math.hypot(v.co.x - 0.2, v.co.y - 1.4) < 0.55 else 1.0), 'REPLACE')   # sem pelos sob a pulseira do relógio
 ARM.modifiers.new('hair', 'PARTICLE_SYSTEM'); ps = ARM.particle_systems[0]; pst = ps.settings
 pst.type = 'HAIR'; pst.count = 2600; pst.hair_length = 0.75; pst.use_advanced_hair = True; pst.normal_factor = 0.18; pst.object_align_factor = (0.6, 0.05, 0.0)
 pst.factor_random = 0.25; pst.material_slot = 'hair' if False else pst.material_slot
