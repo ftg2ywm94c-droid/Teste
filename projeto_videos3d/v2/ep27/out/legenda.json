@@ -1,0 +1,1339 @@
+{
+"diffs": [
+[
+"replace",
+"duzentos",
+"200"
+],
+[
+"replace",
+"duzentos",
+"200"
+],
+[
+"replace",
+"chia.",
+"xia."
+],
+[
+"replace",
+"2.",
+"dois."
+]
+],
+"words": [
+{
+"w": "Em",
+"s": 0.0,
+"e": 0.28,
+"key": false
+},
+{
+"w": "duzentos",
+"s": 0.28,
+"e": 0.66,
+"key": true
+},
+{
+"w": "metros,",
+"s": 0.66,
+"e": 1.34,
+"key": false
+},
+{
+"w": "vire",
+"s": 1.58,
+"e": 1.72,
+"key": false
+},
+{
+"w": "à",
+"s": 1.72,
+"e": 1.92,
+"key": false
+},
+{
+"w": "direita.",
+"s": 1.92,
+"e": 2.34,
+"key": true
+},
+{
+"w": "Onde",
+"s": 2.44,
+"e": 2.62,
+"key": true
+},
+{
+"w": "não",
+"s": 2.62,
+"e": 2.86,
+"key": true
+},
+{
+"w": "tem",
+"s": 2.86,
+"e": 3.0,
+"key": true
+},
+{
+"w": "rua.",
+"s": 3.0,
+"e": 3.34,
+"key": true
+},
+{
+"w": "Uma",
+"s": 4.06,
+"e": 4.26,
+"key": false
+},
+{
+"w": "e",
+"s": 4.26,
+"e": 4.4,
+"key": false
+},
+{
+"w": "dez",
+"s": 4.4,
+"e": 4.56,
+"key": false
+},
+{
+"w": "da",
+"s": 4.56,
+"e": 4.76,
+"key": false
+},
+{
+"w": "manhã.",
+"s": 4.76,
+"e": 5.16,
+"key": false
+},
+{
+"w": "Você",
+"s": 5.3,
+"e": 5.52,
+"key": false
+},
+{
+"w": "volta",
+"s": 5.52,
+"e": 5.78,
+"key": false
+},
+{
+"w": "sozinho",
+"s": 5.78,
+"e": 6.22,
+"key": false
+},
+{
+"w": "pela",
+"s": 6.22,
+"e": 6.42,
+"key": false
+},
+{
+"w": "estrada,",
+"s": 6.42,
+"e": 6.88,
+"key": false
+},
+{
+"w": "e",
+"s": 7.26,
+"e": 7.34,
+"key": false
+},
+{
+"w": "o",
+"s": 7.34,
+"e": 7.52,
+"key": false
+},
+{
+"w": "GPS",
+"s": 7.52,
+"e": 7.96,
+"key": false
+},
+{
+"w": "é",
+"s": 7.96,
+"e": 8.36,
+"key": false
+},
+{
+"w": "a",
+"s": 8.36,
+"e": 8.46,
+"key": true
+},
+{
+"w": "única",
+"s": 8.46,
+"e": 8.72,
+"key": true
+},
+{
+"w": "voz",
+"s": 8.72,
+"e": 8.94,
+"key": true
+},
+{
+"w": "no",
+"s": 8.94,
+"e": 9.16,
+"key": false
+},
+{
+"w": "carro.",
+"s": 9.16,
+"e": 9.42,
+"key": false
+},
+{
+"w": "Na",
+"s": 9.6,
+"e": 9.82,
+"key": false
+},
+{
+"w": "tela,",
+"s": 9.82,
+"e": 10.1,
+"key": false
+},
+{
+"w": "a",
+"s": 10.36,
+"e": 10.44,
+"key": false
+},
+{
+"w": "linha",
+"s": 10.44,
+"e": 10.58,
+"key": true
+},
+{
+"w": "azul",
+"s": 10.58,
+"e": 10.84,
+"key": true
+},
+{
+"w": "segue",
+"s": 10.84,
+"e": 11.16,
+"key": false
+},
+{
+"w": "reto.",
+"s": 11.16,
+"e": 11.58,
+"key": false
+},
+{
+"w": "Aí",
+"s": 11.72,
+"e": 11.9,
+"key": false
+},
+{
+"w": "ela",
+"s": 11.9,
+"e": 12.16,
+"key": true
+},
+{
+"w": "muda.",
+"s": 12.16,
+"e": 12.48,
+"key": true
+},
+{
+"w": "Em",
+"s": 12.62,
+"e": 12.74,
+"key": false
+},
+{
+"w": "duzentos",
+"s": 12.74,
+"e": 13.16,
+"key": true
+},
+{
+"w": "metros,",
+"s": 13.16,
+"e": 13.72,
+"key": false
+},
+{
+"w": "vire",
+"s": 14.0,
+"e": 14.12,
+"key": false
+},
+{
+"w": "à",
+"s": 14.12,
+"e": 14.32,
+"key": false
+},
+{
+"w": "direita.",
+"s": 14.32,
+"e": 14.64,
+"key": true
+},
+{
+"w": "Você",
+"s": 14.8,
+"e": 15.1,
+"key": false
+},
+{
+"w": "olha.",
+"s": 15.1,
+"e": 15.36,
+"key": false
+},
+{
+"w": "À",
+"s": 15.58,
+"e": 15.86,
+"key": false
+},
+{
+"w": "direita,",
+"s": 15.86,
+"e": 16.34,
+"key": true
+},
+{
+"w": "só",
+"s": 16.44,
+"e": 16.68,
+"key": true
+},
+{
+"w": "mato",
+"s": 16.68,
+"e": 17.0,
+"key": true
+},
+{
+"w": "e",
+"s": 17.0,
+"e": 17.14,
+"key": true
+},
+{
+"w": "escuridão.",
+"s": 17.14,
+"e": 17.6,
+"key": true
+},
+{
+"w": "No",
+"s": 17.8,
+"e": 17.96,
+"key": false
+},
+{
+"w": "mapa,",
+"s": 17.96,
+"e": 18.32,
+"key": false
+},
+{
+"w": "nenhuma",
+"s": 18.62,
+"e": 18.82,
+"key": true
+},
+{
+"w": "rua.",
+"s": 18.82,
+"e": 19.12,
+"key": true
+},
+{
+"w": "Mas",
+"s": 19.3,
+"e": 19.54,
+"key": false
+},
+{
+"w": "a",
+"s": 19.54,
+"e": 19.72,
+"key": true
+},
+{
+"w": "seta",
+"s": 19.72,
+"e": 19.94,
+"key": true
+},
+{
+"w": "insiste.",
+"s": 19.94,
+"e": 20.42,
+"key": true
+},
+{
+"w": "Você",
+"s": 20.56,
+"e": 20.84,
+"key": false
+},
+{
+"w": "passa",
+"s": 20.84,
+"e": 21.1,
+"key": true
+},
+{
+"w": "reto.",
+"s": 21.1,
+"e": 21.54,
+"key": true
+},
+{
+"w": "O",
+"s": 21.66,
+"e": 21.86,
+"key": false
+},
+{
+"w": "GPS",
+"s": 21.86,
+"e": 22.24,
+"key": false
+},
+{
+"w": "recalcula.",
+"s": 22.24,
+"e": 23.04,
+"key": true
+},
+{
+"w": "Retorne.",
+"s": 23.4,
+"e": 23.8,
+"key": false
+},
+{
+"w": "Vire",
+"s": 24.02,
+"e": 24.2,
+"key": false
+},
+{
+"w": "à",
+"s": 24.2,
+"e": 24.36,
+"key": false
+},
+{
+"w": "direita.",
+"s": 24.36,
+"e": 24.72,
+"key": true
+},
+{
+"w": "Os",
+"s": 24.86,
+"e": 25.06,
+"key": false
+},
+{
+"w": "faróis",
+"s": 25.06,
+"e": 25.4,
+"key": false
+},
+{
+"w": "iluminam",
+"s": 25.4,
+"e": 25.76,
+"key": false
+},
+{
+"w": "uma",
+"s": 25.76,
+"e": 26.0,
+"key": false
+},
+{
+"w": "placa",
+"s": 26.0,
+"e": 26.34,
+"key": true
+},
+{
+"w": "velha,",
+"s": 26.34,
+"e": 26.76,
+"key": true
+},
+{
+"w": "sem",
+"s": 26.84,
+"e": 27.0,
+"key": true
+},
+{
+"w": "nome.",
+"s": 27.0,
+"e": 27.32,
+"key": true
+},
+{
+"w": "E,",
+"s": 27.32,
+"e": 27.66,
+"key": false
+},
+{
+"w": "atrás",
+"s": 27.66,
+"e": 27.88,
+"key": false
+},
+{
+"w": "do",
+"s": 27.88,
+"e": 28.08,
+"key": false
+},
+{
+"w": "mato,",
+"s": 28.08,
+"e": 28.5,
+"key": false
+},
+{
+"w": "uma",
+"s": 28.64,
+"e": 28.84,
+"key": false
+},
+{
+"w": "estradinha",
+"s": 28.84,
+"e": 29.18,
+"key": true
+},
+{
+"w": "de",
+"s": 29.18,
+"e": 29.48,
+"key": true
+},
+{
+"w": "terra",
+"s": 29.48,
+"e": 29.66,
+"key": true
+},
+{
+"w": "que",
+"s": 29.66,
+"e": 29.84,
+"key": false
+},
+{
+"w": "não",
+"s": 29.84,
+"e": 30.06,
+"key": true
+},
+{
+"w": "estava",
+"s": 30.06,
+"e": 30.24,
+"key": true
+},
+{
+"w": "ali.",
+"s": 30.24,
+"e": 30.48,
+"key": true
+},
+{
+"w": "O",
+"s": 30.68,
+"e": 30.76,
+"key": false
+},
+{
+"w": "sinal",
+"s": 30.76,
+"e": 30.98,
+"key": false
+},
+{
+"w": "do",
+"s": 30.98,
+"e": 31.16,
+"key": false
+},
+{
+"w": "celular",
+"s": 31.16,
+"e": 31.44,
+"key": false
+},
+{
+"w": "some.",
+"s": 31.44,
+"e": 31.82,
+"key": true
+},
+{
+"w": "O",
+"s": 32.1,
+"e": 32.24,
+"key": false
+},
+{
+"w": "rádio",
+"s": 32.24,
+"e": 32.6,
+"key": false
+},
+{
+"w": "só",
+"s": 32.6,
+"e": 32.86,
+"key": true
+},
+{
+"w": "chia.",
+"s": 32.86,
+"e": 33.18,
+"key": true
+},
+{
+"w": "Lá",
+"s": 33.34,
+"e": 33.52,
+"key": false
+},
+{
+"w": "na",
+"s": 33.52,
+"e": 33.7,
+"key": false
+},
+{
+"w": "frente,",
+"s": 33.7,
+"e": 33.96,
+"key": false
+},
+{
+"w": "no",
+"s": 34.04,
+"e": 34.12,
+"key": false
+},
+{
+"w": "acostamento,",
+"s": 34.12,
+"e": 34.76,
+"key": false
+},
+{
+"w": "tem",
+"s": 34.86,
+"e": 34.92,
+"key": false
+},
+{
+"w": "um",
+"s": 34.92,
+"e": 35.08,
+"key": false
+},
+{
+"w": "carro",
+"s": 35.08,
+"e": 35.28,
+"key": true
+},
+{
+"w": "parado.",
+"s": 35.28,
+"e": 35.98,
+"key": true
+},
+{
+"w": "Faróis",
+"s": 36.26,
+"e": 36.6,
+"key": false
+},
+{
+"w": "apagados.",
+"s": 36.6,
+"e": 37.28,
+"key": false
+},
+{
+"w": "Quando",
+"s": 37.48,
+"e": 37.62,
+"key": false
+},
+{
+"w": "você",
+"s": 37.62,
+"e": 37.84,
+"key": false
+},
+{
+"w": "chega",
+"s": 37.84,
+"e": 38.08,
+"key": false
+},
+{
+"w": "perto,",
+"s": 38.08,
+"e": 38.48,
+"key": false
+},
+{
+"w": "ele",
+"s": 38.68,
+"e": 38.84,
+"key": false
+},
+{
+"w": "acende",
+"s": 38.84,
+"e": 39.04,
+"key": true
+},
+{
+"w": "os",
+"s": 39.04,
+"e": 39.28,
+"key": true
+},
+{
+"w": "faróis.",
+"s": 39.28,
+"e": 39.74,
+"key": true
+},
+{
+"w": "E",
+"s": 39.88,
+"e": 40.0,
+"key": false
+},
+{
+"w": "o",
+"s": 40.0,
+"e": 40.14,
+"key": false
+},
+{
+"w": "GPS",
+"s": 40.14,
+"e": 40.48,
+"key": false
+},
+{
+"w": "diz:",
+"s": 40.48,
+"e": 40.96,
+"key": false
+},
+{
+"w": "vire",
+"s": 41.4,
+"e": 41.62,
+"key": true
+},
+{
+"w": "agora.",
+"s": 41.62,
+"e": 42.06,
+"key": true
+},
+{
+"w": "A:",
+"s": 42.32,
+"e": 42.48,
+"key": false
+},
+{
+"w": "você",
+"s": 42.78,
+"e": 43.06,
+"key": false
+},
+{
+"w": "vira",
+"s": 43.06,
+"e": 43.24,
+"key": false
+},
+{
+"w": "na",
+"s": 43.24,
+"e": 43.42,
+"key": false
+},
+{
+"w": "estradinha",
+"s": 43.42,
+"e": 43.78,
+"key": true
+},
+{
+"w": "de",
+"s": 43.78,
+"e": 44.06,
+"key": true
+},
+{
+"w": "terra",
+"s": 44.06,
+"e": 44.24,
+"key": true
+},
+{
+"w": "que",
+"s": 44.24,
+"e": 44.42,
+"key": false
+},
+{
+"w": "não",
+"s": 44.42,
+"e": 44.56,
+"key": false
+},
+{
+"w": "está",
+"s": 44.56,
+"e": 44.74,
+"key": false
+},
+{
+"w": "no",
+"s": 44.74,
+"e": 44.96,
+"key": false
+},
+{
+"w": "mapa.",
+"s": 44.96,
+"e": 45.22,
+"key": false
+},
+{
+"w": "B:",
+"s": 45.54,
+"e": 45.72,
+"key": false
+},
+{
+"w": "você",
+"s": 46.16,
+"e": 46.36,
+"key": false
+},
+{
+"w": "ignora",
+"s": 46.36,
+"e": 46.68,
+"key": false
+},
+{
+"w": "o",
+"s": 46.68,
+"e": 46.84,
+"key": false
+},
+{
+"w": "GPS",
+"s": 46.84,
+"e": 47.3,
+"key": false
+},
+{
+"w": "e",
+"s": 47.3,
+"e": 47.58,
+"key": false
+},
+{
+"w": "passa",
+"s": 47.58,
+"e": 47.84,
+"key": false
+},
+{
+"w": "pelo",
+"s": 47.84,
+"e": 48.08,
+"key": false
+},
+{
+"w": "carro",
+"s": 48.08,
+"e": 48.36,
+"key": true
+},
+{
+"w": "parado.",
+"s": 48.36,
+"e": 48.8,
+"key": true
+},
+{
+"w": "Comenta",
+"s": 49.0,
+"e": 49.26,
+"key": false
+},
+{
+"w": "A",
+"s": 49.26,
+"e": 49.56,
+"key": false
+},
+{
+"w": "ou",
+"s": 49.56,
+"e": 49.72,
+"key": false
+},
+{
+"w": "B.",
+"s": 49.72,
+"e": 50.0,
+"key": false
+},
+{
+"w": "A",
+"s": 50.2,
+"e": 50.32,
+"key": false
+},
+{
+"w": "mais",
+"s": 50.32,
+"e": 50.46,
+"key": false
+},
+{
+"w": "comentada",
+"s": 50.46,
+"e": 51.1,
+"key": false
+},
+{
+"w": "vira",
+"s": 51.12,
+"e": 51.42,
+"key": false
+},
+{
+"w": "a",
+"s": 51.42,
+"e": 51.5,
+"key": false
+},
+{
+"w": "Parte",
+"s": 51.5,
+"e": 51.64,
+"key": false
+},
+{
+"w": "2.",
+"s": 51.64,
+"e": 52.0,
+"key": false
+},
+{
+"w": "Se",
+"s": 52.28,
+"e": 52.48,
+"key": false
+},
+{
+"w": "inscreve",
+"s": 52.48,
+"e": 52.84,
+"key": false
+},
+{
+"w": "pra",
+"s": 52.84,
+"e": 53.0,
+"key": false
+},
+{
+"w": "não",
+"s": 53.0,
+"e": 53.16,
+"key": false
+},
+{
+"w": "perder.",
+"s": 53.16,
+"e": 53.44,
+"key": false
+},
+{
+"w": "Você",
+"s": 53.76,
+"e": 54.04,
+"key": false
+},
+{
+"w": "decide...",
+"s": 54.04,
+"e": 54.44,
+"key": false
+}
+],
+"chunks": [
+{
+"s": 0.0,
+"e": 0.66,
+"t": "EM {\\c&H0028D7FF&}DUZENTOS{\\c&HFFFFFF&}"
+},
+{
+"s": 0.66,
+"e": 1.34,
+"t": "METROS,"
+},
+{
+"s": 1.58,
+"e": 2.44,
+"t": "VIRE À {\\c&H0028D7FF&}DIREITA.{\\c&HFFFFFF&}"
+},
+{
+"s": 2.44,
+"e": 3.34,
+"t": "{\\c&H0028D7FF&}ONDE{\\c&HFFFFFF&} {\\c&H0028D7FF&}NÃO{\\c&HFFFFFF&} {\\c&H0028D7FF&}TEM{\\c&HFFFFFF&} {\\c&H0028D7FF&}RUA.{\\c&HFFFFFF&}"
+},
+{
+"s": 4.06,
+"e": 4.56,
+"t": "UMA E DEZ"
+},
+{
+"s": 4.56,
+"e": 5.3,
+"t": "DA MANHÃ."
+},
+{
+"s": 5.3,
+"e": 5.78,
+"t": "VOCÊ VOLTA"
+},
+{
+"s": 5.78,
+"e": 6.42,
+"t": "SOZINHO PELA"
+},
+{
+"s": 6.42,
+"e": 6.88,
+"t": "ESTRADA,"
+},
+{
+"s": 7.26,
+"e": 8.36,
+"t": "E O GPS É"
+},
+{
+"s": 8.36,
+"e": 9.42,
+"t": "{\\c&H0028D7FF&}A{\\c&HFFFFFF&} {\\c&H0028D7FF&}ÚNICA{\\c&HFFFFFF&} {\\c&H0028D7FF&}VOZ{\\c&HFFFFFF&} NO CARRO."
+},
+{
+"s": 9.6,
+"e": 10.1,
+"t": "NA TELA,"
+},
+{
+"s": 10.36,
+"e": 11.72,
+"t": "A {\\c&H0028D7FF&}LINHA{\\c&HFFFFFF&} {\\c&H0028D7FF&}AZUL{\\c&HFFFFFF&} SEGUE RETO."
+},
+{
+"s": 11.72,
+"e": 12.62,
+"t": "AÍ {\\c&H0028D7FF&}ELA{\\c&HFFFFFF&} {\\c&H0028D7FF&}MUDA.{\\c&HFFFFFF&}"
+},
+{
+"s": 12.62,
+"e": 13.16,
+"t": "EM {\\c&H0028D7FF&}DUZENTOS{\\c&HFFFFFF&}"
+},
+{
+"s": 13.16,
+"e": 13.72,
+"t": "METROS,"
+},
+{
+"s": 14.0,
+"e": 14.64,
+"t": "VIRE À {\\c&H0028D7FF&}DIREITA.{\\c&HFFFFFF&}"
+},
+{
+"s": 14.8,
+"e": 15.36,
+"t": "VOCÊ OLHA."
+},
+{
+"s": 15.58,
+"e": 16.44,
+"t": "À {\\c&H0028D7FF&}DIREITA,{\\c&HFFFFFF&}"
+},
+{
+"s": 16.44,
+"e": 17.0,
+"t": "{\\c&H0028D7FF&}SÓ{\\c&HFFFFFF&} {\\c&H0028D7FF&}MATO{\\c&HFFFFFF&}"
+},
+{
+"s": 17.0,
+"e": 17.6,
+"t": "{\\c&H0028D7FF&}E{\\c&HFFFFFF&} {\\c&H0028D7FF&}ESCURIDÃO.{\\c&HFFFFFF&}"
+},
+{
+"s": 17.8,
+"e": 18.32,
+"t": "NO MAPA,"
+},
+{
+"s": 18.62,
+"e": 19.12,
+"t": "{\\c&H0028D7FF&}NENHUMA{\\c&HFFFFFF&} {\\c&H0028D7FF&}RUA.{\\c&HFFFFFF&}"
+},
+{
+"s": 19.3,
+"e": 20.56,
+"t": "MAS {\\c&H0028D7FF&}A{\\c&HFFFFFF&} {\\c&H0028D7FF&}SETA{\\c&HFFFFFF&} {\\c&H0028D7FF&}INSISTE.{\\c&HFFFFFF&}"
+},
+{
+"s": 20.56,
+"e": 21.66,
+"t": "VOCÊ {\\c&H0028D7FF&}PASSA{\\c&HFFFFFF&} {\\c&H0028D7FF&}RETO.{\\c&HFFFFFF&}"
+},
+{
+"s": 21.66,
+"e": 23.04,
+"t": "O GPS {\\c&H0028D7FF&}RECALCULA.{\\c&HFFFFFF&}"
+},
+{
+"s": 23.4,
+"e": 23.8,
+"t": "RETORNE."
+},
+{
+"s": 24.02,
+"e": 24.86,
+"t": "VIRE À {\\c&H0028D7FF&}DIREITA.{\\c&HFFFFFF&}"
+},
+{
+"s": 24.86,
+"e": 25.4,
+"t": "OS FARÓIS"
+},
+{
+"s": 25.4,
+"e": 26.84,
+"t": "ILUMINAM UMA {\\c&H0028D7FF&}PLACA{\\c&HFFFFFF&} {\\c&H0028D7FF&}VELHA,{\\c&HFFFFFF&}"
+},
+{
+"s": 26.84,
+"e": 27.32,
+"t": "{\\c&H0028D7FF&}SEM{\\c&HFFFFFF&} {\\c&H0028D7FF&}NOME.{\\c&HFFFFFF&}"
+},
+{
+"s": 27.32,
+"e": 27.66,
+"t": "E,"
+},
+{
+"s": 27.66,
+"e": 28.64,
+"t": "ATRÁS DO MATO,"
+},
+{
+"s": 28.64,
+"e": 29.18,
+"t": "UMA {\\c&H0028D7FF&}ESTRADINHA{\\c&HFFFFFF&}"
+},
+{
+"s": 29.18,
+"e": 29.66,
+"t": "{\\c&H0028D7FF&}DE{\\c&HFFFFFF&} {\\c&H0028D7FF&}TERRA{\\c&HFFFFFF&}"
+},
+{
+"s": 29.66,
+"e": 30.48,
+"t": "QUE {\\c&H0028D7FF&}NÃO{\\c&HFFFFFF&} {\\c&H0028D7FF&}ESTAVA{\\c&HFFFFFF&} {\\c&H0028D7FF&}ALI.{\\c&HFFFFFF&}"
+},
+{
+"s": 30.68,
+"e": 30.98,
+"t": "O SINAL"
+},
+{
+"s": 30.98,
+"e": 31.82,
+"t": "DO CELULAR {\\c&H0028D7FF&}SOME.{\\c&HFFFFFF&}"
+},
+{
+"s": 32.1,
+"e": 33.18,
+"t": "O RÁDIO {\\c&H0028D7FF&}SÓ{\\c&HFFFFFF&} {\\c&H0028D7FF&}CHIA.{\\c&HFFFFFF&}"
+},
+{
+"s": 33.34,
+"e": 34.04,
+"t": "LÁ NA FRENTE,"
+},
+{
+"s": 34.04,
+"e": 34.86,
+"t": "NO ACOSTAMENTO,"
+},
+{
+"s": 34.86,
+"e": 35.98,
+"t": "TEM UM {\\c&H0028D7FF&}CARRO{\\c&HFFFFFF&} {\\c&H0028D7FF&}PARADO.{\\c&HFFFFFF&}"
+},
+{
+"s": 36.26,
+"e": 37.28,
+"t": "FARÓIS APAGADOS."
+},
+{
+"s": 37.48,
+"e": 37.84,
+"t": "QUANDO VOCÊ"
+},
+{
+"s": 37.84,
+"e": 38.48,
+"t": "CHEGA PERTO,"
+},
+{
+"s": 38.68,
+"e": 39.88,
+"t": "ELE {\\c&H0028D7FF&}ACENDE{\\c&HFFFFFF&} {\\c&H0028D7FF&}OS{\\c&HFFFFFF&} {\\c&H0028D7FF&}FARÓIS.{\\c&HFFFFFF&}"
+},
+{
+"s": 39.88,
+"e": 40.96,
+"t": "E O GPS DIZ:"
+},
+{
+"s": 41.4,
+"e": 42.06,
+"t": "{\\c&H0028D7FF&}VIRE{\\c&HFFFFFF&} {\\c&H0028D7FF&}AGORA.{\\c&HFFFFFF&}"
+},
+{
+"s": 42.32,
+"e": 42.57,
+"t": "A:"
+},
+{
+"s": 42.78,
+"e": 43.24,
+"t": "VOCÊ VIRA"
+},
+{
+"s": 43.24,
+"e": 43.78,
+"t": "NA {\\c&H0028D7FF&}ESTRADINHA{\\c&HFFFFFF&}"
+},
+{
+"s": 43.78,
+"e": 44.24,
+"t": "{\\c&H0028D7FF&}DE{\\c&HFFFFFF&} {\\c&H0028D7FF&}TERRA{\\c&HFFFFFF&}"
+},
+{
+"s": 44.24,
+"e": 44.74,
+"t": "QUE NÃO ESTÁ"
+},
+{
+"s": 44.74,
+"e": 45.22,
+"t": "NO MAPA."
+},
+{
+"s": 45.54,
+"e": 45.79,
+"t": "B:"
+},
+{
+"s": 46.16,
+"e": 46.68,
+"t": "VOCÊ IGNORA"
+},
+{
+"s": 46.68,
+"e": 47.84,
+"t": "O GPS E PASSA"
+},
+{
+"s": 47.84,
+"e": 48.8,
+"t": "PELO {\\c&H0028D7FF&}CARRO{\\c&HFFFFFF&} {\\c&H0028D7FF&}PARADO.{\\c&HFFFFFF&}"
+},
+{
+"s": 49.0,
+"e": 50.0,
+"t": "COMENTA A OU B."
+},
+{
+"s": 50.2,
+"e": 51.12,
+"t": "A MAIS COMENTADA"
+},
+{
+"s": 51.12,
+"e": 52.0,
+"t": "VIRA A PARTE 2."
+},
+{
+"s": 52.28,
+"e": 52.84,
+"t": "SE INSCREVE"
+},
+{
+"s": 52.84,
+"e": 53.44,
+"t": "PRA NÃO PERDER."
+},
+{
+"s": 53.76,
+"e": 54.44,
+"t": "VOCÊ DECIDE..."
+}
+],
+"hud": []
+}

@@ -1,0 +1,134 @@
+// Vídeo 28 "A piscina embaixo do reator" (canal E se?, pt; Você decide + fato real; roteiros/28_chernobyl.md).
+// Um mundo só (ESTILO §10/§11/§14): a usina à noite (o salão do reator com o rombo aceso, a fumaça, a chaminé listrada), a porta
+// de serviço no bloco da frente, a sala de apoio (com o cartaz do "INSCREVA-SE", §12), a escada que desce, o patamar seco onde
+// os voluntários se apresentam, o porão alagado (água no joelho, os canos e as válvulas) e, atrás da parede, a piscina embaixo
+// do reator. Ilustrativo: não é a planta real da usina. A câmera é UMA só, no referencial do mundo.
+// Tempos: palavras de narracao/28_narracao.mp3 (analysis/narracao/28_words.json).
+export type V3 = [number, number, number];
+const c01 = (x: number) => Math.max(0, Math.min(1, x));
+export const sm = (x: number) => { const u = c01(x); return u * u * (3 - 2 * u); };
+
+export const TOTAL28 = 1785;   // 59,5 s (narração 57,7 s + o cartão final)
+
+/** marcos (s), das palavras do áudio */
+export const E = {
+  embaixo: 0.0, queimando: 2.3, piscina: 3.3, entrar: 4.6, chernobyl: 5.6, maio: 6.4, dias: 8.6, explosao: 9.3, medo: 10.1,
+  derretido: 10.9, agua: 12.4, encontrar: 13.1, vapor: 15.3, saida: 15.8, abrir: 16.6, valvulas: 17.1, esvaziar: 17.8,
+  so: 18.9, embaixo2: 20.4, porao: 21.0, radio: 22.1, escuro: 23.6, precisam: 24.6, voluntarios: 25.1, voce: 26.1, usina: 27.0,
+  A: 27.5, levanta: 28.2, desce: 29.0, B: 29.2, fica: 30.1, culpar: 31.4, tres: 31.9, levantaram: 32.5, alexei: 33.6,
+  valeri: 34.8, boris: 36.0, com: 37.1, joelho: 37.7, varreram: 38.5, lanterna: 39.6, luz: 40.7, cano: 41.4, levava: 42.3,
+  valvulas2: 42.8, abriram: 43.8, internet: 44.5, morreram: 45.7, mentira: 47.2, baranov: 48.0, ananenko: 50.0, entrevista: 51.0,
+  heroi: 54.0, voce2: 54.5, mao: 55.9, comenta: 56.4, fim: 57.7,
+};
+
+// ---------------- o mundo (metros; y para cima; a fachada em z = 0, a usina para −z) ----------------
+/** a porta de serviço no bloco da frente */
+export const DOOR = { x0: -1.25, x1: 1.25, y1: 2.65 };
+/** a sala de apoio dentro do bloco da frente */
+export const ROOM = { x0: -5, x1: 5, z0: -10, z1: -0.35, h: 3.4 };
+/** a escada: do fundo da sala (z −10, y 0) até o patamar (z −18, y −4,5), entre x 0 e 2,8 */
+export const STAIR = { x0: 0.0, x1: 2.8, z0: -10, z1: -18, y1: -4.5 };
+/** o patamar seco (os voluntários) e os degraus que entram na água */
+export const LAND = { x0: -2.4, x1: 4.2, z0: -21.2, z1: -18, y: -4.5 };
+/** o porão alagado: piso em −6,5 m, água em −6,0 m (no joelho), teto em −2,4 m */
+export const BASE = { x0: -8, x1: 8, z0: -32, z1: -18, floor: -6.5, ceil: -2.2 };
+export const WATER_Y = -6.0;
+/** a piscina embaixo do reator (mais funda e maior), atrás da parede com a abertura */
+export const POOL = { x0: -16, x1: 16, z0: -58, z1: -32, floor: -10, ceil: -1.2, gap: [-4.5, 4.5] as [number, number] };
+/** o cano que corre junto da parede da direita e as três válvulas (o volante em cima, na altura do peito) */
+export const PIPE_X = 7.2, PIPE_Y = -5.75;
+export const VALVES: V3[] = [[PIPE_X, PIPE_Y, -26.0], [PIPE_X, PIPE_Y, -28.0], [PIPE_X, PIPE_Y, -30.0]];
+export const WHEEL_UP = 0.72;   // o volante fica 0,72 m acima do centro do cano
+/** o rombo do reator (o brilho) e a chaminé */
+export const BREACH: V3 = [0, 50, -40];
+export const STACK: V3 = [-46, 0, -40];
+/** o cartaz do "INSCREVA-SE" na parede da esquerda da sala */
+export const POSTER: V3 = [-4.98, 1.75, -5.2];
+
+// ---------------- o elenco pelo tempo ----------------
+/** você (no patamar, com os colegas) e os três voluntários: Ananenko, Bespalov, Baranov */
+export const YOU_AT: V3 = [-0.9, LAND.y, -19.6];
+export const MATES: V3[] = [[0.4, LAND.y, -19.9], [1.6, LAND.y, -19.5], [2.8, LAND.y, -20.0], [-1.9, LAND.y, -20.3]];
+/** quem levanta a mão: você no "A" (só o gesto da opção), e os três no "três homens levantaram" */
+export const youHandAt = (t: number) => sm((t - (E.A + 0.55)) / 0.35) * (1 - sm((t - (E.B + 0.1)) / 0.35));
+export const matesHandAt = (i: number, t: number) => (i < 3 ? sm((t - (E.levantaram + i * 0.18)) / 0.35) * (1 - sm((t - (E.com - 0.6)) / 0.4)) : 0);
+/** os três descendo para a água e andando até as válvulas (com a água no joelho) */
+const WALK0 = E.com - 0.5;
+export const threeAt = (i: number, t: number): { p: V3; walk: boolean; phase: number } => {
+  const start = MATES[i];
+  if (t < WALK0) return { p: start, walk: false, phase: 0 };
+  // descem os degraus (x 1,6..3,6, z −21,2..−22,6) e seguem pela água até perto das válvulas
+  // cada um desce por um lado dos degraus (x 1,8 / 2,6 / 3,4) e sai um pouco depois do outro: nunca embolados
+  const path: V3[] = [start, [1.8 + i * 0.8, LAND.y, -21.0], [1.8 + i * 0.8, BASE.floor, -22.8], [3.8 + i * 0.5, BASE.floor, -24.2 - i * 1.6], [6.0, BASE.floor, VALVES[i][2] + 0.1]];
+  const d = i * 0.35, T: number[] = [WALK0 + d, WALK0 + 0.9 + d, WALK0 + 2.0 + d, WALK0 + 4.2 + i * 0.3, E.valvulas2 + 0.3];
+  if (t < T[0]) return { p: start, walk: false, phase: 0 };
+  if (t >= T[4]) return { p: path[4], walk: false, phase: 0 };
+  let k = 0; while (k < 3 && t >= T[k + 1]) k++;
+  const u = (t - T[k]) / (T[k + 1] - T[k]), a = path[k], b = path[k + 1];
+  return { p: [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u], walk: true, phase: (t - WALK0) * 1.7 + i * 0.3 };
+};
+/** a lanterna de cada um varre o escuro e, no "luz bater num cano", trava no cano */
+export const torchAim = (i: number, t: number): V3 => {
+  const { p } = threeAt(i, t), sw = Math.sin((t - WALK0) * 1.3 + i * 2.1);
+  const free: V3 = [p[0] + 2.5 * sw - 0.5, WATER_Y + 0.2, p[2] - 4.5];
+  const pipe: V3 = [PIPE_X, PIPE_Y + 0.05, Math.max(VALVES[i][2] - 1.0, p[2] - 3.0)];
+  const k = sm((t - (E.luz - 0.1)) / 0.5);
+  return [free[0] + (pipe[0] - free[0]) * k, free[1] + (pipe[1] - free[1]) * k, free[2] + (pipe[2] - free[2]) * k];
+};
+/** o volante girando (rad) depois do "eles abriram" */
+export const wheelRot = (t: number) => Math.max(0, t - (E.abriram - 0.4)) * 3.2;
+/** o nível da água baixando devagar depois que as válvulas abrem (m) */
+export const drainAt = (t: number) => -0.32 * sm((t - E.abriram) / 9);
+
+// ---------------- a câmera ----------------
+export const T_FRAME = 0;
+export const frameOff = (_t: number): V3 => [0, 0, 0];
+const VL = (i: number): V3 => [VALVES[i][0], VALVES[i][1] + WHEEL_UP, VALVES[i][2]];
+const HEAD = (p: V3, h = 1.55): V3 => [p[0], p[1] + h, p[2]];
+/** quadro 0 e o último: de cima, o rombo aceso do reator e a fumaça */
+export const FRAME0_POS: V3 = [62, 24, 104];
+const FRAME0_LOOK: V3 = [-10, 30, -32];
+export const TRAVEL28: [number, V3, V3, number][] = [
+  [0.0, FRAME0_POS, FRAME0_LOOK, 50],                          // "embaixo de um reator que ainda está queimando"
+  [1.6, [40, 16, 70], [-4, 18, -20], 50],
+  [3.3, [16, 7, 34], [0, 3, 0], 50],                        // desce pela fachada: "tem uma piscina"
+  [4.9, [3.5, 3.2, 10], [0, 1.6, 0], 50],                      // "e alguém precisa entrar nela": a porta de serviço
+  [6.6, [0.6, 1.7, 3.6], [0.3, 1.4, -4], 50],                  // "Chernobyl, maio de 1986" (título)
+  [8.4, [0.5, 1.7, -1.6], [1.4, 0.4, -11], 52],                // entra pela porta: a sala, a boca da escada
+  [10.0, [1.4, 1.5, -8.6], [1.4, -1.8, -17], 52],              // "o medo": desce a escada
+  [12.0, [1.4, -2.2, -14.6], [1.2, -5.6, -24], 54],            // "até essa água"
+  [13.4, [1.2, -3.6, -20.6], [0.0, -5.4, -36], 56],            // sobre o porão, a abertura da piscina
+  [15.2, [0.2, -4.4, -30.0], [0.0, -2.0, -46], 56],            // "explosão de vapor": as rachaduras acesas no teto da piscina
+  [17.0, [2.0, -4.6, -27.0], VL(0), 52],                       // "abrir as válvulas": vira para o cano e as válvulas
+  [18.8, [4.6, -5.0, -25.0], VL(1), 46],
+  [21.0, [3.2, -5.6, -24.0], [6.0, -5.9, -29], 50],            // "lá embaixo, no porão alagado": rente à água
+  [23.6, [1.0, -5.7, -25.0], [-1.0, -6.0, -30], 52],           // "água radioativa, escuro total"
+  [25.4, [0.6, -4.6, -23.6], [0.8, -3.2, -19.8], 50],          // "precisam de voluntários": sobe para o patamar
+  [27.0, [-0.2, -3.2, -22.6], HEAD(YOU_AT, 1.35), 46],         // "e você trabalha na usina"
+  [29.0, [-0.6, -3.1, -22.0], HEAD(YOU_AT, 1.45), 42],         // A: você levanta a mão
+  [31.2, [0.0, -3.1, -22.4], HEAD(YOU_AT, 1.3), 44],           // B: você fica
+  [32.8, [1.0, -3.0, -23.4], [1.2, -3.1, -19.7], 50],          // "três homens levantaram a mão"
+  [34.0, [0.4, -3.1, -22.4], HEAD(MATES[0], 1.35), 44],        // Alexei Ananenko
+  [35.2, [1.6, -3.1, -22.3], HEAD(MATES[1], 1.35), 44],        // Valeri Bespalov
+  [36.5, [2.8, -3.1, -22.6], HEAD(MATES[2], 1.35), 44],        // Boris Baranov
+  [38.2, [0.8, -3.6, -26.0], [2.6, -4.9, -21.5], 50],            // "com água no joelho": atrás deles, descendo
+  [39.8, [1.2, -4.1, -27.4], [4.0, -5.3, -24.0], 50],            // "varreram o escuro com a lanterna"
+  [41.3, [2.2, -4.3, -28.4], [PIPE_X - 0.6, PIPE_Y + 0.1, -26.8], 48],     // "até a luz bater num cano"
+  [42.8, [3.0, -4.3, -29.4], VL(1), 46],                       // "o cano levava às válvulas"
+  [44.2, [3.6, -4.2, -29.8], VL(1), 44],                       // "eles abriram"
+  [46.0, [3.0, -3.6, -25.0], [5.6, -5.0, -27.6], 50],          // "a internet diz que os três morreram": recua
+  [47.6, [1.6, -3.0, -21.6], [4.6, -5.4, -26], 52],            // "mentira"
+  [49.6, [1.4, -2.6, -17.0], [1.4, 0.6, -9], 54],              // Baranov 2005: sobe a escada
+  [51.6, [1.0, 1.6, -7.6], [-4.9, 1.7, -5.2], 52],             // Ananenko 2019: a sala, o cartaz na parede
+  [53.4, [0.2, 1.7, -1.6], [-1.2, 1.6, -9], 52],                 // "eu não sou herói": sai pela porta
+  [54.5, [0.6, 2.1, 4.6], [-0.4, 3.6, -9], 52],
+  [55.8, [7.0, 10.0, 30.0], [-2, 28, -30], 52],                 // "e você, teria levantado a mão?": sobe pela fachada
+  [57.4, [40, 18, 72], [-6, 26, -28], 48],                     // "comenta A ou B"
+  [59.5, FRAME0_POS, FRAME0_LOOK, 50],                         // = quadro 0 (loop)
+];
+export const ZOOM_OUT28 = 1.0;
+/** a mira trava nos três enquanto andam na água (a câmera segue quem anda) */
+export const AIM28: [number, number, ((t: number) => V3) | null][] = [
+  [0, 37.7, null], [38.3, 40.4, (t) => { const p = threeAt(1, t).p; return [p[0], p[1] + 1.1, p[2]]; }], [41.0, 60, null],
+];
+export const KICKS28: number[] = [];

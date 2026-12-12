@@ -1,0 +1,21 @@
+quadros: 70 (2.33 s)
+tela     : luminância 0.103-0.227, maior salto entre quadros 0.116, transições 2, flashes no pior 1 s: 1
+sup-esq  : luminância 0.088-0.312, maior salto entre quadros 0.204, transições 2, flashes no pior 1 s: 1
+sup-dir  : luminância 0.109-0.218, maior salto entre quadros 0.033, transições 1, flashes no pior 1 s: 0
+inf-esq  : luminância 0.043-0.268, maior salto entre quadros 0.225, transições 2, flashes no pior 1 s: 1
+inf-dir  : luminância 0.059-0.116, maior salto entre quadros 0.028, transições 0, flashes no pior 1 s: 0
+centro   : luminância 0.215-0.336, maior salto entre quadros 0.095, transições 2, flashes no pior 1 s: 1
+sup-meio : luminância 0.161-0.315, maior salto entre quadros 0.112, transições 2, flashes no pior 1 s: 1
+inf-meio : luminância 0.095-0.237, maior salto entre quadros 0.142, transições 2, flashes no pior 1 s: 1
+pixels brancos (L>0,92) no pior quadro: 1.4%
+RESULTADO: PASSA (no máximo 3 flashes por segundo)
+
+raio 1 (10.40 s): luminância 0.124 -> 0.158 (variação absoluta +0.033; limite de flash WCAG 0,10)
+raio 2 (10.70 s): luminância 0.112 -> 0.139 (variação absoluta +0.027; limite de flash WCAG 0,10)
+raio 3 (10.98 s): luminância 0.123 -> 0.150 (variação absoluta +0.027; limite de flash WCAG 0,10)
+raio 4 (11.30 s): luminância 0.138 -> 0.167 (variação absoluta +0.029; limite de flash WCAG 0,10)
+raio 5 (11.58 s): luminância 0.151 -> 0.177 (variação absoluta +0.026; limite de flash WCAG 0,10)
+raio 6 (11.92 s): luminância 0.178 -> 0.200 (variação absoluta +0.022; limite de flash WCAG 0,10)
+raio 7 (12.30 s): luminância 0.206 -> 0.227 (variação absoluta +0.020; limite de flash WCAG 0,10)
+intervalos entre raios (quadros): 9, 8, 10, 8, 10, 11
+o maior salto (0,10) é o corte para a cena 5 em 12,6 s, não um raio

@@ -1,0 +1,99 @@
+[Script Info]
+; Texto: roteiro aprovado. Tempos: faster-whisper (medium) por palavra, alinhado ao roteiro.
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Leg,Poppins,92,&H00FFFFFF,&H00FFFFFF,&H00101010,&H78000000,-1,0,0,0,100,100,0,0,1,5,2,2,90,90,560,1
+Style: Nota,Poppins,38,&H00FFFFFF,&H00FFFFFF,&H64000000,&H64000000,-1,0,0,0,100,100,1,0,3,10,0,8,80,80,140,1
+Style: Hud,Poppins,62,&H00FFFFFF,&H00FFFFFF,&H50000000,&H50000000,-1,0,0,0,100,100,1,0,3,18,0,8,80,80,250,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:01.10,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}EM {\c&H0028D7FF&}1290,{\c&HFFFFFF&}
+Dialogue: 1,0:00:01.44,0:00:01.90,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}UMA MOLEIRA
+Dialogue: 1,0:00:01.90,0:00:02.60,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}PAGOU IMPOSTO
+Dialogue: 1,0:00:02.60,0:00:04.12,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}DO REI COM {\c&H0028D7FF&}DEZ{\c&HFFFFFF&} {\c&H0028D7FF&}MOEDAS.{\c&HFFFFFF&}
+Dialogue: 1,0:00:04.12,0:00:04.64,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}E O COBRADOR
+Dialogue: 1,0:00:04.64,0:00:05.00,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}ENTREGOU
+Dialogue: 1,0:00:05.00,0:00:05.66,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}PRA ELA…
+Dialogue: 1,0:00:05.66,0:00:06.68,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}UM {\c&H0028D7FF&}PEDAÇO{\c&HFFFFFF&} {\c&H0028D7FF&}DE{\c&HFFFFFF&} {\c&H0028D7FF&}PAU.{\c&HFFFFFF&}
+Dialogue: 1,0:00:06.86,0:00:07.54,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}ERA ASSIM MESMO.
+Dialogue: 1,0:00:07.74,0:00:08.30,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}CADA MOEDA
+Dialogue: 1,0:00:08.30,0:00:09.02,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}VIRAVA {\c&H0028D7FF&}UM{\c&HFFFFFF&} {\c&H0028D7FF&}CORTE{\c&HFFFFFF&}
+Dialogue: 1,0:00:09.02,0:00:09.58,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}NA MADEIRA.
+Dialogue: 1,0:00:09.88,0:00:10.28,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}DEPOIS,
+Dialogue: 1,0:00:10.56,0:00:10.86,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}O BASTÃO
+Dialogue: 1,0:00:10.86,0:00:11.76,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}ERA {\c&H0028D7FF&}RACHADO{\c&HFFFFFF&} {\c&H0028D7FF&}AO{\c&HFFFFFF&} {\c&H0028D7FF&}MEIO,{\c&HFFFFFF&}
+Dialogue: 1,0:00:12.04,0:00:12.64,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}DE PONTA
+Dialogue: 1,0:00:12.64,0:00:13.00,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}A PONTA.
+Dialogue: 1,0:00:13.20,0:00:13.78,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}METADE FICAVA
+Dialogue: 1,0:00:13.78,0:00:14.22,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}COM ELA.
+Dialogue: 1,0:00:14.40,0:00:14.84,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}METADE,
+Dialogue: 1,0:00:14.84,0:00:15.34,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}COM O REI.
+Dialogue: 1,0:00:15.54,0:00:16.32,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}MESES DEPOIS,
+Dialogue: 1,0:00:16.32,0:00:16.70,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}O COBRADOR
+Dialogue: 1,0:00:16.70,0:00:17.38,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}VOLTOU.
+Dialogue: 1,0:00:17.38,0:00:19.12,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}AQUI DIZ {\c&H0028D7FF&}TREZE{\c&HFFFFFF&} {\c&H0028D7FF&}MOEDAS.{\c&HFFFFFF&}
+Dialogue: 1,0:00:19.12,0:00:19.80,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}{\c&H0028D7FF&}FALTAM{\c&HFFFFFF&} {\c&H0028D7FF&}TRÊS.{\c&HFFFFFF&}
+Dialogue: 1,0:00:20.02,0:00:20.72,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}ELE TINHA FEITO
+Dialogue: 1,0:00:20.72,0:00:21.54,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}{\c&H0028D7FF&}CORTES{\c&HFFFFFF&} {\c&H0028D7FF&}NOVOS{\c&HFFFFFF&}
+Dialogue: 1,0:00:21.54,0:00:22.42,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}NA METADE DELE.
+Dialogue: 1,0:00:22.58,0:00:23.02,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}A MOLEIRA
+Dialogue: 1,0:00:23.02,0:00:23.64,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}NÃO DISCUTIU.
+Dialogue: 1,0:00:23.84,0:00:24.30,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}SÓ TIROU
+Dialogue: 1,0:00:24.30,0:00:25.04,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}A OUTRA METADE
+Dialogue: 1,0:00:25.04,0:00:25.54,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}DO AVENTAL.
+Dialogue: 1,0:00:25.78,0:00:26.70,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}NO {\c&H0028D7FF&}TESOURO,{\c&HFFFFFF&}
+Dialogue: 1,0:00:26.70,0:00:27.28,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}EM LONDRES,
+Dialogue: 1,0:00:27.50,0:00:27.92,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}O ESCRIVÃO
+Dialogue: 1,0:00:27.92,0:00:28.26,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}JUNTOU
+Dialogue: 1,0:00:28.26,0:00:29.12,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}AS DUAS PEÇAS.
+Dialogue: 1,0:00:29.12,0:00:29.98,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}A RACHADURA
+Dialogue: 1,0:00:29.98,0:00:31.34,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}{\c&H0028D7FF&}ENCAIXOU{\c&HFFFFFF&} {\c&H0028D7FF&}PERFEITA.{\c&HFFFFFF&}
+Dialogue: 1,0:00:31.34,0:00:32.22,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}OS DEZ CORTES
+Dialogue: 1,0:00:32.22,0:00:32.84,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}ATRAVESSAVAM
+Dialogue: 1,0:00:32.84,0:00:33.98,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}AS DUAS METADES.
+Dialogue: 1,0:00:34.20,0:00:35.22,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}OS OUTROS TRÊS…
+Dialogue: 1,0:00:35.22,0:00:36.12,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}{\c&H0028D7FF&}PARAVAM{\c&HFFFFFF&} {\c&H0028D7FF&}NO{\c&HFFFFFF&} {\c&H0028D7FF&}MEIO.{\c&HFFFFFF&}
+Dialogue: 1,0:00:36.42,0:00:37.16,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}MADEIRA NUNCA
+Dialogue: 1,0:00:37.16,0:00:38.56,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}RACHA {\c&H0028D7FF&}IGUAL{\c&HFFFFFF&} {\c&H0028D7FF&}DUAS{\c&HFFFFFF&} {\c&H0028D7FF&}VEZES.{\c&HFFFFFF&}
+Dialogue: 1,0:00:38.86,0:00:39.52,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}NINGUÉM CONSEGUE
+Dialogue: 1,0:00:39.52,0:00:40.28,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}INVENTAR
+Dialogue: 1,0:00:40.28,0:00:41.32,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}A OUTRA METADE.
+Dialogue: 1,0:00:41.32,0:00:41.98,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}POR ISSO
+Dialogue: 1,0:00:41.98,0:00:42.48,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}A INGLATERRA
+Dialogue: 1,0:00:42.48,0:00:42.92,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}USOU ESSES
+Dialogue: 1,0:00:42.92,0:00:43.40,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}GRAVETOS
+Dialogue: 1,0:00:43.40,0:00:43.80,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}POR MAIS
+Dialogue: 1,0:00:43.80,0:00:45.28,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}DE {\c&H0028D7FF&}SEISCENTOS{\c&HFFFFFF&} {\c&H0028D7FF&}ANOS.{\c&HFFFFFF&}
+Dialogue: 1,0:00:45.28,0:00:46.34,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}EM {\c&H0028D7FF&}1826,{\c&HFFFFFF&}
+Dialogue: 1,0:00:46.86,0:00:47.26,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}ELES FORAM
+Dialogue: 1,0:00:47.26,0:00:48.12,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}APOSENTADOS.
+Dialogue: 1,0:00:48.30,0:00:48.76,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}SOBRARAM
+Dialogue: 1,0:00:48.76,0:00:50.14,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}{\c&H0028D7FF&}DUAS{\c&HFFFFFF&} {\c&H0028D7FF&}CARROÇAS{\c&HFFFFFF&} CHEIAS.
+Dialogue: 1,0:00:50.30,0:00:51.50,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}EM {\c&H0028D7FF&}1834,{\c&HFFFFFF&}
+Dialogue: 1,0:00:52.22,0:00:52.68,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}ALGUÉM MANDOU
+Dialogue: 1,0:00:52.68,0:00:53.42,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}QUEIMAR TUDO
+Dialogue: 1,0:00:53.42,0:00:54.26,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}NAS FORNALHAS
+Dialogue: 1,0:00:54.26,0:00:54.68,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}EMBAIXO
+Dialogue: 1,0:00:54.68,0:00:55.88,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}DA {\c&H0028D7FF&}CÂMARA{\c&HFFFFFF&} {\c&H0028D7FF&}DOS{\c&HFFFFFF&} {\c&H0028D7FF&}LORDES.{\c&HFFFFFF&}
+Dialogue: 1,0:00:56.04,0:00:56.78,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}O FOGO PASSOU
+Dialogue: 1,0:00:56.78,0:00:57.42,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}PELOS DUTOS
+Dialogue: 1,0:00:57.42,0:00:58.38,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}EMBAIXO DO PISO.
+Dialogue: 1,0:00:58.38,0:00:59.40,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}E NAQUELA NOITE,
+Dialogue: 1,0:00:59.58,0:01:00.08,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}O PARLAMENTO
+Dialogue: 1,0:01:00.08,0:01:01.36,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}INGLÊS {\c&H0028D7FF&}PEGOU{\c&HFFFFFF&} {\c&H0028D7FF&}FOGO.{\c&HFFFFFF&}
+Dialogue: 1,0:01:01.52,0:01:01.98,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}O SISTEMA
+Dialogue: 1,0:01:01.98,0:01:02.56,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}QUE NINGUÉM
+Dialogue: 1,0:01:02.56,0:01:03.00,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}CONSEGUIA
+Dialogue: 1,0:01:03.00,0:01:03.72,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}ENGANAR…
+Dialogue: 1,0:01:03.72,0:01:04.08,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}QUEIMOU
+Dialogue: 1,0:01:04.08,0:01:04.92,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}O {\c&H0028D7FF&}PRÓPRIO{\c&HFFFFFF&} {\c&H0028D7FF&}GOVERNO.{\c&HFFFFFF&}
+Dialogue: 1,0:01:05.22,0:01:06.06,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}VOCÊ CONFIARIA
+Dialogue: 1,0:01:06.06,0:01:06.92,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}NUM {\c&H0028D7FF&}PEDAÇO{\c&HFFFFFF&} {\c&H0028D7FF&}DE{\c&HFFFFFF&} {\c&H0028D7FF&}PAU?{\c&HFFFFFF&}
+Dialogue: 0,0:00:00.00,0:00:03.20,Nota,,0,0,450,,{\fad(200,200)\an2}história de ficção · fatos reais

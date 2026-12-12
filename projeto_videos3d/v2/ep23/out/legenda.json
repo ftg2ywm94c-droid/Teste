@@ -1,0 +1,1554 @@
+{
+"diffs": [
+[
+"delete",
+"o",
+""
+],
+[
+"replace",
+"pra",
+"para"
+],
+[
+"delete",
+"—",
+""
+],
+[
+"replace",
+"seiscentos",
+"600"
+],
+[
+"delete",
+"## Áudio `narracao/23_vozes/N3.mp3` (67,2 s, voz Luciano, eleven_v3, pt) = `narracao/23_narracao.mp3`. N1 e N2 guardadas (N1/N2: \"graveto\" soava \"graveta\"; a frase passou a usar \"bastão\"). Palavras: `analysis/narracao/23_words.json`. ## Plano de câmera (ESTILO §11: quem a câmera segue) Um mundo só: moinho → estrada → portão de Londres → salão do Tesouro (mesa xadrez) → rampa → porão das fornalhas → dutos sob o piso → Câmara dos Lordes → telhado → o rio Tâmisa à noite. | tempo | frase | a câmera segue | para onde | |---|---|---|---| | 0,0–6,7 | moleira paga 10 moedas, recebe um pedaço de pau | as moedas caindo na mão do cobrador, depois o bastão passando para ela | close das mãos → plano dos dois na porta do moinho | | 6,9–13,0 | cada moeda = um corte; rachado ao meio | o bastão: a faca faz os 10 cortes, depois racha de ponta a ponta | macro do bastão | | 13,2–17,3 | metade com ela, metade com o rei; meses depois | a metade do cobrador: ele guarda na bolsa e vai embora pela estrada; as árvores mudam de estação e ele volta | estrada | | 17,4–22,4 | \"Aqui diz treze moedas. Faltam três.\" | a metade dele, erguida na cara dela: 13 cortes, os 3 novos com madeira mais clara | close do bastão | | 22,6–25,5 | ela tira a outra metade do avental | a mão dela | close → plano dos dois | | 25,8–29,1 | no Tesouro, em Londres | as duas metades nas mãos dos dois, andando pelo portão até o salão | estrada → portão → salão | | 29,1–36,1 | encaixa; 10 atravessam; 3 param no meio | as metades na mesa xadrez, nas mãos do escrivão | macro do encaixe | | 36,4–41,2 | madeira nunca racha igual | a rachadura em zigue-zague | desliza ao longo do bastão | | 41,3–45,1 | 600 anos | sobe da mesa e revela as prateleiras com milhares de bastões (teia, poeira) | salão | | 45,3–50,1 | 1826, duas carroças | um funcionário de cartola empurra a carroça pela rampa | rampa → porão | | 50,3–55,9 | queimam nas fornalhas | a pá com os bastões entrando no fogo | porão | | 56,0–58,4 | o fogo pelos dutos | o brilho correndo dentro do duto | duto → piso da Câmara | | 58,4–64,9 | o Parlamento pegou fogo; queimou o governo | as chamas subindo pela parede e saindo pelo telhado | Câmara → céu → o palácio em chamas visto do rio | | 65,2–67,2 | pergunta final | um bastão queimado boiando no rio | close → corte do loop para o quadro 0 |",
+""
+]
+],
+"words": [
+{
+"w": "Em",
+"s": 0.0,
+"e": 0.2,
+"key": false
+},
+{
+"w": "1290,",
+"s": 0.2,
+"e": 1.24,
+"key": true
+},
+{
+"w": "uma",
+"s": 1.44,
+"e": 1.64,
+"key": false
+},
+{
+"w": "moleira",
+"s": 1.64,
+"e": 1.9,
+"key": false
+},
+{
+"w": "pagou",
+"s": 1.9,
+"e": 2.2,
+"key": false
+},
+{
+"w": "imposto",
+"s": 2.2,
+"e": 2.6,
+"key": false
+},
+{
+"w": "do",
+"s": 2.6,
+"e": 2.76,
+"key": false
+},
+{
+"w": "rei",
+"s": 2.76,
+"e": 2.92,
+"key": false
+},
+{
+"w": "com",
+"s": 2.92,
+"e": 3.16,
+"key": false
+},
+{
+"w": "dez",
+"s": 3.16,
+"e": 3.42,
+"key": true
+},
+{
+"w": "moedas.",
+"s": 3.42,
+"e": 4.0,
+"key": true
+},
+{
+"w": "E",
+"s": 4.12,
+"e": 4.24,
+"key": false
+},
+{
+"w": "o",
+"s": 4.24,
+"e": 4.4,
+"key": false
+},
+{
+"w": "cobrador",
+"s": 4.4,
+"e": 4.64,
+"key": false
+},
+{
+"w": "entregou",
+"s": 4.64,
+"e": 5.0,
+"key": false
+},
+{
+"w": "pra",
+"s": 5.0,
+"e": 5.22,
+"key": false
+},
+{
+"w": "ela…",
+"s": 5.22,
+"e": 5.66,
+"key": false
+},
+{
+"w": "um",
+"s": 5.66,
+"e": 5.92,
+"key": false
+},
+{
+"w": "pedaço",
+"s": 5.92,
+"e": 6.3,
+"key": true
+},
+{
+"w": "de",
+"s": 6.3,
+"e": 6.52,
+"key": true
+},
+{
+"w": "pau.",
+"s": 6.52,
+"e": 6.68,
+"key": true
+},
+{
+"w": "Era",
+"s": 6.86,
+"e": 7.0,
+"key": false
+},
+{
+"w": "assim",
+"s": 7.0,
+"e": 7.24,
+"key": false
+},
+{
+"w": "mesmo.",
+"s": 7.24,
+"e": 7.54,
+"key": false
+},
+{
+"w": "Cada",
+"s": 7.74,
+"e": 7.96,
+"key": false
+},
+{
+"w": "moeda",
+"s": 7.96,
+"e": 8.3,
+"key": false
+},
+{
+"w": "virava",
+"s": 8.3,
+"e": 8.62,
+"key": false
+},
+{
+"w": "um",
+"s": 8.62,
+"e": 8.84,
+"key": true
+},
+{
+"w": "corte",
+"s": 8.84,
+"e": 9.02,
+"key": true
+},
+{
+"w": "na",
+"s": 9.02,
+"e": 9.16,
+"key": false
+},
+{
+"w": "madeira.",
+"s": 9.16,
+"e": 9.58,
+"key": false
+},
+{
+"w": "Depois,",
+"s": 9.88,
+"e": 10.28,
+"key": false
+},
+{
+"w": "o",
+"s": 10.56,
+"e": 10.68,
+"key": false
+},
+{
+"w": "bastão",
+"s": 10.68,
+"e": 10.86,
+"key": false
+},
+{
+"w": "era",
+"s": 10.86,
+"e": 11.04,
+"key": false
+},
+{
+"w": "rachado",
+"s": 11.04,
+"e": 11.42,
+"key": true
+},
+{
+"w": "ao",
+"s": 11.42,
+"e": 11.6,
+"key": true
+},
+{
+"w": "meio,",
+"s": 11.6,
+"e": 11.76,
+"key": true
+},
+{
+"w": "de",
+"s": 12.04,
+"e": 12.22,
+"key": false
+},
+{
+"w": "ponta",
+"s": 12.22,
+"e": 12.64,
+"key": false
+},
+{
+"w": "a",
+"s": 12.64,
+"e": 12.64,
+"key": false
+},
+{
+"w": "ponta.",
+"s": 12.64,
+"e": 13.0,
+"key": false
+},
+{
+"w": "Metade",
+"s": 13.2,
+"e": 13.5,
+"key": false
+},
+{
+"w": "ficava",
+"s": 13.5,
+"e": 13.78,
+"key": false
+},
+{
+"w": "com",
+"s": 13.78,
+"e": 14.02,
+"key": false
+},
+{
+"w": "ela.",
+"s": 14.02,
+"e": 14.22,
+"key": false
+},
+{
+"w": "Metade,",
+"s": 14.4,
+"e": 14.84,
+"key": false
+},
+{
+"w": "com",
+"s": 14.84,
+"e": 15.04,
+"key": false
+},
+{
+"w": "o",
+"s": 15.04,
+"e": 15.18,
+"key": false
+},
+{
+"w": "rei.",
+"s": 15.18,
+"e": 15.34,
+"key": false
+},
+{
+"w": "Meses",
+"s": 15.54,
+"e": 15.82,
+"key": false
+},
+{
+"w": "depois,",
+"s": 15.82,
+"e": 16.24,
+"key": false
+},
+{
+"w": "o",
+"s": 16.32,
+"e": 16.44,
+"key": false
+},
+{
+"w": "cobrador",
+"s": 16.44,
+"e": 16.7,
+"key": false
+},
+{
+"w": "voltou.",
+"s": 16.7,
+"e": 17.3,
+"key": false
+},
+{
+"w": "Aqui",
+"s": 17.38,
+"e": 17.6,
+"key": false
+},
+{
+"w": "diz",
+"s": 17.6,
+"e": 17.98,
+"key": false
+},
+{
+"w": "treze",
+"s": 17.98,
+"e": 18.36,
+"key": true
+},
+{
+"w": "moedas.",
+"s": 18.36,
+"e": 18.98,
+"key": true
+},
+{
+"w": "Faltam",
+"s": 19.12,
+"e": 19.48,
+"key": true
+},
+{
+"w": "três.",
+"s": 19.48,
+"e": 19.8,
+"key": true
+},
+{
+"w": "Ele",
+"s": 20.02,
+"e": 20.26,
+"key": false
+},
+{
+"w": "tinha",
+"s": 20.26,
+"e": 20.42,
+"key": false
+},
+{
+"w": "feito",
+"s": 20.42,
+"e": 20.72,
+"key": false
+},
+{
+"w": "cortes",
+"s": 20.72,
+"e": 21.2,
+"key": true
+},
+{
+"w": "novos",
+"s": 21.2,
+"e": 21.54,
+"key": true
+},
+{
+"w": "na",
+"s": 21.54,
+"e": 21.7,
+"key": false
+},
+{
+"w": "metade",
+"s": 21.7,
+"e": 22.14,
+"key": false
+},
+{
+"w": "dele.",
+"s": 22.14,
+"e": 22.42,
+"key": false
+},
+{
+"w": "A",
+"s": 22.58,
+"e": 22.78,
+"key": false
+},
+{
+"w": "moleira",
+"s": 22.78,
+"e": 23.02,
+"key": false
+},
+{
+"w": "não",
+"s": 23.02,
+"e": 23.18,
+"key": false
+},
+{
+"w": "discutiu.",
+"s": 23.18,
+"e": 23.64,
+"key": false
+},
+{
+"w": "Só",
+"s": 23.84,
+"e": 24.06,
+"key": false
+},
+{
+"w": "tirou",
+"s": 24.06,
+"e": 24.3,
+"key": false
+},
+{
+"w": "a",
+"s": 24.3,
+"e": 24.46,
+"key": false
+},
+{
+"w": "outra",
+"s": 24.46,
+"e": 24.64,
+"key": false
+},
+{
+"w": "metade",
+"s": 24.64,
+"e": 25.04,
+"key": false
+},
+{
+"w": "do",
+"s": 25.04,
+"e": 25.18,
+"key": false
+},
+{
+"w": "avental.",
+"s": 25.18,
+"e": 25.54,
+"key": false
+},
+{
+"w": "No",
+"s": 25.78,
+"e": 25.98,
+"key": false
+},
+{
+"w": "Tesouro,",
+"s": 25.98,
+"e": 26.62,
+"key": true
+},
+{
+"w": "em",
+"s": 26.7,
+"e": 26.8,
+"key": false
+},
+{
+"w": "Londres,",
+"s": 26.8,
+"e": 27.28,
+"key": false
+},
+{
+"w": "o",
+"s": 27.5,
+"e": 27.66,
+"key": false
+},
+{
+"w": "escrivão",
+"s": 27.66,
+"e": 27.92,
+"key": false
+},
+{
+"w": "juntou",
+"s": 27.92,
+"e": 28.26,
+"key": false
+},
+{
+"w": "as",
+"s": 28.26,
+"e": 28.46,
+"key": false
+},
+{
+"w": "duas",
+"s": 28.46,
+"e": 28.7,
+"key": false
+},
+{
+"w": "peças.",
+"s": 28.7,
+"e": 29.12,
+"key": false
+},
+{
+"w": "A",
+"s": 29.12,
+"e": 29.44,
+"key": false
+},
+{
+"w": "rachadura",
+"s": 29.44,
+"e": 29.98,
+"key": false
+},
+{
+"w": "encaixou",
+"s": 29.98,
+"e": 30.44,
+"key": true
+},
+{
+"w": "perfeita.",
+"s": 30.44,
+"e": 31.2,
+"key": true
+},
+{
+"w": "Os",
+"s": 31.34,
+"e": 31.4,
+"key": false
+},
+{
+"w": "dez",
+"s": 31.4,
+"e": 31.68,
+"key": false
+},
+{
+"w": "cortes",
+"s": 31.68,
+"e": 32.22,
+"key": false
+},
+{
+"w": "atravessavam",
+"s": 32.22,
+"e": 32.84,
+"key": false
+},
+{
+"w": "as",
+"s": 32.84,
+"e": 33.12,
+"key": false
+},
+{
+"w": "duas",
+"s": 33.12,
+"e": 33.32,
+"key": false
+},
+{
+"w": "metades.",
+"s": 33.32,
+"e": 33.98,
+"key": false
+},
+{
+"w": "Os",
+"s": 34.2,
+"e": 34.32,
+"key": false
+},
+{
+"w": "outros",
+"s": 34.32,
+"e": 34.7,
+"key": false
+},
+{
+"w": "três…",
+"s": 34.7,
+"e": 35.22,
+"key": false
+},
+{
+"w": "paravam",
+"s": 35.22,
+"e": 35.66,
+"key": true
+},
+{
+"w": "no",
+"s": 35.66,
+"e": 35.88,
+"key": true
+},
+{
+"w": "meio.",
+"s": 35.88,
+"e": 36.12,
+"key": true
+},
+{
+"w": "Madeira",
+"s": 36.42,
+"e": 36.78,
+"key": false
+},
+{
+"w": "nunca",
+"s": 36.78,
+"e": 37.16,
+"key": false
+},
+{
+"w": "racha",
+"s": 37.16,
+"e": 37.48,
+"key": false
+},
+{
+"w": "igual",
+"s": 37.48,
+"e": 37.7,
+"key": true
+},
+{
+"w": "duas",
+"s": 37.7,
+"e": 38.06,
+"key": true
+},
+{
+"w": "vezes.",
+"s": 38.06,
+"e": 38.56,
+"key": true
+},
+{
+"w": "Ninguém",
+"s": 38.86,
+"e": 39.14,
+"key": false
+},
+{
+"w": "consegue",
+"s": 39.14,
+"e": 39.52,
+"key": false
+},
+{
+"w": "inventar",
+"s": 39.52,
+"e": 40.28,
+"key": false
+},
+{
+"w": "a",
+"s": 40.28,
+"e": 40.5,
+"key": false
+},
+{
+"w": "outra",
+"s": 40.5,
+"e": 40.64,
+"key": false
+},
+{
+"w": "metade.",
+"s": 40.64,
+"e": 41.18,
+"key": false
+},
+{
+"w": "Por",
+"s": 41.32,
+"e": 41.48,
+"key": false
+},
+{
+"w": "isso",
+"s": 41.48,
+"e": 41.84,
+"key": false
+},
+{
+"w": "a",
+"s": 41.98,
+"e": 42.06,
+"key": false
+},
+{
+"w": "Inglaterra",
+"s": 42.06,
+"e": 42.48,
+"key": false
+},
+{
+"w": "usou",
+"s": 42.48,
+"e": 42.68,
+"key": false
+},
+{
+"w": "esses",
+"s": 42.68,
+"e": 42.92,
+"key": false
+},
+{
+"w": "gravetos",
+"s": 42.92,
+"e": 43.4,
+"key": false
+},
+{
+"w": "por",
+"s": 43.4,
+"e": 43.58,
+"key": false
+},
+{
+"w": "mais",
+"s": 43.58,
+"e": 43.8,
+"key": false
+},
+{
+"w": "de",
+"s": 43.8,
+"e": 44.04,
+"key": false
+},
+{
+"w": "seiscentos",
+"s": 44.04,
+"e": 44.5,
+"key": true
+},
+{
+"w": "anos.",
+"s": 44.5,
+"e": 45.14,
+"key": true
+},
+{
+"w": "Em",
+"s": 45.28,
+"e": 45.44,
+"key": false
+},
+{
+"w": "1826,",
+"s": 45.44,
+"e": 46.5,
+"key": true
+},
+{
+"w": "eles",
+"s": 46.86,
+"e": 47.04,
+"key": false
+},
+{
+"w": "foram",
+"s": 47.04,
+"e": 47.26,
+"key": false
+},
+{
+"w": "aposentados.",
+"s": 47.26,
+"e": 48.12,
+"key": false
+},
+{
+"w": "Sobraram",
+"s": 48.3,
+"e": 48.76,
+"key": false
+},
+{
+"w": "duas",
+"s": 48.76,
+"e": 49.12,
+"key": true
+},
+{
+"w": "carroças",
+"s": 49.12,
+"e": 49.6,
+"key": true
+},
+{
+"w": "cheias.",
+"s": 49.6,
+"e": 50.14,
+"key": false
+},
+{
+"w": "Em",
+"s": 50.3,
+"e": 50.6,
+"key": false
+},
+{
+"w": "1834,",
+"s": 50.6,
+"e": 51.96,
+"key": true
+},
+{
+"w": "alguém",
+"s": 52.22,
+"e": 52.36,
+"key": false
+},
+{
+"w": "mandou",
+"s": 52.36,
+"e": 52.68,
+"key": false
+},
+{
+"w": "queimar",
+"s": 52.68,
+"e": 53.12,
+"key": false
+},
+{
+"w": "tudo",
+"s": 53.12,
+"e": 53.42,
+"key": false
+},
+{
+"w": "nas",
+"s": 53.42,
+"e": 53.62,
+"key": false
+},
+{
+"w": "fornalhas",
+"s": 53.62,
+"e": 54.26,
+"key": false
+},
+{
+"w": "embaixo",
+"s": 54.26,
+"e": 54.68,
+"key": false
+},
+{
+"w": "da",
+"s": 54.68,
+"e": 54.9,
+"key": false
+},
+{
+"w": "Câmara",
+"s": 54.9,
+"e": 55.2,
+"key": true
+},
+{
+"w": "dos",
+"s": 55.2,
+"e": 55.42,
+"key": true
+},
+{
+"w": "Lordes.",
+"s": 55.42,
+"e": 55.88,
+"key": true
+},
+{
+"w": "O",
+"s": 56.04,
+"e": 56.26,
+"key": false
+},
+{
+"w": "fogo",
+"s": 56.26,
+"e": 56.54,
+"key": false
+},
+{
+"w": "passou",
+"s": 56.54,
+"e": 56.78,
+"key": false
+},
+{
+"w": "pelos",
+"s": 56.78,
+"e": 57.06,
+"key": false
+},
+{
+"w": "dutos",
+"s": 57.06,
+"e": 57.42,
+"key": false
+},
+{
+"w": "embaixo",
+"s": 57.42,
+"e": 57.82,
+"key": false
+},
+{
+"w": "do",
+"s": 57.82,
+"e": 58.08,
+"key": false
+},
+{
+"w": "piso.",
+"s": 58.08,
+"e": 58.38,
+"key": false
+},
+{
+"w": "E",
+"s": 58.38,
+"e": 58.62,
+"key": false
+},
+{
+"w": "naquela",
+"s": 58.62,
+"e": 58.96,
+"key": false
+},
+{
+"w": "noite,",
+"s": 58.96,
+"e": 59.4,
+"key": false
+},
+{
+"w": "o",
+"s": 59.58,
+"e": 59.72,
+"key": false
+},
+{
+"w": "Parlamento",
+"s": 59.72,
+"e": 60.08,
+"key": false
+},
+{
+"w": "inglês",
+"s": 60.08,
+"e": 60.56,
+"key": false
+},
+{
+"w": "pegou",
+"s": 60.56,
+"e": 60.96,
+"key": true
+},
+{
+"w": "fogo.",
+"s": 60.96,
+"e": 61.36,
+"key": true
+},
+{
+"w": "O",
+"s": 61.52,
+"e": 61.64,
+"key": false
+},
+{
+"w": "sistema",
+"s": 61.64,
+"e": 61.98,
+"key": false
+},
+{
+"w": "que",
+"s": 61.98,
+"e": 62.22,
+"key": false
+},
+{
+"w": "ninguém",
+"s": 62.22,
+"e": 62.56,
+"key": false
+},
+{
+"w": "conseguia",
+"s": 62.56,
+"e": 63.0,
+"key": false
+},
+{
+"w": "enganar…",
+"s": 63.0,
+"e": 63.58,
+"key": false
+},
+{
+"w": "queimou",
+"s": 63.72,
+"e": 64.08,
+"key": false
+},
+{
+"w": "o",
+"s": 64.08,
+"e": 64.22,
+"key": false
+},
+{
+"w": "próprio",
+"s": 64.22,
+"e": 64.48,
+"key": true
+},
+{
+"w": "governo.",
+"s": 64.48,
+"e": 64.92,
+"key": true
+},
+{
+"w": "Você",
+"s": 65.22,
+"e": 65.44,
+"key": false
+},
+{
+"w": "confiaria",
+"s": 65.44,
+"e": 66.06,
+"key": false
+},
+{
+"w": "num",
+"s": 66.06,
+"e": 66.2,
+"key": false
+},
+{
+"w": "pedaço",
+"s": 66.2,
+"e": 66.62,
+"key": true
+},
+{
+"w": "de",
+"s": 66.62,
+"e": 66.82,
+"key": true
+},
+{
+"w": "pau?",
+"s": 66.82,
+"e": 66.92,
+"key": true
+}
+],
+"chunks": [
+{
+"s": 0.0,
+"e": 1.1,
+"t": "EM {\\c&H0028D7FF&}1290,{\\c&HFFFFFF&}"
+},
+{
+"s": 1.44,
+"e": 1.9,
+"t": "UMA MOLEIRA"
+},
+{
+"s": 1.9,
+"e": 2.6,
+"t": "PAGOU IMPOSTO"
+},
+{
+"s": 2.6,
+"e": 4.12,
+"t": "DO REI COM {\\c&H0028D7FF&}DEZ{\\c&HFFFFFF&} {\\c&H0028D7FF&}MOEDAS.{\\c&HFFFFFF&}"
+},
+{
+"s": 4.12,
+"e": 4.64,
+"t": "E O COBRADOR"
+},
+{
+"s": 4.64,
+"e": 5.0,
+"t": "ENTREGOU"
+},
+{
+"s": 5.0,
+"e": 5.66,
+"t": "PRA ELA…"
+},
+{
+"s": 5.66,
+"e": 6.68,
+"t": "UM {\\c&H0028D7FF&}PEDAÇO{\\c&HFFFFFF&} {\\c&H0028D7FF&}DE{\\c&HFFFFFF&} {\\c&H0028D7FF&}PAU.{\\c&HFFFFFF&}"
+},
+{
+"s": 6.86,
+"e": 7.54,
+"t": "ERA ASSIM MESMO."
+},
+{
+"s": 7.74,
+"e": 8.3,
+"t": "CADA MOEDA"
+},
+{
+"s": 8.3,
+"e": 9.02,
+"t": "VIRAVA {\\c&H0028D7FF&}UM{\\c&HFFFFFF&} {\\c&H0028D7FF&}CORTE{\\c&HFFFFFF&}"
+},
+{
+"s": 9.02,
+"e": 9.58,
+"t": "NA MADEIRA."
+},
+{
+"s": 9.88,
+"e": 10.28,
+"t": "DEPOIS,"
+},
+{
+"s": 10.56,
+"e": 10.86,
+"t": "O BASTÃO"
+},
+{
+"s": 10.86,
+"e": 11.76,
+"t": "ERA {\\c&H0028D7FF&}RACHADO{\\c&HFFFFFF&} {\\c&H0028D7FF&}AO{\\c&HFFFFFF&} {\\c&H0028D7FF&}MEIO,{\\c&HFFFFFF&}"
+},
+{
+"s": 12.04,
+"e": 12.64,
+"t": "DE PONTA"
+},
+{
+"s": 12.64,
+"e": 13.0,
+"t": "A PONTA."
+},
+{
+"s": 13.2,
+"e": 13.78,
+"t": "METADE FICAVA"
+},
+{
+"s": 13.78,
+"e": 14.22,
+"t": "COM ELA."
+},
+{
+"s": 14.4,
+"e": 14.84,
+"t": "METADE,"
+},
+{
+"s": 14.84,
+"e": 15.34,
+"t": "COM O REI."
+},
+{
+"s": 15.54,
+"e": 16.32,
+"t": "MESES DEPOIS,"
+},
+{
+"s": 16.32,
+"e": 16.7,
+"t": "O COBRADOR"
+},
+{
+"s": 16.7,
+"e": 17.38,
+"t": "VOLTOU."
+},
+{
+"s": 17.38,
+"e": 19.12,
+"t": "AQUI DIZ {\\c&H0028D7FF&}TREZE{\\c&HFFFFFF&} {\\c&H0028D7FF&}MOEDAS.{\\c&HFFFFFF&}"
+},
+{
+"s": 19.12,
+"e": 19.8,
+"t": "{\\c&H0028D7FF&}FALTAM{\\c&HFFFFFF&} {\\c&H0028D7FF&}TRÊS.{\\c&HFFFFFF&}"
+},
+{
+"s": 20.02,
+"e": 20.72,
+"t": "ELE TINHA FEITO"
+},
+{
+"s": 20.72,
+"e": 21.54,
+"t": "{\\c&H0028D7FF&}CORTES{\\c&HFFFFFF&} {\\c&H0028D7FF&}NOVOS{\\c&HFFFFFF&}"
+},
+{
+"s": 21.54,
+"e": 22.42,
+"t": "NA METADE DELE."
+},
+{
+"s": 22.58,
+"e": 23.02,
+"t": "A MOLEIRA"
+},
+{
+"s": 23.02,
+"e": 23.64,
+"t": "NÃO DISCUTIU."
+},
+{
+"s": 23.84,
+"e": 24.3,
+"t": "SÓ TIROU"
+},
+{
+"s": 24.3,
+"e": 25.04,
+"t": "A OUTRA METADE"
+},
+{
+"s": 25.04,
+"e": 25.54,
+"t": "DO AVENTAL."
+},
+{
+"s": 25.78,
+"e": 26.7,
+"t": "NO {\\c&H0028D7FF&}TESOURO,{\\c&HFFFFFF&}"
+},
+{
+"s": 26.7,
+"e": 27.28,
+"t": "EM LONDRES,"
+},
+{
+"s": 27.5,
+"e": 27.92,
+"t": "O ESCRIVÃO"
+},
+{
+"s": 27.92,
+"e": 28.26,
+"t": "JUNTOU"
+},
+{
+"s": 28.26,
+"e": 29.12,
+"t": "AS DUAS PEÇAS."
+},
+{
+"s": 29.12,
+"e": 29.98,
+"t": "A RACHADURA"
+},
+{
+"s": 29.98,
+"e": 31.34,
+"t": "{\\c&H0028D7FF&}ENCAIXOU{\\c&HFFFFFF&} {\\c&H0028D7FF&}PERFEITA.{\\c&HFFFFFF&}"
+},
+{
+"s": 31.34,
+"e": 32.22,
+"t": "OS DEZ CORTES"
+},
+{
+"s": 32.22,
+"e": 32.84,
+"t": "ATRAVESSAVAM"
+},
+{
+"s": 32.84,
+"e": 33.98,
+"t": "AS DUAS METADES."
+},
+{
+"s": 34.2,
+"e": 35.22,
+"t": "OS OUTROS TRÊS…"
+},
+{
+"s": 35.22,
+"e": 36.12,
+"t": "{\\c&H0028D7FF&}PARAVAM{\\c&HFFFFFF&} {\\c&H0028D7FF&}NO{\\c&HFFFFFF&} {\\c&H0028D7FF&}MEIO.{\\c&HFFFFFF&}"
+},
+{
+"s": 36.42,
+"e": 37.16,
+"t": "MADEIRA NUNCA"
+},
+{
+"s": 37.16,
+"e": 38.56,
+"t": "RACHA {\\c&H0028D7FF&}IGUAL{\\c&HFFFFFF&} {\\c&H0028D7FF&}DUAS{\\c&HFFFFFF&} {\\c&H0028D7FF&}VEZES.{\\c&HFFFFFF&}"
+},
+{
+"s": 38.86,
+"e": 39.52,
+"t": "NINGUÉM CONSEGUE"
+},
+{
+"s": 39.52,
+"e": 40.28,
+"t": "INVENTAR"
+},
+{
+"s": 40.28,
+"e": 41.32,
+"t": "A OUTRA METADE."
+},
+{
+"s": 41.32,
+"e": 41.98,
+"t": "POR ISSO"
+},
+{
+"s": 41.98,
+"e": 42.48,
+"t": "A INGLATERRA"
+},
+{
+"s": 42.48,
+"e": 42.92,
+"t": "USOU ESSES"
+},
+{
+"s": 42.92,
+"e": 43.4,
+"t": "GRAVETOS"
+},
+{
+"s": 43.4,
+"e": 43.8,
+"t": "POR MAIS"
+},
+{
+"s": 43.8,
+"e": 45.28,
+"t": "DE {\\c&H0028D7FF&}SEISCENTOS{\\c&HFFFFFF&} {\\c&H0028D7FF&}ANOS.{\\c&HFFFFFF&}"
+},
+{
+"s": 45.28,
+"e": 46.339999999999996,
+"t": "EM {\\c&H0028D7FF&}1826,{\\c&HFFFFFF&}"
+},
+{
+"s": 46.86,
+"e": 47.26,
+"t": "ELES FORAM"
+},
+{
+"s": 47.26,
+"e": 48.12,
+"t": "APOSENTADOS."
+},
+{
+"s": 48.3,
+"e": 48.76,
+"t": "SOBRARAM"
+},
+{
+"s": 48.76,
+"e": 50.14,
+"t": "{\\c&H0028D7FF&}DUAS{\\c&HFFFFFF&} {\\c&H0028D7FF&}CARROÇAS{\\c&HFFFFFF&} CHEIAS."
+},
+{
+"s": 50.3,
+"e": 51.5,
+"t": "EM {\\c&H0028D7FF&}1834,{\\c&HFFFFFF&}"
+},
+{
+"s": 52.22,
+"e": 52.68,
+"t": "ALGUÉM MANDOU"
+},
+{
+"s": 52.68,
+"e": 53.42,
+"t": "QUEIMAR TUDO"
+},
+{
+"s": 53.42,
+"e": 54.26,
+"t": "NAS FORNALHAS"
+},
+{
+"s": 54.26,
+"e": 54.68,
+"t": "EMBAIXO"
+},
+{
+"s": 54.68,
+"e": 55.88,
+"t": "DA {\\c&H0028D7FF&}CÂMARA{\\c&HFFFFFF&} {\\c&H0028D7FF&}DOS{\\c&HFFFFFF&} {\\c&H0028D7FF&}LORDES.{\\c&HFFFFFF&}"
+},
+{
+"s": 56.04,
+"e": 56.78,
+"t": "O FOGO PASSOU"
+},
+{
+"s": 56.78,
+"e": 57.42,
+"t": "PELOS DUTOS"
+},
+{
+"s": 57.42,
+"e": 58.38,
+"t": "EMBAIXO DO PISO."
+},
+{
+"s": 58.38,
+"e": 59.4,
+"t": "E NAQUELA NOITE,"
+},
+{
+"s": 59.58,
+"e": 60.08,
+"t": "O PARLAMENTO"
+},
+{
+"s": 60.08,
+"e": 61.36,
+"t": "INGLÊS {\\c&H0028D7FF&}PEGOU{\\c&HFFFFFF&} {\\c&H0028D7FF&}FOGO.{\\c&HFFFFFF&}"
+},
+{
+"s": 61.52,
+"e": 61.98,
+"t": "O SISTEMA"
+},
+{
+"s": 61.98,
+"e": 62.56,
+"t": "QUE NINGUÉM"
+},
+{
+"s": 62.56,
+"e": 63.0,
+"t": "CONSEGUIA"
+},
+{
+"s": 63.0,
+"e": 63.72,
+"t": "ENGANAR…"
+},
+{
+"s": 63.72,
+"e": 64.08,
+"t": "QUEIMOU"
+},
+{
+"s": 64.08,
+"e": 64.92,
+"t": "O {\\c&H0028D7FF&}PRÓPRIO{\\c&HFFFFFF&} {\\c&H0028D7FF&}GOVERNO.{\\c&HFFFFFF&}"
+},
+{
+"s": 65.22,
+"e": 66.06,
+"t": "VOCÊ CONFIARIA"
+},
+{
+"s": 66.06,
+"e": 66.92,
+"t": "NUM {\\c&H0028D7FF&}PEDAÇO{\\c&HFFFFFF&} {\\c&H0028D7FF&}DE{\\c&HFFFFFF&} {\\c&H0028D7FF&}PAU?{\\c&HFFFFFF&}"
+}
+],
+"hud": []
+}

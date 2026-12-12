@@ -1,0 +1,1024 @@
+{
+"diffs": [],
+"words": [
+{
+"w": "In",
+"s": 0.0,
+"e": 0.32,
+"key": false
+},
+{
+"w": "1853,",
+"s": 0.32,
+"e": 1.38,
+"key": true
+},
+{
+"w": "a",
+"s": 1.38,
+"e": 2.18,
+"key": false
+},
+{
+"w": "man",
+"s": 2.18,
+"e": 2.54,
+"key": false
+},
+{
+"w": "borrowed",
+"s": 2.54,
+"e": 2.98,
+"key": true
+},
+{
+"w": "a",
+"s": 2.98,
+"e": 3.2,
+"key": true
+},
+{
+"w": "watch",
+"s": 3.2,
+"e": 3.5,
+"key": true
+},
+{
+"w": "from",
+"s": 3.5,
+"e": 3.74,
+"key": false
+},
+{
+"w": "a",
+"s": 3.74,
+"e": 3.88,
+"key": false
+},
+{
+"w": "milkman.",
+"s": 3.88,
+"e": 4.32,
+"key": true
+},
+{
+"w": "And",
+"s": 5.56,
+"e": 5.92,
+"key": false
+},
+{
+"w": "fourteen",
+"s": 5.92,
+"e": 6.34,
+"key": true
+},
+{
+"w": "people",
+"s": 6.34,
+"e": 6.88,
+"key": true
+},
+{
+"w": "died.",
+"s": 6.88,
+"e": 7.54,
+"key": true
+},
+{
+"w": "Back",
+"s": 9.08,
+"e": 9.42,
+"key": false
+},
+{
+"w": "then,",
+"s": 9.42,
+"e": 9.78,
+"key": false
+},
+{
+"w": "every",
+"s": 9.78,
+"e": 10.24,
+"key": false
+},
+{
+"w": "town",
+"s": 10.24,
+"e": 10.66,
+"key": false
+},
+{
+"w": "had",
+"s": 10.66,
+"e": 10.9,
+"key": false
+},
+{
+"w": "its",
+"s": 10.9,
+"e": 11.08,
+"key": true
+},
+{
+"w": "own",
+"s": 11.08,
+"e": 11.4,
+"key": true
+},
+{
+"w": "time.",
+"s": 11.4,
+"e": 11.84,
+"key": true
+},
+{
+"w": "Noon",
+"s": 12.74,
+"e": 13.34,
+"key": true
+},
+{
+"w": "was",
+"s": 13.34,
+"e": 13.7,
+"key": false
+},
+{
+"w": "whenever",
+"s": 13.7,
+"e": 13.96,
+"key": false
+},
+{
+"w": "the",
+"s": 13.96,
+"e": 14.22,
+"key": false
+},
+{
+"w": "sun",
+"s": 14.22,
+"e": 14.52,
+"key": true
+},
+{
+"w": "was",
+"s": 14.52,
+"e": 14.78,
+"key": true
+},
+{
+"w": "highest.",
+"s": 14.78,
+"e": 15.16,
+"key": true
+},
+{
+"w": "Ride",
+"s": 15.82,
+"e": 16.12,
+"key": false
+},
+{
+"w": "to",
+"s": 16.12,
+"e": 16.36,
+"key": false
+},
+{
+"w": "the",
+"s": 16.36,
+"e": 16.46,
+"key": false
+},
+{
+"w": "next",
+"s": 16.46,
+"e": 16.64,
+"key": false
+},
+{
+"w": "town…",
+"s": 16.64,
+"e": 17.16,
+"key": false
+},
+{
+"w": "and",
+"s": 17.78,
+"e": 18.12,
+"key": false
+},
+{
+"w": "the",
+"s": 18.12,
+"e": 18.2,
+"key": false
+},
+{
+"w": "clock",
+"s": 18.2,
+"e": 18.46,
+"key": true
+},
+{
+"w": "was",
+"s": 18.46,
+"e": 18.68,
+"key": true
+},
+{
+"w": "different.",
+"s": 18.68,
+"e": 19.04,
+"key": true
+},
+{
+"w": "The",
+"s": 20.26,
+"e": 20.5,
+"key": false
+},
+{
+"w": "conductor",
+"s": 20.5,
+"e": 20.88,
+"key": false
+},
+{
+"w": "was",
+"s": 20.88,
+"e": 21.18,
+"key": false
+},
+{
+"w": "running",
+"s": 21.18,
+"e": 21.44,
+"key": true
+},
+{
+"w": "late.",
+"s": 21.44,
+"e": 21.78,
+"key": true
+},
+{
+"w": "He",
+"s": 22.64,
+"e": 22.78,
+"key": false
+},
+{
+"w": "checked",
+"s": 22.78,
+"e": 23.06,
+"key": false
+},
+{
+"w": "the",
+"s": 23.06,
+"e": 23.28,
+"key": false
+},
+{
+"w": "borrowed",
+"s": 23.28,
+"e": 23.64,
+"key": true
+},
+{
+"w": "watch.",
+"s": 23.64,
+"e": 24.1,
+"key": true
+},
+{
+"w": "Still",
+"s": 24.9,
+"e": 25.24,
+"key": false
+},
+{
+"w": "time",
+"s": 25.24,
+"e": 25.6,
+"key": false
+},
+{
+"w": "to",
+"s": 25.6,
+"e": 25.8,
+"key": false
+},
+{
+"w": "reach",
+"s": 25.8,
+"e": 26.02,
+"key": false
+},
+{
+"w": "the",
+"s": 26.02,
+"e": 26.26,
+"key": false
+},
+{
+"w": "sidetrack.",
+"s": 26.26,
+"e": 26.96,
+"key": false
+},
+{
+"w": "But",
+"s": 27.52,
+"e": 28.04,
+"key": false
+},
+{
+"w": "there",
+"s": 28.04,
+"e": 28.2,
+"key": false
+},
+{
+"w": "was",
+"s": 28.2,
+"e": 28.34,
+"key": false
+},
+{
+"w": "only",
+"s": 28.34,
+"e": 28.62,
+"key": true
+},
+{
+"w": "one",
+"s": 28.62,
+"e": 28.86,
+"key": true
+},
+{
+"w": "track.",
+"s": 28.86,
+"e": 29.22,
+"key": true
+},
+{
+"w": "And",
+"s": 30.0,
+"e": 30.16,
+"key": false
+},
+{
+"w": "coming",
+"s": 30.16,
+"e": 30.44,
+"key": false
+},
+{
+"w": "the",
+"s": 30.44,
+"e": 30.7,
+"key": false
+},
+{
+"w": "other",
+"s": 30.7,
+"e": 30.86,
+"key": false
+},
+{
+"w": "way…",
+"s": 30.86,
+"e": 31.26,
+"key": false
+},
+{
+"w": "another",
+"s": 31.8,
+"e": 32.56,
+"key": true
+},
+{
+"w": "train.",
+"s": 32.56,
+"e": 32.98,
+"key": true
+},
+{
+"w": "They",
+"s": 34.2,
+"e": 34.64,
+"key": false
+},
+{
+"w": "met",
+"s": 34.64,
+"e": 34.92,
+"key": false
+},
+{
+"w": "near",
+"s": 34.92,
+"e": 35.2,
+"key": false
+},
+{
+"w": "Valley",
+"s": 35.2,
+"e": 35.52,
+"key": false
+},
+{
+"w": "Falls.",
+"s": 35.52,
+"e": 36.0,
+"key": false
+},
+{
+"w": "It",
+"s": 36.84,
+"e": 37.0,
+"key": false
+},
+{
+"w": "was",
+"s": 37.0,
+"e": 37.16,
+"key": false
+},
+{
+"w": "the",
+"s": 37.16,
+"e": 37.32,
+"key": false
+},
+{
+"w": "first",
+"s": 37.32,
+"e": 37.56,
+"key": false
+},
+{
+"w": "train",
+"s": 37.56,
+"e": 37.94,
+"key": false
+},
+{
+"w": "wreck",
+"s": 37.94,
+"e": 38.18,
+"key": false
+},
+{
+"w": "ever",
+"s": 38.18,
+"e": 38.56,
+"key": true
+},
+{
+"w": "photographed.",
+"s": 38.56,
+"e": 39.16,
+"key": true
+},
+{
+"w": "The",
+"s": 40.18,
+"e": 40.34,
+"key": false
+},
+{
+"w": "milkman's",
+"s": 40.34,
+"e": 41.06,
+"key": true
+},
+{
+"w": "watch…",
+"s": 41.06,
+"e": 41.34,
+"key": false
+},
+{
+"w": "was",
+"s": 41.34,
+"e": 42.52,
+"key": true
+},
+{
+"w": "slow.",
+"s": 42.52,
+"e": 42.94,
+"key": true
+},
+{
+"w": "It",
+"s": 44.1,
+"e": 44.54,
+"key": false
+},
+{
+"w": "took",
+"s": 44.54,
+"e": 44.78,
+"key": false
+},
+{
+"w": "30",
+"s": 44.78,
+"e": 45.16,
+"key": false
+},
+{
+"w": "more",
+"s": 45.16,
+"e": 45.46,
+"key": false
+},
+{
+"w": "years.",
+"s": 45.46,
+"e": 45.9,
+"key": false
+},
+{
+"w": "On",
+"s": 46.64,
+"e": 46.78,
+"key": false
+},
+{
+"w": "November",
+"s": 46.78,
+"e": 47.06,
+"key": false
+},
+{
+"w": "18,",
+"s": 47.06,
+"e": 47.68,
+"key": false
+},
+{
+"w": "1883,",
+"s": 48.0,
+"e": 49.08,
+"key": true
+},
+{
+"w": "every",
+"s": 49.92,
+"e": 50.34,
+"key": false
+},
+{
+"w": "railroad",
+"s": 50.34,
+"e": 50.86,
+"key": false
+},
+{
+"w": "station",
+"s": 50.86,
+"e": 51.6,
+"key": false
+},
+{
+"w": "reset",
+"s": 51.6,
+"e": 52.28,
+"key": true
+},
+{
+"w": "its",
+"s": 52.28,
+"e": 52.68,
+"key": true
+},
+{
+"w": "clocks.",
+"s": 52.68,
+"e": 53.06,
+"key": true
+},
+{
+"w": "And",
+"s": 53.78,
+"e": 54.24,
+"key": false
+},
+{
+"w": "in",
+"s": 54.24,
+"e": 54.38,
+"key": false
+},
+{
+"w": "many",
+"s": 54.38,
+"e": 54.6,
+"key": false
+},
+{
+"w": "towns…",
+"s": 54.6,
+"e": 55.1,
+"key": false
+},
+{
+"w": "noon",
+"s": 55.1,
+"e": 56.02,
+"key": true
+},
+{
+"w": "happened",
+"s": 56.02,
+"e": 56.76,
+"key": true
+},
+{
+"w": "twice.",
+"s": 56.76,
+"e": 57.44,
+"key": true
+},
+{
+"w": "That's",
+"s": 58.58,
+"e": 59.3,
+"key": false
+},
+{
+"w": "how",
+"s": 59.3,
+"e": 59.44,
+"key": false
+},
+{
+"w": "America",
+"s": 59.44,
+"e": 59.9,
+"key": false
+},
+{
+"w": "got",
+"s": 59.9,
+"e": 60.32,
+"key": false
+},
+{
+"w": "its",
+"s": 60.32,
+"e": 60.66,
+"key": false
+},
+{
+"w": "time",
+"s": 60.66,
+"e": 61.0,
+"key": true
+},
+{
+"w": "zones.",
+"s": 61.0,
+"e": 61.36,
+"key": true
+},
+{
+"w": "Not",
+"s": 62.26,
+"e": 62.66,
+"key": false
+},
+{
+"w": "from",
+"s": 62.66,
+"e": 62.88,
+"key": false
+},
+{
+"w": "scientists…",
+"s": 62.88,
+"e": 63.44,
+"key": false
+},
+{
+"w": "from",
+"s": 64.14,
+"e": 64.68,
+"key": true
+},
+{
+"w": "trains.",
+"s": 64.68,
+"e": 65.08,
+"key": true
+},
+{
+"w": "Would",
+"s": 66.44,
+"e": 66.62,
+"key": false
+},
+{
+"w": "you",
+"s": 66.62,
+"e": 66.86,
+"key": false
+},
+{
+"w": "trust",
+"s": 66.86,
+"e": 67.22,
+"key": false
+},
+{
+"w": "a",
+"s": 67.22,
+"e": 67.42,
+"key": false
+},
+{
+"w": "borrowed",
+"s": 67.42,
+"e": 67.76,
+"key": true
+},
+{
+"w": "watch?",
+"s": 67.76,
+"e": 68.12,
+"key": true
+}
+],
+"chunks": [
+{
+"s": 0.0,
+"e": 1.22,
+"t": "IN {\\c&H0028D7FF&}1853,{\\c&HFFFFFF&}"
+},
+{
+"s": 1.38,
+"e": 3.5,
+"t": "A MAN {\\c&H0028D7FF&}BORROWED{\\c&HFFFFFF&} {\\c&H0028D7FF&}A{\\c&HFFFFFF&} {\\c&H0028D7FF&}WATCH{\\c&HFFFFFF&}"
+},
+{
+"s": 3.5,
+"e": 4.32,
+"t": "FROM A {\\c&H0028D7FF&}MILKMAN.{\\c&HFFFFFF&}"
+},
+{
+"s": 5.56,
+"e": 6.34,
+"t": "AND {\\c&H0028D7FF&}FOURTEEN{\\c&HFFFFFF&}"
+},
+{
+"s": 6.34,
+"e": 7.54,
+"t": "{\\c&H0028D7FF&}PEOPLE{\\c&HFFFFFF&} {\\c&H0028D7FF&}DIED.{\\c&HFFFFFF&}"
+},
+{
+"s": 9.08,
+"e": 9.78,
+"t": "BACK THEN,"
+},
+{
+"s": 9.78,
+"e": 10.66,
+"t": "EVERY TOWN"
+},
+{
+"s": 10.66,
+"e": 11.84,
+"t": "HAD {\\c&H0028D7FF&}ITS{\\c&HFFFFFF&} {\\c&H0028D7FF&}OWN{\\c&HFFFFFF&} {\\c&H0028D7FF&}TIME.{\\c&HFFFFFF&}"
+},
+{
+"s": 12.74,
+"e": 13.34,
+"t": "{\\c&H0028D7FF&}NOON{\\c&HFFFFFF&}"
+},
+{
+"s": 13.34,
+"e": 13.96,
+"t": "WAS WHENEVER"
+},
+{
+"s": 13.96,
+"e": 15.16,
+"t": "THE {\\c&H0028D7FF&}SUN{\\c&HFFFFFF&} {\\c&H0028D7FF&}WAS{\\c&HFFFFFF&} {\\c&H0028D7FF&}HIGHEST.{\\c&HFFFFFF&}"
+},
+{
+"s": 15.82,
+"e": 16.64,
+"t": "RIDE TO THE NEXT"
+},
+{
+"s": 16.64,
+"e": 17.16,
+"t": "TOWN…"
+},
+{
+"s": 17.78,
+"e": 18.46,
+"t": "AND THE {\\c&H0028D7FF&}CLOCK{\\c&HFFFFFF&}"
+},
+{
+"s": 18.46,
+"e": 19.04,
+"t": "{\\c&H0028D7FF&}WAS{\\c&HFFFFFF&} {\\c&H0028D7FF&}DIFFERENT.{\\c&HFFFFFF&}"
+},
+{
+"s": 20.26,
+"e": 20.88,
+"t": "THE CONDUCTOR"
+},
+{
+"s": 20.88,
+"e": 21.78,
+"t": "WAS {\\c&H0028D7FF&}RUNNING{\\c&HFFFFFF&} {\\c&H0028D7FF&}LATE.{\\c&HFFFFFF&}"
+},
+{
+"s": 22.64,
+"e": 23.06,
+"t": "HE CHECKED"
+},
+{
+"s": 23.06,
+"e": 24.1,
+"t": "THE {\\c&H0028D7FF&}BORROWED{\\c&HFFFFFF&} {\\c&H0028D7FF&}WATCH.{\\c&HFFFFFF&}"
+},
+{
+"s": 24.9,
+"e": 25.6,
+"t": "STILL TIME"
+},
+{
+"s": 25.6,
+"e": 26.02,
+"t": "TO REACH"
+},
+{
+"s": 26.02,
+"e": 26.96,
+"t": "THE SIDETRACK."
+},
+{
+"s": 27.52,
+"e": 28.2,
+"t": "BUT THERE"
+},
+{
+"s": 28.2,
+"e": 29.22,
+"t": "WAS {\\c&H0028D7FF&}ONLY{\\c&HFFFFFF&} {\\c&H0028D7FF&}ONE{\\c&HFFFFFF&} {\\c&H0028D7FF&}TRACK.{\\c&HFFFFFF&}"
+},
+{
+"s": 30.0,
+"e": 30.44,
+"t": "AND COMING"
+},
+{
+"s": 30.44,
+"e": 31.26,
+"t": "THE OTHER WAY…"
+},
+{
+"s": 31.8,
+"e": 32.98,
+"t": "{\\c&H0028D7FF&}ANOTHER{\\c&HFFFFFF&} {\\c&H0028D7FF&}TRAIN.{\\c&HFFFFFF&}"
+},
+{
+"s": 34.2,
+"e": 35.2,
+"t": "THEY MET NEAR"
+},
+{
+"s": 35.2,
+"e": 36.0,
+"t": "VALLEY FALLS."
+},
+{
+"s": 36.84,
+"e": 37.56,
+"t": "IT WAS THE FIRST"
+},
+{
+"s": 37.56,
+"e": 38.18,
+"t": "TRAIN WRECK"
+},
+{
+"s": 38.18,
+"e": 39.16,
+"t": "{\\c&H0028D7FF&}EVER{\\c&HFFFFFF&} {\\c&H0028D7FF&}PHOTOGRAPHED.{\\c&HFFFFFF&}"
+},
+{
+"s": 40.18,
+"e": 41.06,
+"t": "THE {\\c&H0028D7FF&}MILKMAN'S{\\c&HFFFFFF&}"
+},
+{
+"s": 41.06,
+"e": 41.34,
+"t": "WATCH…"
+},
+{
+"s": 41.34,
+"e": 42.94,
+"t": "{\\c&H0028D7FF&}WAS{\\c&HFFFFFF&} {\\c&H0028D7FF&}SLOW.{\\c&HFFFFFF&}"
+},
+{
+"s": 44.1,
+"e": 44.78,
+"t": "IT TOOK"
+},
+{
+"s": 44.78,
+"e": 45.9,
+"t": "30 MORE YEARS."
+},
+{
+"s": 46.64,
+"e": 47.68,
+"t": "ON NOVEMBER 18,"
+},
+{
+"s": 48.0,
+"e": 48.9,
+"t": "{\\c&H0028D7FF&}1883,{\\c&HFFFFFF&}"
+},
+{
+"s": 49.92,
+"e": 50.86,
+"t": "EVERY RAILROAD"
+},
+{
+"s": 50.86,
+"e": 53.06,
+"t": "STATION {\\c&H0028D7FF&}RESET{\\c&HFFFFFF&} {\\c&H0028D7FF&}ITS{\\c&HFFFFFF&} {\\c&H0028D7FF&}CLOCKS.{\\c&HFFFFFF&}"
+},
+{
+"s": 53.78,
+"e": 54.6,
+"t": "AND IN MANY"
+},
+{
+"s": 54.6,
+"e": 55.1,
+"t": "TOWNS…"
+},
+{
+"s": 55.1,
+"e": 57.44,
+"t": "{\\c&H0028D7FF&}NOON{\\c&HFFFFFF&} {\\c&H0028D7FF&}HAPPENED{\\c&HFFFFFF&} {\\c&H0028D7FF&}TWICE.{\\c&HFFFFFF&}"
+},
+{
+"s": 58.58,
+"e": 59.3,
+"t": "THAT'S"
+},
+{
+"s": 59.3,
+"e": 59.9,
+"t": "HOW AMERICA"
+},
+{
+"s": 59.9,
+"e": 61.36,
+"t": "GOT ITS {\\c&H0028D7FF&}TIME{\\c&HFFFFFF&} {\\c&H0028D7FF&}ZONES.{\\c&HFFFFFF&}"
+},
+{
+"s": 62.26,
+"e": 62.88,
+"t": "NOT FROM"
+},
+{
+"s": 62.88,
+"e": 63.44,
+"t": "SCIENTISTS…"
+},
+{
+"s": 64.14,
+"e": 65.08,
+"t": "{\\c&H0028D7FF&}FROM{\\c&HFFFFFF&} {\\c&H0028D7FF&}TRAINS.{\\c&HFFFFFF&}"
+},
+{
+"s": 66.44,
+"e": 67.22,
+"t": "WOULD YOU TRUST"
+},
+{
+"s": 67.22,
+"e": 68.12,
+"t": "A {\\c&H0028D7FF&}BORROWED{\\c&HFFFFFF&} {\\c&H0028D7FF&}WATCH?{\\c&HFFFFFF&}"
+}
+],
+"hud": []
+}

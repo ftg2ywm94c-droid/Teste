@@ -1,0 +1,69 @@
+[Script Info]
+; Texto: roteiro aprovado. Tempos: faster-whisper (medium) por palavra, alinhado ao roteiro.
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Leg,Poppins,92,&H00FFFFFF,&H00FFFFFF,&H00101010,&H78000000,-1,0,0,0,100,100,0,0,1,5,2,2,90,90,560,1
+Style: Nota,Poppins,38,&H00FFFFFF,&H00FFFFFF,&H64000000,&H64000000,-1,0,0,0,100,100,1,0,3,10,0,8,80,80,140,1
+Style: Hud,Poppins,62,&H00FFFFFF,&H00FFFFFF,&H50000000,&H50000000,-1,0,0,0,100,100,1,0,3,18,0,8,80,80,250,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:01.22,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}IN {\c&H0028D7FF&}1853,{\c&HFFFFFF&}
+Dialogue: 1,0:00:01.38,0:00:03.50,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}A MAN {\c&H0028D7FF&}BORROWED{\c&HFFFFFF&} {\c&H0028D7FF&}A{\c&HFFFFFF&} {\c&H0028D7FF&}WATCH{\c&HFFFFFF&}
+Dialogue: 1,0:00:03.50,0:00:04.32,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}FROM A {\c&H0028D7FF&}MILKMAN.{\c&HFFFFFF&}
+Dialogue: 1,0:00:05.56,0:00:06.34,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}AND {\c&H0028D7FF&}FOURTEEN{\c&HFFFFFF&}
+Dialogue: 1,0:00:06.34,0:00:07.54,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}{\c&H0028D7FF&}PEOPLE{\c&HFFFFFF&} {\c&H0028D7FF&}DIED.{\c&HFFFFFF&}
+Dialogue: 1,0:00:09.08,0:00:09.78,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}BACK THEN,
+Dialogue: 1,0:00:09.78,0:00:10.66,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}EVERY TOWN
+Dialogue: 1,0:00:10.66,0:00:11.84,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}HAD {\c&H0028D7FF&}ITS{\c&HFFFFFF&} {\c&H0028D7FF&}OWN{\c&HFFFFFF&} {\c&H0028D7FF&}TIME.{\c&HFFFFFF&}
+Dialogue: 1,0:00:12.74,0:00:13.34,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}{\c&H0028D7FF&}NOON{\c&HFFFFFF&}
+Dialogue: 1,0:00:13.34,0:00:13.96,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}WAS WHENEVER
+Dialogue: 1,0:00:13.96,0:00:15.16,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}THE {\c&H0028D7FF&}SUN{\c&HFFFFFF&} {\c&H0028D7FF&}WAS{\c&HFFFFFF&} {\c&H0028D7FF&}HIGHEST.{\c&HFFFFFF&}
+Dialogue: 1,0:00:15.82,0:00:16.64,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}RIDE TO THE NEXT
+Dialogue: 1,0:00:16.64,0:00:17.16,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}TOWN…
+Dialogue: 1,0:00:17.78,0:00:18.46,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}AND THE {\c&H0028D7FF&}CLOCK{\c&HFFFFFF&}
+Dialogue: 1,0:00:18.46,0:00:19.04,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}{\c&H0028D7FF&}WAS{\c&HFFFFFF&} {\c&H0028D7FF&}DIFFERENT.{\c&HFFFFFF&}
+Dialogue: 1,0:00:20.26,0:00:20.88,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}THE CONDUCTOR
+Dialogue: 1,0:00:20.88,0:00:21.78,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}WAS {\c&H0028D7FF&}RUNNING{\c&HFFFFFF&} {\c&H0028D7FF&}LATE.{\c&HFFFFFF&}
+Dialogue: 1,0:00:22.64,0:00:23.06,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}HE CHECKED
+Dialogue: 1,0:00:23.06,0:00:24.10,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}THE {\c&H0028D7FF&}BORROWED{\c&HFFFFFF&} {\c&H0028D7FF&}WATCH.{\c&HFFFFFF&}
+Dialogue: 1,0:00:24.90,0:00:25.60,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}STILL TIME
+Dialogue: 1,0:00:25.60,0:00:26.02,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}TO REACH
+Dialogue: 1,0:00:26.02,0:00:26.96,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}THE SIDETRACK.
+Dialogue: 1,0:00:27.52,0:00:28.20,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}BUT THERE
+Dialogue: 1,0:00:28.20,0:00:29.22,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}WAS {\c&H0028D7FF&}ONLY{\c&HFFFFFF&} {\c&H0028D7FF&}ONE{\c&HFFFFFF&} {\c&H0028D7FF&}TRACK.{\c&HFFFFFF&}
+Dialogue: 1,0:00:30.00,0:00:30.44,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}AND COMING
+Dialogue: 1,0:00:30.44,0:00:31.26,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}THE OTHER WAY…
+Dialogue: 1,0:00:31.80,0:00:32.98,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}{\c&H0028D7FF&}ANOTHER{\c&HFFFFFF&} {\c&H0028D7FF&}TRAIN.{\c&HFFFFFF&}
+Dialogue: 1,0:00:34.20,0:00:35.20,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}THEY MET NEAR
+Dialogue: 1,0:00:35.20,0:00:36.00,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}VALLEY FALLS.
+Dialogue: 1,0:00:36.84,0:00:37.56,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}IT WAS THE FIRST
+Dialogue: 1,0:00:37.56,0:00:38.18,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}TRAIN WRECK
+Dialogue: 1,0:00:38.18,0:00:39.16,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}{\c&H0028D7FF&}EVER{\c&HFFFFFF&} {\c&H0028D7FF&}PHOTOGRAPHED.{\c&HFFFFFF&}
+Dialogue: 1,0:00:40.18,0:00:41.06,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}THE {\c&H0028D7FF&}MILKMAN'S{\c&HFFFFFF&}
+Dialogue: 1,0:00:41.06,0:00:41.34,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}WATCH…
+Dialogue: 1,0:00:41.34,0:00:42.94,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}{\c&H0028D7FF&}WAS{\c&HFFFFFF&} {\c&H0028D7FF&}SLOW.{\c&HFFFFFF&}
+Dialogue: 1,0:00:44.10,0:00:44.78,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}IT TOOK
+Dialogue: 1,0:00:44.78,0:00:45.90,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}30 MORE YEARS.
+Dialogue: 1,0:00:46.64,0:00:47.68,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}ON NOVEMBER 18,
+Dialogue: 1,0:00:48.00,0:00:48.90,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}{\c&H0028D7FF&}1883,{\c&HFFFFFF&}
+Dialogue: 1,0:00:49.92,0:00:50.86,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}EVERY RAILROAD
+Dialogue: 1,0:00:50.86,0:00:53.06,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}STATION {\c&H0028D7FF&}RESET{\c&HFFFFFF&} {\c&H0028D7FF&}ITS{\c&HFFFFFF&} {\c&H0028D7FF&}CLOCKS.{\c&HFFFFFF&}
+Dialogue: 1,0:00:53.78,0:00:54.60,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}AND IN MANY
+Dialogue: 1,0:00:54.60,0:00:55.10,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}TOWNS…
+Dialogue: 1,0:00:55.10,0:00:57.44,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}{\c&H0028D7FF&}NOON{\c&HFFFFFF&} {\c&H0028D7FF&}HAPPENED{\c&HFFFFFF&} {\c&H0028D7FF&}TWICE.{\c&HFFFFFF&}
+Dialogue: 1,0:00:58.58,0:00:59.30,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}THAT'S
+Dialogue: 1,0:00:59.30,0:00:59.90,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}HOW AMERICA
+Dialogue: 1,0:00:59.90,0:01:01.36,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}GOT ITS {\c&H0028D7FF&}TIME{\c&HFFFFFF&} {\c&H0028D7FF&}ZONES.{\c&HFFFFFF&}
+Dialogue: 1,0:01:02.26,0:01:02.88,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}NOT FROM
+Dialogue: 1,0:01:02.88,0:01:03.44,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}SCIENTISTS…
+Dialogue: 1,0:01:04.14,0:01:05.08,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}{\c&H0028D7FF&}FROM{\c&HFFFFFF&} {\c&H0028D7FF&}TRAINS.{\c&HFFFFFF&}
+Dialogue: 1,0:01:06.44,0:01:07.22,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}WOULD YOU TRUST
+Dialogue: 1,0:01:07.22,0:01:08.12,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs78}A {\c&H0028D7FF&}BORROWED{\c&HFFFFFF&} {\c&H0028D7FF&}WATCH?{\c&HFFFFFF&}
+Dialogue: 0,0:00:00.00,0:00:03.20,Nota,,0,0,450,,{\fad(200,200)\an2}fictional story · real events

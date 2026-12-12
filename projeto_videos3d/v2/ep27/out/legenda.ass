@@ -1,0 +1,81 @@
+[Script Info]
+; Texto: roteiro aprovado. Tempos: faster-whisper (medium) por palavra, alinhado ao roteiro.
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Leg,Poppins,92,&H00FFFFFF,&H00FFFFFF,&H00101010,&H78000000,-1,0,0,0,100,100,0,0,1,5,2,2,90,90,560,1
+Style: Nota,Poppins,38,&H00FFFFFF,&H00FFFFFF,&H64000000,&H64000000,-1,0,0,0,100,100,1,0,3,10,0,8,80,80,140,1
+Style: Hud,Poppins,62,&H00FFFFFF,&H00FFFFFF,&H50000000,&H50000000,-1,0,0,0,100,100,1,0,3,18,0,8,80,80,250,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.10,0:00:00.66,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}EM {\c&H0028D7FF&}DUZENTOS{\c&HFFFFFF&}
+Dialogue: 1,0:00:00.66,0:00:01.34,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}METROS,
+Dialogue: 1,0:00:01.58,0:00:02.44,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VIRE À {\c&H0028D7FF&}DIREITA.{\c&HFFFFFF&}
+Dialogue: 1,0:00:02.44,0:00:03.34,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}ONDE{\c&HFFFFFF&} {\c&H0028D7FF&}NÃO{\c&HFFFFFF&} {\c&H0028D7FF&}TEM{\c&HFFFFFF&} {\c&H0028D7FF&}RUA.{\c&HFFFFFF&}
+Dialogue: 1,0:00:04.06,0:00:04.56,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}UMA E DEZ
+Dialogue: 1,0:00:04.56,0:00:05.30,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DA MANHÃ.
+Dialogue: 1,0:00:05.30,0:00:05.78,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VOCÊ VOLTA
+Dialogue: 1,0:00:05.78,0:00:06.42,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}SOZINHO PELA
+Dialogue: 1,0:00:06.42,0:00:06.88,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ESTRADA,
+Dialogue: 1,0:00:07.26,0:00:08.36,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}E O GPS É
+Dialogue: 1,0:00:08.36,0:00:09.42,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}A{\c&HFFFFFF&} {\c&H0028D7FF&}ÚNICA{\c&HFFFFFF&} {\c&H0028D7FF&}VOZ{\c&HFFFFFF&} NO CARRO.
+Dialogue: 1,0:00:09.60,0:00:10.10,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NA TELA,
+Dialogue: 1,0:00:10.36,0:00:11.72,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}A {\c&H0028D7FF&}LINHA{\c&HFFFFFF&} {\c&H0028D7FF&}AZUL{\c&HFFFFFF&} SEGUE RETO.
+Dialogue: 1,0:00:11.72,0:00:12.62,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}AÍ {\c&H0028D7FF&}ELA{\c&HFFFFFF&} {\c&H0028D7FF&}MUDA.{\c&HFFFFFF&}
+Dialogue: 1,0:00:12.62,0:00:13.16,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}EM {\c&H0028D7FF&}DUZENTOS{\c&HFFFFFF&}
+Dialogue: 1,0:00:13.16,0:00:13.72,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}METROS,
+Dialogue: 1,0:00:14.00,0:00:14.64,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VIRE À {\c&H0028D7FF&}DIREITA.{\c&HFFFFFF&}
+Dialogue: 1,0:00:14.80,0:00:15.36,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VOCÊ OLHA.
+Dialogue: 1,0:00:15.58,0:00:16.44,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}À {\c&H0028D7FF&}DIREITA,{\c&HFFFFFF&}
+Dialogue: 1,0:00:16.44,0:00:17.00,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}SÓ{\c&HFFFFFF&} {\c&H0028D7FF&}MATO{\c&HFFFFFF&}
+Dialogue: 1,0:00:17.00,0:00:17.60,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}E{\c&HFFFFFF&} {\c&H0028D7FF&}ESCURIDÃO.{\c&HFFFFFF&}
+Dialogue: 1,0:00:17.80,0:00:18.32,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NO MAPA,
+Dialogue: 1,0:00:18.62,0:00:19.12,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}NENHUMA{\c&HFFFFFF&} {\c&H0028D7FF&}RUA.{\c&HFFFFFF&}
+Dialogue: 1,0:00:19.30,0:00:20.56,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}MAS {\c&H0028D7FF&}A{\c&HFFFFFF&} {\c&H0028D7FF&}SETA{\c&HFFFFFF&} {\c&H0028D7FF&}INSISTE.{\c&HFFFFFF&}
+Dialogue: 1,0:00:20.56,0:00:21.66,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VOCÊ {\c&H0028D7FF&}PASSA{\c&HFFFFFF&} {\c&H0028D7FF&}RETO.{\c&HFFFFFF&}
+Dialogue: 1,0:00:21.66,0:00:23.04,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}O GPS {\c&H0028D7FF&}RECALCULA.{\c&HFFFFFF&}
+Dialogue: 1,0:00:23.40,0:00:23.80,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}RETORNE.
+Dialogue: 1,0:00:24.02,0:00:24.86,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VIRE À {\c&H0028D7FF&}DIREITA.{\c&HFFFFFF&}
+Dialogue: 1,0:00:24.86,0:00:25.40,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}OS FARÓIS
+Dialogue: 1,0:00:25.40,0:00:26.84,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ILUMINAM UMA {\c&H0028D7FF&}PLACA{\c&HFFFFFF&} {\c&H0028D7FF&}VELHA,{\c&HFFFFFF&}
+Dialogue: 1,0:00:26.84,0:00:27.32,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}SEM{\c&HFFFFFF&} {\c&H0028D7FF&}NOME.{\c&HFFFFFF&}
+Dialogue: 1,0:00:27.32,0:00:27.66,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}E,
+Dialogue: 1,0:00:27.66,0:00:28.64,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ATRÁS DO MATO,
+Dialogue: 1,0:00:28.64,0:00:29.18,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}UMA {\c&H0028D7FF&}ESTRADINHA{\c&HFFFFFF&}
+Dialogue: 1,0:00:29.18,0:00:29.66,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}DE{\c&HFFFFFF&} {\c&H0028D7FF&}TERRA{\c&HFFFFFF&}
+Dialogue: 1,0:00:29.66,0:00:30.48,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}QUE {\c&H0028D7FF&}NÃO{\c&HFFFFFF&} {\c&H0028D7FF&}ESTAVA{\c&HFFFFFF&} {\c&H0028D7FF&}ALI.{\c&HFFFFFF&}
+Dialogue: 1,0:00:30.68,0:00:30.98,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}O SINAL
+Dialogue: 1,0:00:30.98,0:00:31.82,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DO CELULAR {\c&H0028D7FF&}SOME.{\c&HFFFFFF&}
+Dialogue: 1,0:00:32.10,0:00:33.18,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}O RÁDIO {\c&H0028D7FF&}SÓ{\c&HFFFFFF&} {\c&H0028D7FF&}CHIA.{\c&HFFFFFF&}
+Dialogue: 1,0:00:33.34,0:00:34.04,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}LÁ NA FRENTE,
+Dialogue: 1,0:00:34.04,0:00:34.86,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NO ACOSTAMENTO,
+Dialogue: 1,0:00:34.86,0:00:35.98,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}TEM UM {\c&H0028D7FF&}CARRO{\c&HFFFFFF&} {\c&H0028D7FF&}PARADO.{\c&HFFFFFF&}
+Dialogue: 1,0:00:36.26,0:00:37.28,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}FARÓIS APAGADOS.
+Dialogue: 1,0:00:37.48,0:00:37.84,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}QUANDO VOCÊ
+Dialogue: 1,0:00:37.84,0:00:38.48,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}CHEGA PERTO,
+Dialogue: 1,0:00:38.68,0:00:39.88,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ELE {\c&H0028D7FF&}ACENDE{\c&HFFFFFF&} {\c&H0028D7FF&}OS{\c&HFFFFFF&} {\c&H0028D7FF&}FARÓIS.{\c&HFFFFFF&}
+Dialogue: 1,0:00:39.88,0:00:40.96,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}E O GPS DIZ:
+Dialogue: 1,0:00:41.40,0:00:42.06,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}VIRE{\c&HFFFFFF&} {\c&H0028D7FF&}AGORA.{\c&HFFFFFF&}
+Dialogue: 1,0:00:42.32,0:00:42.57,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}A:
+Dialogue: 1,0:00:42.78,0:00:43.24,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VOCÊ VIRA
+Dialogue: 1,0:00:43.24,0:00:43.78,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NA {\c&H0028D7FF&}ESTRADINHA{\c&HFFFFFF&}
+Dialogue: 1,0:00:43.78,0:00:44.24,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}DE{\c&HFFFFFF&} {\c&H0028D7FF&}TERRA{\c&HFFFFFF&}
+Dialogue: 1,0:00:44.24,0:00:44.74,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}QUE NÃO ESTÁ
+Dialogue: 1,0:00:44.74,0:00:45.22,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NO MAPA.
+Dialogue: 1,0:00:45.54,0:00:45.79,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}B:
+Dialogue: 1,0:00:46.16,0:00:46.68,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VOCÊ IGNORA
+Dialogue: 1,0:00:46.68,0:00:47.84,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}O GPS E PASSA
+Dialogue: 1,0:00:47.84,0:00:48.80,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}PELO {\c&H0028D7FF&}CARRO{\c&HFFFFFF&} {\c&H0028D7FF&}PARADO.{\c&HFFFFFF&}
+Dialogue: 1,0:00:49.00,0:00:50.00,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}COMENTA A OU B.
+Dialogue: 1,0:00:50.20,0:00:51.12,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}A MAIS COMENTADA
+Dialogue: 1,0:00:51.12,0:00:52.00,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VIRA A PARTE 2.
+Dialogue: 1,0:00:52.28,0:00:52.84,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}SE INSCREVE
+Dialogue: 1,0:00:52.84,0:00:53.44,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}PRA NÃO PERDER.
+Dialogue: 1,0:00:53.76,0:00:54.44,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VOCÊ DECIDE...
+Dialogue: 0,0:00:00.00,0:00:03.40,Nota,,0,0,450,,{\fad(200,200)\an2}história de ficção

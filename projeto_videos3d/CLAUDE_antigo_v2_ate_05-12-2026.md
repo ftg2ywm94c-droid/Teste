@@ -1,0 +1,183 @@
+# CLAUDE.md — E se? (@Eselab.3D)
+
+> Adotado em 05/12/2026 a pedido do usuário (2ª versão, com ficção sinalizada). A versão anterior do projeto está em `projeto_videos3d/CLAUDE_antigo_ate_05-12-2026.md`.
+> Todo Short novo DEVE seguir este arquivo. Se uma regra conflitar com um pedido pontual, a regra deste arquivo vence.
+
+## 1. Quem somos
+
+Canal **E se?** — @Eselab.3D — YouTube Shorts + Instagram Reels.
+Formato: história de suspense — real e pouco conhecida, ou ficção claramente sinalizada como ficção — com reviravolta, contada em 3D no Blender com personagens flat 2D.
+Diferencial do canal (não copiar o Rick, diferenciar dele): **no final, o espectador decide — A ou B.**
+
+Posicionamento único, em todo vídeo, banner, descrição e roteiro:
+> Histórias de suspense em 3D. No final, você decide.
+
+Não usar mais “Recorte Curioso” nem “aprenda como as coisas funcionam”. É suspense + decisão, não aula.
+
+## 2. O formato que viraliza (referência: RicksClips3000)
+
+O RicksClips fez 167M de views em 15 Shorts (5 acima de 10M) com este formato. Copiamos a mecânica, não o conteúdo:
+- 55 a 65 segundos, vertical 1080x1920, 30 fps. O vídeo de Chernobyl tem 59,5s — o tamanho está certo.
+- ~200 a 230 palavras narradas, ritmo rápido e natural.
+- Uma história real, um fato estranho, uma reviravolta no final.
+- Personagens flat 2D dentro de cenários 3D iluminados.
+- Legendas de 1 a 2 palavras por vez, sincronizadas com a voz.
+- Câmera sempre em movimento, poucos cortes duros.
+
+Números do Rick para mirar: vídeo top 33M views. Nosso ritmo atual é ~1 mil views/vídeo. Para monetizar precisamos de 10M de views de Shorts em 90 dias. Volume sem acerto de formato não fecha a conta.
+
+## 3. Roteiro — estrutura obrigatória em 7 beats
+
+Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprovado, não renderizar.
+
+**Duração-alvo: 58-64s. Palavras: 200-230.**
+
+1. **Hook — 0 a 3s, 9 a 14 palavras**
+   Uma frase sobre algo que não faz sentido, com o motivo escondido. Sem data, sem título, sem contexto.
+   Ruim: “Embaixo de um reator que ainda está... tem uma piscina.”
+   Bom: “Três homens entraram numa piscina radioativa. E você teria ido junto?”
+
+2. **Setup — 3 a 12s**
+   Quem, onde, UM número exato e o que está em jogo. A câmera viaja pelo cenário enquanto o narrador fala.
+   Ex.: Chernobyl, maio de 1986, uma piscina embaixo do reator derretido. Se a água encontrar o material, vem uma segunda explosão.
+
+3. **Dilema E se? — 12 a 20s**
+   É o nosso “mocker” adaptado. Colocar o espectador no lugar do herói:
+   “E você trabalha na usina. A: você levanta a mão. B: você fica. Ninguém vai te culpar.”
+   Mostrar A e B na tela, grandes, legíveis. Pausa de 1s para o espectador pensar.
+
+4. **Escalada — 20 a 40s**
+   Fica mais estranho 3 vezes. Cada vez, o risco sobe.
+   Ex.: água no joelho → escuro total → água radioativa → luz da lanterna some no cano.
+   Nunca mais de 3 segundos com o personagem parado sem ação ou movimento de câmera.
+
+5. **“Você vê,” / explicação — 40 a 48s**
+   Explicar o truque UMA vez, com algo que o espectador já fez (soprar a sopa, celular escorregando da mesa). 3 a 5 frases curtas.
+   No Chernobyl: a válvula estava lá embaixo, no porão alagado. Abrir era esvaziar a piscina.
+
+6. **Reviravolta — 48 a 55s**
+   A maior revelação. Dar 7 a 10 segundos para ela respirar. Não apressar.
+   No Chernobyl: “Dizem que os três morreram dias depois. MENTIRA.”
+   Pausa. Depois: Baranov viveu até 2005. Ananenko dava entrevista em 2019.
+
+7. **Payoff + CTA — 55 a 62s**
+   Mostrar, não explicar. Última frase é a maior revelação, sem moral depois.
+   Ex.: Ananenko: “Eu não sou herói.”
+   CTA fixo, sempre igual: “E você, teria levantado a mão? Comenta A ou B.”
+   Fim. Nada depois do CTA.
+
+## 4. Regras duras de roteiro
+
+- Linguagem de criança contando para um amigo. Frases curtas. Zero jargão.
+- **No máximo 1 nome por vídeo.** No Chernobyl foram 3 (Ananenko, Bespalov, Baranov). Escolher 1 para falar, os outros só aparecem como “os três” ou em texto pequeno na tela.
+- **Sem datas no hook.** Data só no setup, se for indispensável, e só uma vez.
+- **Um número exato por vídeo** (ex.: 1986, 3 homens). Não empilhar números.
+- **Checar os fatos antes de escrever.** Chernobyl: os três voluntários NÃO morreram dias depois — Baranov morreu em 2005, Ananenko deu entrevista em 2019. A reviravolta só funciona porque o fato é verdadeiro. Se não achar fonte confiável, trocar a história.
+- Nunca inventar fala, número ou desfecho para “melhorar” a história.
+- Selo no topo, uma vez só, pequeno: se for história real com fatos verificados → `HISTÓRIA DE FICÇÃO • FATOS REAIS`; se for ficção pura (como o V29) → só `HISTÓRIA DE FICÇÃO`. Nunca colocar “FATOS REAIS” em ficção.
+- Não colocar legenda secundária no rodapé. Uma legenda por vez.
+
+## 5. Visual — Blender
+
+### Personagens (asset fixo, reutilizar sempre)
+- Flat 2D: cabeça grande e redonda, olhos de ponto, corpo em feijão, pernas de palito, contorno grosso e escuro.
+- Mesmo personagem em todos os episódios. Não redesenhar por vídeo. Criar rig/biblioteca: `assets/personagem_principal.blend`, variações de expressão (medo, coragem, surpresa) e de roupa por cor de episódio.
+- Verde NÃO pode ser a cor principal da cena. No Chernobyl, o personagem de verde dominava um cenário escuro. Usar verde só no detalhe. Cor principal do episódio: definir por vídeo e manter.
+
+### Cenários 3D
+- Cenário 3D detalhado e iluminado, personagem 2D dentro dele. É o contraste que faz o formato funcionar.
+- Luz: sol baixo e quente + sombras azul-roxo frias. **Sombras nunca pretas.**
+- Regra de luz mínima: nenhuma cena pode ficar ilegível no celular com brilho em 50%. Se o porão é escuro, a lanterna é a luz principal + um fill azul fraco constante para nunca perder o personagem.
+- Antes de renderizar, fazer um frame de teste de cada cena escura e olhar no celular.
+
+### Câmera
+- Câmera baixa, ampla, sempre deslizando. Poucos cortes duros.
+- Corte a cada mudança de ideia, nunca por tédio. Plano máximo: 3 segundos parado.
+- Se o personagem anda, a câmera anda junto. Se ele para, a câmera faz push-in ou muda o ângulo.
+- Erro do Chernobyl (15-23s): personagem parado no corredor escuro, câmera parada, 8 segundos sem novidade. Cortar para 2s por plano nesse trecho.
+
+### Render
+- 1080x1920, 30 fps, H.264/HEVC, áudio AAC.
+- Duração final: 55-65s. Se passar de 70s, cortar texto, não acelerar a voz.
+
+## 6. Legendas
+
+- 1 a 2 palavras por vez, branco em negrito com contorno preto, centralizadas no terço inferior.
+- Sincronização palavra a palavra com a narração. Sem frase inteira na tela.
+- **Revisão ortográfica obrigatória antes do render.** Erros que mataram a credibilidade do Chernobyl e NÃO podem se repetir:
+  - `DENUCLEATOR` → escrever `DO REATOR`
+  - `DEÇA` → `DESÇA`
+  - `EM BAIXO` → `EMBAIXO`
+  - `TRÊS CULPAS` → revisar a frase inteira
+- Ler todas as legendas em voz alta antes de renderizar. Se uma legenda não faz sentido sozinha, reescrever.
+- Sem texto pequeno duplicado no rodapé.
+
+## 7. Voz / narração
+
+- Uma voz só, narrador energético, rápido mas natural. Mesma voz em todos os vídeos.
+- Pausas: 0,5s antes do dilema A/B, 1s antes da reviravolta (“MENTIRA”), 0,5s antes da última frase.
+- Não acelerar a voz para caber no tempo. Se não couber, cortar palavras.
+- O áudio é gerado separado do vídeo e sincronizado por palavra — nunca embutir narração provisória no render final.
+
+## 8. Pipeline no Claude Code (do zero, via código)
+
+Para cada vídeo novo, seguir nesta ordem e não pular etapa:
+
+1. `historia.md` — fato, fonte, reviravolta, por que é surpreendente.
+2. `roteiro.md` — 200-230 palavras, com timestamps dos 7 beats.
+3. `revisao.md` — checagem de fatos + revisão de português das legendas.
+4. `storyboard_blender.md` — lista de cenas (máx. 12), com luz, câmera e ação por cena.
+5. `assets/` — reutilizar personagem e cenário; criar só o que for novo.
+6. Render de teste em baixa resolução de 2 cenas (a mais escura e a do hook). Olhar no celular.
+7. Render final + legendas + voz.
+8. QA (seção 9). Se falhar em 1 item, corrigir e renderizar de novo. Não postar com “só esse errinho”.
+
+Comando para começar um vídeo novo:
+> Crie um Short sobre [tema] seguindo este CLAUDE.md. Primeiro entregue historia.md e roteiro.md com timestamps. Não gere nenhuma cena no Blender antes da minha aprovação do roteiro.
+
+## 9. Checklist de QA — não postar se falhar em qualquer item
+
+- [ ] Hook entende-se em 3s sem som, só com a legenda?
+- [ ] Roteiro tem 200-230 palavras e 55-65s?
+- [ ] No máximo 1 nome falado e 1 data?
+- [ ] Fatos checados com fonte? Reviravolta é verdadeira?
+- [ ] Todas as legendas lidas em voz alta, sem erro de português?
+- [ ] Nenhuma cena ilegível / preta no celular com brilho em 50%?
+- [ ] Nenhum plano parado por mais de 3s?
+- [ ] Câmera em movimento em pelo menos 80% do vídeo?
+- [ ] Dilema A/B aparece na tela, grande e legível?
+- [ ] Reviravolta tem pausa e pelo menos 7s de respiro?
+- [ ] Última frase é a revelação, sem moral depois? CTA é sempre “Comenta A ou B”?
+- [ ] Selo correto aparece só uma vez, no topo? Ficção pura = só “HISTÓRIA DE FICÇÃO”.
+
+## 10. O que NÃO fazer (erros do vídeo Chernobyl)
+
+1. Não começar com descrição técnica. Começar com o dilema.
+2. Não deixar cena escura sem luz de preenchimento.
+3. Não colocar 3 nomes + data + números no mesmo vídeo.
+4. Não apressar o final. A reviravolta é o vídeo — dar tempo para ela.
+5. Não duplicar legenda no rodapé.
+6. Não mudar o conceito do canal por vídeo (suspense 3D + você decide, sempre).
+7. Não postar sem o teste de luz no celular.
+
+## 11. Como medir se melhorou
+
+Depois de cada post, anotar em `metricas.md`: views em 24h, retenção média, % que chegou ao CTA, comentários A vs B.
+Meta de teste: 3 vídeos seguindo este arquivo. Se nenhum passar de 10 mil views em 7 dias, o problema é a escolha da história, não o render — trocar o tema, não a ferramenta.
+
+## 12. Regras que continuam valendo (do CLAUDE.md anterior)
+
+Valem junto com as seções acima. Onde houver conflito, as seções 1 a 11 vencem, com as leituras abaixo.
+
+- **Motor:** o "Blender" deste arquivo é o nosso pipeline atual: objetos modelados no Blender e cena montada em código (Remotion + three.js), personagem desenhado em 2D (`projeto_videos3d/v2/ESTILO.md`).
+- **Câmera:** a câmera contínua de `ESTILO.md` §10/§11 (passagem de bastão entre personagens e objetos) é a forma de cumprir "poucos cortes duros" e "câmera sempre em movimento". "Corte a cada mudança de ideia" = nova passagem de bastão ou corte limpo; nunca plano parado por mais de 3 s.
+- **Personagens:** `ESTILO.md` §15 (nunca o rosto de perfil do principal; rosto chapado e limpo, volume no corpo, sombra no chão, luz própria no personagem).
+- **Visual realista:** `ESTILO.md` §14 (PBR/HDRI, texturas de foto); só o personagem é desenhado.
+- **Pente fino:** `ESTILO.md` §13 (1 quadro a cada 10, em folhas) antes do render e antes da entrega, somado ao QA da seção 9.
+- Não destruir o que já funciona. Manter versões recuperáveis e registrar mudanças em `projeto_videos3d/CHANGELOG.md` e no `LIMITACOES.md` do episódio.
+- Voz: só ElevenLabs `eleven_v3` (`pt`, ou `en` no canal em inglês). Não gerar outra voz e não mudar a velocidade da narração.
+- Não declarar render nativo 1080x1920 quando for ampliação. Não declarar sucesso sem verificar o arquivo produzido.
+- Não inventar fatos históricos ou científicos.
+- Agendamento (Metricool): nunca marcar o selo de IA (YouTube isAiGeneratedContent, TikTok isAigc, Instagram isAiGenerated = false).
+- Postagem: mandar em blocos (plataformas, títulos, descrições, hashtags, tags), sem documento de postagem. TikTok e Instagram: só 5 hashtags.
+- Capa = quadro do próprio vídeo. Identidade: 3D toon, Poppins, amarelo. Selo conforme a seção 4 (ficção pura = só `HISTÓRIA DE FICÇÃO`).

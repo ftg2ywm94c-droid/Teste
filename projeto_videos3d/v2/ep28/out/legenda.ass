@@ -1,0 +1,85 @@
+[Script Info]
+; Texto: roteiro aprovado. Tempos: faster-whisper (medium) por palavra, alinhado ao roteiro.
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Leg,Poppins,92,&H00FFFFFF,&H00FFFFFF,&H00101010,&H78000000,-1,0,0,0,100,100,0,0,1,5,2,2,90,90,560,1
+Style: Nota,Poppins,38,&H00FFFFFF,&H00FFFFFF,&H64000000,&H64000000,-1,0,0,0,100,100,1,0,3,10,0,8,80,80,140,1
+Style: Hud,Poppins,62,&H00FFFFFF,&H00FFFFFF,&H50000000,&H50000000,-1,0,0,0,100,100,1,0,3,18,0,8,80,80,250,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:00.56,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}EMBAIXO
+Dialogue: 1,0:00:00.56,0:00:01.20,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DE UM REATOR
+Dialogue: 1,0:00:01.20,0:00:01.64,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NUCLEAR
+Dialogue: 1,0:00:01.64,0:00:02.28,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}QUE {\c&H0028D7FF&}AINDA{\c&HFFFFFF&} {\c&H0028D7FF&}ESTÁ{\c&HFFFFFF&}
+Dialogue: 1,0:00:02.28,0:00:02.84,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}QUEIMANDO,{\c&HFFFFFF&}
+Dialogue: 1,0:00:02.84,0:00:03.68,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}TEM {\c&H0028D7FF&}UMA{\c&HFFFFFF&} {\c&H0028D7FF&}PISCINA.{\c&HFFFFFF&}
+Dialogue: 1,0:00:03.84,0:00:04.60,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}E ALGUÉM PRECISA
+Dialogue: 1,0:00:04.60,0:00:05.38,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ENTRAR NELA.
+Dialogue: 1,0:00:05.64,0:00:06.12,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}CHERNOBYL.
+Dialogue: 1,0:00:06.36,0:00:07.66,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}MAIO DE 1986.
+Dialogue: 1,0:00:08.64,0:00:09.14,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DIAS DEPOIS
+Dialogue: 1,0:00:09.14,0:00:09.84,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DA EXPLOSÃO.
+Dialogue: 1,0:00:10.06,0:00:10.42,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}O MEDO É
+Dialogue: 1,0:00:10.42,0:00:10.92,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}QUE O MATERIAL
+Dialogue: 1,0:00:10.92,0:00:11.88,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DERRETIDO DESÇA
+Dialogue: 1,0:00:11.88,0:00:12.68,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ATÉ ESSA ÁGUA.
+Dialogue: 1,0:00:12.94,0:00:13.52,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}SE ENCONTRAR
+Dialogue: 1,0:00:13.52,0:00:13.98,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}A ÁGUA…
+Dialogue: 1,0:00:14.22,0:00:14.68,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}PODE VIR UMA
+Dialogue: 1,0:00:14.68,0:00:15.64,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}EXPLOSÃO{\c&HFFFFFF&} {\c&H0028D7FF&}DE{\c&HFFFFFF&} {\c&H0028D7FF&}VAPOR.{\c&HFFFFFF&}
+Dialogue: 1,0:00:15.84,0:00:16.40,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}A SAÍDA:
+Dialogue: 1,0:00:16.60,0:00:17.56,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}ABRIR{\c&HFFFFFF&} {\c&H0028D7FF&}AS{\c&HFFFFFF&} {\c&H0028D7FF&}VÁLVULAS{\c&HFFFFFF&}
+Dialogue: 1,0:00:17.56,0:00:18.20,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}E ESVAZIAR
+Dialogue: 1,0:00:18.20,0:00:18.90,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}A PISCINA.
+Dialogue: 1,0:00:18.90,0:00:19.06,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}SÓ
+Dialogue: 1,0:00:19.06,0:00:19.80,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}QUE AS VÁLVULAS
+Dialogue: 1,0:00:19.80,0:00:20.12,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}FICAM
+Dialogue: 1,0:00:20.12,0:00:20.70,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}LÁ EMBAIXO,
+Dialogue: 1,0:00:20.90,0:00:21.92,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NO {\c&H0028D7FF&}PORÃO{\c&HFFFFFF&} {\c&H0028D7FF&}ALAGADO.{\c&HFFFFFF&}
+Dialogue: 1,0:00:22.10,0:00:23.16,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ÁGUA RADIOATIVA.
+Dialogue: 1,0:00:23.58,0:00:24.26,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}ESCURO{\c&HFFFFFF&} {\c&H0028D7FF&}TOTAL.{\c&HFFFFFF&}
+Dialogue: 1,0:00:24.58,0:00:25.70,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}PRECISAM DE {\c&H0028D7FF&}VOLUNTÁRIOS.{\c&HFFFFFF&}
+Dialogue: 1,0:00:25.90,0:00:26.82,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}E VOCÊ TRABALHA
+Dialogue: 1,0:00:26.82,0:00:27.32,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NA USINA.
+Dialogue: 1,0:00:27.50,0:00:28.22,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}A: VOCÊ
+Dialogue: 1,0:00:28.22,0:00:29.24,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}LEVANTA{\c&HFFFFFF&} {\c&H0028D7FF&}A{\c&HFFFFFF&} {\c&H0028D7FF&}MÃO{\c&HFFFFFF&} E DESCE.
+Dialogue: 1,0:00:29.24,0:00:30.48,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}B: VOCÊ FICA.
+Dialogue: 1,0:00:30.82,0:00:31.04,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NINGUÉM
+Dialogue: 1,0:00:31.04,0:00:31.92,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VAI TE CULPAR.
+Dialogue: 1,0:00:31.92,0:00:32.48,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}TRÊS HOMENS
+Dialogue: 1,0:00:32.48,0:00:32.96,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}LEVANTARAM
+Dialogue: 1,0:00:32.96,0:00:33.30,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}A MÃO.
+Dialogue: 1,0:00:33.58,0:00:34.40,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ALEXEI ANANENKO,
+Dialogue: 1,0:00:34.80,0:00:35.74,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VALERI BESPALOV
+Dialogue: 1,0:00:35.74,0:00:36.90,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}E BORIS BARANOV.
+Dialogue: 1,0:00:37.08,0:00:38.28,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}COM {\c&H0028D7FF&}ÁGUA{\c&HFFFFFF&} {\c&H0028D7FF&}NO{\c&HFFFFFF&} {\c&H0028D7FF&}JOELHO,{\c&HFFFFFF&}
+Dialogue: 1,0:00:38.28,0:00:38.90,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ELES VARRERAM
+Dialogue: 1,0:00:38.90,0:00:39.30,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}O ESCURO
+Dialogue: 1,0:00:39.30,0:00:40.10,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}COM A LANTERNA…
+Dialogue: 1,0:00:40.30,0:00:41.80,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ATÉ A LUZ BATER {\c&H0028D7FF&}NUM{\c&HFFFFFF&} {\c&H0028D7FF&}CANO.{\c&HFFFFFF&}
+Dialogue: 1,0:00:41.80,0:00:42.64,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}O CANO LEVAVA
+Dialogue: 1,0:00:42.64,0:00:43.24,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ÀS VÁLVULAS.
+Dialogue: 1,0:00:43.48,0:00:44.18,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ELES ABRIRAM.
+Dialogue: 1,0:00:44.34,0:00:44.88,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}A INTERNET
+Dialogue: 1,0:00:44.88,0:00:45.72,Leg,,0,0,1180,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DIZ QUE OS TRÊS
+Dialogue: 1,0:00:45.72,0:00:46.16,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}MORRERAM
+Dialogue: 1,0:00:46.16,0:00:46.94,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DIAS DEPOIS.
+Dialogue: 1,0:00:47.24,0:00:47.72,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}MENTIRA.
+Dialogue: 1,0:00:47.96,0:00:48.84,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}BARANOV VIVEU
+Dialogue: 1,0:00:48.84,0:00:49.76,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ATÉ 2005.
+Dialogue: 1,0:00:50.00,0:00:50.78,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ANANENKO AINDA
+Dialogue: 1,0:00:50.78,0:00:51.48,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DAVA ENTREVISTA
+Dialogue: 1,0:00:51.48,0:00:52.28,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}EM 2019.
+Dialogue: 1,0:00:52.72,0:00:53.34,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}E DIZIA:
+Dialogue: 1,0:00:53.34,0:00:54.38,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}"EU{\c&HFFFFFF&} {\c&H0028D7FF&}NÃO{\c&HFFFFFF&} {\c&H0028D7FF&}SOU{\c&HFFFFFF&} {\c&H0028D7FF&}HERÓI".{\c&HFFFFFF&}
+Dialogue: 1,0:00:54.38,0:00:54.92,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}E VOCÊ…
+Dialogue: 1,0:00:55.14,0:00:55.82,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}TERIA LEVANTADO
+Dialogue: 1,0:00:55.82,0:00:56.07,Leg,,0,0,640,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}A MÃO?
+Dialogue: 0,0:00:00.00,0:00:03.40,Nota,,0,0,450,,{\fad(200,200)\an2}história de ficção · fatos reais

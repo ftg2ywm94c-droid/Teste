@@ -1,0 +1,1450 @@
+{
+"diffs": [
+[
+"replace",
+"Onze e cinquenta",
+"11h50"
+],
+[
+"replace",
+"Dezoito. Dezesseis. Catorze.",
+"18, 16, 14"
+],
+[
+"replace",
+"treze.",
+"13,"
+],
+[
+"replace",
+"treze.",
+"13"
+],
+[
+"replace",
+"luz",
+"o lu"
+],
+[
+"replace",
+"pra",
+"para"
+],
+[
+"replace",
+"pro",
+"para o"
+],
+[
+"replace",
+"pro",
+"para o"
+],
+[
+"replace",
+"2.",
+"dois,"
+],
+[
+"replace",
+"pra",
+"para"
+]
+],
+"words": [
+{
+"w": "O",
+"s": 0.0,
+"e": 0.24,
+"key": false
+},
+{
+"w": "elevador",
+"s": 0.24,
+"e": 0.72,
+"key": false
+},
+{
+"w": "para",
+"s": 0.72,
+"e": 0.98,
+"key": false
+},
+{
+"w": "num",
+"s": 0.98,
+"e": 1.16,
+"key": false
+},
+{
+"w": "andar",
+"s": 1.16,
+"e": 1.42,
+"key": false
+},
+{
+"w": "que",
+"s": 1.42,
+"e": 1.58,
+"key": false
+},
+{
+"w": "não",
+"s": 1.58,
+"e": 1.9,
+"key": true
+},
+{
+"w": "existe.",
+"s": 1.9,
+"e": 2.26,
+"key": true
+},
+{
+"w": "Onze",
+"s": 2.66,
+"e": 2.8200000000000003,
+"key": false
+},
+{
+"w": "e",
+"s": 2.8200000000000003,
+"e": 2.98,
+"key": false
+},
+{
+"w": "cinquenta",
+"s": 2.98,
+"e": 3.14,
+"key": false
+},
+{
+"w": "da",
+"s": 3.14,
+"e": 3.38,
+"key": false
+},
+{
+"w": "noite.",
+"s": 3.38,
+"e": 3.78,
+"key": false
+},
+{
+"w": "Você",
+"s": 3.9,
+"e": 4.12,
+"key": false
+},
+{
+"w": "é",
+"s": 4.12,
+"e": 4.28,
+"key": false
+},
+{
+"w": "o",
+"s": 4.28,
+"e": 4.42,
+"key": true
+},
+{
+"w": "último",
+"s": 4.42,
+"e": 4.64,
+"key": true
+},
+{
+"w": "a",
+"s": 4.64,
+"e": 4.76,
+"key": true
+},
+{
+"w": "sair",
+"s": 4.76,
+"e": 4.88,
+"key": true
+},
+{
+"w": "do",
+"s": 4.88,
+"e": 5.1,
+"key": false
+},
+{
+"w": "prédio.",
+"s": 5.1,
+"e": 5.5,
+"key": false
+},
+{
+"w": "Entra",
+"s": 5.74,
+"e": 5.82,
+"key": false
+},
+{
+"w": "no",
+"s": 5.82,
+"e": 5.94,
+"key": false
+},
+{
+"w": "elevador",
+"s": 5.94,
+"e": 6.52,
+"key": false
+},
+{
+"w": "e",
+"s": 6.52,
+"e": 6.84,
+"key": false
+},
+{
+"w": "aperta",
+"s": 6.84,
+"e": 7.08,
+"key": false
+},
+{
+"w": "o",
+"s": 7.08,
+"e": 7.32,
+"key": false
+},
+{
+"w": "térreo.",
+"s": 7.32,
+"e": 7.62,
+"key": true
+},
+{
+"w": "Ele",
+"s": 7.76,
+"e": 7.98,
+"key": false
+},
+{
+"w": "desce.",
+"s": 7.98,
+"e": 8.42,
+"key": false
+},
+{
+"w": "Dezoito.",
+"s": 8.64,
+"e": 9.12,
+"key": false
+},
+{
+"w": "Dezesseis.",
+"s": 9.32,
+"e": 9.92,
+"key": false
+},
+{
+"w": "Catorze.",
+"s": 10.32,
+"e": 10.96,
+"key": false
+},
+{
+"w": "E",
+"s": 10.96,
+"e": 11.32,
+"key": false
+},
+{
+"w": "para.",
+"s": 11.32,
+"e": 11.6,
+"key": false
+},
+{
+"w": "No",
+"s": 11.74,
+"e": 11.9,
+"key": false
+},
+{
+"w": "painel,",
+"s": 11.9,
+"e": 12.22,
+"key": false
+},
+{
+"w": "não",
+"s": 12.22,
+"e": 12.44,
+"key": false
+},
+{
+"w": "tem",
+"s": 12.44,
+"e": 12.6,
+"key": false
+},
+{
+"w": "botão",
+"s": 12.6,
+"e": 12.98,
+"key": false
+},
+{
+"w": "treze.",
+"s": 12.98,
+"e": 13.4,
+"key": true
+},
+{
+"w": "Nunca",
+"s": 13.56,
+"e": 13.88,
+"key": true
+},
+{
+"w": "teve.",
+"s": 13.88,
+"e": 14.26,
+"key": true
+},
+{
+"w": "Mas",
+"s": 14.42,
+"e": 14.64,
+"key": false
+},
+{
+"w": "o",
+"s": 14.64,
+"e": 14.78,
+"key": false
+},
+{
+"w": "visor",
+"s": 14.78,
+"e": 15.1,
+"key": false
+},
+{
+"w": "marca:",
+"s": 15.1,
+"e": 15.46,
+"key": false
+},
+{
+"w": "treze.",
+"s": 15.46,
+"e": 16.14,
+"key": true
+},
+{
+"w": "E",
+"s": 16.14,
+"e": 16.42,
+"key": false
+},
+{
+"w": "a",
+"s": 16.42,
+"e": 16.6,
+"key": false
+},
+{
+"w": "porta",
+"s": 16.6,
+"e": 16.84,
+"key": false
+},
+{
+"w": "abre.",
+"s": 16.84,
+"e": 17.2,
+"key": false
+},
+{
+"w": "Um",
+"s": 17.34,
+"e": 17.52,
+"key": false
+},
+{
+"w": "corredor",
+"s": 17.52,
+"e": 17.88,
+"key": false
+},
+{
+"w": "comprido,",
+"s": 17.88,
+"e": 18.52,
+"key": false
+},
+{
+"w": "de",
+"s": 18.68,
+"e": 18.84,
+"key": false
+},
+{
+"w": "carpete",
+"s": 18.84,
+"e": 19.2,
+"key": true
+},
+{
+"w": "vermelho.",
+"s": 19.2,
+"e": 19.78,
+"key": true
+},
+{
+"w": "Só",
+"s": 19.94,
+"e": 20.16,
+"key": false
+},
+{
+"w": "uma",
+"s": 20.16,
+"e": 20.34,
+"key": false
+},
+{
+"w": "lâmpada",
+"s": 20.34,
+"e": 20.66,
+"key": false
+},
+{
+"w": "acesa,",
+"s": 20.66,
+"e": 21.18,
+"key": false
+},
+{
+"w": "piscando.",
+"s": 21.34,
+"e": 21.88,
+"key": true
+},
+{
+"w": "No",
+"s": 22.0,
+"e": 22.18,
+"key": false
+},
+{
+"w": "fim",
+"s": 22.18,
+"e": 22.38,
+"key": false
+},
+{
+"w": "dele,",
+"s": 22.38,
+"e": 22.72,
+"key": false
+},
+{
+"w": "uma",
+"s": 22.96,
+"e": 23.12,
+"key": false
+},
+{
+"w": "porta",
+"s": 23.12,
+"e": 23.3,
+"key": true
+},
+{
+"w": "entreaberta,",
+"s": 23.3,
+"e": 24.02,
+"key": true
+},
+{
+"w": "com",
+"s": 24.18,
+"e": 24.4,
+"key": false
+},
+{
+"w": "luz",
+"s": 24.4,
+"e": 24.54,
+"key": false
+},
+{
+"w": "saindo",
+"s": 24.54,
+"e": 24.9,
+"key": false
+},
+{
+"w": "por",
+"s": 24.9,
+"e": 25.18,
+"key": true
+},
+{
+"w": "baixo.",
+"s": 25.18,
+"e": 25.5,
+"key": true
+},
+{
+"w": "Você",
+"s": 25.7,
+"e": 25.94,
+"key": false
+},
+{
+"w": "aperta",
+"s": 25.94,
+"e": 26.26,
+"key": false
+},
+{
+"w": "o",
+"s": 26.26,
+"e": 26.42,
+"key": false
+},
+{
+"w": "térreo",
+"s": 26.42,
+"e": 26.6,
+"key": true
+},
+{
+"w": "de",
+"s": 26.6,
+"e": 26.84,
+"key": false
+},
+{
+"w": "novo.",
+"s": 26.84,
+"e": 27.14,
+"key": false
+},
+{
+"w": "Nada.",
+"s": 27.52,
+"e": 27.78,
+"key": false
+},
+{
+"w": "Aperta",
+"s": 27.78,
+"e": 28.38,
+"key": false
+},
+{
+"w": "pra",
+"s": 28.38,
+"e": 28.52,
+"key": false
+},
+{
+"w": "fechar",
+"s": 28.52,
+"e": 28.86,
+"key": false
+},
+{
+"w": "a",
+"s": 28.86,
+"e": 29.0,
+"key": false
+},
+{
+"w": "porta.",
+"s": 29.0,
+"e": 29.32,
+"key": false
+},
+{
+"w": "Ela",
+"s": 29.58,
+"e": 29.68,
+"key": false
+},
+{
+"w": "não",
+"s": 29.68,
+"e": 30.0,
+"key": true
+},
+{
+"w": "fecha.",
+"s": 30.0,
+"e": 30.32,
+"key": true
+},
+{
+"w": "Aí",
+"s": 30.54,
+"e": 30.62,
+"key": false
+},
+{
+"w": "o",
+"s": 30.62,
+"e": 30.78,
+"key": false
+},
+{
+"w": "interfone",
+"s": 30.78,
+"e": 31.18,
+"key": false
+},
+{
+"w": "do",
+"s": 31.18,
+"e": 31.32,
+"key": false
+},
+{
+"w": "elevador",
+"s": 31.32,
+"e": 31.78,
+"key": false
+},
+{
+"w": "chia.",
+"s": 31.78,
+"e": 32.08,
+"key": false
+},
+{
+"w": "Uma",
+"s": 32.32,
+"e": 32.48,
+"key": false
+},
+{
+"w": "voz",
+"s": 32.48,
+"e": 32.7,
+"key": false
+},
+{
+"w": "baixinha",
+"s": 32.7,
+"e": 33.22,
+"key": false
+},
+{
+"w": "fala",
+"s": 33.22,
+"e": 33.44,
+"key": false
+},
+{
+"w": "o",
+"s": 33.44,
+"e": 33.6,
+"key": true
+},
+{
+"w": "seu",
+"s": 33.6,
+"e": 33.8,
+"key": true
+},
+{
+"w": "nome.",
+"s": 33.8,
+"e": 34.06,
+"key": true
+},
+{
+"w": "E",
+"s": 34.06,
+"e": 34.38,
+"key": false
+},
+{
+"w": "diz:",
+"s": 34.38,
+"e": 34.72,
+"key": false
+},
+{
+"w": "não",
+"s": 34.96,
+"e": 35.18,
+"key": true
+},
+{
+"w": "desce",
+"s": 35.18,
+"e": 35.56,
+"key": true
+},
+{
+"w": "pro",
+"s": 35.56,
+"e": 35.92,
+"key": true
+},
+{
+"w": "térreo.",
+"s": 35.92,
+"e": 36.18,
+"key": true
+},
+{
+"w": "No",
+"s": 36.3,
+"e": 36.46,
+"key": false
+},
+{
+"w": "mesmo",
+"s": 36.46,
+"e": 36.7,
+"key": false
+},
+{
+"w": "segundo,",
+"s": 36.7,
+"e": 37.16,
+"key": false
+},
+{
+"w": "o",
+"s": 37.46,
+"e": 37.56,
+"key": false
+},
+{
+"w": "botão",
+"s": 37.56,
+"e": 37.82,
+"key": false
+},
+{
+"w": "do",
+"s": 37.82,
+"e": 38.04,
+"key": false
+},
+{
+"w": "térreo",
+"s": 38.04,
+"e": 38.38,
+"key": true
+},
+{
+"w": "acende",
+"s": 38.38,
+"e": 38.7,
+"key": true
+},
+{
+"w": "sozinho.",
+"s": 38.7,
+"e": 39.26,
+"key": true
+},
+{
+"w": "Alguém",
+"s": 39.48,
+"e": 39.7,
+"key": false
+},
+{
+"w": "lá",
+"s": 39.7,
+"e": 39.88,
+"key": false
+},
+{
+"w": "embaixo",
+"s": 39.88,
+"e": 40.34,
+"key": false
+},
+{
+"w": "chamou",
+"s": 40.34,
+"e": 40.78,
+"key": false
+},
+{
+"w": "o",
+"s": 40.78,
+"e": 40.94,
+"key": false
+},
+{
+"w": "elevador.",
+"s": 40.94,
+"e": 41.36,
+"key": false
+},
+{
+"w": "A",
+"s": 41.6,
+"e": 41.78,
+"key": false
+},
+{
+"w": "porta",
+"s": 41.78,
+"e": 42.02,
+"key": false
+},
+{
+"w": "começa",
+"s": 42.02,
+"e": 42.38,
+"key": false
+},
+{
+"w": "a",
+"s": 42.38,
+"e": 42.54,
+"key": false
+},
+{
+"w": "fechar.",
+"s": 42.54,
+"e": 42.88,
+"key": false
+},
+{
+"w": "Você",
+"s": 43.06,
+"e": 43.26,
+"key": false
+},
+{
+"w": "tem",
+"s": 43.26,
+"e": 43.52,
+"key": false
+},
+{
+"w": "cinco",
+"s": 43.52,
+"e": 43.96,
+"key": true
+},
+{
+"w": "segundos.",
+"s": 43.96,
+"e": 44.46,
+"key": true
+},
+{
+"w": "A:",
+"s": 44.82,
+"e": 45.02,
+"key": false
+},
+{
+"w": "você",
+"s": 45.14,
+"e": 45.36,
+"key": false
+},
+{
+"w": "sai",
+"s": 45.36,
+"e": 45.52,
+"key": false
+},
+{
+"w": "no",
+"s": 45.52,
+"e": 45.7,
+"key": false
+},
+{
+"w": "décimo",
+"s": 45.7,
+"e": 46.06,
+"key": false
+},
+{
+"w": "terceiro",
+"s": 46.06,
+"e": 46.42,
+"key": false
+},
+{
+"w": "andar",
+"s": 46.42,
+"e": 46.74,
+"key": false
+},
+{
+"w": "e",
+"s": 46.74,
+"e": 47.06,
+"key": false
+},
+{
+"w": "vai",
+"s": 47.06,
+"e": 47.28,
+"key": false
+},
+{
+"w": "até",
+"s": 47.28,
+"e": 47.52,
+"key": false
+},
+{
+"w": "aquela",
+"s": 47.52,
+"e": 47.72,
+"key": false
+},
+{
+"w": "porta.",
+"s": 47.72,
+"e": 48.16,
+"key": false
+},
+{
+"w": "B:",
+"s": 48.48,
+"e": 48.68,
+"key": false
+},
+{
+"w": "você",
+"s": 48.84,
+"e": 49.1,
+"key": false
+},
+{
+"w": "fica",
+"s": 49.1,
+"e": 49.3,
+"key": false
+},
+{
+"w": "no",
+"s": 49.3,
+"e": 49.46,
+"key": false
+},
+{
+"w": "elevador",
+"s": 49.46,
+"e": 50.04,
+"key": false
+},
+{
+"w": "e",
+"s": 50.04,
+"e": 50.46,
+"key": false
+},
+{
+"w": "desce",
+"s": 50.46,
+"e": 50.68,
+"key": false
+},
+{
+"w": "pro",
+"s": 50.68,
+"e": 51.04,
+"key": false
+},
+{
+"w": "térreo.",
+"s": 51.04,
+"e": 51.32,
+"key": true
+},
+{
+"w": "Comenta",
+"s": 51.48,
+"e": 51.8,
+"key": false
+},
+{
+"w": "A",
+"s": 51.8,
+"e": 52.2,
+"key": false
+},
+{
+"w": "ou",
+"s": 52.2,
+"e": 52.36,
+"key": false
+},
+{
+"w": "B.",
+"s": 52.36,
+"e": 52.6,
+"key": false
+},
+{
+"w": "A",
+"s": 52.76,
+"e": 52.88,
+"key": false
+},
+{
+"w": "mais",
+"s": 52.88,
+"e": 53.0,
+"key": false
+},
+{
+"w": "comentada",
+"s": 53.0,
+"e": 53.52,
+"key": false
+},
+{
+"w": "vira",
+"s": 53.52,
+"e": 53.8,
+"key": false
+},
+{
+"w": "a",
+"s": 53.8,
+"e": 53.88,
+"key": false
+},
+{
+"w": "Parte",
+"s": 53.88,
+"e": 54.02,
+"key": false
+},
+{
+"w": "2.",
+"s": 54.02,
+"e": 54.4,
+"key": false
+},
+{
+"w": "Se",
+"s": 54.64,
+"e": 54.92,
+"key": false
+},
+{
+"w": "inscreve",
+"s": 54.92,
+"e": 55.28,
+"key": false
+},
+{
+"w": "pra",
+"s": 55.28,
+"e": 55.46,
+"key": false
+},
+{
+"w": "não",
+"s": 55.46,
+"e": 55.62,
+"key": false
+},
+{
+"w": "perder.",
+"s": 55.62,
+"e": 55.92,
+"key": false
+},
+{
+"w": "Você",
+"s": 56.18,
+"e": 56.44,
+"key": false
+},
+{
+"w": "decide...",
+"s": 56.44,
+"e": 56.86,
+"key": false
+}
+],
+"chunks": [
+{
+"s": 0.0,
+"e": 0.98,
+"t": "O ELEVADOR PARA"
+},
+{
+"s": 0.98,
+"e": 2.26,
+"t": "NUM ANDAR QUE {\\c&H0028D7FF&}NÃO{\\c&HFFFFFF&} {\\c&H0028D7FF&}EXISTE.{\\c&HFFFFFF&}"
+},
+{
+"s": 2.66,
+"e": 3.14,
+"t": "ONZE E CINQUENTA"
+},
+{
+"s": 3.14,
+"e": 3.9,
+"t": "DA NOITE."
+},
+{
+"s": 3.9,
+"e": 4.88,
+"t": "VOCÊ É {\\c&H0028D7FF&}O{\\c&HFFFFFF&} {\\c&H0028D7FF&}ÚLTIMO{\\c&HFFFFFF&} {\\c&H0028D7FF&}A{\\c&HFFFFFF&} {\\c&H0028D7FF&}SAIR{\\c&HFFFFFF&}"
+},
+{
+"s": 4.88,
+"e": 5.5,
+"t": "DO PRÉDIO."
+},
+{
+"s": 5.74,
+"e": 5.82,
+"t": "ENTRA"
+},
+{
+"s": 5.82,
+"e": 6.52,
+"t": "NO ELEVADOR"
+},
+{
+"s": 6.52,
+"e": 7.08,
+"t": "E APERTA"
+},
+{
+"s": 7.08,
+"e": 7.76,
+"t": "O {\\c&H0028D7FF&}TÉRREO.{\\c&HFFFFFF&}"
+},
+{
+"s": 7.76,
+"e": 8.42,
+"t": "ELE DESCE."
+},
+{
+"s": 8.64,
+"e": 9.12,
+"t": "DEZOITO."
+},
+{
+"s": 9.32,
+"e": 9.92,
+"t": "DEZESSEIS."
+},
+{
+"s": 10.32,
+"e": 10.96,
+"t": "CATORZE."
+},
+{
+"s": 10.96,
+"e": 11.74,
+"t": "E PARA."
+},
+{
+"s": 11.74,
+"e": 12.22,
+"t": "NO PAINEL,"
+},
+{
+"s": 12.22,
+"e": 12.98,
+"t": "NÃO TEM BOTÃO"
+},
+{
+"s": 12.98,
+"e": 13.4,
+"t": "{\\c&H0028D7FF&}TREZE.{\\c&HFFFFFF&}"
+},
+{
+"s": 13.56,
+"e": 14.26,
+"t": "{\\c&H0028D7FF&}NUNCA{\\c&HFFFFFF&} {\\c&H0028D7FF&}TEVE.{\\c&HFFFFFF&}"
+},
+{
+"s": 14.42,
+"e": 15.1,
+"t": "MAS O VISOR"
+},
+{
+"s": 15.1,
+"e": 16.14,
+"t": "MARCA: {\\c&H0028D7FF&}TREZE.{\\c&HFFFFFF&}"
+},
+{
+"s": 16.14,
+"e": 17.34,
+"t": "E A PORTA ABRE."
+},
+{
+"s": 17.34,
+"e": 17.88,
+"t": "UM CORREDOR"
+},
+{
+"s": 17.88,
+"e": 18.52,
+"t": "COMPRIDO,"
+},
+{
+"s": 18.68,
+"e": 19.78,
+"t": "DE {\\c&H0028D7FF&}CARPETE{\\c&HFFFFFF&} {\\c&H0028D7FF&}VERMELHO.{\\c&HFFFFFF&}"
+},
+{
+"s": 19.94,
+"e": 20.66,
+"t": "SÓ UMA LÂMPADA"
+},
+{
+"s": 20.66,
+"e": 21.18,
+"t": "ACESA,"
+},
+{
+"s": 21.34,
+"e": 22.0,
+"t": "{\\c&H0028D7FF&}PISCANDO.{\\c&HFFFFFF&}"
+},
+{
+"s": 22.0,
+"e": 22.72,
+"t": "NO FIM DELE,"
+},
+{
+"s": 22.96,
+"e": 24.02,
+"t": "UMA {\\c&H0028D7FF&}PORTA{\\c&HFFFFFF&} {\\c&H0028D7FF&}ENTREABERTA,{\\c&HFFFFFF&}"
+},
+{
+"s": 24.18,
+"e": 25.5,
+"t": "COM LUZ SAINDO {\\c&H0028D7FF&}POR{\\c&HFFFFFF&} {\\c&H0028D7FF&}BAIXO.{\\c&HFFFFFF&}"
+},
+{
+"s": 25.7,
+"e": 26.26,
+"t": "VOCÊ APERTA"
+},
+{
+"s": 26.26,
+"e": 26.6,
+"t": "O {\\c&H0028D7FF&}TÉRREO{\\c&HFFFFFF&}"
+},
+{
+"s": 26.6,
+"e": 27.14,
+"t": "DE NOVO."
+},
+{
+"s": 27.52,
+"e": 27.78,
+"t": "NADA."
+},
+{
+"s": 27.78,
+"e": 28.38,
+"t": "APERTA"
+},
+{
+"s": 28.38,
+"e": 28.86,
+"t": "PRA FECHAR"
+},
+{
+"s": 28.86,
+"e": 29.32,
+"t": "A PORTA."
+},
+{
+"s": 29.58,
+"e": 30.32,
+"t": "ELA {\\c&H0028D7FF&}NÃO{\\c&HFFFFFF&} {\\c&H0028D7FF&}FECHA.{\\c&HFFFFFF&}"
+},
+{
+"s": 30.54,
+"e": 31.18,
+"t": "AÍ O INTERFONE"
+},
+{
+"s": 31.18,
+"e": 31.78,
+"t": "DO ELEVADOR"
+},
+{
+"s": 31.78,
+"e": 32.08,
+"t": "CHIA."
+},
+{
+"s": 32.32,
+"e": 33.22,
+"t": "UMA VOZ BAIXINHA"
+},
+{
+"s": 33.22,
+"e": 34.06,
+"t": "FALA {\\c&H0028D7FF&}O{\\c&HFFFFFF&} {\\c&H0028D7FF&}SEU{\\c&HFFFFFF&} {\\c&H0028D7FF&}NOME.{\\c&HFFFFFF&}"
+},
+{
+"s": 34.06,
+"e": 34.72,
+"t": "E DIZ:"
+},
+{
+"s": 34.96,
+"e": 35.56,
+"t": "{\\c&H0028D7FF&}NÃO{\\c&HFFFFFF&} {\\c&H0028D7FF&}DESCE{\\c&HFFFFFF&}"
+},
+{
+"s": 35.56,
+"e": 36.3,
+"t": "{\\c&H0028D7FF&}PRO{\\c&HFFFFFF&} {\\c&H0028D7FF&}TÉRREO.{\\c&HFFFFFF&}"
+},
+{
+"s": 36.3,
+"e": 36.7,
+"t": "NO MESMO"
+},
+{
+"s": 36.7,
+"e": 37.16,
+"t": "SEGUNDO,"
+},
+{
+"s": 37.46,
+"e": 37.82,
+"t": "O BOTÃO"
+},
+{
+"s": 37.82,
+"e": 39.26,
+"t": "DO {\\c&H0028D7FF&}TÉRREO{\\c&HFFFFFF&} {\\c&H0028D7FF&}ACENDE{\\c&HFFFFFF&} {\\c&H0028D7FF&}SOZINHO.{\\c&HFFFFFF&}"
+},
+{
+"s": 39.48,
+"e": 39.7,
+"t": "ALGUÉM"
+},
+{
+"s": 39.7,
+"e": 40.34,
+"t": "LÁ EMBAIXO"
+},
+{
+"s": 40.34,
+"e": 40.78,
+"t": "CHAMOU"
+},
+{
+"s": 40.78,
+"e": 41.36,
+"t": "O ELEVADOR."
+},
+{
+"s": 41.6,
+"e": 42.38,
+"t": "A PORTA COMEÇA"
+},
+{
+"s": 42.38,
+"e": 42.88,
+"t": "A FECHAR."
+},
+{
+"s": 43.06,
+"e": 44.46,
+"t": "VOCÊ TEM {\\c&H0028D7FF&}CINCO{\\c&HFFFFFF&} {\\c&H0028D7FF&}SEGUNDOS.{\\c&HFFFFFF&}"
+},
+{
+"s": 44.82,
+"e": 45.36,
+"t": "A: VOCÊ"
+},
+{
+"s": 45.36,
+"e": 46.06,
+"t": "SAI NO DÉCIMO"
+},
+{
+"s": 46.06,
+"e": 46.74,
+"t": "TERCEIRO ANDAR"
+},
+{
+"s": 46.74,
+"e": 47.72,
+"t": "E VAI ATÉ AQUELA"
+},
+{
+"s": 47.72,
+"e": 48.16,
+"t": "PORTA."
+},
+{
+"s": 48.48,
+"e": 49.3,
+"t": "B: VOCÊ FICA"
+},
+{
+"s": 49.3,
+"e": 50.04,
+"t": "NO ELEVADOR"
+},
+{
+"s": 50.04,
+"e": 50.68,
+"t": "E DESCE"
+},
+{
+"s": 50.68,
+"e": 51.32,
+"t": "PRO {\\c&H0028D7FF&}TÉRREO.{\\c&HFFFFFF&}"
+},
+{
+"s": 51.48,
+"e": 52.6,
+"t": "COMENTA A OU B."
+},
+{
+"s": 52.76,
+"e": 53.52,
+"t": "A MAIS COMENTADA"
+},
+{
+"s": 53.52,
+"e": 54.4,
+"t": "VIRA A PARTE 2."
+},
+{
+"s": 54.64,
+"e": 55.28,
+"t": "SE INSCREVE"
+},
+{
+"s": 55.28,
+"e": 55.92,
+"t": "PRA NÃO PERDER."
+},
+{
+"s": 56.18,
+"e": 56.86,
+"t": "VOCÊ DECIDE..."
+}
+],
+"hud": []
+}

@@ -1,0 +1,94 @@
+[Script Info]
+; Texto: roteiro aprovado. Tempos: faster-whisper (medium) por palavra, alinhado ao roteiro.
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Leg,Poppins,92,&H00FFFFFF,&H00FFFFFF,&H00101010,&H78000000,-1,0,0,0,100,100,0,0,1,5,2,2,90,90,560,1
+Style: Nota,Poppins,38,&H00FFFFFF,&H00FFFFFF,&H64000000,&H64000000,-1,0,0,0,100,100,1,0,3,10,0,8,80,80,140,1
+Style: Hud,Poppins,62,&H00FFFFFF,&H00FFFFFF,&H50000000,&H50000000,-1,0,0,0,100,100,1,0,3,18,0,8,80,80,250,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:00.61,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}UM MÉDICO
+Dialogue: 1,0:00:00.61,0:00:00.99,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}BEBEU
+Dialogue: 1,0:00:00.99,0:00:01.58,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}UM COPO
+Dialogue: 1,0:00:01.58,0:00:01.89,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CHEIO
+Dialogue: 1,0:00:01.89,0:00:03.00,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE BACTÉRIAS.
+Dialogue: 1,0:00:03.00,0:00:03.63,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}E ESCONDEU
+Dialogue: 1,0:00:03.63,0:00:04.32,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DA ESPOSA.
+Dialogue: 1,0:00:05.10,0:00:05.88,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}TODO MÉDICO
+Dialogue: 1,0:00:05.88,0:00:06.40,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}JURAVA,
+Dialogue: 1,0:00:06.56,0:00:07.15,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ÚLCERA VEM
+Dialogue: 1,0:00:07.15,0:00:07.90,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DO ESTRESSE.
+Dialogue: 1,0:00:07.90,0:00:08.60,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ELE DIZIA
+Dialogue: 1,0:00:08.60,0:00:08.83,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}QUE ERA
+Dialogue: 1,0:00:08.83,0:00:09.26,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}UM BICHO
+Dialogue: 1,0:00:09.26,0:00:09.98,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}MINÚSCULO,
+Dialogue: 1,0:00:09.98,0:00:10.35,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}MORANDO
+Dialogue: 1,0:00:10.35,0:00:11.16,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NO ESTÔMAGO.
+Dialogue: 1,0:00:11.16,0:00:11.72,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}LEVOU ISSO
+Dialogue: 1,0:00:11.72,0:00:12.64,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A UM CONGRESSO.
+Dialogue: 1,0:00:12.64,0:00:13.44,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}RECUSARAM.
+Dialogue: 1,0:00:13.44,0:00:14.08,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}RIRAM DELE.
+Dialogue: 1,0:00:23.50,0:00:23.97,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ELE BEBEU
+Dialogue: 1,0:00:23.97,0:00:24.50,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}UM CALDO
+Dialogue: 1,0:00:24.50,0:00:24.85,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CHEIO
+Dialogue: 1,0:00:24.85,0:00:25.46,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE BACTÉRIA
+Dialogue: 1,0:00:25.46,0:00:26.03,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VIVA.
+Dialogue: 1,0:00:26.03,0:00:26.53,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NUM GOLE
+Dialogue: 1,0:00:26.53,0:00:26.99,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}SÓ.
+Dialogue: 1,0:00:26.99,0:00:27.50,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}SEM AVISAR
+Dialogue: 1,0:00:27.50,0:00:28.19,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NINGUÉM.
+Dialogue: 1,0:00:28.19,0:00:28.34,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NEM
+Dialogue: 1,0:00:28.34,0:00:29.14,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A ESPOSA.
+Dialogue: 1,0:00:29.14,0:00:30.02,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DIAS DEPOIS,
+Dialogue: 1,0:00:30.02,0:00:30.54,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O HÁLITO
+Dialogue: 1,0:00:30.54,0:00:31.49,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}FICOU PODRE.
+Dialogue: 1,0:00:31.49,0:00:31.82,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VEIO
+Dialogue: 1,0:00:31.82,0:00:32.49,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O ENJOO.
+Dialogue: 1,0:00:32.49,0:00:33.36,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ELE VOMITAVA
+Dialogue: 1,0:00:33.36,0:00:34.31,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}TODA MANHÃ.
+Dialogue: 1,0:00:34.31,0:00:34.98,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VOCÊ VÊ,
+Dialogue: 1,0:00:34.98,0:00:35.30,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}É IGUAL
+Dialogue: 1,0:00:35.30,0:00:35.98,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}GOTEIRA,
+Dialogue: 1,0:00:35.98,0:00:36.85,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NINGUÉM ACREDITA
+Dialogue: 1,0:00:36.85,0:00:37.50,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NO BURACO
+Dialogue: 1,0:00:37.50,0:00:38.06,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ATÉ VER
+Dialogue: 1,0:00:38.06,0:00:38.39,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A ÁGUA
+Dialogue: 1,0:00:38.39,0:00:39.01,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}PINGANDO.
+Dialogue: 1,0:00:39.01,0:00:39.41,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NO EXAME
+Dialogue: 1,0:00:39.41,0:00:40.23,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DO ESTÔMAGO,
+Dialogue: 1,0:00:40.23,0:00:40.82,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}LÁ ESTAVAM
+Dialogue: 1,0:00:40.82,0:00:41.38,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}ELAS.
+Dialogue: 1,0:00:41.38,0:00:42.34,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}AS BACTÉRIAS.
+Dialogue: 1,0:00:42.34,0:00:42.95,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}E O ESTÔMAGO
+Dialogue: 1,0:00:42.95,0:00:43.70,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}INFLAMADO.
+Dialogue: 1,0:00:43.70,0:00:44.66,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}UM ANTIBIÓTICO
+Dialogue: 1,0:00:44.66,0:00:44.88,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}E ELE
+Dialogue: 1,0:00:44.88,0:00:45.80,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}FICOU CURADO.
+Dialogue: 1,0:00:45.80,0:00:46.18,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A IDEIA
+Dialogue: 1,0:00:46.18,0:00:47.18,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}RIDÍCULA VIROU
+Dialogue: 1,0:00:47.18,0:00:47.57,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}A CURA
+Dialogue: 1,0:00:47.57,0:00:48.26,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DA ÚLCERA.
+Dialogue: 1,0:00:49.30,0:00:49.54,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}VINTE
+Dialogue: 1,0:00:49.54,0:00:49.90,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}E UM ANOS
+Dialogue: 1,0:00:49.90,0:00:50.58,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DEPOIS,
+Dialogue: 1,0:00:50.58,0:00:51.15,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O MÉDICO
+Dialogue: 1,0:00:51.15,0:00:51.55,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}CHAMADO
+Dialogue: 1,0:00:51.55,0:00:52.12,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE LOUCO
+Dialogue: 1,0:00:52.12,0:00:52.42,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}SUBIU
+Dialogue: 1,0:00:52.42,0:00:52.91,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NUM PALCO
+Dialogue: 1,0:00:52.91,0:00:53.71,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NA SUÉCIA.
+Dialogue: 1,0:00:53.71,0:00:54.50,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}BARRY MARSHALL
+Dialogue: 1,0:00:54.50,0:00:54.82,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}GANHOU
+Dialogue: 1,0:00:54.82,0:00:55.18,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}O PRÊMIO
+Dialogue: 1,0:00:55.18,0:00:55.70,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}NOBEL.
+Dialogue: 1,0:00:56.23,0:00:56.59,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}POR CAUSA
+Dialogue: 1,0:00:56.59,0:00:57.26,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}DE UM COPO
+Dialogue: 1,0:00:57.26,0:00:57.57,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}QUE ELE
+Dialogue: 1,0:00:57.57,0:00:58.64,Leg,,0,0,420,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs96}BEBEU ESCONDIDO.

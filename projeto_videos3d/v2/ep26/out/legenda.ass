@@ -1,0 +1,90 @@
+[Script Info]
+; Texto: roteiro aprovado. Tempos: faster-whisper (medium) por palavra, alinhado ao roteiro.
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Leg,Poppins,92,&H00FFFFFF,&H00FFFFFF,&H00101010,&H78000000,-1,0,0,0,100,100,0,0,1,5,2,2,90,90,560,1
+Style: Nota,Poppins,38,&H00FFFFFF,&H00FFFFFF,&H64000000,&H64000000,-1,0,0,0,100,100,1,0,3,10,0,8,80,80,140,1
+Style: Hud,Poppins,62,&H00FFFFFF,&H00FFFFFF,&H50000000,&H50000000,-1,0,0,0,100,100,1,0,3,18,0,8,80,80,250,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:00.98,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}O ELEVADOR PARA
+Dialogue: 1,0:00:00.98,0:00:02.26,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NUM ANDAR QUE {\c&H0028D7FF&}NÃO{\c&HFFFFFF&} {\c&H0028D7FF&}EXISTE.{\c&HFFFFFF&}
+Dialogue: 1,0:00:02.66,0:00:03.14,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ONZE E CINQUENTA
+Dialogue: 1,0:00:03.14,0:00:03.90,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DA NOITE.
+Dialogue: 1,0:00:03.90,0:00:04.88,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VOCÊ É {\c&H0028D7FF&}O{\c&HFFFFFF&} {\c&H0028D7FF&}ÚLTIMO{\c&HFFFFFF&} {\c&H0028D7FF&}A{\c&HFFFFFF&} {\c&H0028D7FF&}SAIR{\c&HFFFFFF&}
+Dialogue: 1,0:00:04.88,0:00:05.50,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DO PRÉDIO.
+Dialogue: 1,0:00:05.74,0:00:05.82,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ENTRA
+Dialogue: 1,0:00:05.82,0:00:06.52,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NO ELEVADOR
+Dialogue: 1,0:00:06.52,0:00:07.08,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}E APERTA
+Dialogue: 1,0:00:07.08,0:00:07.76,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}O {\c&H0028D7FF&}TÉRREO.{\c&HFFFFFF&}
+Dialogue: 1,0:00:07.76,0:00:08.42,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ELE DESCE.
+Dialogue: 1,0:00:08.64,0:00:09.12,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DEZOITO.
+Dialogue: 1,0:00:09.32,0:00:09.92,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DEZESSEIS.
+Dialogue: 1,0:00:10.32,0:00:10.96,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}CATORZE.
+Dialogue: 1,0:00:10.96,0:00:11.74,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}E PARA.
+Dialogue: 1,0:00:11.74,0:00:12.22,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NO PAINEL,
+Dialogue: 1,0:00:12.22,0:00:12.98,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NÃO TEM BOTÃO
+Dialogue: 1,0:00:12.98,0:00:13.40,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}TREZE.{\c&HFFFFFF&}
+Dialogue: 1,0:00:13.56,0:00:14.26,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}NUNCA{\c&HFFFFFF&} {\c&H0028D7FF&}TEVE.{\c&HFFFFFF&}
+Dialogue: 1,0:00:14.42,0:00:15.10,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}MAS O VISOR
+Dialogue: 1,0:00:15.10,0:00:16.14,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}MARCA: {\c&H0028D7FF&}TREZE.{\c&HFFFFFF&}
+Dialogue: 1,0:00:16.14,0:00:17.34,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}E A PORTA ABRE.
+Dialogue: 1,0:00:17.34,0:00:17.88,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}UM CORREDOR
+Dialogue: 1,0:00:17.88,0:00:18.52,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}COMPRIDO,
+Dialogue: 1,0:00:18.68,0:00:19.78,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DE {\c&H0028D7FF&}CARPETE{\c&HFFFFFF&} {\c&H0028D7FF&}VERMELHO.{\c&HFFFFFF&}
+Dialogue: 1,0:00:19.94,0:00:20.66,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}SÓ UMA LÂMPADA
+Dialogue: 1,0:00:20.66,0:00:21.18,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ACESA,
+Dialogue: 1,0:00:21.34,0:00:22.00,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}PISCANDO.{\c&HFFFFFF&}
+Dialogue: 1,0:00:22.00,0:00:22.72,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NO FIM DELE,
+Dialogue: 1,0:00:22.96,0:00:24.02,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}UMA {\c&H0028D7FF&}PORTA{\c&HFFFFFF&} {\c&H0028D7FF&}ENTREABERTA,{\c&HFFFFFF&}
+Dialogue: 1,0:00:24.18,0:00:25.50,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}COM LUZ SAINDO {\c&H0028D7FF&}POR{\c&HFFFFFF&} {\c&H0028D7FF&}BAIXO.{\c&HFFFFFF&}
+Dialogue: 1,0:00:25.70,0:00:26.26,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VOCÊ APERTA
+Dialogue: 1,0:00:26.26,0:00:26.60,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}O {\c&H0028D7FF&}TÉRREO{\c&HFFFFFF&}
+Dialogue: 1,0:00:26.60,0:00:27.14,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DE NOVO.
+Dialogue: 1,0:00:27.52,0:00:27.78,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NADA.
+Dialogue: 1,0:00:27.78,0:00:28.38,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}APERTA
+Dialogue: 1,0:00:28.38,0:00:28.86,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}PRA FECHAR
+Dialogue: 1,0:00:28.86,0:00:29.32,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}A PORTA.
+Dialogue: 1,0:00:29.58,0:00:30.32,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ELA {\c&H0028D7FF&}NÃO{\c&HFFFFFF&} {\c&H0028D7FF&}FECHA.{\c&HFFFFFF&}
+Dialogue: 1,0:00:30.54,0:00:31.18,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}AÍ O INTERFONE
+Dialogue: 1,0:00:31.18,0:00:31.78,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DO ELEVADOR
+Dialogue: 1,0:00:31.78,0:00:32.08,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}CHIA.
+Dialogue: 1,0:00:32.32,0:00:33.22,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}UMA VOZ BAIXINHA
+Dialogue: 1,0:00:33.22,0:00:34.06,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}FALA {\c&H0028D7FF&}O{\c&HFFFFFF&} {\c&H0028D7FF&}SEU{\c&HFFFFFF&} {\c&H0028D7FF&}NOME.{\c&HFFFFFF&}
+Dialogue: 1,0:00:34.06,0:00:34.72,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}E DIZ:
+Dialogue: 1,0:00:34.96,0:00:35.56,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}NÃO{\c&HFFFFFF&} {\c&H0028D7FF&}DESCE{\c&HFFFFFF&}
+Dialogue: 1,0:00:35.56,0:00:36.30,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}{\c&H0028D7FF&}PRO{\c&HFFFFFF&} {\c&H0028D7FF&}TÉRREO.{\c&HFFFFFF&}
+Dialogue: 1,0:00:36.30,0:00:36.70,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NO MESMO
+Dialogue: 1,0:00:36.70,0:00:37.16,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}SEGUNDO,
+Dialogue: 1,0:00:37.46,0:00:37.82,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}O BOTÃO
+Dialogue: 1,0:00:37.82,0:00:39.26,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}DO {\c&H0028D7FF&}TÉRREO{\c&HFFFFFF&} {\c&H0028D7FF&}ACENDE{\c&HFFFFFF&} {\c&H0028D7FF&}SOZINHO.{\c&HFFFFFF&}
+Dialogue: 1,0:00:39.48,0:00:39.70,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}ALGUÉM
+Dialogue: 1,0:00:39.70,0:00:40.34,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}LÁ EMBAIXO
+Dialogue: 1,0:00:40.34,0:00:40.78,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}CHAMOU
+Dialogue: 1,0:00:40.78,0:00:41.36,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}O ELEVADOR.
+Dialogue: 1,0:00:41.60,0:00:42.38,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}A PORTA COMEÇA
+Dialogue: 1,0:00:42.38,0:00:42.88,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}A FECHAR.
+Dialogue: 1,0:00:43.06,0:00:44.46,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VOCÊ TEM {\c&H0028D7FF&}CINCO{\c&HFFFFFF&} {\c&H0028D7FF&}SEGUNDOS.{\c&HFFFFFF&}
+Dialogue: 1,0:00:44.82,0:00:45.36,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}A: VOCÊ
+Dialogue: 1,0:00:45.36,0:00:46.06,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}SAI NO DÉCIMO
+Dialogue: 1,0:00:46.06,0:00:46.74,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}TERCEIRO ANDAR
+Dialogue: 1,0:00:46.74,0:00:47.72,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}E VAI ATÉ AQUELA
+Dialogue: 1,0:00:47.72,0:00:48.16,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}PORTA.
+Dialogue: 1,0:00:48.48,0:00:49.30,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}B: VOCÊ FICA
+Dialogue: 1,0:00:49.30,0:00:50.04,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}NO ELEVADOR
+Dialogue: 1,0:00:50.04,0:00:50.68,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}E DESCE
+Dialogue: 1,0:00:50.68,0:00:51.32,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}PRO {\c&H0028D7FF&}TÉRREO.{\c&HFFFFFF&}
+Dialogue: 1,0:00:51.48,0:00:52.60,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}COMENTA A OU B.
+Dialogue: 1,0:00:52.76,0:00:53.52,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}A MAIS COMENTADA
+Dialogue: 1,0:00:53.52,0:00:54.40,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VIRA A PARTE 2.
+Dialogue: 1,0:00:54.64,0:00:55.28,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}SE INSCREVE
+Dialogue: 1,0:00:55.28,0:00:55.92,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}PRA NÃO PERDER.
+Dialogue: 1,0:00:56.18,0:00:56.86,Leg,,0,0,880,,{\fad(40,30)\fscx92\fscy92\t(0,90,\fscx100\fscy100)\fs92}VOCÊ DECIDE...
+Dialogue: 0,0:00:00.00,0:00:03.40,Nota,,0,0,450,,{\fad(200,200)\an2}história de ficção
