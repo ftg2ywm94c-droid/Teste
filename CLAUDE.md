@@ -41,7 +41,7 @@ Regra de ouro que resume tudo: **a abertura é uma cena em que você já está d
 
 ## 3. Fórmula de roteiro viral — formato atualizado (análise do Zack, 11/12/2026)
 
-> Vale para todos os vídeos a partir de 11/12/2026. Vídeos já prontos (ex.: a farpa) ficam como estão; não refazer.
+> Vale para todos os vídeos depois do carrapato (o carrapato é o último no formato antigo, 50 s). Vídeos já prontos (farpa, chiclete, carrapato) ficam como estão; não refazer. A referência é estritamente o Zack D. Films.
 
 Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprovado, não renderizar.
 
