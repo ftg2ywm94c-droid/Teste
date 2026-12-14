@@ -14,7 +14,7 @@ for f in fs:
     im = im.resize((W, H), Image.LANCZOS).convert('RGBA')
     k = W / 1080; lay = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     s = cap_at(t)
-    top = False                                                # dedo no alto em todas as cenas: legenda sempre no terço inferior (tábua ou gordura)
+    top = t < 3.64 or t > 31.4                                 # planos abertos da perna: legenda no alto (joelho); closes: no terço de baixo
     if s: draw_text(d, W, W / 2, H * (300 if top else 1460) / 1920, s, int(72 * k))
     lp = os.path.join(SRC, 'l_%04d.json' % f)
     for txt, u, v, a in (json.load(open(lp)) if os.path.exists(lp) else []):

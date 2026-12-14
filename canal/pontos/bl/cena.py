@@ -19,9 +19,9 @@ def grow_mat(name, col, rough, sss, sssr, coat, nscale=200, emit=None):
     msk = math_(nt, 'LESS_THAN', au.outputs['Fac'], ag.outputs['Fac'])
     tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(msk, mx.inputs[0])
     nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(b.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs[0]); return m
-# fio de nylon azul, monofilamento brilhante
+# fio branco (o mesmo do mundo de fora)
 m, nt, out = node_mat('thread')
-b = P(nt, **{'Base Color': (*L3((0.1, 0.24, 0.72)), 1), 'Roughness': 0.18, 'Coat Weight': 0.9, 'Coat Roughness': 0.04, 'Specular IOR Level': 0.6, 'Subsurface Weight': 0.25, 'Subsurface Radius': (0.3, 0.5, 1.0), 'Subsurface Scale': 0.004})
+b = P(nt, **{'Base Color': (*L3((0.93, 0.93, 0.92)), 1), 'Roughness': 0.32, 'Coat Weight': 0.4, 'Coat Roughness': 0.15, 'Subsurface Weight': 0.3, 'Subsurface Radius': (1, 1, 1), 'Subsurface Scale': 0.004})
 nt.links.new(b.outputs[0], out.inputs[0])
 # agulha: aço inox polido
 m, nt, out = node_mat('needle')
