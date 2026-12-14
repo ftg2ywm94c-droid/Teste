@@ -30,8 +30,8 @@ nt.links.new(b.outputs[0], out.inputs[0])
 # coágulo: vermelho-escuro, úmido, granulado
 m, nt, out = node_mat('clot'); co = texco(nt)
 vgr = nt.nodes.new('ShaderNodeTexVoronoi'); vgr.inputs['Scale'].default_value = 60; nt.links.new(co, vgr.inputs['Vector'])
-cgr = ramp(nt, vgr.outputs['Distance'], [(0.0, (0.3, 0.03, 0.04)), (0.35, (0.5, 0.07, 0.07)), (0.7, (0.42, 0.05, 0.05))])
-b = P(nt, **{'Roughness': 0.22, 'Subsurface Weight': 0.0, 'Coat Weight': 0.6, 'Coat Roughness': 0.08})
+cgr = ramp(nt, vgr.outputs['Distance'], [(0.0, (0.1, 0.008, 0.012)), (0.35, (0.19, 0.018, 0.02)), (0.7, (0.14, 0.012, 0.016))])
+b = P(nt, **{'Roughness': 0.5, 'Subsurface Weight': 0.0, 'Specular IOR Level': 0.25, 'Coat Weight': 0.12, 'Coat Roughness': 0.3})
 nt.links.new(cgr.outputs['Color'], b.inputs['Base Color'])
 bp = bump(nt, vgr.outputs['Distance'], 0.4, 0.01); nt.links.new(bp.outputs['Normal'], b.inputs['Normal']); nt.links.new(b.outputs[0], out.inputs[0])
 simple('granule', (0.36, 0.04, 0.05), 0.3, 0.4, (1, 0.15, 0.1), 0.5, 0.005, 300)
@@ -173,7 +173,7 @@ for i in range(15):
 
 # ================= CORTE: COÁGULO, GRÂNULOS, LINHA =================
 # coágulo no fundo do V, ao longo do corte (prisma em y), espremido quando as bordas fecham
-V = []; F = []; zt = -0.07; zb = -ZW + 0.02
+V = []; F = []; zt = -0.1; zb = -ZW + 0.02
 prof = [(-0.8 * G(zt), zt), (-0.8 * G(zb + 0.02), zb), (0.8 * G(zb + 0.02), zb), (0.8 * G(zt), zt)]
 for y in (-0.004, YB): V += [(x, y, z) for x, z in prof]
 F = [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]

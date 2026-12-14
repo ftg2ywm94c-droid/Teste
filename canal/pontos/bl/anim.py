@@ -217,7 +217,7 @@ def state(t):
         if show:
             j = u * (len(path) - 1); j0 = int(j); j1 = min(j0 + 1, len(path) - 1)
             bd.location = Vector(path[j0]).lerp(Vector(path[j1]), j - j0) + V(0, -0.012, 0)
-            bd.scale = (1, 0.6, 1) * (1 + 0.25 * math.sin(2 * math.pi * 1.2 * (t - 24.07)))
+            _p = 1 + 0.25 * math.sin(2 * math.pi * 1.2 * (t - 24.07)); bd.scale = (_p, 0.6 * _p, _p)
 
     # ---------------- câmera (viaja sem corte) ----------------
     CAM1 = (V(0.05, -3.9, 1.0), V(0.0, 0.0, -0.3), 40)
@@ -260,6 +260,8 @@ def render_frames(times, outdir, names):
         if os.path.exists(fp) and not os.environ.get('FORCE'): continue
         state(t); sc.render.filepath = fp; bpy.ops.render.render(write_still=True)
         json.dump(LABELS, open(os.path.join(outdir, nm.replace('f_', 'l_') + '.json'), 'w'))
+for _n in filter(None, os.environ.get('HIDE', '').split(',')): bpy.data.objects[_n].hide_render = True  # diagnóstico
+if os.environ.get("RAYS"): exec(open(os.environ["RAYS"]).read()); raise SystemExit
 OUTA = os.environ.get('OUTA', os.path.join(HERE, 'out'))
 if os.environ.get('TT'):
     ts = [float(x) for x in os.environ['TT'].split(',')]
