@@ -48,7 +48,7 @@ def snake(t, hpos, hdir, gape, fang):
     HEAD.location = hpos + hdir * 3.4 * HEAD.scale[0]
     HEAD.rotation_euler = hdir.to_track_quat('X', 'Z').to_euler(); HEAD.rotation_euler.rotate_axis('X', -0.45 * min(1.0, gape / 1.2))
     JAW.rotation_euler = (0, gape, 0)
-    FANGP.rotation_euler = (0, math.radians(95) * (1 - fang) + math.radians(-35) * fang, 0)
+    FANGP.rotation_euler = (0, math.radians(95) * (1 - fang) + math.radians(-55) * fang, 0)
     # pescoço: da nuca para trás até a espiral
     approx = 26.0
     for _ in range(3):
@@ -83,7 +83,7 @@ def leg_swell(sw, rb):
     k = 1 + sw * np.exp(-(dz / 10.0) ** 2) * (0.6 + 0.4 * np.cos(dth)) * (LZ < 30) * zin
     P_ = np.stack([LX * k, LY * k, LZ], -1)
     LEG.data.vertices.foreach_set('co', P_.reshape(-1))
-    mott = 0.75 + 0.25 * np.sin(LZ * 1.7 + LTH * 3) * np.sin(LZ * 0.9 - LTH * 5)
+    mott = 1.0
     bru = np.clip((rb - dist) / 6.0, 0, 1) * np.exp(-(dist / 9.0) ** 2) ** 0.6 * mott
     LEG.data.attributes['bru'].data.foreach_set('value', bru.astype(np.float32))
     hole = np.zeros_like(dist)
@@ -95,17 +95,63 @@ BRUN = bpy.data.materials['legskin'].node_tree.nodes['BRUISE'].outputs[0]
 def scene6(t):
     u = ease((t - 20.58) / 2.6)
     HEEL.location = V((31.0, 0, 0)); HEEL.rotation_euler = (0, math.radians(-88), 0); ANK.rotation_euler = (0, 0, 0.7)
-    leg_swell(0.16 * u, 2 + 16 * u); BRUN.default_value = 0.35 + 0.65 * u
+    leg_swell(0.24 * u, 3 + 15 * u); BRUN.default_value = 0.35 + 0.65 * u
     HEAD.location = (0, 0, -100); BODY.location = (0, 0, -100)
     SUN.rotation_euler = (V((0, 0, 0)) - V((80 - 160 * u, -60, 120))).to_track_quat('-Z', 'Y').to_euler()
     CAN.location = (60 * u, 20 * u, 0)
     w = ease((t - 20.58) / 2.88)
-    look(V((16, -48, 15)).lerp(V((8, -78, 24)), w), V((16, 0, 6)).lerp(V((9, 0, 5)), w), 30 - 4 * w)
+    look(V((-22, -24, 42)).lerp(V((-34, -30, 54)), w), V((16, 0, 4)).lerp(V((14, 0, 4)), w), 34 - 6 * w)
 
+# ---------- cena 2: zoom nas presas e na gota de veneno ----------
+from bpy_extras.object_utils import world_to_camera_view
+simple('venomliq', (0.98, 0.7, 0.18), 0.04, 0.9, (1, 0.7, 0.2), 1.0, 0.05)
+bmd = bmesh.new(); bmesh.ops.create_uvsphere(bmd, u_segments=20, v_segments=14, radius=0.035)
+DROP = mesh_obj('vdrop', [v.co.copy() for v in bmd.verts], [[v.index for v in f.verts] for f in bmd.faces], 'venomliq'); bmd.free(); DROP.hide_render = True
+def fang_pt(i, u):
+    bpy.context.view_layer.update()
+    p = V((-0.28 * u * u, 0, -0.85 * math.sin(u * 1.35) / math.sin(1.35)))
+    return FANGS[i].matrix_world @ p
+def seat_bite(hp, hd, t, depth=0.3):
+    """Move a cabeça para que as pontas das presas fiquem 'depth' cm dentro da pele da perna."""
+    for _ in range(3):
+        snake(t, hp, hd, math.radians(72), 1.0)
+        bpy.context.view_layer.update()
+        tipw = (fang_pt(0, 1.0) + fang_pt(1, 1.0)) * 0.5
+        Mi = LEG.matrix_world.inverted(); tl = Mi @ tipw
+        th = math.atan2(tl.y, tl.x); rl = math.hypot(tl.x, tl.y); target = leg_radius(th, tl.z) - depth
+        dl = V((math.cos(th), math.sin(th), 0)) * (rl - target)
+        dw = LEG.matrix_world.to_3x3() @ dl
+        hp = hp - dw
+    return hp
+def scr(p):
+    c = world_to_camera_view(sc, CAM, p); return (c.x, 1 - c.y)
+def scene2(t):
+    foot(min(t, 3.4))
+    hp = V((30.3, -0.6, 15.0)); hd = V((1, -0.12, 0.1))
+    pul = 0.08 * math.sin(t * 7) * math.exp(-(t - 2.86) * 1.5)                 # a cabeça ainda treme do impacto
+    hp = seat_bite(hp + V((pul, 0, 0)), hd, t)
+    TONGUE.scale = (0.01, 1, 1)
+    fi = 0 if fang_pt(0, 0.5).y < fang_pt(1, 0.5).y else 1
+    tip = fang_pt(fi, 0.92); base = fang_pt(fi, 0.15)
+    # zoom contínuo: do plano da mordida até a presa (rótulo "presa") e depois até a gota (rótulo "veneno")
+    u1 = ease((t - 2.86) / 0.9) * 0.6; u2 = 0.0
+    tgt = TBITE.lerp(base.lerp(tip, 0.5), u1).lerp(base.lerp(tip, 0.75), u2)
+    pos = CEND.lerp(tgt + V((-2.5, -9.0, 2.0)), u1).lerp(tgt + V((-1.0, -3.4, 1.4)), u2)
+    look(pos, tgt, 28 + 14 * u1 + 18 * u2)
+    # gota de veneno escorre pelo canal da presa até entrar na pele
+    if t > 4.7:
+        g = ease_in((t - 4.7) / 1.4) if t < 6.1 else 1.0
+        DROP.hide_render = False; DROP.location = fang_pt(fi, 0.1 + 0.5 * g); s_ = 0.8 + 0.5 * g; DROP.scale = (s_, s_, s_ * (1 + 0.6 * g))
+    else: DROP.hide_render = True
+    if 4.42 <= t: LBL.append(('presa',) + scr(fang_pt(fi, 0.35)) + (min(1.0, (t - 4.42) / 0.2) * (1 - ease((t - 5.4) / 0.2)),))
+    if 5.60 <= t: LBL.append(('veneno',) + scr(DROP.location) + (min(1.0, (t - 5.6) / 0.2),))
+
+CEND = V((16, -66, 12.0)); TEND = V((20, 0, 10.0)); TBITE = V((29, 0, 12.5))
 LBL = []
 def state(t):
-    if t >= 20.5: return scene6(t)
     global LBL; LBL = []
+    if 2.86 < t < 3.7: return scene2(t)
+    if t >= 20.5: return scene6(t)
     foot(t)
     # cabeça: repouso baixo -> antecipação (pescoço recolhe em S, cabeça sobe) -> bote no tornozelo
     rest = V((10.0, -4.0, 4.0)); cocked = V((8.0, -3.0, 9.0))
@@ -120,7 +166,8 @@ def state(t):
     TONGUE.scale = (1.0 if (t % 1.3) < 0.35 and t < 2.4 else 0.01, 1, 1)
     # câmera do gancho: rente ao chão, atrás da cobra, push-in lento
     u = ease(t / 3.48)
-    look(V((14, -110, 16.0)).lerp(V((27, -36, 13.0)), u), V((16, 0, 11)).lerp(V((30, 0, 13.5)), u), 22 + 10 * u)
+    pan = ease((t - 2.45) / 0.55)                       # a câmera acompanha o bote até a mordida
+    look(V((14, -110, 16.0)).lerp(CEND, u), V((16, 0, 11)).lerp(TEND, u).lerp(TBITE, pan), 22 + 6 * u)
 
 if __name__ == '__main__' or True:
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []

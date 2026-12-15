@@ -232,7 +232,7 @@ def head_parts():
     UP = mesh_obj('headU', Vu, Fu, 'snake')
     SA = []; ST = []; LP = []
     for (x, y, z) in Vu:
-        SA.append((x * 2.2 + 8.0, max(-1, min(1, (y / max(hw_(x), 1e-3)) * 0.55)), 0))
+        SA.append((x * 1.35 + 8.0, y * 1.35 / 7.5 + 0.02 * z, 0))
         d = abs((z - EYEZ) - (x - EYEX) * 0.32)                      # faixa escura atrás do olho, descendo para o canto da boca
         ST.append(math.exp(-(d / 0.13) ** 2) * sstep(EYEX + 0.1, EYEX - 0.3, x) * (abs(y) > 0.55 * hw_(x)))
         LP.append(1.0 if (z < 0.22 and abs(y) > 0.4 * hw_(x)) else 0.0)
@@ -316,7 +316,8 @@ c0 = mixc(ntl, 0.35, srcl, (0.78, 0.5, 0.36), 'MULTIPLY')
 # picada (2 furinhos) e mancha/inchaço: atributo 'bru' (0..1) e valor BRUISE
 ab = ntl.nodes.new('ShaderNodeAttribute'); ab.attribute_type = 'GEOMETRY'; ab.attribute_name = 'bru'
 BRU = value(ntl, 'BRUISE', 0.0)
-bm_ = math_(ntl, 'MULTIPLY', ab.outputs['Fac'], BRU)
+bnz = noise(ntl, 0.35, 5, 0.6, texco(ntl, 'Object'))
+bm_ = math_(ntl, 'MULTIPLY', math_(ntl, 'MULTIPLY', ab.outputs['Fac'], BRU), math_(ntl, 'MULTIPLY_ADD', bnz.outputs['Fac'], 0.8, 0.6))
 bcol = ramp(ntl, bm_, [(0.0, (1, 1, 1)), (0.25, (0.9, 0.66, 0.7)), (0.6, (0.66, 0.4, 0.52)), (1.0, (0.42, 0.2, 0.34))]).outputs['Color']
 c0 = mixc(ntl, math_(ntl, 'MINIMUM', math_(ntl, 'MULTIPLY', bm_, 3.0), 1.0), c0, bcol, 'MULTIPLY')
 ap = ntl.nodes.new('ShaderNodeAttribute'); ap.attribute_type = 'GEOMETRY'; ap.attribute_name = 'hole'
@@ -421,7 +422,8 @@ CAM = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); COL.objects.link
 CAM.data.sensor_fit = 'VERTICAL'; CAM.data.sensor_height = 24; CAM.data.clip_start = 0.1; CAM.data.clip_end = 5000; CAM.data.dof.use_dof = True; CAM.data.dof.aperture_fstop = 4.0
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = int(os.environ.get('SPP', 16)); sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'
 sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.03; sc.cycles.max_bounces = 6; sc.cycles.transparent_max_bounces = 12
-sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = 0.0
+sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = 0.55
 RES = os.environ.get('RES', '540x960').split('x'); sc.render.resolution_x, sc.render.resolution_y = int(RES[0]), int(RES[1]); sc.render.resolution_percentage = 100
 sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('THREADS', 4))
+exec(open(os.path.join(HERE, 'realismo.py')).read())
 print('TRILHA OK')

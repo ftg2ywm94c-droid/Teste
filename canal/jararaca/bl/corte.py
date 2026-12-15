@@ -48,10 +48,11 @@ vf = nt.nodes.new('ShaderNodeTexVoronoi'); vf.feature = 'DISTANCE_TO_EDGE'; vf.i
 vfc = nt.nodes.new('ShaderNodeTexVoronoi'); vfc.inputs['Scale'].default_value = 9.0; vfc.inputs['Randomness'].default_value = 0.8; nt.links.new(mpm.outputs[0], vfc.inputs['Vector'])
 mpf = nt.nodes.new('ShaderNodeMapping'); mpf.inputs['Scale'].default_value = (0.05, 1.0, 1.0); nt.links.new(co, mpf.inputs['Vector'])
 fib = nt.nodes.new('ShaderNodeTexWave'); fib.bands_direction = 'Z'; fib.inputs['Scale'].default_value = 90; fib.inputs['Distortion'].default_value = 2.0; fib.inputs['Detail'].default_value = 3; nt.links.new(co, fib.inputs['Vector'])
-mcol = ramp(nt, vfc.outputs['Color'], [(0.0, (0.5, 0.07, 0.08)), (0.5, (0.62, 0.11, 0.11)), (1.0, (0.56, 0.09, 0.1))]).outputs['Color']
-mcol = mixc(nt, 0.45, mcol, ramp(nt, fib.outputs['Fac'], [(0.0, (0.68, 0.68, 0.68)), (1.0, (1, 1, 1))]).outputs['Color'], 'MULTIPLY')
-per = ramp(nt, vf.outputs['Distance'], [(0.0, (1, 1, 1)), (0.06, (0, 0, 0))]).outputs['Color']
-mcol = mixc(nt, math_(nt, 'MULTIPLY', per, 0.25), mcol, (0.8, 0.6, 0.56))
+mcol = ramp(nt, vfc.outputs['Color'], [(0.0, (0.4, 0.04, 0.06)), (0.35, (0.55, 0.08, 0.09)), (0.7, (0.64, 0.13, 0.12)), (1.0, (0.5, 0.06, 0.08))]).outputs['Color']
+mcol = mixc(nt, 0.35, mcol, ramp(nt, fib.outputs['Fac'], [(0.0, (0.78, 0.74, 0.74)), (1.0, (1, 1, 1))]).outputs['Color'], 'MULTIPLY')
+mcol = mixc(nt, 0.5, mcol, ramp(nt, noise(nt, 1.2, 4, 0.5, co).outputs['Fac'], [(0.3, (0.8, 0.78, 0.8)), (0.7, (1, 1, 1))]).outputs['Color'], 'MULTIPLY')
+per = ramp(nt, vf.outputs['Distance'], [(0.0, (1, 1, 1)), (0.035, (0, 0, 0))]).outputs['Color']
+mcol = mixc(nt, math_(nt, 'MULTIPLY', per, 0.3), mcol, (0.78, 0.52, 0.5))
 DIS = value(nt, 'DIS', 0.0)
 dd = dist_from(nt, tuple(VC), (1.0, 1.0, 1.3))
 nzd = noise(nt, 2.5, 5, 0.6, co)
@@ -61,7 +62,7 @@ nt.links.new(math_(nt, 'MULTIPLY_ADD', DIS, 1.5, 0.56), dmr.inputs['From Max'])
 dsv = math_(nt, 'MULTIPLY', dmr.outputs['Result'], math_(nt, 'MINIMUM', math_(nt, 'MULTIPLY', DIS, 4.0), 1.0))
 mush = ramp(nt, noise(nt, 3.5, 6, 0.6, co).outputs['Fac'], [(0.3, (0.16, 0.02, 0.04)), (0.48, (0.28, 0.04, 0.06)), (0.6, (0.42, 0.14, 0.08)), (0.72, (0.66, 0.44, 0.16))]).outputs['Color']
 mcol = mixc(nt, dsv, mcol, mush)
-bm_ = P(nt, **{'Roughness': 0.5, 'Subsurface Weight': 0.35, 'Subsurface Radius': (1.0, 0.25, 0.15), 'Subsurface Scale': 0.03, 'Coat Weight': 0.12, 'Coat Roughness': 0.25, 'Specular IOR Level': 0.3})
+bm_ = P(nt, **{'Roughness': 0.5, 'Subsurface Weight': 0.35, 'Subsurface Radius': (1.0, 0.25, 0.15), 'Subsurface Scale': 0.03, 'Coat Weight': 0.35, 'Coat Roughness': 0.12, 'Specular IOR Level': 0.4})
 nt.links.new(mcol, bm_.inputs['Base Color'])
 hm = math_(nt, 'MULTIPLY', math_(nt, 'ADD', math_(nt, 'MULTIPLY', per, -0.6), math_(nt, 'MULTIPLY', fib.outputs['Fac'], 0.25)), math_(nt, 'SUBTRACT', 1.0, dsv))
 hm = math_(nt, 'ADD', hm, math_(nt, 'MULTIPLY', dsv, math_(nt, 'MULTIPLY', noise(nt, 9, 6, 0.7, co).outputs['Fac'], -1.2)))
@@ -103,7 +104,7 @@ for k in range(14):                       # capilares finos subindo na derme
     x = -3.6 + k * 0.55
     pts = [(x + 0.03 * math.sin(u * 7), 0.004, -0.5 + 0.38 * u) for u in np.linspace(0, 1, 20)]
     tube('cap%d' % k, pts, 0.012, 'vessel', 8, ymin=None)
-BURSTS = [V((-0.9, 0.0, -1.05 + 0.08 * math.sin(-0.9 * 1.3 + 1))), V((0.7, 0.0, -1.75 + 0.08 * math.sin(0.7 * 1.3 + 2))), V((-0.2, 0.0, -0.95 + 0.08 * math.sin(-0.2 * 1.3 + 4)))]
+BURSTS = [V((-0.5, 0.0, -1.05 + 0.08 * math.sin(-0.5 * 1.3 + 1) + 0.04 * math.sin(-0.5 * 3.1 + 2))), V((0.45, 0.0, -1.75 + 0.08 * math.sin(0.45 * 1.3 + 2) + 0.04 * math.sin(0.45 * 3.1 + 4))), V((-0.1, 0.0, -0.95 + 0.08 * math.sin(-0.1 * 1.3 + 4) + 0.04 * math.sin(-0.1 * 3.1 + 8)))]
 def _ico(name, mat, r=1.0, sub=3):
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r)
     Vv = [v.co.copy() for v in bm.verts]; Ff = [[v.index for v in f.verts] for f in bm.faces]; bm.free(); return mesh_obj(name, Vv, Ff, mat)
@@ -145,4 +146,5 @@ sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.03; sc.
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = 0.0
 RES = os.environ.get('RES', '540x960').split('x'); sc.render.resolution_x, sc.render.resolution_y = int(RES[0]), int(RES[1]); sc.render.resolution_percentage = 100
 sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('THREADS', 4))
+exec(open(os.path.join(HERE, 'realismo.py')).read())
 print('CORTE OK')
