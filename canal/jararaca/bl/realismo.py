@@ -119,4 +119,10 @@ if 'mouth' in MATS:
     col = ramp(nt, noise(nt, 8, 6, 0.6, co).outputs['Fac'], [(0.3, (0.7, 0.48, 0.5)), (0.7, (0.84, 0.62, 0.62))]).outputs['Color']
     b = _wet(nt, **{'Roughness': 0.18, 'Subsurface Weight': 0.7, 'Subsurface Radius': (1, 0.4, 0.4), 'Subsurface Scale': 0.05, 'Coat Weight': 0.7})
     nt.links.new(col, b.inputs['Base Color']); nt.links.new(bump(nt, noise(nt, 30, 6, 0.6, co).outputs['Fac'], 0.3, 0.01).outputs['Normal'], b.inputs['Normal']); nt.links.new(b.outputs[0], out.inputs[0])
+# sangue: vermelho profundo, translúcido nas bordas, brilho úmido (não plástico)
+if 'blood' in MATS:
+    m, nt, out = node_mat('blood'); co = texco(nt)
+    b = P(nt, **{'Base Color': (*L3((0.46, 0.015, 0.025)), 1), 'Roughness': 0.06, 'Subsurface Weight': 0.6, 'Subsurface Radius': (1, 0.08, 0.06), 'Subsurface Scale': 0.05,
+                 'Transmission Weight': 0.15, 'IOR': 1.36, 'Coat Weight': 0.3, 'Coat Roughness': 0.04, 'Specular IOR Level': 0.5})
+    nt.links.new(bump(nt, noise(nt, 40, 3, 0.5, co).outputs['Fac'], 0.04, 0.002).outputs['Normal'], b.inputs['Normal']); nt.links.new(b.outputs[0], out.inputs[0])
 print('REALISMO OK')

@@ -16,8 +16,44 @@ def scr(p):
     cc = world_to_camera_view(sc, CAM, p); return (cc.x, 1 - cc.y)
 FX = (-0.28, 0.62)
 def fang_tip(i, d): return V((FX[i] - 0.35, -0.06, d - 1.6))
+# cena 5 (começo): os dois furinhos da presa na pele, com uma gota de sangue que não para (não forma casquinha)
+HOLEP = [V((FX[0] - 0.01, 0.1, 0.0)), V((FX[1] - 0.01, 0.1, 0.0))]
+HOLES = []
+simple('holem', (0.22, 0.01, 0.02), 0.25, 0.3, (1, 0.1, 0.1), 0.6, 0.01)
+for k, hp in enumerate(HOLEP):
+    o = _ico('hole%d' % k, 'holem', 0.05, 3); o.location = hp + V((0, 0, -0.008)); o.scale = (1, 1.15, 0.3); o.hide_render = True; HOLES.append(o)
+BEAD = _ico('bead', 'blood', 0.08, 3); BEAD.hide_render = True
+BEAD2 = _ico('bead2', 'blood', 0.08, 3); BEAD2.hide_render = True
+TRAIL = [None]
+SKM = bpy.data.materials['skin'].node_tree
+def trail(pts):
+    if TRAIL[0] is not None: bpy.data.objects.remove(TRAIL[0], do_unlink=True); TRAIL[0] = None
+    if len(pts) > 2: TRAIL[0] = tube('trail', pts, [0.011 + 0.006 * u for u in np.linspace(0, 1, len(pts))], 'blood', 10, ymin=None)
+def bead_path(u):
+    # pela pele até a borda do corte (y=0) e depois descendo a face do corte com a gravidade
+    h = HOLEP[1]
+    if u < 0.35: k = u / 0.35; return h + V((0.02 * k, -0.1 * k - 0.018 * k * k, 0.02))
+    k = (u - 0.35) / 0.65; return V((h.x + 0.02 + 0.015 * k, -0.018, 0.02 - 0.32 * k * k))
+def scene5(t):
+    for f in FANGS: f.location = (0, 0, 50)
+    DROP.hide_render = True
+    for o in HOLES: o.hide_render = False
+    SKM.nodes['RED'].outputs[0].default_value = 0.9
+    SKM.nodes['ENT'].inputs[1].default_value = ((FX[0] + FX[1]) / 2, 0.1, 0.0)
+    g = ease((t - 15.2) / 1.0); BEAD.hide_render = False
+    if t < 16.46:
+        s_ = max(0.05, 0.3 + 0.75 * g); BEAD.location = HOLEP[1] + V((0, 0, 0.004 + 0.012 * s_)); BEAD.scale = (s_, s_, s_ * 0.35); trail([])
+    else:
+        u = ease((t - 16.46) / 1.1); p = bead_path(u); BEAD.location = p; BEAD.scale = (0.42 - 0.12 * u, 0.3, 0.5 + 0.3 * u)
+        trail([bead_path(x) for x in np.linspace(0, u, max(3, int(4 + 30 * u)))])
+    g2 = ease((t - 17.0) / 0.9); BEAD2.hide_render = g2 <= 0.01
+    s2 = max(0.05, 0.2 + 0.6 * g2); BEAD2.location = HOLEP[1] + V((0, 0, 0.004 + 0.012 * s2)); BEAD2.scale = (s2, s2, s2 * 0.35)
+    w = ease((t - 14.95) / 3.0)
+    look(V((1.25, -1.6, 1.75)).lerp(V((0.95, -1.2, 1.15)), w), V((0.17, 0.12, -0.12)).lerp(V((0.22, 0.08, -0.14)), w), 27 + 6 * w)
+PV = V((0.9, 0.01, -1.05 + 0.08 * math.sin(0.9 * 1.3 + 1) + 0.04 * math.sin(0.9 * 3.1 + 2)))
 def state(t):
     global LBL; LBL = []
+    if t >= 14.9: return scene5(t)
     # presas: já cravadas na pele/gordura desde a mordida; no "fundo" (7,45 s) afundam até o músculo (antecipação: sobem um pouco antes)
     d = 1.05 + 0.03 * math.sin(t * 6) * math.exp(-(t - 3.3)) + 0.12 * ease((t - 6.55) / 0.3) - 1.37 * ease_out((t - 6.85) / 0.6)
     for i, f in enumerate(FANGS):
@@ -51,7 +87,9 @@ def state(t):
         u = ease((t - 7.6) / 3.6); w = ease((t - 6.45) / 1.2)
         tg = (tip + V((0, 0, 0.1))).lerp(V((0.05, 0, -1.45)), u)
         pos = tg + V((0.35, -2.6, 0.15)).lerp(V((0.0, -4.8, 0.05)), u)
-        look(pos, tg, 54 - 10 * u)
+        k = ease((t - 11.95) / 0.8)                               # mergulho no vasinho (cena 4 começa dentro dele)
+        pos = pos.lerp(PV + V((-0.3, -0.07, 0.0)), k); tg = tg.lerp(PV + V((0.4, 0.0, 0.0)), k)
+        look(pos, tg, (54 - 10 * u) * (1 - k) + 28 * k)
     if 4.42 <= t < 6.45: LBL.append(('presa',) + scr(V((FX[1] - 0.95, -0.06, d - 1.05))) + (min(1.0, (t - 4.42) / 0.2) * (1 - ease((t - 6.2) / 0.25)),))
     if 5.60 <= t < 7.0: LBL.append(('veneno',) + scr(DROP.location) + (min(1.0, (t - 5.6) / 0.2) * (1 - ease((t - 6.75) / 0.25)),))
 
