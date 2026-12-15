@@ -83,3 +83,12 @@
 - **Veneno e sangue:** líquidos escorrem e se espalham com gravidade, nunca aparecem e somem no mesmo quadro.
 - **Faixa:** antecipação antes de apertar; a pele afunda sob o pano (sem atravessar).
 - **Nada parado mais de 0,5 s:** câmera sempre deslizando; folhas e partículas no ar se movem.
+
+## Ajustes do Bruno na aprovação (15/12)
+1. **Cena 7:** as nove jararacas acesas têm contorno de luz bem forte (legível no celular a 50%); a décima, cinza com chocalho, fica apagada.
+2. **Cena 6:** o relógio sem números fica discreto no canto, fora da faixa das legendas.
+3. **Cena 5:** se o túnel do vaso até a gengiva ficar confuso na prévia, troca por dissolve direto para a macro da gengiva.
+
+## Ajuste de câmera do Bruno (15/12)
+- Logo após a mordida (2,86 s): zoom contínuo nas presas cravadas (rótulo "presa"); mais zoom até a gota de veneno saindo pelo canal da presa (rótulo "veneno", 5,60 s); o zoom continua, atravessa a pele e entra no corte do músculo (cenas 3 a 5), sem corte seco.
+- Depois de mostrar o que acontece por dentro, no "Em horas" (20,58 s): zoom-out rápido (cerca de 0,6 s, com easing) até a perna inteira, e o roteiro segue (cenas 6 a 10).
