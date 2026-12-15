@@ -5,13 +5,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from overlay import cap_at, draw_text
 SRC, OUT, W, H = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 os.makedirs(OUT, exist_ok=True)
+# levanta só as sombras (gama 0,88 abaixo de 64, sumindo até 128): mantém os quase pretos bem abaixo de 11% no celular a 50%
+_LUT = [min(255, round(x + (255 * (x / 255) ** 0.88 - x) * max(0.0, min(1.0, (128 - x) / 64)))) for x in range(256)] * 3
 fs = sorted(int(f[2:6]) for f in os.listdir(SRC) if f.startswith('f_') and f.endswith('.png') and len(f) == 10)
 for f in fs:
     t = f / 30; im = Image.open(os.path.join(SRC, 'f_%04d.png' % f)).convert('RGB')
     mp, bp = os.path.join(SRC, 'm_%04d.json' % f), os.path.join(SRC, 'f_%04d_b.png' % f)
     if os.path.exists(mp) and os.path.exists(bp):              # transição entre os dois mundos: mistura com o quadro do outro mundo
         im = Image.blend(im, Image.open(bp).convert('RGB'), json.load(open(mp))['w'])
-    im = im.resize((W, H), Image.LANCZOS).convert('RGBA')
+    im = im.point(_LUT).resize((W, H), Image.LANCZOS).convert('RGBA')
     k = W / 1080; lay = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     s = cap_at(t)
     top = t < 3.6 or 20.5 <= t < 27.46 or t >= 33.4            # ação embaixo (chão, perna deitada): legenda no alto; cortes por dentro: terço de baixo
