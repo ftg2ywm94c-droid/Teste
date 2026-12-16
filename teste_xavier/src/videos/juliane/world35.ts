@@ -295,6 +295,7 @@ export class World {
         const nm = ch.name; if (nm === "fileira3" || nm === "fileira2") continue;
         const kk = parseInt(nm.split("_").pop() ?? "0", 10);
         const c = ch.clone(true); c.position.add(V(...o)); C.add(c);
+        if (/^(bagageiro|porta)_/.test(nm)) c.position.y += 0.26;   // bagageiro mais alto: a cabeça de quem está sentado (topo 1,84 m) não entra nele
         c.traverse((m) => { if (!(m as THREE.Mesh).isMesh) return; const mm = m as THREE.Mesh; mm.receiveShadow = true; mm.castShadow = !nm.startsWith("janela") && !nm.startsWith("luz");
           if (nm.startsWith("janela")) { mm.material = this.winMat; this.cabinWin.push(mm); }
           if (nm.startsWith("luz")) { mm.material = this.lampMat; this.cabinLamps.push(mm); } });
