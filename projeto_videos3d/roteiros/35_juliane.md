@@ -2,23 +2,30 @@
 
 História real (selo: HISTÓRIA DE FICÇÃO • FATOS REAIS, uma vez no topo). Formato Rick Clips, sem A/B, sem CTA.
 Voz: ElevenLabs eleven_v3, Luciano, velocidade intacta.
-Status (16/12/2026): PARADO, aguardando o Bruno. A narração exata deu mais de 65 s e tem 1 frase sem fonte.
+Status (16/12/2026): narração aprovada com cortes. Exceção aprovada: sem plateia rindo (história de sobrevivência).
 
-## Narração exata do Bruno (16/12/2026)
+## Narração
+
+Aprovada pelo Bruno em 16/12/2026, com 3 cortes: tirou "galho por galho", tirou "comendo o que encontrava" e trocou a frase do resgate (não conferia) pela dos aviões de busca. Pausas inseridas depois da geração, sem mexer na velocidade: 1 s antes de "De noventa e duas" (a virada) e 0,5 s antes de "A floresta que" (última frase).
 
 Um raio partiu o avião dela no meio. Ela caiu três mil metros presa na cadeira. E sobreviveu.
 
 Juliane tinha dezessete anos e voltava pra casa na véspera de Natal, com a mãe do lado, quando a tempestade pegou o avião no meio da Amazônia. A fuselagem se abriu no ar. As fileiras de cadeiras foram sugadas pra fora, e ela desceu girando, ainda amarrada no assento, vendo a floresta subir ao encontro dela.
 
-Você vê: a cadeira virou um paraquedas ruim, mas virou. O giro freou a queda, e as copas das árvores fizeram o resto, galho por galho, até ela parar no chão da mata.
+Você vê: a cadeira virou um paraquedas ruim, mas virou. O giro freou a queda, e as copas das árvores fizeram o resto, até ela parar no chão da mata.
 
-Ela acordou sozinha, com a clavícula quebrada e um olho inchado. Chamou pela mãe até a voz acabar. Ninguém respondeu. O resgate já tinha desistido, porque de noventa e duas pessoas, ninguém podia ter sobrevivido àquela queda.
+Ela acordou sozinha, com a clavícula quebrada e um olho inchado. Chamou pela mãe até a voz acabar. Ninguém respondeu. Os aviões de busca passavam por cima, mas não viam ela embaixo das árvores.
 
-Mas o pai dela tinha ensinado uma regra: achou água corrente, segue a água, porque riacho sempre leva a gente. Ela achou um riacho e andou onze dias dentro dele, comendo o que encontrava, dormindo na margem, até avistar uma cabana de lenhadores.
+Mas o pai dela tinha ensinado uma regra: achou água corrente, segue a água, porque riacho sempre leva a gente. Ela achou um riacho e andou onze dias dentro dele, dormindo na margem, até avistar uma cabana de lenhadores.
 
 De noventa e duas pessoas no avião, só ela saiu viva. A floresta que derrubou ela foi a mesma que segurou a queda.
 
-## Medição (voz gerada, sem acelerar)
+## Medição da versão cortada
+
+- 200 palavras. Voz Luciano intacta: 62,2 s de fala + 1,5 s de pausas = **63,7 s** de narração. Vídeo ~64,7 s.
+- Comentário fixado aprovado: "Você já se perdeu e teve que achar o caminho sozinho? Conta aqui." (sem pergunta de escolha, sem emoji).
+
+## Medição da versão original, antes dos cortes (voz gerada, sem acelerar)
 
 - 210 palavras. Voz Luciano: **64,3 s só de fala**.
 - Com as pausas obrigatórias (1 s antes da virada e 0,5 s antes da última frase) e o respiro do fim: **~66,5 s**. Passa de 65 s e da meta de 58–64 s.
