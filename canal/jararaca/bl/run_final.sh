@@ -5,11 +5,11 @@ cd "$(dirname "$0")"
 job() { mkdir -p $R/$1; RES=1080x1920 SPP=${SPPX:-12} THREADS=4 OUTA=$R/$1 $B -b -noaudio -P $2 -- $3 $4 >> $R/$1.log 2>&1; }
 job ext trilha_anim.py 0 113
 job cor corte_anim.py 95 384
-job vas vaso.py 369 462
+FASTB=1 job vas vaso.py 369 462
 job cor corte_anim.py 447 540
 job gen gengiva.py 525 628
 job ext trilha_anim.py 615 888
 job hos hospital.py 876 957
-job vas vaso.py 942 1011
+FASTB=1 job vas vaso.py 942 1011
 job ext trilha_anim.py 996 1029
 echo FIM

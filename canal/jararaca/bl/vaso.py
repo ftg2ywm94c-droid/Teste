@@ -133,6 +133,10 @@ CAM = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); COL.objects.link
 CAM.data.sensor_fit = 'VERTICAL'; CAM.data.sensor_height = 24; CAM.data.clip_start = 0.005; CAM.data.clip_end = 100; CAM.data.dof.use_dof = True; CAM.data.dof.aperture_fstop = 2.8
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = int(os.environ.get('SPP', 16)); sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'
 sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.03; sc.cycles.max_bounces = 6; sc.cycles.transparent_max_bounces = 16
+if os.environ.get('FASTB'):  # túnel fechado: SSS Burley em vez de random walk, render bem mais rápido com o mesmo visual
+    for m in bpy.data.materials:
+        for n in (m.node_tree.nodes if m.use_nodes else []):
+            if n.type == 'BSDF_PRINCIPLED': n.subsurface_method = 'BURLEY'
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = float(os.environ.get('EXPO', 0.1))
 RES = os.environ.get('RES', '540x960').split('x'); sc.render.resolution_x, sc.render.resolution_y = int(RES[0]), int(RES[1]); sc.render.resolution_percentage = 100
 sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('THREADS', 4))
