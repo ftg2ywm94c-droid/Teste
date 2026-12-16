@@ -57,7 +57,7 @@ export const rowZ = (k: number) => 6 - (k + 0.5) * PITCH;          // centro da 
 export const HER_ROW = 9;
 export const BULK_Z = -3.6;                                         // a divisória na frente da fileira dela
 export const ROW_L = -0.78, ROW_R = 0.95;                           // centro das fileiras de 3 (esquerda) e de 2 (direita)
-export const JUL_C: V3 = [ROW_L - 0.5, 0, rowZ(HER_ROW) - 0.02];    // ela na janela
+export const JUL_C: V3 = [ROW_L - 0.43, 0, rowZ(HER_ROW) - 0.02];    // ela na janela
 export const MAE_C: V3 = [ROW_L, 0, rowZ(HER_ROW) - 0.02];          // a mãe do lado
 /** o rasgo na parede (painel esquerdo da fileira dela) e a fileira sendo puxada para fora */
 export const tearAt = (t: number) => (t < N.abriu ? 0 : smooth((t - N.abriu) / 0.25));
@@ -130,7 +130,7 @@ export const julAt = (t: number): Pose | null => {
     return { set: "S", p: [s[0] - 0.5, s[1], s[2]], mode: "sit", seatH: 232, expr: t < 21.5 ? "shock" : t < 26.0 ? "nervous" : "shock", hands: "armrest", tilt: 4 * Math.sin(t * 5.1) }; }
   if (t >= 5.02 && t < 5.82) return { set: "F", p: [JUL_F[0], 0.03, JUL_F[2]], mode: "stand", flat: 0, expr: "inchado_firme", blink: t < 5.35 ? 1 : t < 5.5 ? 0.5 : 0 };   // flash: o olho abre no chão
   if (t >= 5.82 && t < 15.55) return { set: "C", p: JUL_C, mode: "sit", seatH: 232, expr: t < 10.67 ? "smile" : t < 13.4 ? "nervous" : "shock", hands: t < 10.67 ? "gift" : "armrest", look: t < 10.67 ? 0.4 : -0.3 };
-  if (t >= 15.55 && t < 17.2) { const r = herRowC(t); return { set: "C", p: [r.p[0] - 0.5 * Math.cos(r.rotY), r.p[1], r.p[2] + 0.5 * Math.sin(r.rotY)], mode: "sit", seatH: 232, expr: "shock", hands: "armrest", tilt: -20 * yankAt(t) }; }
+  if (t >= 15.55 && t < 17.2) { const r = herRowC(t); return { set: "C", p: [r.p[0] - 0.43 * Math.cos(r.rotY), r.p[1], r.p[2] + 0.43 * Math.sin(r.rotY)], mode: "sit", seatH: 232, expr: "shock", hands: "armrest", tilt: -20 * yankAt(t) }; }
   if (t >= 28.0 && t < N.parar + 0.4) { const s = seatF(t); return { set: "F", p: [s[0] - 0.5, s[1], s[2]], mode: "sit", seatH: 232, expr: "shock", hands: "armrest", tilt: 6 * Math.sin(t * 7) }; }
   if (t >= N.parar + 0.4 && t < 38.77) {
     const rise = smooth((t - 33.05) / 1.2);
