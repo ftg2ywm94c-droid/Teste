@@ -207,10 +207,10 @@ def scene2(t):
 sm = bpy.data.materials['snake']
 def _bsdf(m): return [n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'][0]
 s9 = sm.copy(); s9.name = 'snake9'; nt9 = s9.node_tree; b9 = _bsdf(s9)
-lw = nt9.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.3
+lw = nt9.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.2
 RIMV = nt9.nodes.new('ShaderNodeValue'); RIMV.name = 'RIMV'; RIMV.outputs[0].default_value = 0.0
-fp = math_(nt9, 'POWER', lw.outputs['Facing'], 2.6)
-nt9.links.new(math_(nt9, 'MULTIPLY', fp, math_(nt9, 'MULTIPLY', RIMV.outputs[0], 18.0)), b9.inputs['Emission Strength'])
+fp = math_(nt9, 'POWER', lw.outputs['Facing'], 3.0)
+nt9.links.new(math_(nt9, 'MULTIPLY', fp, math_(nt9, 'MULTIPLY', RIMV.outputs[0], 30.0)), b9.inputs['Emission Strength'])
 b9.inputs['Emission Color'].default_value = (*L3((1.0, 0.86, 0.6)), 1)
 sc_ = sm.copy(); sc_.name = 'snakegray'; ntc = sc_.node_tree; bc = _bsdf(sc_)
 lk = bc.inputs['Base Color'].links[0]; src = lk.from_socket; ntc.links.remove(lk)
