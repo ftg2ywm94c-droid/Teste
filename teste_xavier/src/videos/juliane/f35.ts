@@ -145,7 +145,11 @@ export const julAt = (t: number): Pose | null => {
   if (t >= 55.69 && t < 61.75) return { set: "R", p: STEP, mode: "sit", seatH: 160, expr: t < 57.6 ? "inchado" : t < 58.6 ? "inchado_grito" : "inchado_alivio", look: t > 56.6 ? -0.7 : 0, hands: "none" };
   return null;
 };
-export const maeAt = (t: number): Pose | null => (t >= 5.82 && t < N.fileiras ? { set: "C", p: MAE_C, mode: "sit", seatH: 232, expr: t < 10.67 ? "smile_closed" : "nervous", hands: t >= 9.9 && t < 10.67 ? "hair" : t >= 10.67 ? "armrest" : "none", look: -0.5 } : null);
+export const maeAt = (t: number): Pose | null => {
+  // a mãe vai junto na fileira (sentada no meio) até sair do quadro: nada de sumir do lugar
+  if (t >= 15.55 && t < 17.2) { const r = herRowC(t); return { set: "C", p: r.p, mode: "sit", seatH: 232, expr: "shock", hands: "armrest", look: -0.5, tilt: -20 * yankAt(t) }; }
+  return (t >= 5.82 && t < 15.55 ? { set: "C", p: MAE_C, mode: "sit", seatH: 232, expr: t < 10.67 ? "smile_closed" : "nervous", hands: t >= 9.9 && t < 10.67 ? "hair" : t >= 10.67 ? "armrest" : "none", look: -0.5 } : null);
+};
 export const paiAt = (t: number): Pose | null => (t >= 43.16 && t < 49.25 ? { set: "R", p: PAI, mode: "stand", expr: t < 45.2 ? "smile" : "smile_closed", hands: t > 44.3 ? "point" : "none", look: -0.6 } : null);
 /** os 3 lenhadores no barco (de pé; um rema) */
 export const lenAt = (t: number): Pose[] => {
