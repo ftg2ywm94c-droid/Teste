@@ -88,8 +88,8 @@ export const BANK_Y = 0.35, WADE_Y = -0.42;
 /** a altura do chão no riacho (x, z locais de R) */
 export const riverH = (x: number, z: number) => {
   const d = Math.abs(x - rx(z)), n = 0.12 * Math.sin(x * 0.9 + z * 0.37) + 0.08 * Math.sin(z * 1.3 - x * 0.4);
-  if (d < 1.3) return -0.78 + 0.05 * Math.sin(z * 2.1);
-  if (d < 2.4) return -0.78 + (BANK_Y + 0.78) * smooth((d - 1.3) / 1.1);
+  if (d < 1.3) return -0.55 + 0.04 * Math.sin(z * 2.1);
+  if (d < 2.4) return -0.55 + 0.04 * Math.sin(z * 2.1) + (BANK_Y + 0.55 - 0.04 * Math.sin(z * 2.1)) * smooth((d - 1.3) / 1.1);
   return BANK_Y + n * clamp01((d - 2.4) / 2) + 0.35 * clamp01((d - 8) / 12);
 };
 export const PAI: V3 = [rx(26) + 3.3, BANK_Y, 26];
@@ -99,8 +99,9 @@ export const leafAt = (t: number): V3 | null => {
   if (t < tf) { const u = (t - (N.segue - 0.3)) / 0.55; return [rx(25.5) + 1.2 - 0.6 * u, 2.6 - 2.58 * smooth(u), 25.5]; }
   const z = 25.5 - 4.6 * (t - tf); return [rx(z) + 0.6 + 0.2 * Math.sin(t * 2), 0.02, z];
 };
-export const walkR1 = (t: number): V3 => { const z = 9.2 - 0.85 * (t - 49.25); return [rx(z) - 0.3, WADE_Y, z]; };
-export const walkR2 = (t: number): V3 => { const z = 3.6 - 1.05 * (t - 53.42); return [rx(z) + 0.2, WADE_Y, z]; };
+/** andando no riacho: os pés no fundo (a água bate na coxa) */
+export const walkR1 = (t: number): V3 => { const z = 9.2 - 0.85 * (t - 49.25), x = rx(z) - 0.3; return [x, riverH(x, z), z]; };
+export const walkR2 = (t: number): V3 => { const z = 3.6 - 1.05 * (t - 53.42), x = rx(z) + 0.2; return [x, riverH(x, z), z]; };
 export const SLEEP: V3 = [rx(5) + 3.3, BANK_Y, 5];
 export const HUT: V3 = [rx(-9) - 6.6, 0, -10.6];   // a cabana na margem esquerda, na curva (recuada: a palafita não cruza o rosto dela)
 export const STEP: V3 = [rx(-9) - 2.9, BANK_Y, -8.6];   // o tronco-degrau na beira d'água onde ela espera
@@ -134,7 +135,7 @@ export const julAt = (t: number): Pose | null => {
   if (t >= N.parar + 0.4 && t < 38.77) {
     const rise = smooth((t - 33.05) / 1.2);
     const expr = t < 33.9 ? "inchado" : t < 35.5 ? "inchado" : t < 37.6 ? "inchado_grito" : "inchado";
-    return { set: "F", p: [JUL_F[0], 0.22 * (1 - rise), JUL_F[2]], mode: "stand", roll: -90 * (1 - rise), expr, blink: t < 32.03 ? 1 : t < 32.25 ? 0.5 : undefined,
+    return { set: "F", p: [JUL_F[0], 0.22 * (1 - rise) ** 3, JUL_F[2]], mode: "stand", roll: -90 * (1 - rise), expr, blink: t < 32.03 ? 1 : t < 32.25 ? 0.5 : undefined,
       hands: t < 33.05 ? "none" : t < 34.4 ? "ground" : t < 35.5 ? "shoulder" : t < 37.6 ? "mouth" : "shoulder", look: t > 37.7 ? -0.5 : 0, headTilt: t >= 35.6 && t < 37.6 ? -0.06 : 0 };
   }
   if (t >= 38.77 && t < 41.2) return { set: "F", p: JUL_F, mode: "stand", expr: t < 40.0 ? "inchado_grito" : "inchado", hands: "wave", look: 0.2 };
@@ -195,8 +196,8 @@ export const SHOTS35: Shot[] = [
   { a: 13.4, b: 15.3, name: "L07_rasgo", set: "C", light: "cabine", guard: ["jul", "mae"], keys: [
     [13.4, [-0.4, 1.4, -4.8], [-1.15, 1.05, -2.1], 46], [15.3, [-0.2, 1.35, -4.4], [-1.4, 1.05, -2.1], 48]] },
   // 8 as fileiras são sugadas: fecha nela e vai junto até o buraco
-  { a: 15.3, b: 17.2, name: "L08_sugada", set: "C", light: "cabine", rel: "rowC", guard: ["jul"], keys: [
-    [15.3, [1.0, 1.3, -1.3], [-0.5, 1.0, 0], 44], [16.4, [1.3, 1.35, -1.5], [-0.5, 1.0, 0], 46], [17.2, [1.9, 1.5, -1.7], [-0.6, 0.9, 0], 50]] },
+  { a: 15.3, b: 17.2, name: "L08_sugada", set: "C", light: "cabine", guard: ["jul"], keys: [
+    [15.3, [0.3, 1.4, -4.2], [-1.1, 1.0, -2.2], 44], [16.4, [0.1, 1.45, -3.9], [-1.9, 1.1, -2.0], 46], [17.2, [-0.2, 1.5, -3.6], [-3.6, 1.4, -1.9], 50]] },
   // 9 a queda: órbita em volta da cadeira; no fim, por cima do ombro dela, a floresta subindo
   { a: 17.2, b: 23.17, name: "L09_queda2", set: "S", light: "tempestade", rel: "seatS", roll: 0.12, guard: ["jul"], keys: [
     [17.2, [0.4, 1.1, 2.6], L0, 48], [19.5, [2.4, 0.5, 1.2], L0, 50], [21.2, [0.9, 2.3, 2.2], [-0.25, 0.2, -0.4], 52], [23.17, [0.6, 2.6, 2.0], [-0.25, -0.2, -0.6], 54]] },

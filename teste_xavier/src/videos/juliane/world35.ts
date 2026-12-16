@@ -298,7 +298,7 @@ export class World {
         c.traverse((m) => { if (!(m as THREE.Mesh).isMesh) return; const mm = m as THREE.Mesh; mm.receiveShadow = true; mm.castShadow = !nm.startsWith("janela") && !nm.startsWith("luz");
           if (nm.startsWith("janela")) { mm.material = this.winMat; this.cabinWin.push(mm); }
           if (nm.startsWith("luz")) { mm.material = this.lampMat; this.cabinLamps.push(mm); } });
-        if (kk === HER_ROW && /^(painel_e|moldura_e|janela_e)/.test(nm)) this.tearHide.push(c);
+        if (kk === HER_ROW && /^(painel_e|moldura_e|janela_e|bagageiro_e|porta_e)/.test(nm)) this.tearHide.push(c);   // o bagageiro vai junto: a fileira sai por ali
         if (/^porta_[ed]_[78]$/.test(nm)) this.doors.push(c);
       }
       // as fileiras (0 a 9); a da janela esquerda da fileira 9 é a dela (animada)
@@ -526,7 +526,7 @@ export class World {
       const falling = t >= 28.0 && t < parar + 0.4;
       this.rowF.visible = t >= 28.0;
       if (falling && jul) this.faceRow(this.rowF, W("F", jul.p), cam, t < parar ? 0.15 : 0, t);
-      else if (t >= parar + 0.4) { this.rowF.position.set(...W("F", [LAND[0] + 0.3, 0.42, LAND[2] - 0.2])); this.rowF.rotation.set(0, -0.9, 1.35); }
+      else if (t >= parar + 0.4) { this.rowF.position.set(...W("F", [LAND[0] + 0.3, 0.74, LAND[2] - 0.2])); this.rowF.rotation.set(0, -0.9, 1.35); }   // de lado, a ponta encostada no chão
       const bs = burstAt(t);
       this.bursts.forEach((m, k) => { const li = k % 4, age = bs[li]; const on = age >= 0 && age < 2.2; m.visible = on; if (!on) return;
         const yC = li < 3 ? LAYERS[li] : 0.4, s0 = seatF(t - age), a = hash(k) * TAU, sp = 1.2 + 2.6 * hash(k + 1);
