@@ -57,15 +57,27 @@ export const rowZ = (k: number) => 6 - (k + 0.5) * PITCH;          // centro da 
 export const HER_ROW = 9;
 export const BULK_Z = -3.6;                                         // a divisória na frente da fileira dela
 export const ROW_L = -0.78, ROW_R = 0.95;                           // centro das fileiras de 3 (esquerda) e de 2 (direita)
-export const JUL_C: V3 = [ROW_L - 0.43, 0, rowZ(HER_ROW) - 0.02];    // ela na janela
-export const MAE_C: V3 = [ROW_L, 0, rowZ(HER_ROW) - 0.02];          // a mãe do lado
+export const JUL_C: V3 = [ROW_L - 0.37, 0, rowZ(HER_ROW) - 0.02];    // ela na janela
+export const MAE_C: V3 = [ROW_L + 0.12, 0, rowZ(HER_ROW) - 0.02];
+/** o meio entre as duas: os dois cartões giram para a câmera a partir daqui (ficam paralelos, não se cruzam) */
+export const ROW_MID: V3 = [(JUL_C[0] + MAE_C[0]) / 2, 0, JUL_C[2]];          // a mãe do lado
 /** o rasgo na parede (painel esquerdo da fileira dela) e a fileira sendo puxada para fora */
 export const tearAt = (t: number) => (t < N.abriu ? 0 : smooth((t - N.abriu) / 0.25));
 export const yankAt = (t: number) => { const u = clamp01((t - 15.55) / 1.65); return u * u; };
 export const herRowC = (t: number): { p: V3; rotZ: number; rotY: number } => {
   const u = yankAt(t);
-  return { p: [ROW_L - 6.5 * u, 0.9 * Math.sin(u * 2.2), rowZ(HER_ROW) + 0.3 * u], rotZ: 0.9 * u, rotY: -0.6 * u };
+  return { p: [ROW_L - 6.5 * u, 0.9 * Math.sin(u * 2.2), rowZ(HER_ROW) + 0.3 * u], rotZ: 0.4 * u, rotY: -0.6 * u };
 };
+/** ponto da fileira dela (coordenada local x no chão da fileira) no mundo da cabine, com a mesma rotação do world35 (Euler XYZ = Ry·Rz) */
+export const rowPtC = (t: number, lx: number, ly = 0, lz = 0): V3 => {
+  const r = herRowC(t), cz = Math.cos(r.rotZ), sz = Math.sin(r.rotZ), cy = Math.cos(r.rotY), sy = Math.sin(r.rotY);
+  const x1 = lx * cz - ly * sz, y1 = lx * sz + ly * cz, z1 = lz;
+  return [r.p[0] + x1 * cy + z1 * sy, r.p[1] + y1, r.p[2] - x1 * sy + z1 * cy];
+};
+/** para onde a fileira dela olha (frente do assento = −z local) */
+export const rowFwdC = (t: number): [number, number] => { const r = herRowC(t); return [-Math.sin(r.rotY), -Math.cos(r.rotY)]; };
+/** sentado: o corpo fica na beira da frente do assento (almofada vai até 0,26 m), pernas penduradas na frente dela */
+export const SEAT_EDGE = 0.4;
 /** tremor da cabine na tempestade (m) */
 export const shakeAt = (t: number) => (t >= 10.67 && t < 17.2 ? (t < 13.4 ? 0.018 : 0.03) * (1 + 1.2 * Math.max(0, Math.sin(t * 3.1))) : 0);
 
@@ -122,6 +134,12 @@ export type Pose = {
   set: SetId; p: V3; mode: "stand" | "walk" | "sit"; expr: Expr; look?: number; tilt?: number; headTilt?: number; roll?: number; seatH?: number;
   hands?: "none" | "gift" | "shoulder" | "mouth" | "wave" | "ground" | "armrest" | "paddle" | "point" | "hair"; blink?: number; path?: (t: number) => V3; walkT0?: number; back?: boolean;
   /** deitada de costas no chão (cartão no chão): direção da cabeça (rad, 0 = −z); p = centro do corpo */ flat?: number;
+  /** sentado: para onde o assento olha (x, z no plano). Sem isso, o assento olha para a câmera (fileira que vira para ela, tronco) */ seatFwd?: [number, number];
+  /** gira o cartão para a câmera a partir deste ponto (cartões lado a lado ficam paralelos e não se cruzam) */ yawFrom?: V3;
+  /** sentado num banco comprido (a tora): o assento olha para o lado ±z de onde está a câmera */ seatAxisZ?: boolean;
+  /** sentado: quanto à frente do centro do assento fica o cartão (padrão SEAT_EDGE) */ seatEdge?: number;
+  /** inclinação do tronco (graus) para o lado +x do mundo (vira tilt na tela conforme o lado da câmera) */ leanX?: number;
+  /** não plantar no chão do lugar (lenhadores em pé no fundo do barco) */ noGround?: boolean;
 };
 /** ela: em cada momento, onde está e como */
 export const julAt = (t: number): Pose | null => {
@@ -129,8 +147,8 @@ export const julAt = (t: number): Pose | null => {
   if ((t >= 2.27 && t < 5.02) || (t >= 17.2 && t < 28.0)) { const s = seatS(t);
     return { set: "S", p: [s[0] - 0.5, s[1], s[2]], mode: "sit", seatH: 232, expr: t < 21.5 ? "shock" : t < 26.0 ? "nervous" : "shock", hands: "armrest", tilt: 4 * Math.sin(t * 5.1) }; }
   if (t >= 5.02 && t < 5.82) return { set: "F", p: [JUL_F[0], 0.03, JUL_F[2]], mode: "stand", flat: 0, expr: "inchado_firme", blink: t < 5.35 ? 1 : t < 5.5 ? 0.5 : 0 };   // flash: o olho abre no chão
-  if (t >= 5.82 && t < 15.55) return { set: "C", p: JUL_C, mode: "sit", seatH: 232, expr: t < 10.67 ? "smile" : t < 13.4 ? "nervous" : "shock", hands: t < 10.67 ? "gift" : "armrest", look: t < 10.67 ? 0.4 : -0.3 };
-  if (t >= 15.55 && t < 17.2) { const r = herRowC(t); return { set: "C", p: [r.p[0] - 0.43 * Math.cos(r.rotY), r.p[1], r.p[2] + 0.43 * Math.sin(r.rotY)], mode: "sit", seatH: 232, expr: "shock", hands: "armrest", tilt: -20 * yankAt(t) }; }
+  if (t >= 5.82 && t < 15.55) return { set: "C", p: JUL_C, seatFwd: [0, -1], yawFrom: ROW_MID, leanX: -6, mode: "sit", seatH: 232, expr: t < 10.67 ? "smile" : t < 13.4 ? "nervous" : "shock", hands: t < 10.67 ? "gift" : "armrest", look: t < 10.67 ? 0.4 : -0.3 };
+  if (t >= 15.55 && t < 17.2) return { set: "C", p: rowPtC(t, JUL_C[0] - ROW_L), seatFwd: rowFwdC(t), yawFrom: rowPtC(t, (JUL_C[0] + MAE_C[0]) / 2 - ROW_L), leanX: -6, mode: "sit", seatH: 232, expr: "shock", hands: "armrest", tilt: -20 * yankAt(t) };
   if (t >= 28.0 && t < N.parar + 0.4) { const s = seatF(t); return { set: "F", p: [s[0] - 0.5, s[1], s[2]], mode: "sit", seatH: 232, expr: "shock", hands: "armrest", tilt: 6 * Math.sin(t * 7) }; }
   if (t >= N.parar + 0.4 && t < 38.77) {
     const rise = smooth((t - 33.05) / 1.2);
@@ -142,29 +160,29 @@ export const julAt = (t: number): Pose | null => {
   if (t >= 49.25 && t < 52.2) return { set: "R", p: walkR1(t), mode: "walk", path: walkR1, walkT0: 49.25, expr: "inchado_firme", look: 0.2 };
   if (t >= 52.2 && t < 53.42) return { set: "R", p: [SLEEP[0], riverH(SLEEP[0], SLEEP[2]) + 0.04, SLEEP[2]], mode: "stand", flat: 0.35, expr: "inchado_firme", blink: 1, hands: "none" };
   if (t >= 53.42 && t < 55.69) return { set: "R", p: walkR2(t), mode: "walk", path: walkR2, walkT0: 53.42, expr: t < 54.3 ? "inchado_firme" : "inchado", look: t > 54.2 ? -0.6 : 0 };
-  if (t >= 55.69 && t < 61.75) return { set: "R", p: STEP, mode: "sit", seatH: 160, expr: t < 57.6 ? "inchado" : t < 58.6 ? "inchado_grito" : "inchado_alivio", look: t > 56.6 ? -0.7 : 0, hands: "none" };
+  if (t >= 55.69 && t < 61.75) return { set: "R", p: STEP, seatAxisZ: true, mode: "sit", seatH: 160, expr: t < 57.6 ? "inchado" : t < 58.6 ? "inchado_grito" : "inchado_alivio", look: t > 56.6 ? -0.7 : 0, hands: "none" };
   return null;
 };
 export const maeAt = (t: number): Pose | null => {
   // a mãe vai junto na fileira (sentada no meio) até sair do quadro: nada de sumir do lugar
-  if (t >= 15.55 && t < 17.2) { const r = herRowC(t); return { set: "C", p: r.p, mode: "sit", seatH: 232, expr: "shock", hands: "armrest", look: -0.5, tilt: -20 * yankAt(t) }; }
-  return (t >= 5.82 && t < 15.55 ? { set: "C", p: MAE_C, mode: "sit", seatH: 232, expr: t < 10.67 ? "smile_closed" : "nervous", hands: t >= 9.9 && t < 10.67 ? "hair" : t >= 10.67 ? "armrest" : "none", look: -0.5 } : null);
+  if (t >= 15.55 && t < 17.2) { return { set: "C", p: rowPtC(t, MAE_C[0] - ROW_L), seatFwd: rowFwdC(t), seatEdge: SEAT_EDGE + 0.06, yawFrom: rowPtC(t, (JUL_C[0] + MAE_C[0]) / 2 - ROW_L), leanX: 14, mode: "sit", seatH: 232, expr: "shock", hands: "armrest", look: -0.5, tilt: -20 * yankAt(t) }; }
+  return (t >= 5.82 && t < 15.55 ? { set: "C", p: MAE_C, seatFwd: [0, -1], seatEdge: SEAT_EDGE + 0.06, yawFrom: ROW_MID, leanX: 14, mode: "sit", seatH: 232, expr: t < 10.67 ? "smile_closed" : "nervous", hands: t >= 9.9 && t < 10.67 ? "hair" : t >= 10.67 ? "armrest" : "none", look: -0.5 } : null);
 };
 export const paiAt = (t: number): Pose | null => (t >= 43.16 && t < 49.25 ? { set: "R", p: PAI, mode: "stand", expr: t < 45.2 ? "smile" : "smile_closed", hands: t > 44.3 ? "point" : "none", look: -0.6 } : null);
 /** os 3 lenhadores no barco (de pé; um rema) */
 export const lenAt = (t: number): Pose[] => {
   if (t < 55.69 || t >= 61.75) return [];
   const b = boatAt(t), ex: Expr = t < 57.9 ? "neutral" : t < 58.8 ? "shock" : "relief";
-  return [{ set: "R", p: [b[0] - 0.05, b[1] + 0.12, b[2] - 1.0], mode: "stand", expr: ex, hands: "paddle", look: 0.5 },
-    { set: "R", p: [b[0] + 0.1, b[1] + 0.12, b[2]], mode: "stand", expr: ex, look: 0.6 },
-    { set: "R", p: [b[0], b[1] + 0.12, b[2] + 1.0], mode: "stand", expr: t < 58.8 ? "shock" : "smile", look: 0.6 }];
+  return [{ set: "R", p: [b[0] - 0.05, b[1] + 0.01, b[2] - 1.0], noGround: true, mode: "stand", expr: ex, hands: "paddle", look: 0.5 },
+    { set: "R", p: [b[0] + 0.1, b[1] + 0.01, b[2]], noGround: true, mode: "stand", expr: ex, look: 0.6 },
+    { set: "R", p: [b[0], b[1] + 0.01, b[2] + 1.0], noGround: true, mode: "stand", expr: t < 58.8 ? "shock" : "smile", look: 0.6 }];
 };
 /** passageiros nas outras fileiras (sentados; vistos de costas quando a câmera está atrás deles) */
 export const PAX: { p: V3; v: number }[] = (() => {
   const out: { p: V3; v: number }[] = [];
   for (let k = 1; k < HER_ROW; k++) for (let s = 0; s < 5; s++) {
-    const h = hash(k * 7 + s); if (h < 0.35 || s === 2 || s === 3) continue;   // poltronas do corredor vazias: a câmera passa por elas
-    const x = s < 3 ? ROW_L + (s - 1) * 0.5 : ROW_R + (s - 3.5) * 0.5;
+    const h = hash(k * 7 + s); if (h < 0.35 || s === 1 || s === 2 || s === 3) continue;   // só janelas: cabeça grande não cabe em cadeiras vizinhas   // poltronas do corredor vazias: a câmera passa por elas
+    const x0 = s < 3 ? ROW_L + (s - 1) * 0.5 : ROW_R + (s - 3.5) * 0.5, x = Math.sign(x0) * Math.min(Math.abs(x0), 1.14);   // janela: os pés não encostam no casco
     out.push({ p: [x, 0, rowZ(k) - 0.02], v: k * 5 + s });
   }
   return out;

@@ -3,7 +3,8 @@
 import * as THREE from "three";
 import { Outfit, FrontOpts } from "./toon";
 import { CamInfo, Stage, Who, person, lidAt, SU, blob } from "./cast";
-import { V3, SETS, Pose, julAt, maeAt, paiAt, lenAt, PAX, paxOn, JUL_C, boatAt, type SetId } from "./f35";
+import { cardPose, separatePair, type CardPose } from "./contato";
+import { SEAT_EDGE, V3, SETS, Pose, julAt, maeAt, paiAt, lenAt, PAX, paxOn, JUL_C, boatAt, type SetId } from "./f35";
 
 const o = (x: Outfit) => x;
 export const JUL_O = o({ jacket: "#f3d870", pants: "#f0c6a4", boots: "#8a5a3a", hat: "hair", hair: "#5a3824", long: true, dress: "#f3d870", skin: "#f2cdb0" });
@@ -50,7 +51,7 @@ const gripOf = (cam: CamInfo, q: Pose, X: number, Y: number, Z: number, t: numbe
   switch (q.hands) {
     case "gift": return hands(cam, X, Y, Z, at(-0.11, 0.66, 0.2), at(0.11, 0.66, 0.2));
     case "armrest": return hands(cam, X, Y, Z, at(-0.27, 0.62, 0.05), at(0.27, 0.62, 0.05));
-    case "hair": return hand1(cam, X, Y, Z, [SETS.C[0] + JUL_C[0] + 0.1, 1.18, SETS.C[2] + JUL_C[2] + 0.05]);
+    case "hair": return hand1(cam, X, Y, Z, [SETS.C[0] + JUL_C[0] + 0.1, 1.18, SETS.C[2] + JUL_C[2] - SEAT_EDGE]);
     case "shoulder": return hand1(cam, X, Y, Z, at(-0.12, 1.22, 0.08));
     case "mouth": return hands(cam, X, Y, Z, at(-0.07, 1.44, 0.16), at(0.07, 1.44, 0.16));
     case "wave": { const w = 0.12 * Math.sin(t * 9); return hand1(cam, X, Y, Z, at(0.32 + w, 1.95, 0.05)); }
@@ -60,43 +61,34 @@ const gripOf = (cam: CamInfo, q: Pose, X: number, Y: number, Z: number, t: numbe
     default: return {};
   }
 };
-const place = (cam: CamInfo, out: Stage, who: Who, q: Pose & { yaw?: number }, t: number, opts: { shadow?: boolean; nudge?: number } = {}) => {
-  const o0 = SETS[q.set], rr = ((q.roll ?? 0) * Math.PI) / 180, sh = 0.8 * Math.sin(rr);   // deitada: o centro do corpo (não os pés) fica em p
-  const X = o0[0] + q.p[0] + sh * cam.right.x, Y = o0[1] + q.p[1], Z = o0[2] + q.p[2] + sh * cam.right.z;
+const place = (cam: CamInfo, out: Stage, who: Who, q: Pose & { yaw?: number }, t: number, opts: { shadow?: boolean; headK?: number; cp?: CardPose } = {}) => {
+  // regra de contato (CLAUDE.md §15): a posição do cartão vem de contato.ts (a mesma que o teste de penetração mede)
+  const cp = opts.cp ?? cardPose(q, cam, opts.headK ?? 1), { X, Y, Z, fwd, sx, sz } = cp;
   const walking = q.mode === "walk" && !!q.path;
   const g = walking ? gait(cam, (s) => q.path!(s), q.walkT0!, t) : { phase: 0, tilt: 0 };
-  const fo: FrontOpts = { mode: walking ? "walk" : q.mode === "sit" ? "sit" : "stand", phase: g.phase, tilt: g.tilt + (q.tilt ?? 0), headTilt: q.headTilt, expr: q.expr as FrontOpts["expr"],
-    look: q.look, blink: q.blink ?? lidAt(t, who.i), swingK: walking ? 1.4 : 1, seatH: q.seatH, back: q.back, ...gripOf(cam, q, X, Y, Z, t) };
-  if (q.flat !== undefined) {   // deitada no chão: o cartão de costas no chão, cabeça para q.flat; os pés a 0,8 m do centro
-    const dx = -Math.sin(q.flat), dz = -Math.cos(q.flat), FX = o0[0] + q.p[0] - 0.8 * dx, FZ = o0[2] + q.p[2] - 0.8 * dz;
-    const pl = person(cam, who, FX, Y, FZ, { side: false, mirror: false }, fo, {}, 1);
-    const qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, q.flat, 0, "YXZ"));
-    pl.quat = [qq.x, qq.y, qq.z, qq.w]; out.places.push(pl); return;
-  }
-  let pl = person(cam, who, X, Y, Z, { side: false, mirror: false }, fo, {}, 1);
-  // sentado: o cartão fica de pé no meio do assento, e a frente do assento cortaria as pernas dele (personagem "atravessando" o banco).
-  // Com a câmera na frente do assento, o cartão vem para a frente da almofada e dos braços (mesmo desenho na tela, por cima do próprio banco).
-  // Na cabine o assento olha para −z; nos outros lugares a fileira sempre vira para a câmera.
-  const seatFront = q.mode === "sit" && (q.set !== "C" || cam.pos.z < Z - 0.1);
-  if (opts.nudge === undefined && seatFront) opts = { ...opts, nudge: 0.42 };
-  if (opts.nudge) {   // puxa o cartão na direção da câmera e encolhe na mesma razão: o mesmo desenho na tela, mas na frente de quem está ao lado
-    const dist = Math.hypot(X - cam.pos.x, Y + 0.9 - cam.pos.y, Z - cam.pos.z), k = Math.max(0.5, 1 - opts.nudge / dist);
-    pl = person(cam, who, cam.pos.x + (X - cam.pos.x) * k, cam.pos.y + (Y - cam.pos.y) * k, cam.pos.z + (Z - cam.pos.z) * k, { side: false, mirror: false }, fo, {}, k);
-  }
-  if (q.roll) pl.roll = (q.roll * Math.PI) / 180;
-  if (q.yaw !== undefined) pl.yaw = q.yaw;
+  const fo: FrontOpts = { mode: walking ? "walk" : q.mode === "sit" ? "sit" : "stand", phase: g.phase, tilt: g.tilt + cp.tilt, headTilt: q.headTilt, expr: q.expr as FrontOpts["expr"],
+    look: q.look, blink: q.blink ?? lidAt(t, who.i), swingK: walking ? 1.4 : 1, seatH: q.seatH, back: q.back,
+    ...(q.mode === "sit" && q.hands === "armrest"   // mãos travadas em cima dos braços da cadeira (topo a 0,64 m, frente a 0,24 m do centro do assento)
+      ? hands(cam, X, Y, Z, [sx + 0.2 * fwd[0] + 0.25 * fwd[1], Y + 0.665, sz + 0.2 * fwd[1] - 0.25 * fwd[0]], [sx + 0.2 * fwd[0] - 0.25 * fwd[1], Y + 0.665, sz + 0.2 * fwd[1] + 0.25 * fwd[0]])
+      : gripOf(cam, q, X, Y, Z, t)) };
+  const pl = person(cam, who, X, Y, Z, { side: false, mirror: false }, fo, {}, 1);
+  if (cp.quat) { pl.quat = cp.quat; out.places.push(pl); return; }
+  pl.yaw = cp.yaw; if (cp.roll) pl.roll = cp.roll;
   out.places.push(pl);
   if (opts.shadow !== false && !q.roll && q.mode !== "sit") blob(out, X, Y, Z);
 };
 /** quem aparece em cada lugar neste instante */
 export const ep35 = (cam: CamInfo, t: number, set: SetId, out: Stage) => {
-  const j = julAt(t); if (j && j.set === set) place(cam, out, JUL, j, t, { shadow: j.set !== "S" && j.p[1] > -0.1, nudge: set === "C" && t >= 15.3 ? 0.85 : undefined });   // na fileira sugada ela fica na frente da mãe
-  const m = maeAt(t); if (m && m.set === set) place(cam, out, MAE, m, t);
+  const j = julAt(t), m = maeAt(t);
+  const cj = j && j.set === set ? cardPose(j, cam) : undefined, cm = m && m.set === set ? cardPose(m, cam, 0.96) : undefined;
+  if (cj && cm) separatePair(cj, cm);   // as duas lado a lado: nunca no mesmo plano
+  if (j && cj) place(cam, out, JUL, j, t, { shadow: j.set !== "S" && j.p[1] > -0.1, cp: cj });
+  if (m && cm) place(cam, out, MAE, m, t, { headK: 0.96, cp: cm });
   const p = paiAt(t); if (p && p.set === set) place(cam, out, PAI, p, t);
   lenAt(t).forEach((q, k) => { if (q.set === set) place(cam, out, { i: 3510 + k, o: LEN_O[k], okey: `len35_${k}` }, q, t, { shadow: false }); });
   if (set === "C" && paxOn(t)) for (const px of PAX) {
     const camBehind = cam.pos.z - SETS.C[2] > px.p[2] + 0.2;
-    place(cam, out, { i: 3600 + px.v, o: PAX_O(px.v), okey: `pax35_${px.v}` }, { set: "C", p: px.p, mode: "sit", seatH: 232, expr: px.v % 3 ? "neutral" : "smile", back: camBehind, look: (px.v % 5) / 5 - 0.4, yaw: camBehind ? 0 : Math.PI }, t);
+    place(cam, out, { i: 3600 + px.v, o: PAX_O(px.v), okey: `pax35_${px.v}` }, { set: "C", p: px.p, seatFwd: [0, -1], mode: "sit", seatH: 232, expr: px.v % 3 ? "neutral" : "smile", back: camBehind, look: (px.v % 5) / 5 - 0.4, yaw: camBehind ? 0 : Math.PI }, t);
   }
   void boatAt;
 };

@@ -299,7 +299,7 @@ export class World {
         c.traverse((m) => { if (!(m as THREE.Mesh).isMesh) return; const mm = m as THREE.Mesh; mm.receiveShadow = true; mm.castShadow = !nm.startsWith("janela") && !nm.startsWith("luz");
           if (nm.startsWith("janela")) { mm.material = this.winMat; this.cabinWin.push(mm); }
           if (nm.startsWith("luz")) { mm.material = this.lampMat; this.cabinLamps.push(mm); } });
-        if (kk === HER_ROW && /^(painel_e|moldura_e|janela_e|bagageiro_e|porta_e)/.test(nm)) this.tearHide.push(c);   // o bagageiro vai junto: a fileira sai por ali
+        if ((kk === HER_ROW || kk === HER_ROW + 1) && /^(painel_e|moldura_e|janela_e|bagageiro_e|porta_e)/.test(nm)) this.tearHide.push(c);   // o rasgo pega dois painéis (o dela e o da frente): a fileira sai inteira por ele
         if (/^porta_[ed]_[78]$/.test(nm)) this.doors.push(c);
       }
       // as fileiras (0 a 9); a da janela esquerda da fileira 9 é a dela (animada)
@@ -318,8 +318,8 @@ export class World {
         b.add(boxGeo(V(-1.75, 0, 6.0), V(1.75, 2.5, 6.06)), solid("#e8e0d2", 0.7), M4("C", 0, 0, 0));               // a parede do fundo
         b.build(C); }
       // a borda do rasgo (aparece em 14,37 s) e os papéis voando
-      this.tearEdge = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.3), new THREE.MeshStandardMaterial({ map: tearTex(), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.4 }));
-      this.tearEdge.rotation.y = Math.PI / 2; this.tearEdge.position.set(o[0] - 1.66, 1.1, rowZ(HER_ROW)); this.tearEdge.visible = false; C.add(this.tearEdge);
+      this.tearEdge = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 2.3), new THREE.MeshStandardMaterial({ map: tearTex(), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.4 }));
+      this.tearEdge.rotation.y = Math.PI / 2; this.tearEdge.position.set(o[0] - 1.66, 1.1, (rowZ(HER_ROW) + rowZ(HER_ROW + 1)) / 2); this.tearEdge.visible = false; C.add(this.tearEdge);
       for (let k = 0; k < 22; k++) { const m = sprite(paperTex(), {}); m.scale.set(0.2, 0.25, 1); m.visible = false; this.papers.push(m); C.add(m); }
       for (let k = 0; k < 3; k++) { const p = new THREE.PointLight("#ffe2b8", 0, 5, 1.6); p.position.set(o[0], 2.2, 4 - k * 3.2); this.cabLights.push(p); C.add(p); }
     }
