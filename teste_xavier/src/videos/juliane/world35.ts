@@ -18,7 +18,7 @@ import { Pool, Actor, Fx, stageSetup, Stage } from "./cast";
 import { ep35 } from "./cast35";
 import {
   FPS, N, SETS, SetId, W, shotAt, cam35, rollAt, smooth, clamp01, planeAt, searchPlaneAt, seatS, seatF, LAND, BREAK, ROW_L, ROW_R, rowZ, HER_ROW, riverH,
-  tearAt, herRowC, flashAt, nightAt, burstAt, LAYERS, FALL_HOLE, rx, BANK_Y, PAI, leafAt, HUT, STEP, SLEEP, boatAt, julAt, JUL_F, type V3, type LightName,
+  tearAt, herRowC, flashAt, nightAt, burstAt, LAYERS, FALL_HOLE, crownFit, rx, BANK_Y, PAI, leafAt, HUT, STEP, SLEEP, boatAt, julAt, JUL_F, type V3, type LightName,
 } from "./f35";
 
 type Tex = { map: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture };
@@ -230,19 +230,27 @@ export class World {
       b.build(this.G[set]); this.G[set].children[this.G[set].children.length - 1].traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
     };
     const liana = (set: SetId, pts: V3[], rad = 0.035) => { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => V(...W(set, p)))), 40, rad, 6, false), solid("#5a4a2a", 0.8)); m.castShadow = true; this.G[set].add(m); };
-    const leafLayer = (set: SetId, y: number, seed: number, size: number, cx = 0, cz = 0, gap?: (x: number, z: number) => boolean) => {
-      let geo: THREE.BufferGeometry = new THREE.PlaneGeometry(size, size, gap ? 160 : 24, gap ? 160 : 24).rotateX(-Math.PI / 2); const p = geo.attributes.position;
+    const leafLayer = (set: SetId, y: number, seed: number, size: number, cx = 0, cz = 0, gap?: [number, number, number]) => {
+      const geo = new THREE.PlaneGeometry(size, size, 24, 24).rotateX(-Math.PI / 2); const p = geo.attributes.position;
       for (let i = 0; i < p.count; i++) p.setY(i, 1.2 * Math.sin(p.getX(i) * 0.3 + seed) * Math.cos(p.getZ(i) * 0.25));
-      if (gap) {   // tira os triângulos que tocam o vão (nenhum vértice dentro dele)
-        const g = geo.toNonIndexed(), P = g.attributes.position, U = g.attributes.uv, pos: number[] = [], uv: number[] = [];
-        for (let t = 0; t < P.count; t += 3) { let hit = false; for (let k = 0; k < 3; k++) if (gap(cx + P.getX(t + k), cz + P.getZ(t + k))) hit = true;
-          if (hit) continue; for (let k = 0; k < 3; k++) { pos.push(P.getX(t + k), P.getY(t + k), P.getZ(t + k)); uv.push(U.getX(t + k), U.getY(t + k)); } }
-        geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.computeVertexNormals();
-      }
       const mat = new THREE.MeshStandardMaterial({ map: canopyTex(seed), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9, color: new THREE.Color(1.05, 1.0, 0.85) });
       mat.map!.repeat.set(size / 22, size / 22);
       const m = new THREE.Mesh(geo, mat); m.position.set(...W(set, [cx, y, cz])); m.castShadow = true; m.receiveShadow = true;
-      m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: mat.map, alphaTest: 0.5 }); this.G[set].add(m); return m;
+      m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: mat.map, alphaTest: 0.5 });
+      if (gap) {   // o vão da queda: borda orgânica (raio mínimo gap[2], nunca menor), também na sombra
+        const c = W(set, [gap[0], 0, gap[1]]);
+        const hole = (sh: { vertexShader: string; fragmentShader: string; uniforms: Record<string, { value: unknown }> }) => {
+          sh.uniforms.uHole = { value: new THREE.Vector4(c[0], c[2], gap[2], seed) };
+          sh.vertexShader = "varying vec3 vHoleW;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvHoleW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+          sh.fragmentShader = "varying vec3 vHoleW;\nuniform vec4 uHole;\n" + sh.fragmentShader.replace("void main() {", `void main() {
+  { vec2 d = vHoleW.xz - uHole.xy; float th = atan(d.y, d.x);
+    float r = uHole.z + 0.9 * (0.5 + 0.5 * sin(5.0 * th + uHole.w)) * (0.6 + 0.4 * cos(3.0 * th + 2.0 * uHole.w)) + 0.25 * (0.5 + 0.5 * sin(13.0 * th + 3.0 * uHole.w));
+    if (length(d) < r) discard; }`);
+        };
+        mat.onBeforeCompile = hole; m.customDepthMaterial.onBeforeCompile = hole;
+        mat.customProgramCacheKey = () => `leafhole${seed}`; m.customDepthMaterial.customProgramCacheKey = () => `leafholeD${seed}`;
+      }
+      this.G[set].add(m); return m;
     };
 
     // ================= S: o céu e o tapete de copas =================
@@ -341,10 +349,9 @@ export class World {
       tl.push([-3.4, -2.6, 1.1, 34], [2.9, -3.8, 0.8, 32], [-4.2, 3.2, 0.5, 28], [4.6, 1.0, 0.45, 26]);
       trunks("F", tl);
       // copas acima (atravessadas pela fileira): 3 camadas de folhas e esferas de copa
-      const hole = (x: number, z: number) => Math.hypot(x - FALL_HOLE[0], z - FALL_HOLE[1]) < FALL_HOLE[2];
-      LAYERS.forEach((y, i) => leafLayer("F", y, 11 + i, 90, 0, 0, hole));
-      const cr: [number, number, number, number][] = [];   // copas: nenhuma alcança o vão da queda (raio 1,15 × r)
-      for (const [x, z, rad, h] of tl) if (rad > 0.4 && Math.hypot(x - FALL_HOLE[0], z - FALL_HOLE[1]) > FALL_HOLE[2] + 1.15 * (4 + rad * 4)) cr.push([x, h - 2, z, 4 + rad * 4]);
+      LAYERS.forEach((y, i) => leafLayer("F", y, 11 + i, 90, 0, 0, FALL_HOLE));
+      const cr: [number, number, number, number][] = [];   // copas: as que desceriam até o caminho da queda encolhem até a borda do vão
+      for (const [x, z, rad, h] of tl) if (rad > 0.4) { const c = crownFit(x, z, 4 + rad * 4, h - 2); if (c) cr.push([x, h - 2, z, c]); }
       crowns("F", cr, 1);
       // cipós
       liana("F", [[-3.4, 20, -2.4], [-2.6, 12, -1.2], [-2.2, 5, -0.6], [-2.5, 0.6, -0.2]]); liana("F", [[2.9, 22, -3.6], [2.0, 14, -2.5], [1.6, 6, -2.2], [1.9, 2.2, -2.0], [2.6, 1.4, -1.6]]);

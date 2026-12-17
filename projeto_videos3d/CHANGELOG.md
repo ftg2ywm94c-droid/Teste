@@ -366,3 +366,4 @@
 - Primeiro episódio sem dilema A/B (pedido do usuário).
 - 17/12/2026: regra permanente de física de contato + qualidade visual (CLAUDE.md §15, ESTILO.md §16, REGRA_FISICA_CONTATO_E_QUALIDADE.md).
 - 17/12/2026 V35: silhueta de contato com cabelo comprido, braços e contorno; vão da queda nas copas (FALL_HOLE) e copas/camadas de folhas no teste de penetração (pente fino achou laje de folhas cortando a cabeça aos 28,3 s e corpo dentro do chão aos 31,5 s).
+- 17/12/2026 V35: vão da queda com borda orgânica (shader, também na sombra) e copas sobre o vão encolhidas/retiradas (crownFit), o avião de busca aparece no buraco; mão acima do queixo desenhada na frente da cabeça (mãos em concha na boca, mão na clavícula).

@@ -905,6 +905,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     p.dot(hx, hy, 5.5 * u);
   }
   // ---- head: rotates with the body, plus its own tilt about the chin ----
+  const bodyRot = p.rot;
   const Ah = A + headTilt, [cpx, cpy] = rotAbout([300, chin], rad(A), [300, hipY]);
   p.rot = Ah ? [rad(Ah), 300, chin, cpx - 300, cpy - chin] : null;
   hatBehind(p, o, H, 300, hc, light, thick, ow, false);
@@ -921,6 +922,12 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     for (const sd of [-1, 1]) p.ell(300 + sd * 0.95 * H.a, hc + 0.06 * HH, 0.075 * W, 0.12 * W, mul(skin, SH_SKIN), 2.4 * u);
     p.stroke([[300 - 0.16 * W, hc + 0.36 * HH], [300, hc + 0.39 * HH], [300 + 0.16 * W, hc + 0.36 * HH]], 1.8 * u, INK);
   } else faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", talk, o.mask);
+  // V35: mão acima do queixo (na boca, no ombro sob o cabelo) fica na frente da cabeça: redesenha o antebraço e a mão por cima
+  p.rot = bodyRot;
+  if (!opts.back) for (const a of arms) if (a.front && a.pts[2][1] < chin + 0.06 * HH) {
+    const c = curve(a.pts[0], a.pts[1], a.pts[2]), fa = c.slice(Math.floor(c.length * 0.7));
+    p.stroke(fa, 12 * u, INK); p.stroke(fa, 8.4 * u, armCol); p.dot(a.pts[2][0], a.pts[2][1], 8 * u, INK); p.dot(a.pts[2][0], a.pts[2][1], 5.8 * u, skinHand(o));
+  }
   p.rot = null;
 };
 

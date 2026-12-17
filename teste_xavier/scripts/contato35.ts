@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import {
   julAt, maeAt, paiAt, lenAt, PAX, paxOn, cam35, rollAt, shotAt, SETS, TOTAL35, HER_ROW, ROW_L, ROW_R, rowZ, PITCH, herRowC, tearAt,
-  seatS, BREAK, N, riverH, FALL_HOLE, LAYERS, leafY, rx, HUT, STEP, PAI, SLEEP, LAND, boatAt, type Pose, type V3, type SetId,
+  seatS, BREAK, N, riverH, FALL_HOLE, LAYERS, leafY, crownFit, rx, HUT, STEP, PAI, SLEEP, LAND, boatAt, type Pose, type V3, type SetId,
 } from "../src/videos/juliane/f35";
 import { writeFileSync } from "fs";
 import { cardPose, separatePair, silhouette, toLocal, type CardPose } from "../src/videos/juliane/contato";
@@ -73,7 +73,7 @@ const faceRowM = (seat: V3, cam: THREE.Camera, wob: number, t: number) => {
 };
 // troncos (as mesmas fórmulas do world35)
 const trF: Cyl[] = [], crF: [number, number, number, number][] = [];
-const crownF = (x: number, z: number, rad: number, h: number) => { if (rad > 0.4 && Math.hypot(x - FALL_HOLE[0], z - FALL_HOLE[1]) > FALL_HOLE[2] + 1.15 * (4 + rad * 4)) crF.push([SETS.F[0] + x, h - 2, z, 4 + rad * 4]); };
+const crownF = (x: number, z: number, rad: number, h: number) => { if (rad <= 0.4) return; const c = crownFit(x, z, 4 + rad * 4, h - 2); if (c) crF.push([SETS.F[0] + x, h - 2, z, c]); };
 for (let k = 0; k < 70; k++) { const a = hash(k * 1.7) * TAU, d = 3.2 + 40 * hash(k * 2.9) ** 1.3, x = d * Math.cos(a), z = d * Math.sin(a);
   if (Math.hypot(x - 0.1, z - 1.5) < 2.4 || Math.hypot(x - 1.2, z - 4.3) < 2 || Math.hypot(x - 1.7, z - 6.2) < 2) continue; const r = 0.25 + 1.0 * hash(k * 3.3) ** 2; trF.push({ name: "tronco", x: SETS.F[0] + x, z, r, y0: -1, y1: 40 }); crownF(x, z, r, 26 + 12 * hash(k)); }
 for (const [x, z, r, h] of [[-3.4, -2.6, 1.1, 34], [2.9, -3.8, 0.8, 32], [-4.2, 3.2, 0.5, 28], [4.6, 1.0, 0.45, 26]]) { trF.push({ name: "tronco", x: SETS.F[0] + x, z, r, y0: -1, y1: 40 }); crownF(x, z, r, h); }

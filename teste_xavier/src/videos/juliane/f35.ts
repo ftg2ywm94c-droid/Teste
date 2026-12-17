@@ -90,6 +90,14 @@ export const LAYERS = [22, 17, 12];
 /** o vão que a fileira abre nas copas (x, z locais de F, raio): nenhuma folha nem copa fica no caminho da queda (CLAUDE.md §15) */
 export const FALL_HOLE: [number, number, number] = [0.6, 0.05, 2.6];
 /** a altura da camada de folhas (ondulada) em x, z locais de F */
+/** raio de uma copa (centro x, y, z locais de F) que não invade a coluna do vão da queda (o buraco que ela abriu, aberto até o céu):
+ *  a copa encolhe até encostar na borda (1,15 r na horizontal, conservador); some se ficaria menor que 2 m */
+export const crownFit = (x: number, z: number, rr: number, y: number): number | null => {
+  const d = Math.hypot(x - FALL_HOLE[0], z - FALL_HOLE[1]);
+  if (d >= FALL_HOLE[2] + 1.15 * rr) return rr;
+  const fit = (d - FALL_HOLE[2]) / 1.15;
+  return fit >= 2 ? fit : null;
+};
 export const leafY = (y0: number, seed: number, x: number, z: number) => y0 + 1.2 * Math.sin(x * 0.3 + seed) * Math.cos(z * 0.25);
 export const burstAt = (t: number): number[] => {
   const out: number[] = [];

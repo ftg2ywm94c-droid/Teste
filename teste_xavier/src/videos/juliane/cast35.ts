@@ -52,8 +52,8 @@ const gripOf = (cam: CamInfo, q: Pose, X: number, Y: number, Z: number, t: numbe
     case "gift": return hands(cam, X, Y, Z, at(-0.11, 0.66, 0.2), at(0.11, 0.66, 0.2));
     case "armrest": return hands(cam, X, Y, Z, at(-0.27, 0.62, 0.05), at(0.27, 0.62, 0.05));
     case "hair": return hand1(cam, X, Y, Z, [SETS.C[0] + JUL_C[0] + 0.1, 1.18, SETS.C[2] + JUL_C[2] - SEAT_EDGE]);
-    case "shoulder": return hand1(cam, X, Y, Z, at(-0.12, 1.22, 0.08));
-    case "mouth": return hands(cam, X, Y, Z, at(-0.07, 1.44, 0.16), at(0.07, 1.44, 0.16));
+    case "shoulder": return hand1(cam, X, Y, Z, at(-0.12, 1.13, 0.08));
+    case "mouth": return hands(cam, X, Y, Z, at(-0.11, 1.27, 0.16), at(0.11, 1.27, 0.16));
     case "wave": { const w = 0.12 * Math.sin(t * 9); return hand1(cam, X, Y, Z, at(0.32 + w, 1.95, 0.05)); }
     case "ground": { const k = Math.min(1, Math.max(0, (t - 33.05) / 1.2)); return hands(cam, X, Y, Z, at(-0.35, 0.1 + 0.6 * k, 0.1), at(0.35, 0.1 + 0.6 * k, 0.1)); }
     case "paddle": return hands(cam, X, Y, Z, at(0.22, 1.2, 0.1), at(0.3, 0.75, 0.15));
