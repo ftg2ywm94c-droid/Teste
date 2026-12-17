@@ -204,7 +204,7 @@ export const paxOn = (t: number) => t >= 5.82 && t < N.abriu;
 // ================= planos e câmera =================
 type Key = [number, V3, V3, number];
 type Rel = "plane" | "seatS" | "seatF" | "rowC" | "leaf";
-export type Shot = { a: number; b: number; name: string; set: SetId; light: LightName; keys: Key[]; rel?: Rel; guard?: ("jul" | "mae" | "pai" | "len")[]; roll?: number };
+export type Shot = { a: number; b: number; name: string; set: SetId; light: LightName; keys: Key[]; rel?: Rel; guard?: ("jul" | "mae" | "pai" | "len")[]; /** a guarda solta (em 0,8 s) até este instante: a câmera passa o bastão */ guardTo?: number; roll?: number };
 const L0: V3 = [-0.25, 0, 0];
 export const SHOTS35: Shot[] = [
   // 1 ao lado do avião na tempestade: o raio na asa (0,16 s) e o avião partindo no meio (1,82 s)
@@ -263,9 +263,9 @@ export const SHOTS35: Shot[] = [
   { a: 52.2, b: 53.42, name: "L17_noite", set: "R", light: "riacho", guard: ["jul"], keys: [
     [52.2, [SLEEP[0] + 0.55, 3.0, 6.7], [SLEEP[0], 0.35, 4.95], 44], [53.42, [SLEEP[0] + 0.35, 2.7, 6.4], [SLEEP[0], 0.35, 4.95], 42]] },
   // 18 de novo no riacho; na curva aparece a cabana dos lenhadores
-  { a: 53.42, b: 55.69, name: "L18_cabana", set: "R", light: "riacho", guard: ["jul"], keys: [
+  { a: 53.42, b: 55.69, name: "L18_cabana", set: "R", light: "riacho", guard: ["jul"], guardTo: 55.4, keys: [
     [53.42, [rx(5.6) + 1.8, 1.3, 6.2], [rx(3.6) + 0.2, 0.5, 3.2], 46], [54.3, [rx(4.2) + 2.0, 1.35, 4.8], [rx(2.6) + 0.1, 0.6, 2.2], 48],
-    [55.69, [rx(2.4) + 2.4, 1.7, 3.6], [HUT[0] + 1.0, 1.2, HUT[2]], 50]] },
+    [55.69, [rx(2.4) + 3.4, 1.9, 3.6], [HUT[0] + 2.4, 1.5, HUT[2]], 50]] },
   // 19 a virada: silêncio; os lenhadores chegam de barco e a encontram; ela levanta o olhar (alívio)
   { a: 55.69, b: 60.6, name: "L19_lenhadores", set: "R", light: "riacho", guard: ["jul", "len"], keys: [
     [55.69, [STEP[0] + 0.6, 1.5, STEP[2] + 5.0], [STEP[0] + 0.3, 0.9, STEP[2] - 2.0], 50], [57.6, [STEP[0] + 0.9, 1.45, STEP[2] + 4.0], [STEP[0] + 0.55, 0.9, STEP[2] - 3.0], 50], [58.5, [STEP[0] + 1.0, 1.3, STEP[2] + 3.3], [STEP[0] + 0.2, 0.85, STEP[2] - 1.0], 48],
@@ -344,7 +344,11 @@ export const cam35 = (t: number): Cam => {
   let pos = W(s.set, add(c.pos, r)); const look = W(s.set, add(c.look, r));
   const sh = shakeAt(t); if (sh > 0) pos = add(pos, [sh * Math.sin(t * 61), sh * Math.sin(t * 47 + 1), sh * Math.sin(t * 53 + 2)]);
   const cw = { pos, look, fov: c.fov };
-  return s.guard ? guardFrame(t, cw, s) : cw;
+  if (!s.guard) return cw;
+  const g = guardFrame(t, cw, s);
+  if (s.guardTo === undefined) return g;
+  const k = smooth((t - (s.guardTo - 0.8)) / 0.8), mix = (a: V3, b: V3): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  return { pos: g.pos, look: mix(g.look, cw.look), fov: g.fov + (cw.fov - g.fov) * k };
 };
 export const dof35 = (t: number) => { const s = shotAt(t); return { cInf: s.set === "S" ? 3 : s.name === "L03_olho" || s.name === "L12_sozinha" && t < 33.5 ? 9 : 5 }; };
 /** a lembrança em sépia (filtro do quadro inteiro, 0..1) */
