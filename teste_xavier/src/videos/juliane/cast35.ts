@@ -80,7 +80,7 @@ const place = (cam: CamInfo, out: Stage, who: Who, q: Pose & { yaw?: number }, t
 /** quem aparece em cada lugar neste instante */
 export const ep35 = (cam: CamInfo, t: number, set: SetId, out: Stage) => {
   const j = julAt(t), m = maeAt(t);
-  const cj = j && j.set === set ? cardPose(j, cam) : undefined, cm = m && m.set === set ? cardPose(m, cam, 0.96) : undefined;
+  const cj = j && j.set === set ? cardPose(j, cam, 1, true) : undefined, cm = m && m.set === set ? cardPose(m, cam, 0.96) : undefined;
   if (cj && cm) separatePair(cj, cm);   // as duas lado a lado: nunca no mesmo plano
   if (j && cj) place(cam, out, JUL, j, t, { shadow: j.set !== "S" && j.p[1] > -0.1, cp: cj });
   if (m && cm) place(cam, out, MAE, m, t, { headK: 0.96, cp: cm });

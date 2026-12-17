@@ -9,17 +9,29 @@ export type P2 = [number, number];
 const ADULT = { a: 150, torso: 0.98, legs: 0.85, tw: 0.92 };   // toon.ts BUILD.adult
 
 /** a silhueta desenhada pelo toon.ts (unidades de desenho 600 × 1000, sola em y = 975): pontos do corpo e da sola */
-export const silhouette = (q: Pick<Pose, "mode" | "seatH" | "tilt">, headK = 1): { body: P2[]; feet: P2[] } => {
+export const silhouette = (q: Pick<Pose, "mode" | "seatH" | "tilt">, headK = 1, long = false): { body: P2[]; feet: P2[] } => {
   const H = { a: ADULT.a, b: ADULT.a * 0.97 }, W = 2 * H.a, HH = 2 * H.b, u = W / 100, sole = 975, sit = q.mode === "sit";
   const torsoBot = sit ? sole - (q.seatH ?? 0.2 * HH) : sole - ADULT.legs * HH;
   const chin = torsoBot - ADULT.torso * HH, hipY = torsoBot - 0.12 * HH;
   const Ta = ((ADULT.tw / 2) * W) / 1.06, Tb = 0.5 * (torsoBot - (chin - 0.25 * HH)), tcy = torsoBot - Tb;
   const ha = H.a * headK, hb = H.b * headK, hc = chin - hb;
   const body: P2[] = [], feet: P2[] = [];
-  const ell = (out: P2[], cx: number, cy: number, a: number, b: number, step = 12) => { for (let y = cy - b; y <= cy + b; y += step) for (let x = cx - a; x <= cx + a; x += step) if (((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 <= 1) out.push([x, y]); };
+  const ell = (out: P2[], cx: number, cy: number, a: number, b: number, step = 12) => { for (let y = cy - b; y <= cy + b; y += step) for (let x = cx - a; x <= cx + a; x += step) if (((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 <= 1) out.push([x, y]); for (let k = 0; k < 48; k++) out.push([cx + a * Math.cos((k / 48) * 2 * Math.PI), cy + b * Math.sin((k / 48) * 2 * Math.PI)]); };
   const line = (out: P2[], a: P2, b: P2, w: number) => { const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 8)); for (let i = 0; i <= n; i++) { const s = i / n; for (const o of [-w / 2, 0, w / 2]) out.push([a[0] + (b[0] - a[0]) * s + o, a[1] + (b[1] - a[1]) * s]); } };
   const up: P2[] = [];
-  ell(up, 300, tcy, Ta, Tb); ell(up, 300, hc, ha, hb);
+  const ink = 3 * u;   // o contorno preto também é corpo
+  ell(up, 300, tcy, Ta + ink, Tb + ink); ell(up, 300, hc, ha + ink, hb + ink);
+  if (long) {   // cabelo comprido (toon.ts): massa de 1,12 × a de meia-largura, do topo da cabeça até 1,32 b abaixo do centro dela
+    const la = ADULT.a * 1.1 * 1.02 + ink, top = hc - H.b * 1.02 - ink, bot = hc + H.b * 1.32 + 5 * (ADULT.a / 50) + ink;
+    for (let y = top; y <= bot; y += 12) for (let x = 300 - la; x <= 300 + la; x += 12) if (y >= hc || ((x - 300) / la) ** 2 + ((y - hc) / (hc - top)) ** 2 <= 1) up.push([x, y]);
+    for (let y = hc; y <= bot; y += 6) up.push([300 - la, y], [300 + la, y]);
+    for (let x = 300 - la; x <= 300 + la; x += 6) up.push([x, bot]);
+    for (let k = 0; k <= 24; k++) { const th = Math.PI + (k / 24) * Math.PI; up.push([300 + la * Math.cos(th), hc + (hc - top) * Math.sin(th)]); }
+  }
+  if (!sit) for (const side of [-1, 1]) {   // braços caídos ao lado do corpo (hang do toon.ts), com o contorno
+    const S: P2 = [300 + side * 0.85 * Ta, chin + 0.12 * HH], E: P2 = [300 + side * (1.12 * Ta + 7 * u), S[1] + 0.45 * HH], Hd: P2 = [300 + side * (1.12 * Ta + 7 * u), torsoBot + 0.02 * HH];
+    line(up, S, E, 12 * u); line(up, E, Hd, 12 * u); ell(up, Hd[0], Hd[1], 8 * u, 8 * u, 4);
+  }
   const A = ((q.tilt ?? 0) * Math.PI) / 180, c = Math.cos(A), s = Math.sin(A);
   for (const [x, y] of up) { const dx = x - 300, dy = y - hipY; body.push([300 + dx * c - dy * s, hipY + dx * s + dy * c]); }
   const legW = 8.5 * u;
@@ -40,7 +52,7 @@ type CamLite = { pos: { x: number; y: number; z: number }; right: { x: number; y
 
 /** onde o cartão fica: sentado na beira do assento; deitado de lado com o ponto mais baixo encostando no chão;
  *  em pé/andando com a sola apoiada no chão mais alto que está embaixo dos pés (nenhum pé entra no chão) */
-export const cardPose = (q: Pose & { yaw?: number }, cam: CamLite, headK = 1): CardPose => {
+export const cardPose = (q: Pose & { yaw?: number }, cam: CamLite, headK = 1, long = false): CardPose => {
   const o0 = SETS[q.set], rr = ((q.roll ?? 0) * Math.PI) / 180, sh = 0.8 * Math.sin(rr);
   const tilt = (q.tilt ?? 0) + (q.leanX ?? 0) * Math.sign(cam.right.x || 1);   // canvas: tilt + gira o topo para a direita da tela
   const sx = o0[0] + q.p[0], sz = o0[2] + q.p[2];
@@ -60,7 +72,7 @@ export const cardPose = (q: Pose & { yaw?: number }, cam: CamLite, headK = 1): C
   }
   const roll = q.roll ? rr : 0;
   if (!q.noGround && (q.set === "R" || q.set === "F") && q.mode !== "sit") {
-    const sil = silhouette({ ...q, tilt }, headK), cr = Math.cos(roll), sr = Math.sin(roll), cyw = Math.cos(yaw), syw = Math.sin(yaw);
+    const sil = silhouette({ ...q, tilt }, headK, long), cr = Math.cos(roll), sr = Math.sin(roll), cyw = Math.cos(yaw), syw = Math.sin(yaw);
     const pts = roll ? [...sil.body, ...sil.feet] : sil.feet;
     let need = -Infinity;
     for (const p of pts) {

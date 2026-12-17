@@ -87,6 +87,10 @@ export const JUL_F: V3 = [-0.45, 0, 0.75];       // onde ela acorda
 export const seatF = (t: number): V3 => { const u = clamp01((t - 28.0) / (N.parar - 28.0)); return [LAND[0] + 0.6 * (1 - u), 26 * (1 - u) * (1 - 0.25 * u), LAND[2] - 0.3 * (1 - u)]; };
 /** as camadas de copa que a fileira atravessa (y) e o estouro de folhas em cada uma */
 export const LAYERS = [22, 17, 12];
+/** o vão que a fileira abre nas copas (x, z locais de F, raio): nenhuma folha nem copa fica no caminho da queda (CLAUDE.md §15) */
+export const FALL_HOLE: [number, number, number] = [0.6, 0.05, 2.6];
+/** a altura da camada de folhas (ondulada) em x, z locais de F */
+export const leafY = (y0: number, seed: number, x: number, z: number) => y0 + 1.2 * Math.sin(x * 0.3 + seed) * Math.cos(z * 0.25);
 export const burstAt = (t: number): number[] => {
   const out: number[] = [];
   for (const y of LAYERS) { const tc = 28.0 + (N.parar - 28.0) * (1 - Math.sqrt(y / 26)); out.push(t - tc); }

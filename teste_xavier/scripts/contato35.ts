@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import {
   julAt, maeAt, paiAt, lenAt, PAX, paxOn, cam35, rollAt, shotAt, SETS, TOTAL35, HER_ROW, ROW_L, ROW_R, rowZ, PITCH, herRowC, tearAt,
-  seatS, BREAK, N, riverH, rx, HUT, STEP, PAI, SLEEP, LAND, boatAt, type Pose, type V3, type SetId,
+  seatS, BREAK, N, riverH, FALL_HOLE, LAYERS, leafY, rx, HUT, STEP, PAI, SLEEP, LAND, boatAt, type Pose, type V3, type SetId,
 } from "../src/videos/juliane/f35";
 import { writeFileSync } from "fs";
 import { cardPose, separatePair, silhouette, toLocal, type CardPose } from "../src/videos/juliane/contato";
@@ -25,12 +25,12 @@ const cameraAt = (t: number) => {
   cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(rollAt(t)); cam.updateMatrixWorld();
   return { cam, right: V().setFromMatrixColumn(cam.matrixWorld, 0) };
 };
-const cardOf = (who: string, q: Pose & { yaw?: number }, cam: THREE.Camera, right: THREE.Vector3, headK = 1, cpIn?: CardPose): Card => {
+const cardOf = (who: string, q: Pose & { yaw?: number }, cam: THREE.Camera, right: THREE.Vector3, headK = 1, cpIn?: CardPose, long = false): Card => {
   const cp = cpIn ?? cardPose(q, { pos: cam.position, right }, headK);
   const m = new THREE.Object3D(); m.rotation.order = "YXZ"; m.position.set(cp.X, cp.Y, cp.Z);
   if (cp.quat) m.quaternion.set(...cp.quat); else m.rotation.set(0, cp.yaw, cp.roll);
   m.updateMatrixWorld();
-  const sil = silhouette({ ...q, tilt: cp.tilt }, headK), tw = (p: [number, number]) => { const [x, y] = toLocal(p); return V(x, y, 0).applyMatrix4(m.matrixWorld); };
+  const sil = silhouette({ ...q, tilt: cp.tilt }, headK, long), tw = (p: [number, number]) => { const [x, y] = toLocal(p); return V(x, y, 0).applyMatrix4(m.matrixWorld); };
   return { who, set: q.set, pts: sil.body.map(tw), feet: sil.feet.map(tw), n: V(0, 0, 1).applyQuaternion(m.quaternion), o: m.position.clone(),
     mode: q.flat !== undefined ? "deitada" : q.roll ? "rolada" : q.mode };
 };
@@ -72,10 +72,11 @@ const faceRowM = (seat: V3, cam: THREE.Camera, wob: number, t: number) => {
     const off = V(0.5, 0, 0).applyEuler(new THREE.Euler(0, yaw, 0)); o.position.set(seat[0] + off.x, seat[1], seat[2] + off.z); });
 };
 // troncos (as mesmas fórmulas do world35)
-const trF: Cyl[] = [];
+const trF: Cyl[] = [], crF: [number, number, number, number][] = [];
+const crownF = (x: number, z: number, rad: number, h: number) => { if (rad > 0.4 && Math.hypot(x - FALL_HOLE[0], z - FALL_HOLE[1]) > FALL_HOLE[2] + 1.15 * (4 + rad * 4)) crF.push([SETS.F[0] + x, h - 2, z, 4 + rad * 4]); };
 for (let k = 0; k < 70; k++) { const a = hash(k * 1.7) * TAU, d = 3.2 + 40 * hash(k * 2.9) ** 1.3, x = d * Math.cos(a), z = d * Math.sin(a);
-  if (Math.hypot(x - 0.1, z - 1.5) < 2.4 || Math.hypot(x - 1.2, z - 4.3) < 2 || Math.hypot(x - 1.7, z - 6.2) < 2) continue; trF.push({ name: "tronco", x: SETS.F[0] + x, z, r: 0.25 + 1.0 * hash(k * 3.3) ** 2, y0: -1, y1: 40 }); }
-for (const [x, z, r] of [[-3.4, -2.6, 1.1], [2.9, -3.8, 0.8], [-4.2, 3.2, 0.5], [4.6, 1.0, 0.45]]) trF.push({ name: "tronco", x: SETS.F[0] + x, z, r, y0: -1, y1: 40 });
+  if (Math.hypot(x - 0.1, z - 1.5) < 2.4 || Math.hypot(x - 1.2, z - 4.3) < 2 || Math.hypot(x - 1.7, z - 6.2) < 2) continue; const r = 0.25 + 1.0 * hash(k * 3.3) ** 2; trF.push({ name: "tronco", x: SETS.F[0] + x, z, r, y0: -1, y1: 40 }); crownF(x, z, r, 26 + 12 * hash(k)); }
+for (const [x, z, r, h] of [[-3.4, -2.6, 1.1, 34], [2.9, -3.8, 0.8, 32], [-4.2, 3.2, 0.5, 28], [4.6, 1.0, 0.45, 26]]) { trF.push({ name: "tronco", x: SETS.F[0] + x, z, r, y0: -1, y1: 40 }); crownF(x, z, r, h); }
 const trR: Cyl[] = [];
 for (let k = 0; k < 120; k++) { const z = -40 + 90 * hash(k * 1.9), side = k % 2 ? 1 : -1, d = 3.4 + 22 * hash(k * 2.7) ** 1.4, x = rx(z) + side * d;
   if (Math.hypot(x - HUT[0], z - HUT[2]) < 4.5 || Math.hypot(x - PAI[0], z - PAI[2]) < 1.8 || Math.hypot(x - SLEEP[0], z - SLEEP[2]) < 1.6) continue; trR.push({ name: "tronco", x: SETS.R[0] + x, z, r: 0.22 + 0.9 * hash(k * 3.1) ** 2, y0: -2, y1: 40 }); }
@@ -138,6 +139,17 @@ const obstaclesAt = (t: number, set: SetId, cam: THREE.Camera): { obb: Obb[]; cy
     else if (t >= parar + 0.4) obbs.push(...rowBoxes("fileira tombada", 3, M(o[0] + LAND[0] + 0.3, 0.74, LAND[2] - 0.2, new THREE.Euler(0, -0.9, 1.35))));
     obbs.push(box("tronco caído", ID, o[0] - 2.6 - 0.9, o[0] - 2.6 + 0.9, 0, 0.5, -2.4 - 0.3, -2.4 + 0.3));
     special.push((p) => (p.y < -0.0 ? ["chão da mata", -p.y] : null));
+    special.push((p) => {   // camadas de folhas: lâmina de 10 cm; atravessar = estar dentro dela fora do vão (profundidade = quanto passou da borda do vão)
+      const x = p.x - o[0], d = Math.hypot(x - FALL_HOLE[0], p.z - FALL_HOLE[1]) - FALL_HOLE[2];
+      if (d <= 0) return null;
+      for (let i = 0; i < LAYERS.length; i++) if (Math.abs(p.y - leafY(LAYERS[i], 11 + i, x, p.z)) < 0.1) return ["camada de folhas", d];
+      return null;
+    });
+    special.push((p) => {   // copas: elipsoide conservador (1,15 r na horizontal, 0,72 r para cima, 0,45 r para baixo)
+      for (const [cx, cy, cz, r] of crF) { const dy = p.y - cy, nx = (p.x - cx) / (1.15 * r), nz = (p.z - cz) / (1.15 * r), ny = dy / ((dy > 0 ? 0.72 : 0.45) * r), n = Math.hypot(nx, ny, nz);
+        if (n < 1) return ["copa", (1 - n) * 0.45 * r]; }
+      return null;
+    });
   }
   if (set === "R") {
     cyls.push(...trR);
@@ -179,9 +191,9 @@ for (let f = 0; f < TOTAL35; f++) {
   const cards: Card[] = [];
   const add = (who: string, q: Pose | null, headK = 1, yaw?: number) => { if (q && q.set === set) cards.push(cardOf(who, { ...q, yaw }, cam, right, headK)); };
   { const j = julAt(t), m = maeAt(t), cl = { pos: cam.position, right };
-    const cj = j && j.set === set ? cardPose(j, cl) : undefined, cm = m && m.set === set ? cardPose(m, cl, 0.96) : undefined;
+    const cj = j && j.set === set ? cardPose(j, cl, 1, true) : undefined, cm = m && m.set === set ? cardPose(m, cl, 0.96) : undefined;
     if (cj && cm) separatePair(cj, cm);
-    if (j && cj) cards.push(cardOf("Juliane", j, cam, right, 1, cj)); if (m && cm) cards.push(cardOf("mãe", m, cam, right, 0.96, cm)); }
+    if (j && cj) cards.push(cardOf("Juliane", j, cam, right, 1, cj, true)); if (m && cm) cards.push(cardOf("mãe", m, cam, right, 0.96, cm)); }
   add("pai", paiAt(t));
   lenAt(t).forEach((q, k) => add(`lenhador ${k + 1}`, q));
   if (set === "C" && paxOn(t)) for (const px of PAX) { const behind = cam.position.z - SETS.C[2] > px.p[2] + 0.2; add(`passageiro ${px.v}`, { set: "C", p: px.p, seatFwd: [0, -1], mode: "sit", seatH: 232, expr: "neutral" }, 1, behind ? 0 : Math.PI); }
