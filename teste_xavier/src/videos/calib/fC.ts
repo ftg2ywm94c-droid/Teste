@@ -129,12 +129,12 @@ export const BENCH_O = { x0: 2.6, x1: 4.4, z0: -2.6, z1: 0.2, h: 0.92 };
 export const BOX_O: V3 = [3.5, 0.92, -1.6];                 // a caixa de espinhos em cima da bancada
 
 // ================= o carro (local: frente em −z, motorista à esquerda) =================
-export const CAR = { x0: -0.88, x1: 0.88, z0: -2.25, z1: 2.2, belt: 0.95, roof: 1.42 };
-export const WHEEL_R = 0.33;
-export const STEER: V3 = [-0.4, 0.93, -0.36];               // centro do volante
-export const STEER_TILT = 0.42;                             // o volante inclinado para o motorista (rad)
-export const SEAT_D: V3 = [-0.4, 0.3, 0.42];                // o banco do motorista (chão do carro a 0,3)
-export const DRIVER_SEAT_H = 0.5;                           // assento a 0,5 m (y local)
+export const CAR = { x0: -1.31, x1: 1.31, z0: -2.73, z1: 2.39, belt: 0.87, roof: 1.25 };   // carro de verdade (carC.HI)
+export const WHEEL_R = 0.36;
+export const STEER: V3 = [-0.482, 0.686, -1.004];               // centro do volante
+export const STEER_TILT = 0.349;                             // o volante inclinado para o motorista (rad)
+export const SEAT_D: V3 = [-0.48, 0.06, -0.36];                // o banco do motorista (chão do carro a 0,3)
+export const DRIVER_SEAT_H = 0.45;                          // assento a 0,5 m (y local)
 /** o espinho: no centro do volante, 16 cm, apontando para o peito */
 export const SPIKE_L = 0.16;
 export const spikeOn = (t: number) => t < 48.9 && !(t >= 17.2 && t < 19.15);
@@ -152,7 +152,7 @@ const CAM: Record<string, Key[]> = {
   B1_grafico: [[6.72, [-2.5, 1.7, 1.6], [-0.2, 1.45, -2.7], 44], [9.4, [-2.4, 1.6, 0.2], [-0.3, 1.5, -2.75], 40], [12.0, [-2.0, 1.55, -0.9], [-0.6, 1.5, -2.6], 36]],
   B2_aposta: [[12.0, [-2.4, 1.35, -1.4], [0.6, 0.9, 1.1], 44], [14.6, [-1.6, 1.15, -1.1], [0.3, 0.85, 0.6], 40], [17.2, [-0.4, 1.05, -1.0], [0.9, 0.85, 1.0], 40]],
   C1_caixa: [[17.2, [4.9, 1.5, 1.5], [2.6, 1.15, -1.1], 46], [19.15, [4.4, 1.35, 0.6], [2.8, 1.1, -1.2], 40]],
-  C2_parafusa: [[19.15, [-2.3, 1.8, 2.5], [-0.75, 1.05, -0.5], 44], [21.3, [-2.1, 1.65, 2.0], [-0.7, 1.05, -0.55], 38]],   // por fora, de trás, por cima do ombro: o teto não corta o rosto
+  C2_parafusa: [[19.15, [-2.3, 1.8, 2.5], [-1.05, 1.1, -0.45], 46], [21.3, [-2.1, 1.65, 2.0], [-1.0, 1.08, -0.5], 41]],   // por fora, de trás, por cima do ombro: o teto não corta o rosto
   C3_lataria: [[21.3, [0.35, 1.02, -2.75], [-0.1, 0.93, -1.2], 28], [22.4, [0.5, 1.25, -2.6], [-0.2, 1.15, -0.8], 36], [23.3, [-0.05, 1.22, -1.0], [-0.3, 1.1, 0.4], 40]],
   D1_dentro: [[23.3, [0.15, 1.2, -0.75], [-0.38, 1.05, 0.4], 46], [25.0, [0.35, 1.15, -0.5], [-0.4, 1.0, 0.05], 50], [26.8, [0.15, 1.18, 0.05], [-0.45, 0.88, -0.62], 44], [28.75, [0.35, 1.15, -0.55], [-0.42, 1.02, 0.1], 46]],
   E1_velhinha: [[28.75, [-1.5, 1.4, 16.5], [3.6, 0.9, 22], 42], [31.85, [-1.0, 1.3, 17.5], [1.8, 0.9, 22], 40]],
@@ -163,7 +163,7 @@ const CAM: Record<string, Key[]> = {
   G1_tirar: [[45.6, [-3.0, 1.55, 1.7], [-0.9, 1.15, -0.2], 46], [48.9, [-2.6, 1.45, 1.2], [-0.85, 1.1, -0.3], 40]],   // por fora, por trás-esquerda
   G2_colegas: [[48.9, [-1.8, 1.4, -0.2], [3.0, 1.45, 0.2], 42], [52.2, [-0.6, 1.45, 0.1], [3.0, 1.5, 0.0], 36]],
   G3_oculos: [[52.2, [0.35, 1.2, -0.8], [-0.4, 1.08, 0.1], 52], [54.2, [0.25, 1.18, -0.7], [-0.4, 1.1, 0.08], 44], [56.15, [0.4, 1.22, -0.85], [-0.42, 1.08, 0.1], 50]],
-  H1_aplauso: [[56.15, [-0.5, 1.6, 3.4], [5.4, 1.55, -3.6], 48], [59.6, [1.2, 1.6, -0.3], [5.7, 1.65, -4.3], 44], [60.67, [1.25, 1.6, -0.35], [5.7, 1.65, -4.3], 44]],
+  H1_aplauso: [[56.15, [-0.5, 1.6, 3.4], [5.4, 1.55, -3.6], 48], [59.6, [0.9, 1.7, 1.7], [4.5, 1.6, -1.7], 58], [60.67, [0.95, 1.7, 1.62], [4.5, 1.6, -1.7], 57]],   // fecho: faixa inteira + delegado + placar 31
 };
 const ease = (u: number) => u * u * (3 - 2 * u);
 const catmull = (p0: number, p1: number, p2: number, p3: number, u: number) => 0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u);

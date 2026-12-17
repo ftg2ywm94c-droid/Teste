@@ -57,7 +57,7 @@ export const steerPts = (car: { p: V3; yaw: number }) => {
   const c = Math.cos(car.yaw), s = Math.sin(car.yaw), L = (l: V3): V3 => [car.p[0] + l[0] * c + l[2] * s, car.p[1] + l[1], car.p[2] - l[0] * s + l[2] * c];
   const n: V3 = [0, Math.sin(STEER_TILT), Math.cos(STEER_TILT)];      // o eixo do volante, para o motorista (carC: rotation.x = π/2 − tilt)
   const up: V3 = [0, Math.cos(STEER_TILT), -Math.sin(STEER_TILT)];    // "12 horas" no plano do aro
-  const rim = (deg: number): V3 => { const a = (deg * Math.PI) / 180, r = 0.185; return L([STEER[0] + r * Math.sin(a), STEER[1] + r * Math.cos(a) * up[1], STEER[2] + r * Math.cos(a) * up[2]]); };
+  const rim = (deg: number): V3 => { const a = (deg * Math.PI) / 180, r = 0.205; return L([STEER[0] + r * Math.sin(a), STEER[1] + r * Math.cos(a) * up[1], STEER[2] + r * Math.cos(a) * up[2]]); };
   return { c: L(STEER), l10: rim(-58), r2: rim(58), tip: L([STEER[0], STEER[1] + n[1] * 0.215, STEER[2] + n[2] * 0.215]), n };
 };
 /** a porta do motorista aberta (carC: dobradiça em x = −0,93, z = −0,92; abre 1,15 rad): ponto a uma distância d da dobradiça, no alto */
@@ -100,7 +100,7 @@ const R = (p: V3): Pose["p"] => p;
 // ---------------- quem está em cada tomada ----------------
 /** dentro do carro (teto a 1,38 m, assento a 0,5 m): o cartão sentado mede 1,24 m do assento ao alto da cabeça, então entra em escala 0,68
  *  (topo a 1,34 m, 4 cm de folga) com o quadril no assento (CLAUDE.md §15: nada atravessa o teto) */
-const IN_SC = 0.68, IN_H = (DRIVER_SEAT_H - SEAT_D[1]) / SU / IN_SC;
+const IN_SC = 0.56, IN_H = (DRIVER_SEAT_H - SEAT_D[1]) / SU / IN_SC;
 export const epC = (cam: CamInfo, t: number, set: SetId, out: Stage, stT: number) => {
   const sh = shotAt(t), name = sh.name;
   // ===== a rua =====
@@ -122,9 +122,9 @@ export const epC = (cam: CamInfo, t: number, set: SetId, out: Stage, stT: number
       const mp = motoAt(t); place(cam, out, { i: 3731, o: MOTO_O, okey: "motoC" }, { set: "R", p: [mp[0], 0, mp[2]], mode: "sit", seatH: 300, expr: "relief", look: 0.2, seatFwd: [0, 1], hands: "bars", noGround: true }, t,
         { aux: { a: [mp[0] - 0.28, 1.0, mp[2] + 0.55], b: [mp[0] + 0.28, 1.0, mp[2] + 0.55] }, shadow: false });
       // o taxista e os motoristas do trânsito (sentados, vistos pelo vidro)
-      const tx = taxiAt(t); place(cam, out, { i: 3732, o: TAXI_O, okey: "taxistaC" }, { set: "R", p: [tx[0] - 0.4, 0.3, tx[2] + 0.42], mode: "sit", seatH: IN_H, expr: "relief", look: -0.3, seatFwd: [0, -1], hands: "none" }, t, { sc: IN_SC, shadow: false });
+      const tx = taxiAt(t); place(cam, out, { i: 3732, o: TAXI_O, okey: "taxistaC" }, { set: "R", p: [tx[0] + SEAT_D[0], SEAT_D[1], tx[2] + SEAT_D[2]], mode: "sit", seatH: IN_H, expr: "relief", look: -0.3, seatFwd: [0, -1], hands: "none" }, t, { sc: IN_SC, shadow: false });
       TRAFFIC.forEach((c, k) => { const p = trafficAt(k, t), dir = c.v > 0 ? -1 : 1;
-        place(cam, out, { i: 3740 + k, o: TRAF_O(k), okey: `trafC_${k}` }, { set: "R", p: [p[0] + (dir < 0 ? -0.4 : 0.4), 0.3, p[2] - dir * 0.42], mode: "sit", seatH: IN_H, expr: k % 2 ? "relief" : "neutral", seatFwd: [0, dir], hands: "none" }, t, { sc: IN_SC, shadow: false }); });
+        place(cam, out, { i: 3740 + k, o: TRAF_O(k), okey: `trafC_${k}` }, { set: "R", p: [p[0] + (dir < 0 ? SEAT_D[0] : -SEAT_D[0]), SEAT_D[1], p[2] - dir * SEAT_D[2]], mode: "sit", seatH: IN_H, expr: k % 2 ? "relief" : "neutral", seatFwd: [0, dir], hands: "none" }, t, { sc: IN_SC, shadow: false }); });
       // pedestres tranquilos na calçada (sem repetir ninguém da turma: cores trocadas)
       for (let k = 0; k < 4; k++) { const z0 = [10, 30, -6, 18][k], x0 = [5.4, -5.6, -5.2, 6.0][k], v = [0.6, -0.5, 0.55, -0.6][k];
         place(cam, out, { i: 3750 + k, o: { ...TRAF_O(k + 5), jacket: ["#d8a8a8", "#a8c8d8", "#c8d8a8", "#e8c8a0"][k] }, okey: `pedC_${k}` }, { set: "R", p: [x0, WALK_Y, z0 + v * (t - 28.75)], mode: "walk", expr: k % 2 ? "relief" : "neutral", look: 0.1 }, t, { seed: k + 3, speed: Math.abs(v) }); }

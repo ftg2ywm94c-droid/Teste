@@ -13,7 +13,7 @@ import { CHAR } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stageSetup, Stage, SU } from "./cast";
 import { epC, steerPts, type PlaceC } from "./castC";
-import { makeCar, setDoor, type CarParts } from "./carC";
+import { makeCarHi, setDoorHi, spinHi, type CarParts } from "./carC";
 import * as T from "./placasC";
 import {
   FPS, SETS, W, type SetId, type V3, shotAt, camLocal, rollAt, smooth, clamp01, lerp, hash, N, CURB, WALK_Y, FACADE, DP, BOARD, BOARD_S, CROSS_Z, HERO_CAR_R,
@@ -23,7 +23,7 @@ import {
 
 type Tex = { map: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture };
 type Imp = { tex: THREE.Texture; w: number; h: number; base: number };
-let A: { tex: Record<string, Tex>; day: THREE.Texture; dusk: THREE.Texture; imp: Record<string, Imp>; car: { carro: THREE.Object3D; roda: THREE.Object3D } } | null = null;
+let A: { tex: Record<string, Tex>; day: THREE.Texture; dusk: THREE.Texture; imp: Record<string, Imp>; car: THREE.Object3D } | null = null;
 const TEXS: [string, string][] = [["asphalt_02", "corrida"], ["concrete_pavement", "corrida"], ["red_brick_03", "corrida"], ["painted_plaster_wall", "corrida"], ["yellow_plaster", "corrida"],
   ["white_plaster_rough_02", "corrida"], ["clay_roof_tiles_02", "corrida"], ["concrete_floor_02", "corrida"], ["brown_planks_09", "carteiro"], ["wood_table_001", "carteiro"]];
 const IMPS = ["tree_small_02", "shrub_01", "island_tree_02"];
@@ -42,8 +42,8 @@ export const loadKit = () => {
       fetch(staticFile("gps/env/impostores.json")).then((r) => r.json() as Promise<Record<string, { w: number; h: number; base: number }>>).then((meta) =>
         Promise.all(Object.entries(meta).filter(([n]) => IMPS.includes(n)).map(([n, m]) =>
           tl.loadAsync(staticFile(`gps/env/${n}.png`)).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return [n, { tex: t, ...m }] as const; })))),
-      gl.loadAsync(staticFile("gps/carro27.glb")).then((g) => { const k: Record<string, THREE.Object3D> = {}; g.scene.traverse((x) => { if (x.name === "carro" || x.name === "roda") k[x.name] = x; }); return k; }),
-    ]).then(([, ts, day, dusk, ims, car]) => { A = { tex: Object.fromEntries(ts), day, dusk, imp: Object.fromEntries(ims), car: car as { carro: THREE.Object3D; roda: THREE.Object3D } }; return {} as Kit; });
+      gl.loadAsync(staticFile("calib/carro_conceito.glb")).then((g) => g.scene.getObjectByName("carro_conceito") ?? g.scene),
+    ]).then(([, ts, day, dusk, ims, car]) => { A = { tex: Object.fromEntries(ts), day, dusk, imp: Object.fromEntries(ims), car: car as THREE.Object3D }; return {} as Kit; });
   }
   return kitP;
 };
@@ -237,12 +237,12 @@ export class World {
       for (let k = 0; k < 2; k++) { const s = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.5), new THREE.MeshStandardMaterial({ map: T.cartazTex(k), side: THREE.DoubleSide, roughness: 0.8 })); s.castShadow = true; s.layers.set(NOINK); g.add(s); this.signs.push(s); }
 
       // ---- os carros ----
-      this.hero = makeCar(As.car, { color: "#b8202a", interior: true, plate: "DEV4G40" }); g.add(this.hero.g); this.hero.g.position.set(...HERO_CAR_R); setDoor(this.hero, 1);
-      this.drive = makeCar(As.car, { color: "#2a5a9a", interior: true, plate: "ESP1N40" }); g.add(this.drive.g);
-      this.taxi = makeCar(As.car, { color: "#f2c21a", taxi: true, plate: "TAX1A30" }); g.add(this.taxi.g);
+      this.hero = makeCarHi(As.car, { color: "#b8202a", interior: true, plate: "DEV4G40" }); g.add(this.hero.g); this.hero.g.position.set(...HERO_CAR_R); setDoorHi(this.hero, 1);
+      this.drive = makeCarHi(As.car, { color: "#2a5a9a", interior: true, plate: "ESP1N40" }); g.add(this.drive.g);
+      this.taxi = makeCarHi(As.car, { color: "#f2c21a", taxi: true, plate: "TAX1A30" }); g.add(this.taxi.g);
       const cols = ["#e8e8ea", "#3a3a40", "#8a9aa8", "#1e6a4a", "#a8a08a"], plates = ["BRA2E19", "QWE4R56", "LUZ0A12", "SOL3B45", "MAR7C89"];
-      TRAFFIC.forEach((_, k) => { const c = makeCar(As.car, { color: cols[k], plate: plates[k] }); g.add(c.g); this.traffic.push(c); });
-      for (let k = 0; k < 3; k++) { const c = makeCar(As.car, { color: ["#5a3a7a", "#d87a2a", "#f2f2ee"][k], plate: ["ABC1D23", "FIA4D00", "SEM5P30"][k] }); c.g.position.set(-2.95, 0, [-12, 8.5, 26][k]); c.g.rotation.y = Math.PI; g.add(c.g); }
+      TRAFFIC.forEach((_, k) => { const c = makeCarHi(As.car, { color: cols[k], plate: plates[k] }); g.add(c.g); this.traffic.push(c); });
+      for (let k = 0; k < 3; k++) { const c = makeCarHi(As.car, { color: ["#5a3a7a", "#d87a2a", "#f2f2ee"][k], plate: ["ABC1D23", "FIA4D00", "SEM5P30"][k] }); c.g.position.set(-2.95, 0, [-12, 8.5, 26][k]); c.g.rotation.y = Math.PI; g.add(c.g); }
       // a moto do entregador
       { const mo = this.moto; g.add(mo); const tire = solid("#1a1a1c", 0.9), red = new THREE.MeshPhysicalMaterial({ color: "#c82a2a", roughness: 0.3, clearcoat: 1 });
         for (const z of [-0.65, 0.65]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.07, 10, 24), tire); w.rotation.y = Math.PI / 2; w.position.set(0, 0.35, z); w.castShadow = true; mo.add(w); }
@@ -313,7 +313,7 @@ export class World {
         for (let k = 0; k < 5; k++) { const s = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.16, 20), new THREE.MeshPhysicalMaterial({ color: "#f2f4f8", metalness: 1, roughness: 0.08, clearcoat: 1 }));
           s.rotation.set(Math.PI / 2, 0, 0.8 * k); s.position.set(3.0 + 0.12 * k, BENCH_O.h + 0.03, -0.9 + 0.1 * hash(k)); s.castShadow = true; g.add(s); } }
       for (let k = 0; k < 4; k++) { const tr = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.11, 12, 28), solid("#1a1a1c", 0.85)); tr.rotation.x = Math.PI / 2; tr.position.set(-4.3, 0.11 + 0.22 * k, -4.1); tr.castShadow = true; g.add(tr); }
-      this.shop = makeCar(As.car, { color: "#2a5a9a", interior: true, plate: "ESP1N40" }); this.shop.g.position.set(...CAR_O); g.add(this.shop.g); setDoor(this.shop, 1);
+      this.shop = makeCarHi(As.car, { color: "#2a5a9a", interior: true, plate: "ESP1N40" }); this.shop.g.position.set(...CAR_O); g.add(this.shop.g); setDoorHi(this.shop, 1);
       this.looseSpike = new THREE.Group(); { const c = new THREE.Mesh(new THREE.ConeGeometry(0.03, SPIKE_L, 24), new THREE.MeshPhysicalMaterial({ color: "#f2f4f8", metalness: 1, roughness: 0.06, clearcoat: 1 })); c.position.y = SPIKE_L / 2; this.looseSpike.add(c); } g.add(this.looseSpike);
       imposters(g, []);
     }
@@ -383,11 +383,11 @@ export class World {
       const showDrive = !!shot.inCar;
       this.hero.g.visible = shot.name.startsWith("A") || shot.name.startsWith("F");   // no aplauso o carro já foi embora (a turma ocupa a rua)
       this.hero.spike.visible = spikeOn(t);
-      this.drive.g.visible = showDrive; if (showDrive) { const d = driveAt(t); this.drive.g.position.set(...d.p); this.drive.g.rotation.y = d.yaw; spin(this.drive, d.speed, t);
+      this.drive.g.visible = showDrive; if (showDrive) { const d = driveAt(t); this.drive.g.position.set(...d.p); this.drive.g.rotation.y = d.yaw; spinHi(this.drive, d.speed, t);
         this.drive.spike.visible = shot.name !== "G3_oculos"; this.drive.setDash(shot.name === "G3_oculos" ? 11 : 9, shot.name === "G3_oculos" ? "07:58" : "07:42"); this.drive.setPhone(shot.name === "G3_oculos" ? 1 : 0); }
       const showE = shot.name.startsWith("E");
-      this.traffic.forEach((cp, k) => { cp.g.visible = showE; if (!showE) return; const p = trafficAt(k, t); cp.g.position.set(...p); cp.g.rotation.y = TRAFFIC[k].v > 0 ? 0 : Math.PI; spin(cp, Math.abs(TRAFFIC[k].v), t); });
-      this.taxi.g.visible = showE; if (showE) { const p = taxiAt(t); this.taxi.g.position.set(...p); spin(this.taxi, 1.8, t); const on = t > 34.4 ? SETA(t) : 0; this.taxi.blinkers.forEach((b, i) => { (b.material as THREE.MeshStandardMaterial).emissiveIntensity = i % 2 === 0 ? 3 * on : 0; }); }
+      this.traffic.forEach((cp, k) => { cp.g.visible = showE; if (!showE) return; const p = trafficAt(k, t); cp.g.position.set(...p); cp.g.rotation.y = TRAFFIC[k].v > 0 ? 0 : Math.PI; spinHi(cp, Math.abs(TRAFFIC[k].v), t); });
+      this.taxi.g.visible = showE; if (showE) { const p = taxiAt(t); this.taxi.g.position.set(...p); spinHi(this.taxi, 1.8, t); const on = t > 34.4 ? SETA(t) : 0; this.taxi.blinkers.forEach((b, i) => { (b.material as THREE.MeshStandardMaterial).emissiveIntensity = i % 2 === 0 ? 3 * on : 0; }); }
       this.moto.visible = showE; if (showE) { const p = motoAt(t); this.moto.position.set(...p); this.moto.rotation.y = 0; this.moto.children.forEach((ch, i) => { if (i < 2) ch.rotation.x = t * 8; }); }
     }
     // ================= M =================
@@ -453,7 +453,6 @@ export class World {
     return look;
   }
 }
-const spin = (c: CarParts, v: number, t: number) => { c.wheels.forEach((w) => { w.children[0].rotation.x = -t * v / 0.33; }); };
 const quadNo = 0;
 // ---------------- texturas pequenas deste arquivo ----------------
 import { ctex } from "./paint";
