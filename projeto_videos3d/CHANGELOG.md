@@ -371,3 +371,7 @@
 ## 17/12/2026 — V35 (Juliane) entrega final
 - Render final 1080x1920 nativo, 1943 quadros, 64,77 s, 30 fps. QC aprovado, pente fino final em `v2/ep35/pente_final/`.
 - `v2/assemble.py`: a montagem agora trava o número de quadros (`-frames:v`). Quando a duração não fecha num quadro exato (1943/30 s), o `-t` arredondado deixava passar 1 quadro a mais.
+
+## 17/12/2026: Regra permanente "detalhe extraído do Rick"
+- Nova Seção 16 no CLAUDE.md, com o texto completo em `REGRA_DETALHE_RICK.md` e um item novo no QA da Seção 9. Vale do V36 em diante.
+- Referência "The Spike Effect": folhas de quadros em `analysis/rick_espinho/`.

@@ -4,6 +4,7 @@
 > Atualizado em 11/12/2026: removido o formato A/B para os vídeos novos (V34 em diante, estilo Rick Clips igual ao V32).
 > Atualizado em 12/12/2026: nova Seção 0 (formato Rick Clips, base na análise do RicksClips3000 de 11/12/2026). Ela substitui qualquer instrução contrária nas seções abaixo. Versão anterior: `projeto_videos3d/CLAUDE_antigo_v3_ate_12-12-2026.md`.
 > Atualizado em 17/12/2026: nova Seção 15 (física de contato + qualidade visual), regra permanente dos dois canais.
+> Atualizado em 17/12/2026: nova Seção 16 (detalhe extraído do Rick, vídeo do espinho), regra permanente do V36 em diante.
 > Todo Short novo DEVE seguir este arquivo. Se uma regra conflitar com um pedido pontual, a regra deste arquivo vence.
 
 ## 0. Formato Rick Clips — regras de 12/12/2026 (vencem qualquer instrução contrária deste arquivo)
@@ -173,6 +174,7 @@ Comando para começar um vídeo novo:
 - [ ] Reviravolta tem pausa e pelo menos 7s de respiro?
 - [ ] Última frase é a imagem/sentença final, sem moral, sem CTA, sem pedido de inscrição e sem nada depois dela?
 - [ ] Selo correto aparece só uma vez, no topo? Ficção pura = só “HISTÓRIA DE FICÇÃO”.
+- [ ] Detalhe do Rick (Seção 16): reflexo da própria cena, material com variação, sombra consistente e de contato, 2-3 textos legíveis em português por cenário, figurantes sem repetição reagindo juntos, tempo e número como objeto físico, 1 dissolve + 1 travessia de vidro/parede + 1 voo descendo, interior funcional?
 
 ## 10. O que NÃO fazer (erros do vídeo Chernobyl)
 
@@ -307,3 +309,14 @@ Texto completo em `projeto_videos3d/REGRA_FISICA_CONTATO_E_QUALIDADE.md` (vale i
 **O que não muda:** nenhum render final sem aprovação do Bruno e pente fino quadro a quadro.
 
 Item de QA (seção 9): “Teste de penetração ≤ 2 cm em todos os quadros, com relatório anexado à prévia?”
+
+## 16. Detalhe extraído do Rick (vídeo do espinho): REGRA PERMANENTE (17/12/2026, do V36 em diante)
+
+Texto completo e itens de QA em `projeto_videos3d/REGRA_DETALHE_RICK.md` (vale igual a esta seção). Referência: "The Spike Effect", folhas em `projeto_videos3d/analysis/rick_espinho/`.
+
+1. **Reflexo e material:** toda superfície lisa (lataria, vidro, metal, água, piso molhado) reflete o mapa de ambiente da própria cena, nunca um reflexo genérico. Material com variação (pintura com brilho e poeira, tijolo com textura, asfalto com marca de pneu e remendo); nenhum objeto grande com cor chapada. Sombra longa e macia do sol, na mesma direção na cena inteira; personagem sempre com sombra de contato.
+2. **Texto no cenário:** 2-3 textos legíveis por cenário que contam piada ou contexto (placa, outdoor, nome na porta, caixa com quantidade, cartaz, placa de carro, tela de celular). Sempre em português e coerente com a história. Quem pausar tem que ser premiado.
+3. **Figurante e multidão:** nenhum figurante repetido (roupa, cabelo, cor, expressão). A multidão reage junto à frase (ri, aponta, comemora, protesta). Perto da câmera, expressão própria; longe, silhueta simples.
+4. **Tempo passando:** mostrado no cenário (placar, estação, luz, objeto envelhecendo, ninho aparecendo). O número importante da história vira objeto físico (placar, relógio, calendário, contador) e muda na frente do espectador.
+5. **Transição e câmera:** dissolve com o personagem parado e o cenário trocando em volta. Pelo menos uma vez por vídeo, a câmera atravessa vidro ou parede para o interior sem corte. Voo descendo de cima da cidade até o personagem para abrir ou fechar ato.
+6. **Interior e objeto:** detalhe funcional (painel aceso, relógio, costura do banco, objeto pessoal no suporte). Objeto usado tem peso, balanço e som. Cinto, alça, corda e tecido acompanham o corpo e deformam com ele, nunca atravessam (teste de penetração da Seção 15).
