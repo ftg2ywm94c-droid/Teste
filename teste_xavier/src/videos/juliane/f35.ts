@@ -200,8 +200,8 @@ export const SHOTS35: Shot[] = [
   { a: 13.4, b: 15.3, name: "L07_rasgo", set: "C", light: "cabine", guard: ["jul", "mae"], keys: [
     [13.4, [-0.4, 1.4, -4.8], [-1.15, 1.05, -2.1], 46], [15.3, [-0.2, 1.35, -4.4], [-1.4, 1.05, -2.1], 48]] },
   // 8 as fileiras são sugadas: fecha nela e vai junto até o buraco
-  { a: 15.3, b: 17.2, name: "L08_sugada", set: "C", light: "cabine", guard: ["jul"], keys: [
-    [15.3, [0.3, 1.4, -4.2], [-1.1, 1.0, -2.2], 44], [16.4, [0.1, 1.45, -3.9], [-1.9, 1.1, -2.0], 46], [17.2, [-0.2, 1.5, -3.6], [-3.6, 1.4, -1.9], 50]] },
+  { a: 15.3, b: 17.2, name: "L08_sugada", set: "C", light: "cabine", guard: ["jul", "mae"], keys: [
+    [15.3, [-1.4, 1.45, -4.1], [-1.0, 1.0, -2.2], 44], [16.2, [-0.35, 1.55, -3.05], [-2.4, 1.0, -2.0], 48], [17.2, [0.3, 1.5, -2.3], [-4.0, 1.3, -2.0], 50]] },
   // 9 a queda: órbita em volta da cadeira; no fim, por cima do ombro dela, a floresta subindo
   { a: 17.2, b: 23.17, name: "L09_queda2", set: "S", light: "tempestade", rel: "seatS", roll: 0.12, guard: ["jul"], keys: [
     [17.2, [0.4, 1.1, 2.6], L0, 48], [19.5, [2.4, 0.5, 1.2], L0, 50], [21.2, [0.6, 2.3, 2.2], [-0.5, 0.2, -0.4], 52], [23.17, [0.3, 2.6, 2.0], [-0.5, -0.2, -0.6], 54]] },

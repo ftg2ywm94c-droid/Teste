@@ -60,7 +60,7 @@ const gripOf = (cam: CamInfo, q: Pose, X: number, Y: number, Z: number, t: numbe
     default: return {};
   }
 };
-const place = (cam: CamInfo, out: Stage, who: Who, q: Pose & { yaw?: number }, t: number, opts: { shadow?: boolean } = {}) => {
+const place = (cam: CamInfo, out: Stage, who: Who, q: Pose & { yaw?: number }, t: number, opts: { shadow?: boolean; nudge?: number } = {}) => {
   const o0 = SETS[q.set], rr = ((q.roll ?? 0) * Math.PI) / 180, sh = 0.8 * Math.sin(rr);   // deitada: o centro do corpo (não os pés) fica em p
   const X = o0[0] + q.p[0] + sh * cam.right.x, Y = o0[1] + q.p[1], Z = o0[2] + q.p[2] + sh * cam.right.z;
   const walking = q.mode === "walk" && !!q.path;
@@ -73,7 +73,11 @@ const place = (cam: CamInfo, out: Stage, who: Who, q: Pose & { yaw?: number }, t
     const qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, q.flat, 0, "YXZ"));
     pl.quat = [qq.x, qq.y, qq.z, qq.w]; out.places.push(pl); return;
   }
-  const pl = person(cam, who, X, Y, Z, { side: false, mirror: false }, fo, {}, 1);
+  let pl = person(cam, who, X, Y, Z, { side: false, mirror: false }, fo, {}, 1);
+  if (opts.nudge) {   // puxa o cartão na direção da câmera e encolhe na mesma razão: o mesmo desenho na tela, mas na frente de quem está ao lado
+    const dist = Math.hypot(X - cam.pos.x, Y + 0.9 - cam.pos.y, Z - cam.pos.z), k = Math.max(0.5, 1 - opts.nudge / dist);
+    pl = person(cam, who, cam.pos.x + (X - cam.pos.x) * k, cam.pos.y + (Y - cam.pos.y) * k, cam.pos.z + (Z - cam.pos.z) * k, { side: false, mirror: false }, fo, {}, k);
+  }
   if (q.roll) pl.roll = (q.roll * Math.PI) / 180;
   if (q.yaw !== undefined) pl.yaw = q.yaw;
   out.places.push(pl);
@@ -81,7 +85,7 @@ const place = (cam: CamInfo, out: Stage, who: Who, q: Pose & { yaw?: number }, t
 };
 /** quem aparece em cada lugar neste instante */
 export const ep35 = (cam: CamInfo, t: number, set: SetId, out: Stage) => {
-  const j = julAt(t); if (j && j.set === set) place(cam, out, JUL, j, t, { shadow: j.set !== "S" && j.p[1] > -0.1 });
+  const j = julAt(t); if (j && j.set === set) place(cam, out, JUL, j, t, { shadow: j.set !== "S" && j.p[1] > -0.1, nudge: set === "C" && t >= 15.3 ? 0.5 : 0 });   // na fileira sugada ela fica na frente da mãe
   const m = maeAt(t); if (m && m.set === set) place(cam, out, MAE, m, t);
   const p = paiAt(t); if (p && p.set === set) place(cam, out, PAI, p, t);
   lenAt(t).forEach((q, k) => { if (q.set === set) place(cam, out, { i: 3510 + k, o: LEN_O[k], okey: `len35_${k}` }, q, t, { shadow: false }); });
