@@ -301,9 +301,10 @@ const relAt = (r: Rel | undefined, t: number): V3 => {
 const CAP_TOP = 1290, Y_TOP = 150;
 const boxOnScreen = (pos: V3, look: V3, fov: number, pts: V3[]) => {
   const fw = nrm(sub(look, pos)), rt = nrm(crs(fw, [0, 1, 0])), up = crs(rt, fw), th = Math.tan((fov * Math.PI) / 360);
-  let y0 = 1e9, y1 = -1e9;
-  for (const p of pts) { const d = sub(p, pos), z = dot(d, fw); if (z < 0.2) continue; const Y = 960 - (960 * dot(d, up)) / (z * th); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }
-  return { y0, y1 };
+  let y0 = 1e9, y1 = -1e9, inX = false;
+  for (const p of pts) { const d = sub(p, pos), z = dot(d, fw); if (z < 0.2) continue; const Y = 960 - (960 * dot(d, up)) / (z * th), X = 540 + (960 * dot(d, rt)) / (z * th);
+    if (X > -60 && X < 1140) inX = true; y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }
+  return { y0, y1, seen: inX };
 };
 const poseBox = (q: Pose | null, ps: V3[], set: SetId) => {
   if (!q) return; const [x, y, z] = q.p, o = SETS[set];
@@ -323,6 +324,7 @@ const guardFrame = (t: number, c: { pos: V3; look: V3; fov: number }, s: Shot) =
   let { look, fov } = c; const pos = c.pos;
   for (let it = 0; it < 4; it++) {
     const b = boxOnScreen(pos, look, fov, pts), hgt = b.y1 - b.y0, room = CAP_TOP - Y_TOP;
+    if (!b.seen) break;   // a câmera já saiu de quem ela guarda (passagem de bastão): não puxa a mira atrás dele
     if (b.y1 <= CAP_TOP + 0.5 && b.y0 >= Y_TOP - 0.5) break;
     if (hgt > room) fov = Math.min(70, (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * (hgt / room) * 1.01) * 180) / Math.PI);
     const b2 = boxOnScreen(pos, look, fov, pts), dy = b2.y1 > CAP_TOP ? b2.y1 - CAP_TOP : b2.y0 < Y_TOP ? b2.y0 - Y_TOP : 0;
