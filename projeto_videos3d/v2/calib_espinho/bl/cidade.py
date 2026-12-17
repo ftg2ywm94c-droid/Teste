@@ -7,7 +7,7 @@ def mats():
     M = {}
     M["asfalto"] = pbr("asfalto", "asphalt_track", 5.0, sat=0.5, val=1.15)
     M["calcada"] = calcada_mat()
-    M["meiofio"] = pbr("meiofio", "concrete_wall_008", 1.5, val=1.25, sat=0.5)
+    M["meiofio"] = pbr("meiofio", "concrete_wall_008", 1.5, tint=hexc("#f2c81e"), sat=0.0, val=1.7)  # meio-fio pintado de amarelo, com desgaste da textura
     M["tijolo"] = pbr("tijolo", "brick_wall_09", 1.6, sat=1.15)
     M["verde"] = liso("verde_agua", "#12b8a0")
     M["reboco"] = pbr("reboco", "concrete_wall_008", 8.0, tint=hexc("#dcc19a"), sat=0.0, val=1.25, nstr=0.2)

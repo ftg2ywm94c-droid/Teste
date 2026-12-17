@@ -1,72 +1,116 @@
-# C1 v3: personagens no estilo da referência (desenho próprio): cabeça branca redonda grande, contorno escuro fino,
-# olhos de ponto, sobrancelha em traço, corpo-feijão com roupa colorida, pernas e braços de palito.
-from PIL import Image, ImageDraw
-import math, os
+# C1 v4 (NÃO POSTAR): agente de trânsito no padrão de proporção da referência (desenho próprio).
+# Proporção pela altura total: cabeça 40% (quase círculo, um pouco mais larga que alta), corpo 35% (oval largo,
+# ombro estreito, barriga saliente), pernas 25% (curtas e finas, pé redondo). Contorno preto uniforme em tudo.
+# Expressões: serio, feliz (sorriso fechado), surpresa (boca O), medo (boca ondulada + gota), raiva (boca reta).
+from PIL import Image, ImageDraw, ImageFont
+import math, os, json
 D = os.path.dirname(os.path.abspath(__file__)); T = D + "/tex"; os.makedirs(T, exist_ok=True)
-INK = (40, 34, 30, 255); SKIN = (246, 244, 238, 255)
-W, H, SC = 1024, 2048, 2   # plano 1:2; desenhado em 2x
+INK = (28, 24, 22, 255); SKIN = (250, 249, 245, 255); LW = 13          # contorno: mesma espessura em tudo
+W, H, SC = 1024, 2048, 2
+TOP, PE = 240, 1950                                                   # topo do quepe e sola do pé (px)
+HT = PE - TOP; Y_HEAD = TOP + 0.40 * HT; Y_BODY = Y_HEAD + 0.35 * HT   # fim da cabeça / fim do corpo
+EXPR = ("riso", "sorriso", "surpresa", "medo", "raiva")
 
 def P(x, y): return (x * SC, y * SC)
-def ell(g, cx, cy, rx, ry, fill, lw=9):
-    g.ellipse([P(cx - rx, cy - ry), P(cx + rx, cy + ry)], fill=INK); g.ellipse([P(cx - rx + lw, cy - ry + lw), P(cx + rx - lw, cy + ry - lw)], fill=fill)
-def stroke(g, pts, w=11, col=INK):
-    pts = [P(*p) for p in pts]; g.line(pts, fill=col, width=w * SC, joint="curve")
-    for p in (pts[0], pts[-1]): g.ellipse([p[0] - w * SC / 2, p[1] - w * SC / 2, p[0] + w * SC / 2, p[1] + w * SC / 2], fill=col)
-def poly(g, pts, fill, lw=9):
-    g.polygon([P(*p) for p in pts], fill=INK)
-    cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts)
-    inner = [(cx + (x - cx) * (1 - lw / max(1, math.hypot(x - cx, y - cy))), cy + (y - cy) * (1 - lw / max(1, math.hypot(x - cx, y - cy)))) for x, y in pts]
-    g.polygon([P(*p) for p in inner], fill=fill)
+def oval(g, cx, cy, rx, ry, fill):
+    g.ellipse([P(cx - rx - LW, cy - ry - LW), P(cx + rx + LW, cy + ry + LW)], fill=INK); g.ellipse([P(cx - rx, cy - ry), P(cx + rx, cy + ry)], fill=fill)
+def tubo(g, pts, w, fill):
+    """membro fino: tubo da cor da roupa/pele com o mesmo contorno preto"""
+    for (col, ww) in ((INK, w + 2 * LW), (fill, w)):
+        q = [P(*p) for p in pts]; g.line(q, fill=col, width=int(ww * SC), joint="curve")
+        for p in (q[0], q[-1]): r = ww * SC / 2; g.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=col)
+def traco(g, pts, w, col=INK):
+    q = [P(*p) for p in pts]; g.line(q, fill=col, width=int(w * SC), joint="curve")
+    for p in (q[0], q[-1]): r = w * SC / 2; g.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=col)
+def bezier(p0, p1, p2, n=24): return [((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]) for t in (i / n for i in range(n + 1))]
 
-def face(g, cx, cy, r, expr):
-    ex, ey = 0.36 * r, -0.02 * r
-    if expr in ("riso", "deboche"):
-        for s in (-1, 1):   # olhos fechados de riso (arco) — no deboche, olhinho de lado
-            g.arc([P(cx + s * ex - 30, cy + ey - 22), P(cx + s * ex + 30, cy + ey + 26)], 200, 340, fill=INK, width=9 * SC)
-        g.chord([P(cx - 0.42 * r, cy + 0.22 * r), P(cx + 0.42 * r, cy + 0.62 * r)], 0, 180, fill=INK)
-        g.chord([P(cx - 0.36 * r, cy + 0.25 * r), P(cx + 0.36 * r, cy + 0.52 * r)], 0, 180, fill=(250, 250, 250, 255))
-        for k in range(-3, 4): g.line([P(cx + k * 0.1 * r, cy + 0.28 * r), P(cx + k * 0.1 * r, cy + 0.44 * r)], fill=INK, width=3 * SC)
-    else:
-        for s in (-1, 1):
-            g.ellipse([P(cx + s * ex - 13, cy + ey - 15), P(cx + s * ex + 13, cy + ey + 15)], fill=INK)
-            # pálpebra caída (sério/desconfiado)
-            if expr in ("serio", "bravo"): g.line([P(cx + s * ex - 30, cy + ey - 16), P(cx + s * ex + 30, cy + ey - 16)], fill=INK, width=7 * SC)
-            by = cy + ey - (0.34 if expr != "bravo" else 0.3) * r
-            inner, outer = (cx + s * 0.16 * r, by + (16 if expr == "bravo" else 0)), (cx + s * 0.52 * r, by - (10 if expr == "bravo" else -4))
-            stroke(g, [inner, outer], 9)
-        if expr == "suor": g.ellipse([P(cx - 22, cy + 0.36 * r - 22), P(cx + 22, cy + 0.36 * r + 28)], fill=INK); g.ellipse([P(cx - 14, cy + 0.36 * r - 14), P(cx + 14, cy + 0.36 * r + 20)], fill=(170, 40, 40, 255))
-        else: stroke(g, [(cx - 0.14 * r, cy + 0.4 * r), (cx + 0.12 * r, cy + 0.38 * r)], 7)
+def rosto(g, cx, cy, r, expr):
+    """cara mínima: sem nariz, sem bochecha; olho = arco fechado, pontinho ou arregalado; boca larga = metade da cara"""
+    ex, ey = 0.32 * r, cy - 0.08 * r
+    olho = {"riso": "arco", "sorriso": "ponto", "surpresa": "arregalado", "medo": "arregalado", "raiva": "ponto"}[expr]
+    for s in (-1, 1):
+        x = cx + s * ex
+        if olho == "arco":
+            g.arc([P(x - 42, ey - 30), P(x + 42, ey + 40)], 200, 340, fill=INK, width=16 * SC)
+        elif olho == "ponto":
+            g.ellipse([P(x - 22, ey - 26), P(x + 22, ey + 26)], fill=INK)
+        else:
+            oval(g, x, ey, 46, 54, (255, 255, 255, 255)); g.ellipse([P(x - 16, ey - 14), P(x + 16, ey + 18)], fill=INK)
+    # sobrancelha: tracinho curto e grosso, ângulo por emoção (lado de dentro, lado de fora)
+    ang = {"riso": (-6, -16), "sorriso": (0, -6), "surpresa": (-34, -24), "medo": (-30, 10), "raiva": (30, -14)}[expr]
+    for s in (-1, 1): traco(g, [(cx + s * (ex - 46), ey - 86 + ang[0]), (cx + s * (ex + 40), ey - 86 + ang[1])], 20)
+    mw = 0.5 * r; my = cy + 0.40 * r
+    if expr == "riso":   # sorriso largo com dente desenhado
+        g.chord([P(cx - mw - LW, my - 70 - LW), P(cx + mw + LW, my + 80 + LW)], 0, 180, fill=INK)
+        g.chord([P(cx - mw, my - 70), P(cx + mw, my + 80)], 0, 180, fill=(255, 255, 255, 255))
+        g.line([P(cx - mw + 20, my + 34), P(cx + mw - 20, my + 34)], fill=INK, width=6 * SC)
+        for k in range(-4, 5): g.line([P(cx + k * mw / 5.2, my + 6), P(cx + k * mw / 5.2, my + 70 - abs(k) * 9)], fill=INK, width=5 * SC)
+        traco(g, bezier((cx - mw - 6, my + 4), (cx, my - 6), (cx + mw + 6, my + 4)), 14)
+    elif expr == "sorriso":   # sorriso fechado
+        traco(g, bezier((cx - mw, my - 10), (cx, my + 80), (cx + mw, my - 10)), 16)
+    elif expr == "surpresa":   # boca O
+        oval(g, cx, my + 24, 46, 58, (110, 26, 30, 255))
+    elif expr == "medo":   # boca ondulada + gota de suor
+        pts = [(cx - mw + 2 * mw * i / 48, my + 20 + 16 * math.sin(i / 48 * 5 * math.pi)) for i in range(49)]; traco(g, pts, 14)
+        gx, gy = cx + r * 0.80, cy - 0.45 * r
+        gp = [(gx + 32 * math.sin(t) * (1 - math.cos(t)) * 0.9, gy - 46 + 52 * (1 - math.cos(t))) for t in (i / 30 * 2 * math.pi for i in range(31))]
+        g.polygon([P(x, y) for x, y in gp], fill=INK)
+        gi = [(gx + 0.6 * (x - gx), gy + 20 + 0.6 * (y - gy - 20)) for x, y in gp]; g.polygon([P(x, y) for x, y in gi], fill=(150, 214, 255, 255))
+    else:   # raiva: boca reta
+        traco(g, [(cx - mw * 0.8, my + 20), (cx + mw * 0.8, my + 20)], 16)
 
-def agente(expr="serio", n="agente"):
+def agente(expr="riso", n="agente"):
+    """o boneco é a cabeça: cabeça 45% (círculo perfeito), corpo 25% (bloco curto, sem pescoço), pernas 30% (palito + bolinha)"""
     im = Image.new("RGBA", (W * SC, H * SC), (0, 0, 0, 0)); g = ImageDraw.Draw(im)
-    cx = W / 2; hr = 230; hy = 560            # cabeça (≈1/3 da altura)
-    by0, by1 = hy + hr - 40, 1380               # corpo-feijão
-    bw = 170                                    # meia largura do corpo
-    for s in (-1, 1): stroke(g, [(cx + s * 60, by1 - 30), (cx + s * 66, 1930)], 12); g.ellipse([P(cx + s * 66 - 32 + s * 16, 1906), P(cx + s * 66 + 32 + s * 16, 1950)], fill=INK)
-    stroke(g, [(cx - bw + 20, by0 + 170), (cx - bw - 70, by0 + 430), (cx - bw - 50, by0 + 600)], 11); ell(g, cx - bw - 50, by0 + 618, 28, 28, SKIN, 8)
-    stroke(g, [(cx + bw - 20, by0 + 170), (cx + bw + 66, by0 + 430), (cx + bw + 46, by0 + 600)], 11); ell(g, cx + bw + 46, by0 + 618, 28, 28, SKIN, 8)
-    # corpo: feijão arredondado (contorno + colete)
-    g.rounded_rectangle([P(cx - bw - 11, by0 - 11), P(cx + bw + 11, by1 + 11)], radius=150 * SC, fill=INK)
-    vest = Image.new("RGBA", im.size, (0, 0, 0, 0)); gv = ImageDraw.Draw(vest)
-    gv.rounded_rectangle([P(cx - bw, by0), P(cx + bw, by1)], radius=140 * SC, fill=(205, 238, 46, 255))
-    gray = (200, 204, 208, 255)
-    for y in (by0 + 400, by0 + 540): gv.rectangle([P(cx - bw, y), P(cx + bw, y + 40)], fill=gray)
-    for s in (-1, 1): gv.rectangle([P(cx + s * 95 - 18, by0), P(cx + s * 95 + 18, by0 + 400)], fill=gray)
-    mask = Image.new("L", im.size, 0); ImageDraw.Draw(mask).rounded_rectangle([P(cx - bw, by0), P(cx + bw, by1)], radius=140 * SC, fill=255)
-    im.paste(vest, (0, 0), Image.composite(vest.split()[3], Image.new("L", im.size, 0), mask)); g = ImageDraw.Draw(im)
-    g.polygon([P(cx - 62, by0 - 4), P(cx, by0 + 100), P(cx + 62, by0 - 4)], fill=INK); g.polygon([P(cx - 50, by0), P(cx, by0 + 86), P(cx + 50, by0)], fill=(248, 248, 246, 255))
-    g.polygon([P(cx - 13, by0 + 80), P(cx + 13, by0 + 80), P(cx + 18, by0 + 230), P(cx, by0 + 256), P(cx - 18, by0 + 230)], fill=(28, 32, 44, 255))
-    # cabelo atrás da cabeça, nas laterais
-    for s in (-1, 1): ell(g, cx + s * (hr - 26), hy - 40, 58, 92, (78, 56, 40, 255), 9)
-    ell(g, cx, hy, hr, hr * 0.97, SKIN, 10)
-    face(g, cx, hy + 50, hr, expr)
-    # quepe: copa branca, faixa preta, aba, distintivo
-    g.ellipse([P(cx - 262, hy - 300), P(cx + 262, hy - 130)], fill=INK); g.ellipse([P(cx - 252, hy - 291), P(cx + 252, hy - 139)], fill=(250, 250, 248, 255))
-    g.rounded_rectangle([P(cx - 212, hy - 212), P(cx + 212, hy - 132)], radius=20 * SC, fill=INK); g.rounded_rectangle([P(cx - 203, hy - 204), P(cx + 203, hy - 140)], radius=16 * SC, fill=(26, 26, 30, 255))
-    g.chord([P(cx - 214, hy - 168), P(cx + 214, hy - 96)], 0, 180, fill=(18, 18, 20, 255))
-    ell(g, cx, hy - 222, 26, 30, (222, 178, 46, 255), 6)
+    cx = W / 2
+    yh = TOP + 0.45 * HT; yb = yh + 0.25 * HT          # fim da cabeça / fim do corpo
+    r = 300; hcy = yh - r                              # círculo perfeito
+    LINHA, BOLA = 12, 26                               # braço e perna: linha fina, sem contorno duplo
+    for s in (-1, 1):   # pernas: palito longo terminando em bolinha preta (sem pé)
+        traco(g, [(cx + s * 62, yb - 10), (cx + s * 66, PE - BOLA)], LINHA)
+        g.ellipse([P(cx + s * 66 - BOLA, PE - 2 * BOLA), P(cx + s * 66 + BOLA, PE)], fill=INK)
+    bym = (yh + yb) / 2 + 20
+    for s in (-1, 1):   # braços: palito saindo do meio do corpo, bolinha na ponta (sem mão)
+        traco(g, [(cx + s * 196, bym), (cx + s * 262, bym + 150), (cx + s * 258, bym + 290)], LINHA)
+        g.ellipse([P(cx + s * 258 - 24, bym + 290 - 24), P(cx + s * 258 + 24, bym + 290 + 24)], fill=INK)
+    # corpo: bloco curto de colete neon com duas faixas prateadas e zíper (nada além disso)
+    x0, x1, y0, y1 = cx - 205, cx + 205, yh - 90, yb
+    g.rounded_rectangle([P(x0 - LW, y0 - LW), P(x1 + LW, y1 + LW)], radius=60 * SC, fill=INK)
+    g.rounded_rectangle([P(x0, y0), P(x1, y1)], radius=50 * SC, fill=(206, 242, 46, 255))
+    g.rectangle([P(x0, y1 - 70), P(x1, y1 - 50)], fill=INK)
+    g.rounded_rectangle([P(x0, y1 - 56), P(x1, y1)], radius=40 * SC, fill=(36, 40, 60, 255))   # bermuda escura curta
+    g.rounded_rectangle([P(x0 - LW, y0 - LW), P(x1 + LW, y1 + LW)], radius=60 * SC, outline=INK, width=LW * SC)
+    for y in (y0 + 170, y0 + 250):
+        g.rectangle([P(x0, y - 4), P(x1, y + 32)], fill=INK); g.rectangle([P(x0, y + 4), P(x1, y + 24)], fill=(205, 211, 218, 255))
+    g.line([P(cx, y0 + 90), P(cx, y1 - 70)], fill=INK, width=7 * SC)
+    # cabeça: círculo branco perfeito, contorno preto grosso, pele chapada; cabelo preto só nas laterais
+    for s in (-1, 1): oval(g, cx + s * (r - 30), hcy - 10, 54, 110, (30, 28, 30, 255))
+    oval(g, cx, hcy, r, r, SKIN)
+    rosto(g, cx, hcy + 40, r, expr)
+    # quepe branco com faixa preta e distintivo dourado
+    T0 = TOP + LW; cw = r * 1.1
+    oval(g, cx, T0 + 92, cw, 92, (250, 250, 248, 255))
+    g.chord([P(cx - cw * 0.85, T0 + 10), P(cx + cw * 0.2, T0 + 105)], 185, 290, fill=(255, 255, 255, 255))
+    g.rounded_rectangle([P(cx - r * 0.84 - LW, T0 + 148 - LW), P(cx + r * 0.84 + LW, T0 + 220 + LW)], radius=14 * SC, fill=INK)
+    g.rounded_rectangle([P(cx - r * 0.84, T0 + 148), P(cx + r * 0.84, T0 + 220)], radius=10 * SC, fill=(26, 26, 32, 255))
+    sx, sy = cx, T0 + 168
+    g.polygon([P(sx, sy - 42), P(sx + 34, sy - 20), P(sx + 26, sy + 26), P(sx, sy + 38), P(sx - 26, sy + 26), P(sx - 34, sy - 20)], fill=INK)
+    g.polygon([P(sx, sy - 31), P(sx + 24, sy - 15), P(sx + 18, sy + 19), P(sx, sy + 28), P(sx - 18, sy + 19), P(sx - 24, sy - 15)], fill=(236, 190, 44, 255))
     im = im.resize((W, H), Image.LANCZOS); im.save(f"{T}/{n}_{expr}.png")
+    return im
+
+def folha(ims):
+    f = ImageFont.truetype("/home/user/Teste/teste_xavier/public/calib/Poppins-Bold.ttf", 36)
+    nomes = {"riso": "RISO (DENTE)", "sorriso": "SORRISO FECHADO", "surpresa": "SURPRESA (O)", "medo": "MEDO", "raiva": "RAIVA (RETA)"}
+    cw = 560; out = Image.new("RGB", (cw * len(ims), 1240), (236, 240, 244)); d = ImageDraw.Draw(out)
+    for i, (e, im) in enumerate(ims):
+        c = im.crop((112, 180, 912, 2000)).resize((520, 1183), Image.LANCZOS); out.paste(c, (i * cw + 20, 40), c)
+        d.text((i * cw + cw / 2, 20), nomes[e], font=f, fill=(30, 30, 30), anchor="mt")
+    # régua de proporção na primeira figura
+    return out
 
 if __name__ == "__main__":
-    for e in ("serio", "riso", "bravo", "suor"): agente(e)
+    ims = [(e, agente(e)) for e in EXPR]
+    folha(ims).save(f"{T}/../folha_personagem.png")
+    json.dump({"topo": TOP, "pe": PE, "W": W, "H": H}, open(f"{T}/agente.json", "w"))
     print("ok")

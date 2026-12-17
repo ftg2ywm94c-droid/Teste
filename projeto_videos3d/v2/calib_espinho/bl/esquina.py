@@ -20,10 +20,10 @@ w = bpy.data.worlds.new("mundo"); sc.world = w; w.use_nodes = True; N = w.node_t
 bg = N["Background"]; env = N.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(HDR)
 tc = N.new("ShaderNodeTexCoord"); mp = N.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value = (0, 0, math.radians(150))
 L.new(tc.outputs["Generated"], mp.inputs["Vector"]); L.new(mp.outputs["Vector"], env.inputs["Vector"])
-hs = N.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 1.05; L.new(env.outputs["Color"], hs.inputs["Color"]); L.new(hs.outputs["Color"], bg.inputs["Color"])
-bg.inputs["Strength"].default_value = 1.35
-sd = bpy.data.lights.new("sol", "SUN"); sd.energy = 5.2; sd.color = (1.0, 0.90, 0.76); sd.angle = math.radians(1.5)
-so = link(bpy.data.objects.new("sol", sd)); dirv = V((-0.55, -0.5, -0.62)).normalized()
+hs = N.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 1.45; L.new(env.outputs["Color"], hs.inputs["Color"]); L.new(hs.outputs["Color"], bg.inputs["Color"])
+bg.inputs["Strength"].default_value = 0.95
+sd = bpy.data.lights.new("sol", "SUN"); sd.energy = 9.0; sd.color = (1.0, 0.90, 0.76); sd.angle = math.radians(1.5)
+so = link(bpy.data.objects.new("sol", sd)); dirv = V((-0.4, -0.75, -0.62)).normalized()  # sol mais baixo: sombra longa
 so.rotation_euler = dirv.to_track_quat("-Z", "Y").to_euler()
 
 # ---------- chão: asfalto, calçadas, meio-fio, faixas ----------
@@ -83,11 +83,36 @@ for (x, y, w_, d, h, top) in [(24, 170, 14, 14, 62, "pir"), (48, 190, 16, 16, 82
         bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=w_ * 0.72, radius2=0, depth=14, location=(x, y, h + 8.2), rotation=(0, 0, math.pi / 4))
         bpy.context.object.data.materials.append(solid("pir", hexc("#3c5f9e"), 0.25, 0.4))
 
+
+# ---------- detalhe de rua: toldos, letreiros de loja, ar-condicionado, remendos, marca de pneu ----------
+def toldo(nome, x0, x1, yf, z, tex, prof=1.3):
+    o = plane(nome, x1 - x0, prof, ((x0 + x1) / 2, yf - prof / 2 * math.cos(0.45), z - prof / 2 * math.sin(0.45)), (math.pi / 2 - 0.45, 0, 0), imgmat("m_" + tex + nome, f"{TEX}/{tex}.png", 0.6, alpha=True))
+    box(nome + "_sanefa", (x0, yf - prof * math.cos(0.45) - 0.02, z - prof * math.sin(0.45) - 0.28), (x1, yf - prof * math.cos(0.45), z - prof * math.sin(0.45)), solid(nome + "_san", hexc("#c82828" if "verm" in tex else "#227848"), 0.6))
+    for x in (x0 + 0.1, x1 - 0.1): cyl(nome + f"_braco{x:.0f}", (x, yf - 0.05, z - 0.05), 0.02, 0.05, M["metal"])
+def letreiro_loja(nome, cx, yf, z, w, tex):
+    box(nome + "_caixa", (cx - w / 2 - 0.05, yf - 0.14, z - w * 0.1125 - 0.05), (cx + w / 2 + 0.05, yf, z + w * 0.1125 + 0.05), M["moldura_esc"])
+    plane(nome, w, w * 0.225, (cx, yf - 0.15, z), (0, 0, 0), imgmat("m_" + tex, f"{TEX}/{tex}.png", 0.4))
+def ar_cond(nome, x, yf, z):
+    box(nome, (x - 0.4, yf - 0.32, z), (x + 0.4, yf, z + 0.5), solid("ar_branco", hexc("#e9e9e4"), 0.5), bevel=0.02)
+    for k in range(6): box(nome + f"_g{k}", (x - 0.32, yf - 0.335, z + 0.08 + k * 0.06), (x + 0.32, yf - 0.32, z + 0.1 + k * 0.06), solid("ar_grade", hexc("#9a9c9e"), 0.5))
+    cyl(nome + "_cano", (x + 0.3, yf - 0.05, z - 0.6), 0.012, 0.6, M["metal"])
+toldo("toldo_pizza", 23.0, 31.0, 50.0, 2.75, "toldo_vermelho"); letreiro_loja("placa_pizza", 27.0, 49.95, 3.05 + 0.0, 7.0, "loja_pizza")
+toldo("toldo_auto", -13.0, -6.0, 36.0, 2.8, "toldo_verde"); letreiro_loja("placa_auto", -9.5, 35.95, 3.1, 6.5, "loja_autoescola")
+for (k, a) in [(1, 1), (6, 1), (3, 2), (7, 2)]:
+    ar_cond(f"ar_sec{k}{a}", -4.5 + 1.3 + 2.3 * (k + 0.5), 31.5, a * 3.7 + 0.15)
+for (k, a) in [(0, 1), (3, 2), (5, 1), (2, 4), (6, 3), (1, 5)]:
+    ar_cond(f"ar_bege{k}{a}", 21.0 + 1.5 + 2.4 * (k + 0.5), 50.0, a * 3.4 + 0.15)
+remendo = pbr("remendo", "asphalt_track", 3.0, sat=0.3, val=0.62)
+for i, (x0, y0, x1, y1) in enumerate([(-2.2, -9.5, -0.6, -8.2), (0.6, 1.0, 2.4, 2.6), (-9.0, -1.2, -7.9, 0.5), (1.2, -12.0, 3.4, -10.6), (-1.8, 9.0, -0.4, 10.2)]):
+    box(f"remendo{i}", (x0, y0, 0), (x1, y1, 0.004), remendo)
+for i, (x, y, rz, comp) in enumerate([(-1.0, -4.0, 0.12, 5.0), (1.6, -2.0, -0.08, 6.0), (-6.5, 2.2, 1.45, 4.0)]):
+    plane(f"pneu{i}", 0.6, comp, (x, y, 0.007), (-math.pi / 2, 0, rz), imgmat(f"m_pneu{i}", f"{TEX}/pneu.png", 0.7, alpha=True))
+
 # ---------- câmeras ----------
 CAMS = {
-    "q11": dict(p=(-6.2, -8.6, 1.5), alvo=(1.3, 9.9, 2.4), fov=72, agente=(-5.05, -5.2, HC), expr="riso", pp=(-5.3, -2.45), carro=-2.9, carx=-2.3, carrz=0.12),
-    "dbg": dict(p=(-3.0, -1.2, 25.0), alvo=(-3.0, -1.19, 0.0), fov=30, carro=-1.2, carx=-2.7, carrz=0.38, agente=(-5.05, -6.35, HC), expr="riso"),
-    "q08": dict(p=(-6.46, -6.75, 1.45), alvo=(2.9, 16.4, 4.6), fov=70, agente=(-4.85, -2.95, HC), expr="serio", pp=(-5.3, -2.45), carro=-2.9, carx=-2.3, carrz=0.12),
+    "q11": dict(p=(-6.03, -8.09, 1.2), alvo=(1.3, 9.9, 2.2), fov=72, agente=(-5.05, -5.2, HC), expr="riso", pp=(-5.3, -2.45), carro=-2.9, carx=-2.3, carrz=0.12),
+    "dbg": dict(p=(-12.0, -14.0, 9.0), alvo=(-5.05, -5.2, 0.5), fov=40, carro=-2.9, carx=-2.3, carrz=0.12, agente=(-5.05, -5.2, HC), expr="riso", pp=(-5.3, -2.45)),
+    "q08": dict(p=(-6.22, -6.18, 1.2), alvo=(1.3, 16.4, 4.3), fov=70, agente=(-4.8, -3.1, HC), expr="raiva", pp=(-5.7, -2.5), carro=-2.9, carx=-2.3, carrz=0.12),
 }
 cfg = CAMS[CAM]; PORTA = cfg.get("porta", 0.0)
 # ---------- mobiliário ----------
@@ -95,6 +120,7 @@ cfg = CAMS[CAM]; PORTA = cfg.get("porta", 0.0)
 PP = tuple(cfg.get("pp", (-8.2, -8.6))) + (HC,)
 C.placa_poste("pare1", PP, M, [("pare", 0.85, 0.85, 3.75, 0.0, 0.0, 0.0)] + ([("pare", 0.8, 0.8, 4.1, -0.25, 0.35, 0.5)] if CAM == "q08" else []) + [
                                 ("pare", 0.85, 0.85, 2.3, 0.05, 0.0, 0.0), ("todos", 0.7, 0.2, 1.72, 0.0, 0.0, 0.0), ("por_favor", 0.9, 0.42, 1.25, 0.06, -0.06, 0.05)], altura=4.45)
+cz = plane("cartaz", 0.36, 0.48, (PP[0], PP[1] - 0.045, HC + 0.72), (0, 0, 0.05), imgmat("m_cartaz", f"{TEX}/cartaz.png", 0.7))
 box("pare_base", (PP[0] - 0.3, PP[1] - 0.3, HC), (PP[0] + 0.3, PP[1] + 0.3, HC + 0.05), M["metal"])
 caida = plane("pare_caida", 0.8, 0.8, (PP[0] - 0.95, PP[1] - 0.5, HC + 0.012), (math.radians(-90), 0, 0.4), imgmat("m_pare_caida", f"{TEX}/pare.png", 0.35, alpha=True))
 C.cone("cone1", (PP[0] + 0.7, PP[1] + 1.6, HC), M, deitado=True, rz=1.2)
@@ -143,10 +169,12 @@ def pintura(nome, cor, metal=0.15):
 vidro_carro = solid("vidro_carro", hexc("#101820"), 0.02, 0.0); vb = vidro_carro.node_tree.nodes["Principled BSDF"]
 vb.inputs["Transmission Weight"].default_value = 0.75; vb.inputs["IOR"].default_value = 1.5
 
+# o pneu do modelo desce 9,45 cm abaixo do aro; sobe o carro para o pneu só encostar (0,45 cm de amassado)
+ASSENTO = 0.09
 def carro(nome, cor, loc, rz=0.0, porta=0.0, cor2="#1c1c1e"):
     antes = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=GLB); novos = [o for o in bpy.data.objects if o not in antes]
     raiz = [o for o in novos if o.parent is None][0]
-    e = link(bpy.data.objects.new(nome, None)); raiz.parent = e; e.location = loc; e.rotation_euler = (0, 0, rz)
+    e = link(bpy.data.objects.new(nome, None)); raiz.parent = e; e.location = (loc[0], loc[1], loc[2] + ASSENTO); e.rotation_euler = (0, 0, rz)
     p1 = pintura(f"{nome}_p1", cor); p2 = solid(f"{nome}_p2", hexc(cor2), 0.35, coat=0.6)
     for o in novos:
         if o.type != "MESH": continue
@@ -165,13 +193,21 @@ def carro(nome, cor, loc, rz=0.0, porta=0.0, cor2="#1c1c1e"):
 if CAM != "q08": carro("vermelho", "#a8001c", (cfg.get("carx", -3.05), cfg.get("carro", -4.6), 0.0), rz=cfg.get("carrz", 0.0), porta=PORTA)
 carro("verde", "#3d5a48", (-2.6, 5.0, 0.0) if CAM == "q08" else (-3.05, cfg.get("carro", -4.6) + 7.2, 0.0))
 carro("branco", "#e8e8e8", (-14.0, 3.9, 0.0), rz=-math.pi / 2)
-carro("amarelo", "#f2c20f", (-8.7, -0.75, 0.0) if CAM == "q08" else (11.0, 22.6, 0.0), rz=-math.pi / 2 if CAM == "q08" else math.pi / 2)
+carro("amarelo", "#f2c20f", (-8.7, -0.35, 0.0) if CAM == "q08" else (11.0, 22.6, 0.0), rz=-math.pi / 2 if CAM == "q08" else math.pi / 2)
 
 # ---------- agente de trânsito (desenho em plano que olha para a câmera) ----------
-def agente(nome, expr, pos, alt=2.0):
-    hp = alt * 2048 / 1696; wp = hp / 2
-    m = imgmat(f"m_{nome}", f"{TEX}/agente_{expr}.png", 0.6, alpha=True)
-    o = plane(nome, wp, hp, (pos[0], pos[1], pos[2] + hp * (1953 - 1024) / 2048), (0, 0, 0), m)
+import json
+SPR = json.load(open(f"{TEX}/agente.json"))
+ALT = 1.7
+def agente(nome, expr, pos, alt=ALT):
+    """plano do desenho: a sola do pé (linha SPR['pe']) fica exatamente na altura do chão em pos[2]"""
+    hp = alt * SPR["H"] / (SPR["pe"] - SPR["topo"]); wp = hp * SPR["W"] / SPR["H"]
+    m = imgmat(f"m_{nome}", f"{TEX}/agente_{expr}.png", 0.6, alpha=True, emit=0.55)   # pele branca chapada que "estoura"
+    z = pos[2] - 0.01 + hp * (SPR["pe"] - SPR["H"] / 2) / SPR["H"]
+    o = plane(nome, wp, hp, (pos[0], pos[1], z), (0, 0, 0), m); o.visible_shadow = False
+    # sombra: cópia invisível para a câmera, virada para o sol, que projeta a silhueta inteira no chão
+    sh = plane(nome + "_sombra", wp, hp, (pos[0], pos[1], z), (0, 0, math.atan2(-dirv.x, dirv.y)), m)
+    sh.visible_camera = False; sh.visible_glossy = False; sh.visible_diffuse = False; sh.visible_transmission = False
     return o
 
 # ---------- câmera ----------
@@ -181,6 +217,8 @@ cam.rotation_euler = (V(cfg["alvo"]) - V(cfg["p"])).to_track_quat("-Z", "Y").to_
 ag = agente("agente", cfg["expr"], cfg["agente"])
 d = V(cfg["p"]) - ag.location; ag.rotation_euler = (0, 0, math.atan2(d.x, -d.y))  # face −y do plano para a câmera
 
+# profundidade de campo leve, foco no agente (primeiro plano e fundo desfocam um pouco)
+cd.dof.use_dof = True; cd.dof.focus_object = ag; cd.dof.aperture_fstop = 5.6
 sc.view_settings.exposure = 0.25
 # névoa de distância (céu claro no horizonte, como na referência) + brilho leve
 vl = bpy.context.view_layer; vl.use_pass_mist = True; vl.use_pass_z = True
@@ -188,13 +226,15 @@ w.mist_settings.start = 25; w.mist_settings.depth = 260; w.mist_settings.falloff
 sc.use_nodes = True; nt = sc.node_tree; NN = nt.nodes; LL = nt.links
 rl = NN["Render Layers"]; comp = NN["Composite"]
 mx = NN.new("CompositorNodeMixRGB"); mx.blend_type = "MIX"; mx.inputs[2].default_value = (0.74, 0.84, 0.95, 1)
-mm = NN.new("CompositorNodeMath"); mm.operation = "MULTIPLY"; mm.inputs[1].default_value = 0.42
+mm = NN.new("CompositorNodeMath"); mm.operation = "MULTIPLY"; mm.inputs[1].default_value = 0.15
 lt = NN.new("CompositorNodeMath"); lt.operation = "LESS_THAN"; lt.inputs[1].default_value = 3000.0; LL.new(rl.outputs["Depth"], lt.inputs[0])
 m2 = NN.new("CompositorNodeMath"); m2.operation = "MULTIPLY"; LL.new(rl.outputs["Mist"], m2.inputs[0]); LL.new(lt.outputs[0], m2.inputs[1])
 LL.new(m2.outputs[0], mm.inputs[0]); LL.new(mm.outputs[0], mx.inputs[0]); LL.new(rl.outputs["Image"], mx.inputs[1])
 gl = NN.new("CompositorNodeGlare"); gl.glare_type = "FOG_GLOW"; gl.quality = "HIGH"; gl.mix = -0.85; gl.threshold = 0.9; gl.size = 7
 hsc = NN.new("CompositorNodeHueSat"); hsc.inputs["Saturation"].default_value = 1.15
 LL.new(mx.outputs[0], gl.inputs[0]); LL.new(gl.outputs[0], hsc.inputs["Image"]); LL.new(hsc.outputs["Image"], comp.inputs[0])
+if len(argv) > 4 and argv[4] == "pen":
+    import penetracao; penetracao.teste(CAM, cfg, ALT, HC, OUT); raise SystemExit
 sc.render.filepath = OUT
 bpy.ops.render.render(write_still=True)
 print("OK", OUT)
