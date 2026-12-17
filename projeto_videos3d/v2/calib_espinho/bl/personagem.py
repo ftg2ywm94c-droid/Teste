@@ -83,6 +83,11 @@ def agente(expr="riso", n="agente"):
     for y in (y0 + 170, y0 + 250):
         g.rectangle([P(x0, y - 4), P(x1, y + 32)], fill=INK); g.rectangle([P(x0, y + 4), P(x1, y + 24)], fill=(205, 211, 218, 255))
     g.line([P(cx, y0 + 90), P(cx, y1 - 70)], fill=INK, width=7 * SC)
+    g.line([P(cx - 70, y0 + 10), P(cx, y0 + 90), P(cx + 70, y0 + 10)], fill=INK, width=7 * SC)          # gola em V
+    g.rectangle([P(cx + 50, y0 + 110), P(cx + 130, y0 + 160)], outline=INK, width=5 * SC)               # bolso
+    g.rectangle([P(x0, y1 - 96), P(x1, y1 - 60)], fill=(58, 40, 28, 255)); g.line([P(x0, y1 - 96), P(x1, y1 - 96)], fill=INK, width=5 * SC)
+    g.rounded_rectangle([P(cx - 22, y1 - 100), P(cx + 22, y1 - 56)], radius=6 * SC, fill=(210, 214, 220, 255), outline=INK, width=4 * SC)   # fivela
+    g.rounded_rectangle([P(x0 - 40, y1 - 150), P(x0 + 30, y1 - 40)], radius=10 * SC, fill=(240, 140, 30, 255), outline=INK, width=6 * SC)   # rádio
     # cabeça: círculo branco perfeito, contorno preto grosso, pele chapada; cabelo preto só nas laterais
     for s in (-1, 1): oval(g, cx + s * (r - 30), hcy - 10, 54, 110, (30, 28, 30, 255))
     oval(g, cx, hcy, r, r, SKIN)
@@ -96,8 +101,38 @@ def agente(expr="riso", n="agente"):
     sx, sy = cx, T0 + 168
     g.polygon([P(sx, sy - 42), P(sx + 34, sy - 20), P(sx + 26, sy + 26), P(sx, sy + 38), P(sx - 26, sy + 26), P(sx - 34, sy - 20)], fill=INK)
     g.polygon([P(sx, sy - 31), P(sx + 24, sy - 15), P(sx + 18, sy + 19), P(sx, sy + 28), P(sx - 18, sy + 19), P(sx - 24, sy - 15)], fill=(236, 190, 44, 255))
+    im = volume(im, cx, hcy, r, x0, x1, y0, y1, T0, cw)
     im = im.resize((W, H), Image.LANCZOS); im.save(f"{T}/{n}_{expr}.png")
     return im
+
+def volume(im, cx, hcy, r, x0, x1, y0, y1, T0, cw):
+    """dá volume (3D) ao boneco: cabeça com sombreado esférico e sombra do quepe, colete com sombra lateral e
+    sombra da cabeça, quepe com sombra embaixo; só nos pixels coloridos (o traço preto fica igual)"""
+    import numpy as np
+    a = np.asarray(im).astype(np.float32); hh, ww = a.shape[:2]
+    yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32); X = xx / SC; Y = yy / SC
+    lum = a[..., :3].mean(-1); cor = (lum > 70) & (a[..., 3] > 0)
+    def ss(e0, e1, v): t = np.clip((v - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t)
+    mult = np.ones((hh, ww), np.float32); tint = np.zeros((hh, ww, 3), np.float32)
+    # cabeça: esfera iluminada de cima-esquerda; borda de baixo-direita mais cinza-azulada; faixa de sombra sob a aba
+    cab = (X - cx) ** 2 + (Y - hcy) ** 2 < (r + 2) ** 2
+    d = np.sqrt((X - (cx - 0.38 * r)) ** 2 + (Y - (hcy - 0.42 * r)) ** 2) / r
+    k = 0.30 * ss(0.55, 1.55, d) + 0.16 * ss(T0 + 250, T0 + 205, Y) * (Y > T0 + 190)
+    mult[cab] -= k[cab]; tint[cab] += np.stack([-6 * k, -2 * k, 14 * k], -1)[cab]
+    # rebote quente embaixo do queixo (luz do chão)
+    reb = cab & (Y > hcy + 0.7 * r); mult[reb] += (0.10 * ss(hcy + 0.7 * r, hcy + r, Y))[reb]
+    # corpo: cilindro (escuro nas bordas, mais no lado direito) + sombra da cabeça no topo do colete
+    cor_b = (X > x0 - 2) & (X < x1 + 2) & (Y > y0) & (Y < y1) & ~cab
+    u = (X - (cx - 60)) / (x1 - x0) * 2
+    kb = 0.34 * ss(0.25, 1.15, np.abs(u)) * np.where(u > 0, 1.0, 0.55) + 0.30 * ss(y0 + 200, y0 + 90, Y)
+    mult[cor_b] -= kb[cor_b]; tint[cor_b] += np.stack([-10 * kb, -4 * kb, 18 * kb], -1)[cor_b]
+    # quepe: parte de baixo do topo mais escura, brilho no alto-esquerda
+    qp = (np.abs(X - cx) < cw + 4) & (Y > T0 - 4) & (Y < T0 + 186) & ~(cab & (Y > T0 + 148))
+    kq = 0.24 * ss(T0 + 60, T0 + 184, Y) - 0.05 * ss(T0 + 70, T0 + 10, Y)
+    mult[qp] -= kq[qp]; tint[qp] += np.stack([-4 * kq, 0 * kq, 12 * kq], -1)[qp]
+    m = cor[..., None]
+    out = np.where(m, np.clip(a[..., :3] * mult[..., None] + tint, 0, 255), a[..., :3])
+    return Image.fromarray(np.concatenate([out, a[..., 3:]], -1).astype(np.uint8), "RGBA")
 
 def folha(ims):
     f = ImageFont.truetype("/home/user/Teste/teste_xavier/public/calib/Poppins-Bold.ttf", 36)

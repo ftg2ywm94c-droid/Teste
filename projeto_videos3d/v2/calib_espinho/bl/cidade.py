@@ -65,12 +65,12 @@ def predio(nome, x0, x1, yf, prof, andares, alt_andar, parede, M, terreo=True, c
     mold = cor_moldura or M["moldura"]
     for a in range(1 if terreo else 0, andares + (1 if terreo else 0)):
         z0 = a * alt_andar + 0.9
-        box(f"{nome}_faixa{a}", (x0 - 0.04, yf - 0.08, a * alt_andar - 0.12), (x1 + 0.04, yf, a * alt_andar + 0.06), mold, coll=coll)
+        box(f"{nome}_faixa{a}", (x0 - 0.04, yf - 0.24, a * alt_andar - 0.12), (x1 + 0.04, yf, a * alt_andar + 0.08), mold, coll=coll)
         n = int((x1 - x0 - 1.0) // passo); off = (x1 - x0 - n * passo) / 2
         for k in range(n):
             cx = x0 + off + passo * (k + 0.5); w, h = janela
-            box(f"{nome}_j{a}_{k}_vao", (cx - w / 2, yf - 0.01, z0), (cx + w / 2, yf + 0.25, z0 + h), M["interior"], coll=coll)
-            plane(f"{nome}_j{a}_{k}_v", w, h, (cx, yf + 0.12, z0 + h / 2), (0, 0, 0), M["vidro"], coll=coll)
+            box(f"{nome}_j{a}_{k}_vao", (cx - w / 2, yf - 0.01, z0), (cx + w / 2, yf + 0.4, z0 + h), M["interior"], coll=coll)
+            plane(f"{nome}_j{a}_{k}_v", w, h, (cx, yf + 0.22, z0 + h / 2), (0, 0, 0), M["vidro"], coll=coll)
             for (a0, a1, b0, b1) in [(-w / 2 - 0.1, -w / 2, -0.1, h + 0.1), (w / 2, w / 2 + 0.1, -0.1, h + 0.1), (-w / 2 - 0.1, w / 2 + 0.1, h, h + 0.12), (-w / 2, w / 2, h * 0.55 - 0.03, h * 0.55 + 0.03)]:
                 box(f"{nome}_j{a}_{k}_m", (cx + a0, yf - 0.06, z0 + b0), (cx + a1, yf + 0.13, z0 + b1), mold, coll=coll)
             box(f"{nome}_j{a}_{k}_mv", (cx - 0.025, yf + 0.08, z0), (cx + 0.025, yf + 0.13, z0 + h), mold, coll=coll)

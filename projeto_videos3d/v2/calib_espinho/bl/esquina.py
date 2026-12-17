@@ -23,7 +23,7 @@ L.new(tc.outputs["Generated"], mp.inputs["Vector"]); L.new(mp.outputs["Vector"],
 hs = N.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 1.45; L.new(env.outputs["Color"], hs.inputs["Color"]); L.new(hs.outputs["Color"], bg.inputs["Color"])
 bg.inputs["Strength"].default_value = 0.95
 sd = bpy.data.lights.new("sol", "SUN"); sd.energy = 9.0; sd.color = (1.0, 0.90, 0.76); sd.angle = math.radians(1.5)
-so = link(bpy.data.objects.new("sol", sd)); dirv = V((-0.4, -0.75, -0.62)).normalized()  # sol mais baixo: sombra longa
+so = link(bpy.data.objects.new("sol", sd)); dirv = V((0.55, 0.5, -0.67)).normalized()  # sol da frente-esquerda: fachada com relevo e sombra lateral
 so.rotation_euler = dirv.to_track_quat("-Z", "Y").to_euler()
 
 # ---------- chão: asfalto, calçadas, meio-fio, faixas ----------
@@ -62,7 +62,7 @@ for a in range(1, 3):
         plane(f"sec_latv_{a}{k}", 1.2, 1.9, (-4.56, y, z0 + 0.95), (0, 0, -math.pi / 2), M["vidro"])
 for k in range(10):  # pilastras escuras entre as janelas
     x = -3.85 + k * 2.3
-    if x < 16.2: box(f"sec_pil{k}", (x - 0.13, 31.38, 3.6), (x + 0.13, 31.5, H - 0.45), solid("pilastra", hexc("#0f6f66"), 0.6))
+    if x < 16.2: box(f"sec_pil{k}", (x - 0.16, 31.1, 3.6), (x + 0.16, 31.5, H - 0.45), solid("pilastra", hexc("#0f6f66"), 0.6))
 letreiro = plane("letreiro", 14.0, 0.9, (6.0, 31.08, H - 0.28), (0, 0, 0), imgmat("m_letreiro", f"{TEX}/letreiro_dp.png", 0.3, alpha=True, metal=0.6))
 # varanda com placar (versão simples nesta etapa; detalhe completo na etapa 2)
 box("placar_caixa", (3.6, 29.9, 4.6), (8.4, 31.4, 6.9), solid("placar_verde", hexc("#127a5a"), 0.4), bevel=0.03)
@@ -110,7 +110,7 @@ for i, (x, y, rz, comp) in enumerate([(-1.0, -4.0, 0.12, 5.0), (1.6, -2.0, -0.08
 
 # ---------- câmeras ----------
 CAMS = {
-    "q11": dict(p=(-6.03, -8.09, 1.2), alvo=(1.3, 9.9, 2.2), fov=72, agente=(-5.05, -5.2, HC), expr="riso", pp=(-5.3, -2.45), carro=-2.9, carx=-2.3, carrz=0.12),
+    "q11": dict(p=(-6.03, -8.09, 1.2), alvo=(1.3, 9.9, 2.2), fov=72, agente=(-5.05, -5.2, HC), expr="riso", pp=(-5.3, -2.45), carro=-3.3, carx=-3.0, carrz=3.3),
     "dbg": dict(p=(-12.0, -14.0, 9.0), alvo=(-5.05, -5.2, 0.5), fov=40, carro=-2.9, carx=-2.3, carrz=0.12, agente=(-5.05, -5.2, HC), expr="riso", pp=(-5.3, -2.45)),
     "q08": dict(p=(-6.22, -6.18, 1.2), alvo=(1.3, 16.4, 4.3), fov=70, agente=(-4.8, -3.1, HC), expr="raiva", pp=(-5.7, -2.5), carro=-2.9, carx=-2.3, carrz=0.12),
 }
@@ -190,7 +190,7 @@ def carro(nome, cor, loc, rz=0.0, porta=0.0, cor2="#1c1c1e"):
         pt.rotation_mode = "QUATERNION"; pt.rotation_quaternion = pt.rotation_quaternion @ Q((0, 0, 1), -porta)
     return e
 
-if CAM != "q08": carro("vermelho", "#a8001c", (cfg.get("carx", -3.05), cfg.get("carro", -4.6), 0.0), rz=cfg.get("carrz", 0.0), porta=PORTA)
+if CAM != "q08": carro("vermelho", "#8a0628", (cfg.get("carx", -3.05), cfg.get("carro", -4.6), 0.0), rz=cfg.get("carrz", 0.0), porta=PORTA)
 carro("verde", "#3d5a48", (-2.6, 5.0, 0.0) if CAM == "q08" else (-3.05, cfg.get("carro", -4.6) + 7.2, 0.0))
 carro("branco", "#e8e8e8", (-14.0, 3.9, 0.0), rz=-math.pi / 2)
 carro("amarelo", "#f2c20f", (-8.7, -0.35, 0.0) if CAM == "q08" else (11.0, 22.6, 0.0), rz=-math.pi / 2 if CAM == "q08" else math.pi / 2)
@@ -199,10 +199,21 @@ carro("amarelo", "#f2c20f", (-8.7, -0.35, 0.0) if CAM == "q08" else (11.0, 22.6,
 import json
 SPR = json.load(open(f"{TEX}/agente.json"))
 ALT = 1.7
+def desenho(nome, path, forca=3.2):
+    """material do desenho: emissão pura (o volume já vem pintado no PNG), recorte pelo alfa; não escurece com sombra"""
+    m = bpy.data.materials.new(nome); m.use_nodes = True; nt = m.node_tree; N2 = nt.nodes; L2 = nt.links
+    for n in list(N2): N2.remove(n)
+    t = N2.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(path); t.interpolation = "Cubic"
+    em = N2.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = forca; L2.new(t.outputs["Color"], em.inputs["Color"])
+    tr = N2.new("ShaderNodeBsdfTransparent"); mx2 = N2.new("ShaderNodeMixShader"); L2.new(t.outputs["Alpha"], mx2.inputs[0])
+    L2.new(tr.outputs[0], mx2.inputs[1]); L2.new(em.outputs[0], mx2.inputs[2])
+    out = N2.new("ShaderNodeOutputMaterial"); L2.new(mx2.outputs[0], out.inputs["Surface"])
+    return m
+
 def agente(nome, expr, pos, alt=ALT):
     """plano do desenho: a sola do pé (linha SPR['pe']) fica exatamente na altura do chão em pos[2]"""
     hp = alt * SPR["H"] / (SPR["pe"] - SPR["topo"]); wp = hp * SPR["W"] / SPR["H"]
-    m = imgmat(f"m_{nome}", f"{TEX}/agente_{expr}.png", 0.6, alpha=True, emit=0.55)   # pele branca chapada que "estoura"
+    m = desenho(f"m_{nome}", f"{TEX}/agente_{expr}.png")
     z = pos[2] - 0.01 + hp * (SPR["pe"] - SPR["H"] / 2) / SPR["H"]
     o = plane(nome, wp, hp, (pos[0], pos[1], z), (0, 0, 0), m); o.visible_shadow = False
     # sombra: cópia invisível para a câmera, virada para o sol, que projeta a silhueta inteira no chão

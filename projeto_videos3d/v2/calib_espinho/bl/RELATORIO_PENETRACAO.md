@@ -9,3 +9,14 @@ Método: caixas analíticas do cenário + malha BVH de cada carro (dentro da cai
 | 11 s (q11) | 0,45 cm | pneu do carro vermelho × asfalto (amassado do pneu) | 0 cm | nenhum |
 
 Resultado: **APROVADO** nos dois quadros. Erros que o teste pegou e foram corrigidos antes: pneus 9,45 cm dentro do asfalto, táxi 7,5 cm dentro do meio-fio e pé flutuando 1 cm.
+
+## Rodada 2 (carro mais perto, atrás do agente)
+
+O teste pegou a lataria do carro vermelho 3,8 cm dentro da calçada e do meio-fio no quadro de 11 s. O carro foi afastado 15 cm para a rua e o teste rodou de novo:
+
+| Quadro | Maior penetração | Onde | Folga pé–chão | Acima de 2 cm |
+|---|---|---|---|---|
+| 8 s (q08) | 0,45 cm | pneu × asfalto | 0 cm | nenhum |
+| 11 s (q11) | 0,45 cm | pneu × asfalto | 0 cm | nenhum |
+
+Resultado: **APROVADO**.
