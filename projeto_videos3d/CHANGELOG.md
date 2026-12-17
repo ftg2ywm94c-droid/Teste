@@ -364,3 +364,4 @@
 - Pacote em `v2/ep32/` (historia, revisao, storyboard rascunho, publicacao placeholder) e `roteiros/32_pix.md`.
 - Narração eleven_v3, voz Luciano, 189 palavras, 61,2 s com pausas 0,5/1,0/0,5 s: `narracao/32_narracao.mp3`. Aguardando aprovação antes do storyboard.
 - Primeiro episódio sem dilema A/B (pedido do usuário).
+- 17/12/2026: regra permanente de física de contato + qualidade visual (CLAUDE.md §15, ESTILO.md §16, REGRA_FISICA_CONTATO_E_QUALIDADE.md).

@@ -3,6 +3,7 @@
 > 3ª versão, mesclada em 05/12/2026 a pedido do usuário (seções 12 e 13 novas; 1 e 8 atualizadas). Versões anteriores: `projeto_videos3d/CLAUDE_antigo_v2_ate_05-12-2026.md` e `projeto_videos3d/CLAUDE_antigo_ate_05-12-2026.md`.
 > Atualizado em 11/12/2026: removido o formato A/B para os vídeos novos (V34 em diante, estilo Rick Clips igual ao V32).
 > Atualizado em 12/12/2026: nova Seção 0 (formato Rick Clips, base na análise do RicksClips3000 de 11/12/2026). Ela substitui qualquer instrução contrária nas seções abaixo. Versão anterior: `projeto_videos3d/CLAUDE_antigo_v3_ate_12-12-2026.md`.
+> Atualizado em 17/12/2026: nova Seção 15 (física de contato + qualidade visual), regra permanente dos dois canais.
 > Todo Short novo DEVE seguir este arquivo. Se uma regra conflitar com um pedido pontual, a regra deste arquivo vence.
 
 ## 0. Formato Rick Clips — regras de 12/12/2026 (vencem qualquer instrução contrária deste arquivo)
@@ -164,6 +165,7 @@ Comando para começar um vídeo novo:
 - [ ] Nenhuma cena ilegível / preta no celular com brilho em 50%?
 - [ ] Movimento em camadas: composição nova a cada ~2s sem corte duro, câmera deslizando com leve inclinação, expressões mudando, ambiente vivo, nada parado por mais de 0,5s?
 - [ ] Caminhada de verdade, pés plantados sem deslizar?
+- [ ] Teste automático de penetração (Seção 15): nada acima de 2 cm em nenhum quadro, relatório anexado à prévia?
 - [ ] Legendas de 1-2 palavras na faixa segura, nunca sobre rosto/corpo?
 - [ ] Música ~20 dB abaixo da voz, mudando de clima na virada; SFX sincronizado?
 - [ ] Nenhum cartão A/B, nenhum “comenta A ou B”, nenhum CTA de escolha no vídeo?
@@ -284,3 +286,20 @@ Valem junto com as seções acima. Onde houver conflito, as seções 1 a 13 venc
 - Agendamento (Metricool): nunca marcar o selo de IA (YouTube isAiGeneratedContent, TikTok isAigc, Instagram isAiGenerated = false).
 - Postagem: mandar em blocos (plataformas, títulos, descrições, hashtags, tags), e agora também o `publicacao.md` do episódio (seção 12). TikTok e Instagram: no máximo 5 hashtags; Facebook: 2-3.
 - Capa = quadro do próprio vídeo. Identidade: 3D toon, Poppins, amarelo. Selo conforme a seção 4 (ficção pura = só `HISTÓRIA DE FICÇÃO`).
+
+## 15. Física de contato + qualidade visual — REGRA PERMANENTE (17/12/2026, vale para E se? e Raio-X)
+
+Texto completo em `projeto_videos3d/REGRA_FISICA_CONTATO_E_QUALIDADE.md` (vale igual a esta seção). Vídeo que atravessa objeto, pessoa ou parede não passa no pente fino e não renderiza.
+
+**Física de contato (ninguém atravessa nada):**
+1. Proxies de colisão em tudo: cápsula no corpo inteiro do personagem + esferas nas mãos e nos pés; caixa/cápsula em parede, porta, mesa, cadeira, tronco, pedra, veículo; outros personagens = sólidos.
+2. A cada quadro, testa cápsula contra caixas; se penetrou, empurra para fora pelo caminho mais curto até só encostar (folga 1-2 cm). Nunca atravessa, nem por um quadro. Deslizar na parede pode; entrar, nunca.
+3. Pés plantados: raio para baixo, planta na altura real do chão/objeto; pé no chão não desliza (travado enquanto o corpo passa por cima); em degrau, pedra ou galho, apoia na superfície real com o tornozelo acompanhando.
+4. Mãos travadas no ponto de contato (sem atravessar, sem flutuar); objeto segurado acompanha a mão com peso (leve atraso e balanço). Sentado: quadril na altura do banco, costas encostadas, pés no chão.
+5. Teste automático de penetração obrigatório antes da prévia: varre quadro a quadro; penetração > 2 cm em qualquer quadro reprova. Entregar com a prévia o relatório: maior penetração e em que segundo.
+
+**Qualidade visual (nível Rick):**
+1. PBR em toda superfície (cor, rugosidade, normal map; madeira com veio, pedra com grão, tecido com trama, metal com reflexo), texturas livres de alta resolução (Poly Haven) em escala realista, sem esticar nem repetição visível. Personagem continua flat 2D; o cenário 3D em volta é realista e rico.
+2. HDRI da própria cena iluminando e refletindo; luz principal suave com sombra macia e definida; fill para a sombra nunca ficar preta (azul-roxa ou quente); luz de contorno separando o personagem do fundo; cena noturna legível com brilho 50% (fill constante).
+
+Item de QA (seção 9): “Teste de penetração ≤ 2 cm em todos os quadros, com relatório anexado à prévia?”

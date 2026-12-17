@@ -162,3 +162,7 @@ O modelo a seguir é o V27 ("Vire à direita"). O personagem continua desenhado 
   - **Luz própria no personagem**: dentro de carro, casa ou à noite o cartão não cai abaixo de ~93 % (`uCharShade`), para o desenho nunca ficar no escuro.
   - Plano médio com o corpo inteiro e 2 a 3 personagens interagindo sempre que a história permitir.
   - Mantemos o nosso: cenário realista (§14) e pele com cor.
+
+## 16. Física de contato + qualidade visual (regra permanente do Bruno, 17/12/2026, dois canais)
+
+Ver `projeto_videos3d/REGRA_FISICA_CONTATO_E_QUALIDADE.md` e CLAUDE.md §15. Resumo para o pipeline: cápsula de colisão no corpo do cartão (tronco, cabeça, mãos, pés) contra caixas de tudo que ele possa encostar e contra os outros personagens; teste automático quadro a quadro antes da prévia, reprova acima de 2 cm, relatório (maior penetração e segundo) junto da prévia. Sentado = cartão na frente da almofada, quadril no assento, pernas na frente dele.
