@@ -241,3 +241,9 @@ v2/ep35/frames/
 v2/ep35/__pycache__/
 v2/ep35/out/v35final.log
 v2/ep35/out/v35final.txt
+v2/calib_espinho/out/*.wav
+v2/calib_espinho/mg/
+v2/calib_espinho/frames/
+v2/calib_espinho/__pycache__/
+v2/calib_espinho/out/c1frames.log
+v2/calib_espinho/out/c1frames.txt
