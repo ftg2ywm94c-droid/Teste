@@ -352,7 +352,7 @@ export class World {
       LAYERS.forEach((y, i) => leafLayer("F", y, 11 + i, 90, 0, 0, FALL_HOLE));
       const cr: [number, number, number, number][] = [];   // copas: as que desceriam até o caminho da queda encolhem até a borda do vão
       for (const [x, z, rad, h] of tl) if (rad > 0.4) { const c = crownFit(x, z, 4 + rad * 4, h - 2); if (c) cr.push([x, h - 2, z, c]); }
-      crowns("F", cr, 1);
+      crowns("F", cr, 3);
       // cipós
       liana("F", [[-3.4, 20, -2.4], [-2.6, 12, -1.2], [-2.2, 5, -0.6], [-2.5, 0.6, -0.2]]); liana("F", [[2.9, 22, -3.6], [2.0, 14, -2.5], [1.6, 6, -2.2], [1.9, 2.2, -2.0], [2.6, 1.4, -1.6]]);
       liana("F", [[-4.2, 18, 3.1], [-3.0, 10, 2.4], [-2.8, 3, 2.6]], 0.025); liana("F", [[4.6, 19, 1.0], [3.2, 12, 0.2], [2.9, 4, -0.3], [3.4, 0.2, -0.9]], 0.03);
@@ -396,7 +396,7 @@ export class World {
       trunks("R", tl);
       const cr: [number, number, number, number][] = [];
       for (const [x, z, rad, h] of tl) if (Math.abs(x - rx(z)) > 4.5) cr.push([x, h - 2, z, 4 + rad * 4.5]);
-      crowns("R", cr, 1);
+      crowns("R", cr, 3);
       for (const z of [34, 18, 2, -14]) { const x = rx(z); liana("R", [[x + 4.5, 20, z], [x + 3, 11, z + 0.6], [x + 2.6, 4, z + 0.2]], 0.03); liana("R", [[x - 4.8, 19, z - 3], [x - 3.4, 10, z - 2.4], [x - 3.1, 2.6, z - 2.6]], 0.025); }
       const im: [string, number, number, number, number?][] = [];
       for (let k = 0; k < 260; k++) { const z = Z0 + (Z1 - Z0) * hash(k * 4.3), side = k % 2 ? 1 : -1, d = 2.5 + 14 * hash(k * 5.7) ** 1.5, x = rx(z) + side * d;
