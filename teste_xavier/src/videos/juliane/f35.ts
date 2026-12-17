@@ -219,7 +219,7 @@ export const SHOTS35: Shot[] = [
     [13.4, [-0.4, 1.4, -4.8], [-1.15, 1.05, -2.1], 46], [15.3, [-0.2, 1.35, -4.4], [-1.4, 1.05, -2.1], 48]] },
   // 8 as fileiras são sugadas: fecha nela e vai junto até o buraco
   { a: 15.3, b: 17.2, name: "L08_sugada", set: "C", light: "cabine", guard: ["jul", "mae"], keys: [
-    [15.3, [-1.4, 1.45, -4.1], [-1.0, 1.0, -2.2], 44], [16.2, [-0.35, 1.55, -3.05], [-2.4, 1.0, -2.0], 48], [17.2, [0.3, 1.5, -2.3], [-4.0, 1.3, -2.0], 50]] },
+    [15.3, [-1.4, 1.45, -4.1], [-1.0, 1.0, -2.2], 44], [16.2, [-0.3, 1.55, -3.7], [-2.4, 1.0, -2.2], 48], [17.2, [0.3, 1.5, -2.3], [-4.0, 1.3, -2.0], 50]] },
   // 9 a queda: órbita em volta da cadeira; no fim, por cima do ombro dela, a floresta subindo
   { a: 17.2, b: 23.17, name: "L09_queda2", set: "S", light: "tempestade", rel: "seatS", roll: 0.12, guard: ["jul"], keys: [
     [17.2, [0.4, 1.1, 2.6], L0, 48], [19.5, [2.4, 0.5, 1.2], L0, 50], [21.2, [0.6, 2.3, 2.2], [-0.5, 0.2, -0.4], 52], [23.17, [0.3, 2.6, 2.0], [-0.5, -0.2, -0.6], 54]] },
@@ -256,7 +256,7 @@ export const SHOTS35: Shot[] = [
     [55.69, [rx(2.4) + 2.4, 1.7, 3.6], [HUT[0] + 1.0, 1.2, HUT[2]], 50]] },
   // 19 a virada: silêncio; os lenhadores chegam de barco e a encontram; ela levanta o olhar (alívio)
   { a: 55.69, b: 60.6, name: "L19_lenhadores", set: "R", light: "riacho", guard: ["jul", "len"], keys: [
-    [55.69, [STEP[0] + 2.6, 1.4, STEP[2] + 4.2], [STEP[0] - 0.2, 0.9, STEP[2] - 2.0], 50], [57.6, [STEP[0] + 2.9, 1.35, STEP[2] + 2.6], [STEP[0] + 0.4, 0.9, STEP[2] - 2.4], 50],
+    [55.69, [STEP[0] + 0.6, 1.5, STEP[2] + 5.0], [STEP[0] + 0.3, 0.9, STEP[2] - 2.0], 50], [57.6, [STEP[0] + 0.9, 1.45, STEP[2] + 4.0], [STEP[0] + 0.75, 0.9, STEP[2] - 3.0], 50],
     [59.4, [STEP[0] + 1.6, 1.05, STEP[2] + 2.1], [STEP[0] - 0.1, 0.75, STEP[2]], 44], [60.6, [STEP[0] + 1.4, 1.2, STEP[2] + 1.9], [STEP[0] - 0.1, 0.9, STEP[2]], 44]] },
   // 20 "A floresta…": sobe dela pelas árvores até as copas
   { a: 60.6, b: 61.75, name: "L20_sobe", set: "R", light: "riacho", keys: [

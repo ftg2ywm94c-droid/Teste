@@ -1,4 +1,4 @@
-# REGRA PERMANENTE — FÍSICA DE CONTATO + QUALIDADE VISUAL
+# REGRA PERMANENTE — FÍSICA DE CONTATO + QUALIDADE VISUAL (texto completo do Bruno, 17/12/2026)
 
 > Pedido do Bruno em 17/12/2026. Vale para os dois canais (E se? e Raio-X) e para todo vídeo novo, sem exceção.
 > Vídeo que atravessa objeto, pessoa ou parede não passa no pente fino e não renderiza.
@@ -43,12 +43,21 @@
    - Luz principal suave com sombra macia e definida.
    - Luz de preenchimento pra sombra nunca ficar preta: sombra colorida, azul-roxa ou quente conforme a cena.
    - Luz de contorno separando o personagem do fundo.
-   - Cena noturna legível com brilho do celular em 50%: fill constante.
+   - Cena noturna legível com brilho do celular em 50%: fill constante, nunca breu.
 
-> (A mensagem original chegou cortada neste ponto; itens que vierem depois entram aqui.)
+3. **Acabamento:**
+   - Render com denoise, sem ruído visível no quadro parado.
+   - Final em 1080x1920, 30fps, com a saída do ffprobe colada na entrega.
+   - Quadro de comparação antes do render final: um quadro em qualidade cheia pro Bruno aprovar material, reflexo e luz.
+
+## PARTE 3 — O QUE NÃO MUDA
+
+- Nenhum render final sem aprovação do Bruno e pente fino quadro a quadro.
+
+> Rodar o teste de penetração já no próximo vídeo de cada canal.
 
 ## Como isso se aplica no nosso pipeline (Remotion + three.js, personagem em cartão 2D)
 
 - O personagem é um cartão plano; a cápsula de colisão é a do corpo que o cartão desenha (tronco, cabeça, mãos, pés), na posição do cartão no mundo.
 - Sentado: o cartão fica na frente da almofada (quadril sobre o assento, pernas penduradas na frente dele), nunca de pé no meio da cadeira com a frente do assento cortando as pernas.
-- O teste de penetração roda em código (script de auditoria do episódio) sobre a timeline inteira, a 30 quadros por segundo, antes de qualquer prévia. O relatório (maior penetração e segundo) vai junto da prévia para o Bruno.
+- O teste de penetração roda em código (no V35: `teste_xavier/scripts/contato35.ts`, que usa o mesmo posicionamento do render em `src/videos/juliane/contato.ts`) sobre a timeline inteira, a 30 quadros por segundo, antes de qualquer prévia. O relatório (maior penetração e segundo) vai junto da prévia para o Bruno.

@@ -166,6 +166,7 @@ Comando para começar um vídeo novo:
 - [ ] Movimento em camadas: composição nova a cada ~2s sem corte duro, câmera deslizando com leve inclinação, expressões mudando, ambiente vivo, nada parado por mais de 0,5s?
 - [ ] Caminhada de verdade, pés plantados sem deslizar?
 - [ ] Teste automático de penetração (Seção 15): nada acima de 2 cm em nenhum quadro, relatório anexado à prévia?
+- [ ] Quadro de comparação em qualidade cheia aprovado pelo Bruno (material, reflexo, luz) antes do render final?
 - [ ] Legendas de 1-2 palavras na faixa segura, nunca sobre rosto/corpo?
 - [ ] Música ~20 dB abaixo da voz, mudando de clima na virada; SFX sincronizado?
 - [ ] Nenhum cartão A/B, nenhum “comenta A ou B”, nenhum CTA de escolha no vídeo?
@@ -300,6 +301,9 @@ Texto completo em `projeto_videos3d/REGRA_FISICA_CONTATO_E_QUALIDADE.md` (vale i
 
 **Qualidade visual (nível Rick):**
 1. PBR em toda superfície (cor, rugosidade, normal map; madeira com veio, pedra com grão, tecido com trama, metal com reflexo), texturas livres de alta resolução (Poly Haven) em escala realista, sem esticar nem repetição visível. Personagem continua flat 2D; o cenário 3D em volta é realista e rico.
-2. HDRI da própria cena iluminando e refletindo; luz principal suave com sombra macia e definida; fill para a sombra nunca ficar preta (azul-roxa ou quente); luz de contorno separando o personagem do fundo; cena noturna legível com brilho 50% (fill constante).
+2. HDRI da própria cena iluminando e refletindo; luz principal suave com sombra macia e definida; fill para a sombra nunca ficar preta (azul-roxa ou quente); luz de contorno separando o personagem do fundo; cena noturna legível com brilho 50% (fill constante, nunca breu).
+3. Acabamento: render com denoise, sem ruído no quadro parado; final 1080x1920, 30 fps, com ffprobe colado na entrega; antes do render final, um quadro de comparação em qualidade cheia para o Bruno aprovar material, reflexo e luz.
+
+**O que não muda:** nenhum render final sem aprovação do Bruno e pente fino quadro a quadro.
 
 Item de QA (seção 9): “Teste de penetração ≤ 2 cm em todos os quadros, com relatório anexado à prévia?”
