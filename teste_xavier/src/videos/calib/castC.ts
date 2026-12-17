@@ -61,7 +61,7 @@ export const steerPts = (car: { p: V3; yaw: number }) => {
   return { c: L(STEER), l10: rim(-58), r2: rim(58), tip: L([STEER[0], STEER[1] + n[1] * 0.215, STEER[2] + n[2] * 0.215]), n };
 };
 /** a porta do motorista aberta (carC: dobradiça em x = −0,93, z = −0,92; abre 1,15 rad): ponto a uma distância d da dobradiça, no alto */
-export const doorPt = (car: { p: V3 }, d: number, y = 0.97): V3 => [car.p[0] - 0.93 - d * Math.sin(1.15), y, car.p[2] - 0.92 + d * Math.cos(1.15)];
+export const doorPt = (car: { p: V3 }, d: number, y = 0.98): V3 => [car.p[0] - 1.22 - d * Math.sin(1.15), y, car.p[2] - 1.02 + d * Math.cos(1.15)];   // carro de verdade (carC.HI.hinge)
 
 type Ex = { shades?: number; belt?: boolean; sweat?: boolean; sq?: number };
 export type PlaceC = Place & Ex & { cp?: CardPose; headY?: number; q?: Pose; long?: boolean; whoName?: string };

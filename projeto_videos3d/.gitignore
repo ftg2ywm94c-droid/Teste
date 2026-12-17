@@ -247,3 +247,5 @@ v2/calib_espinho/frames/
 v2/calib_espinho/__pycache__/
 v2/calib_espinho/out/c1frames.log
 v2/calib_espinho/out/c1frames.txt
+assets/ph/
+v2/calib_espinho/bl/__pycache__/
