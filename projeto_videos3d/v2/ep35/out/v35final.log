@@ -1,0 +1,102 @@
+L01_raio ok 68 quadros em 229s
+L02_queda ok 83 quadros em 292s
+L03_olho ok 24 quadros em 88s
+L04_cabine ok 145 quadros em 459s
+L05_tremor ok 58 quadros em 196s
+L06_amazonia ok 24 quadros em 97s
+L07_rasgo ok 57 quadros em 201s
+L08_sugada ok 57 quadros em 193s
+L09_queda2 ok 179 quadros em 719s
+L10_semente ok 145 quadros em 512s
+L11_copas ok 115 quadros em 462s
+L12_sozinha ok 208 quadros em 779s
+L13_busca ok 73 quadros em 276s
+L14_tapete ok 59 quadros em 194s
+L15_pai ok 183 quadros em 657s
+L16_riacho ok 88 quadros em 331s
+L17_noite ok 37 quadros em 124s
+L18_cabana ok 68 quadros em 264s
+L19_lenhadores ok 147 quadros em 530s
+L20_sobe ok 35 quadros em 128s
+L21_floresta ok 90 quadros em 293s
+varredura limpa
+ok 24 eventos música -20.0 dB
+/home/user/Teste/projeto_videos3d/v2/ep35/out/tensao.wav 64.77s 7 deixas
+palavras 200 blocos 110 divergências roteiro x áudio: []
+L01_raio ok 68 quadros
+L02_queda ok 83 quadros
+L03_olho ok 24 quadros
+L04_cabine ok 145 quadros
+L05_tremor ok 58 quadros
+L06_amazonia ok 24 quadros
+L07_rasgo ok 57 quadros
+L08_sugada ok 57 quadros
+L09_queda2 ok 179 quadros
+L10_semente ok 145 quadros
+L11_copas ok 115 quadros
+L12_sozinha ok 208 quadros
+L13_busca ok 73 quadros
+L14_tapete ok 59 quadros
+L15_pai ok 183 quadros
+L16_riacho ok 88 quadros
+L17_noite ok 37 quadros
+L18_cabana ok 68 quadros
+L19_lenhadores ok 147 quadros
+L20_sobe ok 35 quadros
+L21_floresta ok 90 quadros
+$ ffmpeg -y -v error -i /home/user/Teste/projeto_videos3d/narracao/35_narracao.mp3 ...
+$ ffmpeg -y -v error -f concat ...
+ok /home/user/Teste/projeto_videos3d/v2/ep35/out/35_juliane_caiu_presa_na_cadeira_1080x1920.mp4 faltando: 0
+{
+ "file": "v2/ep35/out/35_juliane_caiu_presa_na_cadeira_1080x1920.mp4",
+ "duration": 64.8,
+ "video": {
+  "codec": "h264",
+  "w": 1080,
+  "h": 1920,
+  "fps": "30/1",
+  "frames": 1944,
+  "pix_fmt": "yuv420p",
+  "unreadable": 0
+ },
+ "audio": {
+  "codec": "aac",
+  "sample_rate": "48000",
+  "channels": 2
+ },
+ "black_segments": 0,
+ "freeze_segments": 0,
+ "motion": {
+  "mean": 12.512,
+  "min": 0.0094,
+  "static_frames": 1
+ },
+ "loudness_lufs": -14.7,
+ "true_peak_dbfs": -1.7,
+ "narration": {
+  "lag_ms": 0,
+  "drift_ms": 0,
+  "envelope_corr": 0.963
+ },
+ "caption_start_max_err_s": 0.0,
+ "collision_min_gap_m": "n/a",
+ "render_resolution": "1080x1920 nativo (Remotion + three.js, skill Xavier; avião e cabine modelados no Blender)",
+ "checks": {
+  "duration": true,
+  "frames": false,
+  "h264": true,
+  "aac": true,
+  "size_1080x1920": true,
+  "fps30": true,
+  "no_black": true,
+  "no_freeze": true,
+  "no_unreadable": true,
+  "loudness": true,
+  "no_clipping": true,
+  "narration_aligned": true,
+  "narration_present": true,
+  "captions_on_words": true,
+  "no_collision": true
+ },
+ "pass": false
+}

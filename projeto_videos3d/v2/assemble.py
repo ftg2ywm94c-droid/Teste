@@ -80,11 +80,11 @@ if EP and os.path.isdir(MG):
         en = '+'.join(f"between(t,{x:.3f},{y:.3f})" for x, y in _BL)
         fcv = f"[0:v]{a3d}[b0];[b0]split[b1][b2];[b2]gblur=sigma=22,eq=brightness=-0.06[bb];[b1][bb]overlay=0:0:enable='{en}'[b];[1:v]format=rgba[o];[b][o]overlay=0:0,ass={a_ass}[v]"
     run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', os.path.join(OUT, 'frames.txt'), '-f', 'concat', '-safe', '0', '-i', os.path.join(OUT, 'mg.txt'),
-         '-i', os.path.join(OUT, 'mix.wav'), '-filter_complex', fcv, '-r', '30', '-map', '[v]', '-map', '2:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-profile:v', 'high',
+         '-i', os.path.join(OUT, 'mix.wav'), '-filter_complex', fcv, '-r', '30', '-map', '[v]', '-map', '2:a', '-frames:v', str(total), '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-profile:v', 'high',
          '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', f'{SH.END:.3f}', '-movflags', '+faststart', final + '.tmp.mp4'])
 else:
   run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', os.path.join(OUT, 'frames.txt'), '-i', os.path.join(OUT, 'mix.wav'),
-     '-vf', vf, '-r', '30', '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-profile:v', 'high',
+     '-vf', vf, '-r', '30', '-map', '0:v', '-map', '1:a', '-frames:v', str(total), '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-profile:v', 'high',
      '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', f'{SH.END:.3f}', '-movflags', '+faststart', final + '.tmp.mp4'])
 os.replace(final + '.tmp.mp4', final); print('ok', final, 'faltando:', len(missing))
 # versão leve (~6 Mbps) para baixar no celular: o app só mostra o botão de baixar em arquivos menores
