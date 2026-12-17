@@ -159,6 +159,8 @@ type Hit = { t: number; f: number; who: string; what: string; depth: number };
 const hits: Hit[] = [];
 const feetLog: Hit[] = [];
 const CLEAR = 0.02;   // folga: a silhueta pode encostar, não entrar
+let maxAny = { d: 0, t: 0, who: "", what: "" };   // a maior penetração de todas, mesmo abaixo de 2 cm
+const track = (d: number, t: number, who: string, what: string) => { if (d > maxAny.d) maxAny = { d, t, who, what }; };
 const cardCross = (a: Card, b: Card): number => {   // os dois planos se cruzam dentro das duas silhuetas? retorna quanto (m) a silhueta de b fura o plano de a
   const sa = b.pts.map((p) => p.clone().sub(a.o).dot(a.n));
   const pos = sa.filter((d) => d > 0.005).length, neg = sa.filter((d) => d < -0.005).length;
@@ -187,15 +189,15 @@ for (let f = 0; f < TOTAL35; f++) {
   for (const c of cards) {
     let worst: Hit | null = null;
     for (const p of c.pts) {
-      for (const b of ob.obb) { const d = penObb(b, p); if (d > CLEAR && (!worst || d > worst.depth)) worst = { t, f, who: c.who, what: b.name, depth: d }; }
-      for (const y of ob.cyl) { const d = penCyl(y, p); if (d > CLEAR && (!worst || d > worst.depth)) worst = { t, f, who: c.who, what: y.name, depth: d }; }
-      for (const sp of ob.special) { const r = sp(p); if (r && r[1] > CLEAR && (!worst || r[1] > worst.depth)) worst = { t, f, who: c.who, what: r[0], depth: r[1] }; }
+      for (const b of ob.obb) { const d = penObb(b, p); track(d, t, c.who, b.name); if (d > CLEAR && (!worst || d > worst.depth)) worst = { t, f, who: c.who, what: b.name, depth: d }; }
+      for (const y of ob.cyl) { const d = penCyl(y, p); track(d, t, c.who, y.name); if (d > CLEAR && (!worst || d > worst.depth)) worst = { t, f, who: c.who, what: y.name, depth: d }; }
+      for (const sp of ob.special) { const r = sp(p); if (r) track(r[1], t, c.who, r[0]); if (r && r[1] > CLEAR && (!worst || r[1] > worst.depth)) worst = { t, f, who: c.who, what: r[0], depth: r[1] }; }
     }
     // pés: não podem entrar em nada (a sola pode encostar no chão)
     for (const p of c.feet) {
-      for (const b of ob.obb) { const d = penObb(b, p); if (d > CLEAR && (!worst || d > worst.depth)) worst = { t, f, who: c.who, what: `${b.name} (pé)`, depth: d }; }
-      for (const y of ob.cyl) { const d = penCyl(y, p); if (d > CLEAR && (!worst || d > worst.depth)) worst = { t, f, who: c.who, what: `${y.name} (pé)`, depth: d }; }
-      for (const sp of ob.special) { const r = sp(p); if (r && r[1] > CLEAR && (!worst || r[1] > worst.depth)) worst = { t, f, who: c.who, what: `${r[0]} (pé)`, depth: r[1] }; }
+      for (const b of ob.obb) { const d = penObb(b, p); track(d, t, c.who, b.name); if (d > CLEAR && (!worst || d > worst.depth)) worst = { t, f, who: c.who, what: `${b.name} (pé)`, depth: d }; }
+      for (const y of ob.cyl) { const d = penCyl(y, p); track(d, t, c.who, y.name); if (d > CLEAR && (!worst || d > worst.depth)) worst = { t, f, who: c.who, what: `${y.name} (pé)`, depth: d }; }
+      for (const sp of ob.special) { const r = sp(p); if (r) track(r[1], t, c.who, r[0]); if (r && r[1] > CLEAR && (!worst || r[1] > worst.depth)) worst = { t, f, who: c.who, what: `${r[0]} (pé)`, depth: r[1] }; }
     }
     if (worst) hits.push(worst);
     // pé de quem está em pé/andando: pelo menos uma sola encostando (≤ 2 cm do chão/fundo do barco) — o pé que está no passo pode subir
@@ -220,7 +222,8 @@ const lines: string[] = [];
 const worst = all.reduce<Hit | null>((m, h) => (!m || h.depth > m.depth ? h : m), null);
 lines.push(`# V35 — teste automático de penetração (${new Date().toISOString().slice(0, 10)})`, "",
   `Quadros testados: ${TOTAL35} (30 fps). Reprova: qualquer penetração acima de 2 cm (e pé que deveria estar no chão a mais de 2 cm dele).`, "",
-  worst ? `**Maior penetração: ${(worst.depth * 100).toFixed(1)} cm aos ${worst.t.toFixed(2)} s (quadro ${worst.f}) — ${worst.who} × ${worst.what}.**` : "**Maior penetração: 0 cm. Nenhum contato atravessando, nenhum pé no ar.**", "");
+  `Maior penetração medida em todo o vídeo (qualquer valor, mesmo abaixo do limite): **${(maxAny.d * 100).toFixed(1)} cm aos ${maxAny.t.toFixed(2)} s** (${maxAny.who || "—"} × ${maxAny.what || "—"}).`, "",
+  worst ? `**Acima do limite de 2 cm: ${(worst.depth * 100).toFixed(1)} cm aos ${worst.t.toFixed(2)} s (quadro ${worst.f}) — ${worst.who} × ${worst.what}.**` : "**Acima do limite de 2 cm: nada. Nenhum contato atravessando, nenhum pé no ar.**", "");
 if (groups.size) {
   lines.push("| quem | contra o quê | quadros | de | até | maior (cm) | no segundo |", "|---|---|---|---|---|---|---|");
   for (const [k, v] of [...groups.entries()].sort((a, b) => b[1].reduce((m, h) => Math.max(m, h.depth), 0) - a[1].reduce((m, h) => Math.max(m, h.depth), 0))) {

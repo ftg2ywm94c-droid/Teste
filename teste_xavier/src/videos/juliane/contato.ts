@@ -26,7 +26,7 @@ export const silhouette = (q: Pick<Pose, "mode" | "seatH" | "tilt">, headK = 1):
   for (const side of [-1, 1]) {
     if (sit) { const h: P2 = [300 + side * 15 * u, hipY], k: P2 = [300 + side * 40 * u, torsoBot + 0.1 * HH], f: P2 = [300 + side * 36 * u, sole - 14 * u]; line(body, h, k, legW); line(body, k, f, legW); }
     else line(body, [300 + side * 12 * u, hipY], [300 + side * 12 * u, sole - 12 * u], legW);
-    const fx = 300 + side * (sit ? 36 : 14) * u; line(feet, [fx - 11 * u, sole - 3 * u], [fx + 11 * u, sole - 3 * u], 5 * u);   // pé: ~22 u de comprimento centrado na canela
+    const fx = 300 + side * (sit ? 36 : 14) * u; line(feet, [fx - 11 * u, sole - 1 * u], [fx + 11 * u, sole - 1 * u], 2 * u);   // a linha da sola (o fundo do sapato fica em y = 975)   // pé: ~22 u de comprimento centrado na canela
   }
   return { body, feet };
 };

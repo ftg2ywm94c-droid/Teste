@@ -174,7 +174,7 @@ export const lenAt = (t: number): Pose[] => {
   if (t < 55.69 || t >= 61.75) return [];
   const b = boatAt(t), ex: Expr = t < 57.9 ? "neutral" : t < 58.8 ? "shock" : "relief";
   return [{ set: "R", p: [b[0] - 0.05, b[1] + 0.01, b[2] - 1.0], noGround: true, mode: "stand", expr: ex, hands: "paddle", look: 0.5 },
-    { set: "R", p: [b[0] + 0.1, b[1] + 0.01, b[2]], noGround: true, mode: "stand", expr: ex, look: 0.6 },
+    { set: "R", p: [b[0], b[1] + 0.02, b[2]], noGround: true, mode: "stand", expr: ex, look: 0.6 },
     { set: "R", p: [b[0], b[1] + 0.01, b[2] + 1.0], noGround: true, mode: "stand", expr: t < 58.8 ? "shock" : "smile", look: 0.6 }];
 };
 /** passageiros nas outras fileiras (sentados; vistos de costas quando a câmera está atrás deles) */
@@ -256,7 +256,7 @@ export const SHOTS35: Shot[] = [
     [55.69, [rx(2.4) + 2.4, 1.7, 3.6], [HUT[0] + 1.0, 1.2, HUT[2]], 50]] },
   // 19 a virada: silêncio; os lenhadores chegam de barco e a encontram; ela levanta o olhar (alívio)
   { a: 55.69, b: 60.6, name: "L19_lenhadores", set: "R", light: "riacho", guard: ["jul", "len"], keys: [
-    [55.69, [STEP[0] + 0.6, 1.5, STEP[2] + 5.0], [STEP[0] + 0.3, 0.9, STEP[2] - 2.0], 50], [57.6, [STEP[0] + 0.9, 1.45, STEP[2] + 4.0], [STEP[0] + 0.75, 0.9, STEP[2] - 3.0], 50],
+    [55.69, [STEP[0] + 0.6, 1.5, STEP[2] + 5.0], [STEP[0] + 0.3, 0.9, STEP[2] - 2.0], 50], [57.6, [STEP[0] + 0.9, 1.45, STEP[2] + 4.0], [STEP[0] + 0.55, 0.9, STEP[2] - 3.0], 50], [58.5, [STEP[0] + 1.0, 1.3, STEP[2] + 3.3], [STEP[0] + 0.2, 0.85, STEP[2] - 1.0], 48],
     [59.4, [STEP[0] + 1.6, 1.05, STEP[2] + 2.1], [STEP[0] - 0.1, 0.75, STEP[2]], 44], [60.6, [STEP[0] + 1.4, 1.2, STEP[2] + 1.9], [STEP[0] - 0.1, 0.9, STEP[2]], 44]] },
   // 20 "A floresta…": sobe dela pelas árvores até as copas
   { a: 60.6, b: 61.75, name: "L20_sobe", set: "R", light: "riacho", keys: [
