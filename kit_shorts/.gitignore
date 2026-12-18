@@ -5,3 +5,4 @@ public/sky/
 __pycache__/
 *.pyc
 public/models/
+logs/
