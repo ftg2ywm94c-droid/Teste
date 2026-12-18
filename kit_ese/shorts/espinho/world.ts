@@ -1,70 +1,49 @@
-// Pirate ship example · THE WORLD: sea + three lights + the sloop with a few deck props + ink lines. Metres.
-//   const W = mountWorld(scene, gl);   await W.load();            (inside delayRender: skies and textures)
-//   every frame:  W.float(F);  …place the camera on the ship…;  const e = W.update(F, cam, { a: "afternoon" });  W.siteLight(W.chars, e);
-// W.chars is a group at the deck, scaled to D_SCALE: the characters (in D) go there and pitch and roll with the ship.
+// Espinho · O MUNDO: todos os cenários e objetos modelados no Blender (blender/cenario.py → public/models/cena_*.glb),
+// luz do dia do kit (lights.ts). Cada lugar é um GLB; os carros são GLBs separados que o three.js põe na rua.
 import * as THREE from "three";
 import { staticFile } from "remotion";
-import { Sea } from "../../kit/sea";
-import { inkOutline, INK } from "../../kit/ink";
-import { texBase, texturesReady } from "../../kit/materials";
-import { Ropes, ropeMat, ropeTime } from "../../kit/rope";
-import { applySiteLight, type Lamp } from "../../kit/character/paint";
-import { mountLights, skyUrls, type Hour, type Lights } from "./lights";
-import { buildShip, SLOOP } from "./ship";
-import { deckBarrel } from "./props";
-import { BARREL, D_SCALE } from "./layout";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { applySiteLight } from "../../kit/character/paint";
+import { mountDay, DAY } from "./lights";
+import { RED_CAR, GREEN_CAR, redCarZ, type Shot } from "./layout";
 
-export type HourMix = { a: Hour; b?: Hour; k?: number };
-export type World = ReturnType<typeof mountWorld>;
+const MODELS = ["cena_cidade", "cena_" + RED_CAR.model, "cena_" + GREEN_CAR.model] as const;
 
 export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
-  texBase(staticFile("tex/"));
-  gl.toneMapping = THREE.NeutralToneMapping;   // Neutral: painted colours come out as painted (ACES dulls and greys them)
-  gl.toneMappingExposure = 1.0; gl.localClippingEnabled = true;
-  const root = new THREE.Group(), L: Lights = mountLights(scene, gl), sea = new Sea(root);
-  const ship = buildShip(SLOOP); root.add(ship.g); ship.sides.forEach((m) => { m.castShadow = false; });   // a grazing sun would cover the whole deck in the hull's shadow
-
-  // deck props (local to the deck: y = 0 is the planking). 3-5 props with character in the foreground of every frame.
-  const C = ship.deck;
-  const barrel = deckBarrel(); barrel.position.set(BARREL.at[0], 0, BARREL.at[1]); barrel.rotation.y = 0.4; C.add(barrel);
-  const small = deckBarrel(0.75, "#b97a38"); small.position.set(3.15, 0, -1.55); small.rotation.y = -2.0; C.add(small);
-  const R = new Ropes(); R.coil([2.85, 0, 0.8], 0.42, 7, 0.02); R.coil([-2.2, 0, 1.0], 0.36, 6, 0.018); C.add(R.mesh(ropeMat("#c9a46a")));
-  root.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).receiveShadow = true; });
-  // ink line on the set: thick up close, thin far away (kit/ink.ts)
-  inkOutline(ship.g, { width: 0.02, min: 3.2, max: 7 });
-  scene.add(root);
-  // the characters' group: hangs from the deck, 1 unit = 1 D
-  const chars = new THREE.Group(); chars.scale.setScalar(D_SCALE); C.add(chars);
-
-  /** foam capsule along the hull, in world x/z (the sea draws churned water there) */
-  const hullFoam = () => { const a = new THREE.Vector3(-SLOOP.length / 2, 0, 0).applyMatrix4(ship.g.matrixWorld), b = new THREE.Vector3((SLOOP.length / 2) * 0.92, 0, 0).applyMatrix4(ship.g.matrixWorld);
-    return { a: [a.x, a.z] as [number, number], b: [b.x, b.z] as [number, number], r: SLOOP.beam * 0.42 }; };
-  const nightOf = (h: HourMix) => (h.a === "night" ? 1 - (h.k ?? 0) : 0) + (h.b === "night" ? (h.k ?? 0) : 0);
-
-  return { root, L, sea, ship, chars, barrel,
-    load: async () => { await L.load(skyUrls(staticFile)); await texturesReady(); },
-    /** 1) the ship rides the waves at frame F (call it BEFORE placing a camera that is mounted on the ship) */
-    float: (F: number) => {
-      const t = 3 + F / 30, f = sea.floatHull(0, 0, 0, SLOOP.length, SLOOP.beam, t);
-      ship.g.position.set(0, f.y - 0.05, 0); ship.g.rotation.set(f.rx, 0, f.rz, "YXZ"); root.updateMatrixWorld(true);
+  gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.0;
+  const L = mountDay(scene, gl, [0.75, 0.55, 0.4]), root = new THREE.Group(); scene.add(root);
+  const M: Record<string, THREE.Object3D> = {};
+  const lamps = { green: [] as THREE.MeshStandardMaterial[], amber: [] as THREE.MeshStandardMaterial[] };
+  let fitFor = "";
+  return { root, L,
+    load: async () => {
+      await L.load(staticFile("sky/kloppenheim_06_puresky_2k.hdr"));
+      const loader = new GLTFLoader();
+      await Promise.all(MODELS.map(async (n) => {
+        const g = (await loader.loadAsync(staticFile(`models/${n}.glb`))).scene;
+        g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.receiveShadow = true; m.castShadow = m.name !== "asfalto";
+          const mt = m.material as THREE.MeshStandardMaterial; if (mt.map) mt.map.anisotropy = 8;
+          if (mt.name === "luz_verde") lamps.green.push(mt);
+          if (mt.name.startsWith("lente_") && mt.name.includes("5a4010")) lamps.amber.push(mt); });
+        M[n] = g; g.visible = false; root.add(g); }));
     },
-    /** 2) everything that depends on the camera and the light: shadow frame, sea, sails, lanterns, ink colour. Returns the light mix (e.character for the characters) */
-    update: (F: number, cam: THREE.PerspectiveCamera, h: HourMix) => {
-      const t = 3 + F / 30, e = L.blend(h.a, h.b ?? h.a, h.k ?? 0), kN = nightOf(h);
-      L.light.fit(cam, 26, 14); scene.userData.camera = cam;
-      sea.foam = [hullFoam()];
-      sea.update(t, cam, { ...e.sea, sun: e.sun, sunCol: e.sunCol });
-      ship.update(t, e.sun, e.sunCol, cam); ropeTime.value = t;
-      ship.lanterns.forEach((l) => l.light(kN));
-      INK.color.set("#24120a").lerp(new THREE.Color("#070b1e"), kN);
-      return { ...e, night: kN };
+    /** monta o lugar do plano no quadro F: o que aparece, onde ficam os carros, o que se mexe */
+    update: (shot: Shot, F: number, cam: THREE.PerspectiveCamera) => {
+      Object.values(M).forEach((o) => { o.visible = false; });
+      if (shot.place === "cidade") {
+        M.cena_cidade.visible = true;
+        const red = M["cena_" + RED_CAR.model], grn = M["cena_" + GREEN_CAR.model];
+        red.visible = true; red.position.set(RED_CAR.x, 0, redCarZ(F));
+        grn.visible = true; grn.position.set(GREEN_CAR.x, 0, GREEN_CAR.z);
+        const amber = F >= 290;
+        lamps.green.forEach((m) => { m.emissiveIntensity = amber ? 0 : 6; m.color.set(amber ? "#103018" : "#40ff80"); });
+        lamps.amber.forEach((m) => { m.emissive.set(amber ? "#ffb020" : "#000000"); m.emissiveIntensity = amber ? 5 : 0; m.color.set(amber ? "#ffc040" : "#5a4010"); });
+      }
+      L.sky.uniforms.uT.value = F * 0.004;
+      // sombra ajustada UMA vez por plano (câmera do meio do plano): reajustar a cada quadro faz a sombra cintilar
+      if (fitFor !== shot.id) { const c = shot.cam((shot.f0 + shot.f1) / 2), fc = cam.clone(); fc.position.set(...c.pos); fc.lookAt(new THREE.Vector3(...c.target)); fc.fov = c.fov;
+        fc.updateProjectionMatrix(); fc.updateMatrixWorld(); L.light.fit(fc, 30, 14); fitFor = shot.id; }
+      scene.userData.camera = cam;
     },
-    /** site light on a group of characters (scaled by D_SCALE): colour of the lit and shaded sides, and the 2 nearest lit lanterns, in D */
-    siteLight: (group: THREE.Object3D, e: { character: { color: string; ambient: string }; night: number }) => {
-      const lamps: Lamp[] = e.night < 0.01 ? [] : ship.lanterns.map((l) => { const p = group.worldToLocal(l.getWorldPosition(new THREE.Vector3()));
-        return { pos: [p.x, p.y, p.z] as [number, number, number], color: "#ffb050", strength: 1.2 * e.night, reach: 4 / D_SCALE, d: p.length() }; })
-        .sort((a, b) => a.d - b.d).slice(0, 2).map(({ d: _d, ...q }) => q);
-      applySiteLight(group, { color: e.character.color, ambient: e.character.ambient, lamps });
-    },
-  };
+    siteLight: (g: THREE.Object3D) => applySiteLight(g, { color: DAY.character.color, ambient: DAY.character.ambient, lamps: [] }) };
 };

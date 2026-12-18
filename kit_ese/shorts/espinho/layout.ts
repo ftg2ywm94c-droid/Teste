@@ -1,53 +1,43 @@
-// Pirate ship example · LAYOUT: everything about WHERE things are and WHEN, as plain numbers and pure functions (no three.js, no browser).
-// The scene reads it to place things; the checkers (checks.ts) read the SAME numbers to measure the shot without rendering it.
-// Units: metres on the deck (x = towards the bow, y = up from the deck planks, z = to starboard). Characters work in D (head width): 1 D = D_SCALE m.
+// Espinho (C1, calibração, NÃO POSTAR) · LAYOUT: onde e quando, só números (sem three.js). Metros.
+// Eixos do mundo (os mesmos do Blender exportado em y-up): x para a direita da rua, y para cima, z para o sul (a câmera do cruzamento olha para −z).
+// Personagens em D (largura da cabeça): 1 D = D_SCALE m; cada personagem fica num grupo apoiado no chão do seu lugar.
+import WORDS_RAW from "./audio/words_pt.json";
 
-export const FPS = 30, FRAMES = 300, WIDTH = 1080, HEIGHT = 1920;
-/** 1 D = 0.5 m: a standing character is ~3.3 D without a hat = 1.65 m; the hips (1.21 D) sit at 0.6 m and the bulwark (0.78 m) reaches the waist */
+export const FPS = 30, FRAMES = 1823, WIDTH = 1080, HEIGHT = 1920;
 export const D_SCALE = 0.5;
 export const m2D = (m: number) => m / D_SCALE;
+export const CURB_H = 0.15, ROAD_X = 4.6;
+/** palavras da voz (relógio de tudo), em quadros */
+export const WORDS = (WORDS_RAW as { w: string; s: number; e: number }[]).map((w) => ({ t: w.w, f0: Math.round(w.s * FPS), f1: Math.round(w.e * FPS) }));
 
-// ---------- marks on the deck (m) ----------
-/** the barrel the captain leans on: standing on the deck, height H, centre of its base at `at` */
-export const BARREL = { at: [2.35, -1.25] as [number, number], height: 0.9 };
-/** barrel profile: radius at height y above its base (staves bulge in the middle: 0.86 R at the ends, R in the middle, R = 0.34 H) */
-export const barrelRadius = (y: number, H = BARREL.height) => { const u = Math.min(0.5, Math.max(-0.5, y / H - 0.5)), R = H * 0.34; return R * (1 - 0.56 * u * u); };
-/** top of the lid (m above the deck): the lid sits 1.5 cm below the rim of the staves */
-export const barrelLid = (H = BARREL.height) => H - 0.015;
-/** radius of the lid you can put a hand on */
-export const barrelLidRadius = (H = BARREL.height) => barrelRadius(H, H) * 0.85;
+export type V3 = [number, number, number];
+export type Cam = { pos: V3; target: V3; fov: number; roll?: number };
+export type Place = "cidade" | "rodovia" | "interior" | "escritorio";
+export type Shot = { id: string; f0: number; f1: number; place: Place; night?: boolean; cam: (F: number) => Cam };
 
-export const CAPTAIN_AT: [number, number] = [1.95, -0.8];
-/** the deckhand walks in from aft (behind the mast) and stops near the captain */
-export const DECKHAND_FROM: [number, number] = [-1.55, 1.0], DECKHAND_TO: [number, number] = [0.95, -0.02];
-export const MAST_AT: [number, number] = [-0.75, 0], MAST_R = 0.17;
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const lerp3 = (a: V3, b: V3, t: number): V3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const ease = (t: number) => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
+/** câmera que viaja de A para B ao longo do plano (sempre em movimento, devagar) */
+const move = (f0: number, f1: number, a: Cam, b: Cam) => (F: number): Cam => { const t = ease((F - f0) / Math.max(1, f1 - f0)) * 0.85 + ((F - f0) / Math.max(1, f1 - f0)) * 0.15;
+  return { pos: lerp3(a.pos, b.pos, t), target: lerp3(a.target, b.target, t), fov: lerp(a.fov, b.fov, t), roll: lerp(a.roll ?? 0, b.roll ?? 0, t) }; };
 
-// ---------- timing (frames) ----------
-export const BEATS = {
-  walkStart: 18,          // the deckhand starts walking
-  captainTurns: 70,       // the captain turns his head from the sea to the deckhand
-  captainTalks: [92, 168] as [number, number],
-  point: [112, 128] as [number, number],    // the captain raises his arm to point at the sea (anticipation before, hold after)
-  deckhandGrins: 172,
-  deckhandTalks: [196, 236] as [number, number],
-  salute: [238, 252] as [number, number],
-};
-/** the captain's words (one word per entry, frames) */
-export const CAPTAIN_WORDS = [
-  { t: "The", f0: 92, f1: 97 }, { t: "wind", f0: 97, f1: 106 }, { t: "is", f0: 106, f1: 110 }, { t: "ours,", f0: 110, f1: 124 },
-  { t: "lad!", f0: 126, f1: 138 }, { t: "Hoist", f0: 144, f1: 154 }, { t: "the", f0: 154, f1: 158 }, { t: "sail!", f0: 158, f1: 168 },
+// ---------- marcas da cidade (cruzamento do prédio verde) ----------
+export const POLE: [number, number] = [-5.46, 3.56];
+/** o chefe na calçada esquerda, ao lado do poste de PARE */
+export const CHIEF_AT: [number, number] = [-4.9, 5.5];
+/** carro vermelho que bate atrás dele (na rua B, nariz para −z) */
+export const RED_CAR = { model: "carro_esporte_vermelho", x: 2.1, z: 1.5, len: 5.3, speed: 0.06 };
+/** cones do Blender (cenario.py cone()): x, z, deitado? — o carro e o chefe não podem entrar neles */
+export const CONES: [number, number][] = [[POLE[0] + 0.7, POLE[1] - 0.5], [POLE[0] + 1.9, POLE[1] - 0.4], [-2.2, POLE[1] - 3.5]];
+/** cavaletes com PARE / POR FAVOR em volta do chefe (cenario.py cavalete()): x, z */
+export const STANDS: [number, number][] = [[-4.05, 4.1], [-2.9, 2.1], [-6.5, 4.3], [-3.75, 6.5]];
+export const redCarZ = (F: number) => RED_CAR.z - (F - 256) * RED_CAR.speed;
+export const GREEN_CAR = { model: "carro_seda_verde", x: -2.9, z: -6.5, len: 4.7 };
+
+// ---------- os planos (por enquanto o do quadro do cenário; os 22 entram na animação) ----------
+export const SHOTS: Shot[] = [
+  { id: "s04", f0: 256, f1: 307, place: "cidade",
+    cam: move(256, 307, { pos: [-5.75, 0.95, 9.1], target: [-3.7, 1.6, 1.0], fov: 71 }, { pos: [-5.35, 1.0, 8.35], target: [-3.75, 1.6, 0.8], fov: 69 }) },
 ];
-export const DECKHAND_WORDS = [{ t: "Aye,", f0: 196, f1: 208 }, { t: "aye,", f0: 208, f1: 218 }, { t: "captain!", f0: 218, f1: 236 }];
-
-// ---------- the camera: ONE continuous move, mounted on the ship (it pitches and rolls with the deck) ----------
-export type Shot = { pos: [number, number, number]; target: [number, number, number]; fov: number; roll: number };
-const lerp3 = (a: number[], b: number[], t: number) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t] as [number, number, number];
-/** deck-local camera at frame F: starts wide from the bow quarter and pushes in on the two characters while arcing a little to the left.
- *  It moves from the first frame and slows down a little towards the end, but never stops (the checker fails a camera that stands still). */
-export const shipCam = (F: number): Shot => {
-  const k = Math.min(1, Math.max(0, F / (FRAMES - 1))), e = k * (1.2 - 0.2 * k);
-  // from the bow quarter (just over the starboard rail, 2 m above the deck) to 1.8 m from the barrel; a small sideways arc (sin) keeps parallax alive
-  const pos = lerp3([5.7, 2.05, 1.45], [3.9, 1.7, 1.25], e); pos[2] += 0.3 * Math.sin(Math.PI * e);
-  const target = lerp3([0.9, 0.75, -1.0], [1.35, 0.85, -0.6], e);
-  return { pos, target, fov: 50 - 6 * e, roll: 1.2 * Math.sin(k * Math.PI) };
-};
+export const shotAt = (F: number) => SHOTS.find((s) => F >= s.f0 && F <= s.f1) ?? SHOTS[0];
