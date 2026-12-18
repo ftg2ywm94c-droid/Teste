@@ -1,0 +1,8 @@
+*.pyc
+__pycache__/
+logs/
+node_modules/
+out/
+public/models/
+public/sky/
+public/tex/
