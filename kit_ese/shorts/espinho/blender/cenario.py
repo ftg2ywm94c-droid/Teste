@@ -312,7 +312,7 @@ def poste_pare():
         cyl(METAL, 0.045, 4.45, (0, 2.225, 0), n=16); ball(METAL, 0.06, (0, 4.47, 0)); cyl(METAL, 0.17, 0.04, (0, 0.02, 0), n=20)
         for a in range(4): cyl(METAL_ESC, 0.012, 0.02, (0.12 * math.cos(a * 1.57), 0.045, 0.12 * math.sin(a * 1.57)), n=6)
         placa_pare(3.55); placa_pare(2.2)
-        if S["extra"]: placa_pare(2.95, -0.05, back=True, ry=math.pi); placa_pare(3.9, 0.1, rz=-0.18, x=0.62)
+        if S["extra"]: placa_pare(2.95, -0.05, back=True, ry=math.pi); placa_pare(3.9, 0.1, rz=-0.18, x=0.62) if ID != "cidade" else (box(METAL, 0.9, 0.05, 0.05, (0.45, 2.75, 0.02)), placa_pare(2.35, 0.08, rz=-0.32, x=0.95))
         td = mat("todos", rough=0.4, col="espinho/todos.png", emit="tex", emit_k=0.1, uv=None)
         box(mat("chapa_placa", hexc("#a7adb5")), 0.74, 0.19, 0.01, (0, 1.66, 0.055)); quad(td, 0.72, 0.17, (0, 1.66, 0.061))
         # tábua POR FAVOR (madeira com tinta) presa com duas cintas
@@ -716,7 +716,7 @@ elif ID.startswith("carro_"):   # carro_<tipo>_<cor>[_taxi]: um carro na origem,
 else:
     chao(); secretaria()
     # prédio de tijolo laranja logo atrás e à direita da Secretaria (referência 8-11 s): 5 andares, janelas de moldura branca
-    predio(S["secX"] + 6, S["secX"] + 30, S["secZ"] - 19, 24.5, 18, "#c4643c", 6, 10, side_cols=5, tijolo=True)
+    predio(S["secX"] + 6, S["secX"] + 30, S["secZ"] - 19, 20.5, 18, "#c4643c", 5, 10, side_cols=5, tijolo=True)
     predio(44 + OFF_X + 30, 70 + OFF_X + 30, -90 + OFF_Z, 30.6, 20, "#c4a898", 9, 8, arch=True, side_cols=6)
     if ID != "cidade": predio(-4 + OFF_X, 12.5 + OFF_X, -66 + OFF_Z, 14.5, 14, "#ece0c4", 4, 6, band="#e6c033", shops=True)
     predio(-40, -14, -48 + OFF_Z, 10, 16, "#d8cebf", 3, 8, shops=True)
@@ -729,9 +729,7 @@ else:
         for z in (12, -2): poste_luz(5.4, z, -1)
         poste_luz(-5.4, 16, 1)
     px, pz = S["pole"]
-    cone(px + 0.7, pz - 0.5, 0.9); cone(px + (1.9 if S["extra"] else 1.3), pz - (0.4 if S["extra"] else 0.1), None if ID == "cidade" else 1.3); cone(-2.2, pz - 3.5, None)
-    if ID == "cidade":   # o chefe cercado das tentativas: cavaletes com PARE e POR FAVOR em volta da marca dele
-        cavalete(-4.05, 4.1, 0.35); cavalete(-2.9, 2.1, 0.25); cavalete(-6.5, 4.3, -0.2); cavalete(-3.75, 6.5, 0.55, "favor")
+    cone(px + 0.7, pz - 0.5, 0.9); cone(px + (1.9 if S["extra"] else 1.3), pz - (1.6 if ID == "cidade" else 0.4 if S["extra"] else 0.1), None if ID == "cidade" else 1.3); cone(-2.2, pz - 3.5, None)
     semaforo(12.5 + OFF_X * 0.4, -26 + OFF_Z * 0.4, 7.5)
     poste_pare()
     if "blitz" in S: blitz(*S["blitz"])

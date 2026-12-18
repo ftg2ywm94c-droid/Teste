@@ -37,6 +37,9 @@ for (const s of SHOTS) {
       { name: `${s.id} chefe ↔ poste e placas`, air: (i) => air(body(P(i)), pole) },
       // o chefe fica na calçada, longe do meio-fio (rua B: |x| < 4.6)
       { name: `${s.id} chefe na calçada`, air: () => Math.abs(CHIEF_AT[0]) - 4.6 - 0.2 }] });
+  // regra 11: lente e altura da câmera medidas na referência (plano do chefe na calçada)
+  if (s.id === "s04") { const c0 = s.cam(s.f0), c1 = s.cam(s.f1), okL = Math.min(c0.fov, c1.fov) >= 40 && Math.max(c0.fov, c1.fov) <= 47, okH = Math.min(c0.pos[1], c1.pos[1]) >= 1.1 && Math.max(c0.pos[1], c1.pos[1]) <= 1.4;
+    out.push(`REFERÊNCIA ${s.id}: lente ${c1.fov}-${c0.fov}° (40-47) · altura ${c0.pos[1]}-${c1.pos[1]} m (1,1-1,4) → ${okL && okH ? "PASS" : "FAIL"}`); ok = ok && okL && okH; }
   out.push(`CÂMERA ${s.id}`, ...cam.lines, `CONTATOS ${s.id}`, ...con.lines, "");
   ok = ok && cam.pass && con.pass;
 }

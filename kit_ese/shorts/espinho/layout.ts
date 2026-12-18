@@ -25,19 +25,19 @@ const move = (f0: number, f1: number, a: Cam, b: Cam) => (F: number): Cam => { c
 // ---------- marcas da cidade (cruzamento do prédio verde) ----------
 export const POLE: [number, number] = [-5.46, 3.56];
 /** o chefe na calçada esquerda, ao lado do poste de PARE */
-export const CHIEF_AT: [number, number] = [-4.9, 5.5];
+export const CHIEF_AT: [number, number] = [-4.85, 5.05];
 /** carro vermelho que bate atrás dele (na rua B, nariz para −z) */
-export const RED_CAR = { model: "carro_esporte_vermelho", x: 2.1, z: 1.5, len: 5.3, speed: 0.06 };
+export const RED_CAR = { model: "carro_esporte_vermelho", x: -3.3, z: 6.5, len: 5.3, speed: 0.004 };
 /** cones do Blender (cenario.py cone()): x, z, deitado? — o carro e o chefe não podem entrar neles */
-export const CONES: [number, number][] = [[POLE[0] + 0.7, POLE[1] - 0.5], [POLE[0] + 1.9, POLE[1] - 0.4], [-2.2, POLE[1] - 3.5]];
+export const CONES: [number, number][] = [[POLE[0] + 0.7, POLE[1] - 0.5], [POLE[0] + 1.9, POLE[1] - 1.6], [-2.2, POLE[1] - 3.5]];
 /** cavaletes com PARE / POR FAVOR em volta do chefe (cenario.py cavalete()): x, z */
-export const STANDS: [number, number][] = [[-4.05, 4.1], [-2.9, 2.1], [-6.5, 4.3], [-3.75, 6.5]];
+export const STANDS: [number, number][] = [];
 export const redCarZ = (F: number) => RED_CAR.z - (F - 256) * RED_CAR.speed;
-export const GREEN_CAR = { model: "carro_seda_verde", x: -2.9, z: -6.5, len: 4.7 };
+export const GREEN_CAR = { model: "carro_seda_verde", x: 0.2, z: -7.6, len: 4.7 };
 
 // ---------- os planos (por enquanto o do quadro do cenário; os 22 entram na animação) ----------
 export const SHOTS: Shot[] = [
   { id: "s04", f0: 256, f1: 307, place: "cidade",
-    cam: move(256, 307, { pos: [-6.15, 1.0, 9.1], target: [-2.2, 2.1, 0.6], fov: 63 }, { pos: [-5.85, 1.05, 8.45], target: [-2.25, 2.1, 0.4], fov: 61 }) },
+    cam: move(256, 307, { pos: [-7.85, 1.21, 9.84], target: [-2.85, 1.95, 0.4], fov: 43.5 }, { pos: [-7.2, 1.27, 8.62], target: [-2.85, 1.95, 0.4], fov: 43 }) },
 ];
 export const shotAt = (F: number) => SHOTS.find((s) => F >= s.f0 && F <= s.f1) ?? SHOTS[0];
