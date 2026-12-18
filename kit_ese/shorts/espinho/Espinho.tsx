@@ -12,7 +12,7 @@ import { AGENTE } from "./cast";
 import { makeQuepe } from "./cap";
 import { DAY, NIGHT } from "./lights";
 import { mug } from "../../kit/character/props3";
-import { shotAt, camAt, SHOTS, WIDTH, HEIGHT, WORDS } from "./layout";
+import { viewAt, dissolveAt, SHOTS, WIDTH, HEIGHT, WORDS } from "./layout";
 
 /** acessórios no espaço da cabeça (origem no centro, +z o rosto, unidade D): óculos escuros que descem e gota de suor */
 const glassesMesh = (k: number) => { const g = new THREE.Group(), ink = new THREE.MeshBasicMaterial({ color: "#14151c", side: THREE.DoubleSide }), lens = new THREE.MeshBasicMaterial({ color: "#2a3046", side: THREE.DoubleSide });
@@ -25,13 +25,13 @@ const sweatMesh = (F: number) => { const s = new THREE.Shape(); s.moveTo(0, 0.09
   const b = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: "#1a1a2a", side: THREE.DoubleSide })); b.scale.setScalar(1.25); b.position.z = -0.002;
   g.add(b, a); g.position.set(0.4, 0.28 - 0.18 * t, 0.42); return g; };
 
-const Inner: React.FC = () => {
+const Inner: React.FC<{ layer: 0 | 1 }> = ({ layer }) => {
   const F = useCurrentFrame();
   const { camera, scene, gl, advance, invalidate } = useThree(), cam = camera as THREE.PerspectiveCamera;
   const W = useMemo(() => mountWorld(scene, gl), [scene, gl]);
   const [handle] = useState(() => delayRender("cenários e texturas"));
   const [ready, setReady] = useState(false);
-  const shot = shotAt(F), c = camAt(F);
+  const v = viewAt(F, layer) ?? viewAt(F, 0)!, shot = v.shot, c = v.cam;
   useEffect(() => { (async () => { try { await W.load(); } catch (e) { console.error(e); }
     // monta o lugar já neste quadro, antes de liberar o render (senão o primeiro quadro sai sem o cenário)
     W.update(shot, F, cam); setReady(true);
@@ -42,7 +42,7 @@ const Inner: React.FC = () => {
   useLayoutEffect(() => {
     const groups: THREE.Group[] = [], sun = W.L.light.sunDir, P = shot.night ? NIGHT : DAY;
     const skinC = new THREE.Color(AGENTE.skin), lin = skinC.clone().convertLinearToSRGB();
-    for (const a of castAt(F)) {
+    for (const a of castAt(F, shot)) {
       const root = new THREE.Group(); root.position.set(...a.origin); root.rotation.y = a.yaw; root.scale.setScalar(a.scale); scene.add(root); root.updateMatrixWorld(true);
       const camL = root.worldToLocal(cam.position.clone()), sl = sun.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -a.yaw);
       const env: Env = { cam: [camL.x, camL.y, camL.z], light: [sl.x, sl.y, sl.z], shadow: P.character.shadow, shadowStrength: P.character.strength, shadowLength: P.character.length };
@@ -67,7 +67,7 @@ const Inner: React.FC = () => {
 };
 
 /** noite: um véu azul por cima (noite azul e clara, nunca preta) */
-const Noite: React.FC = () => { const F = useCurrentFrame(); return shotAt(F).night ? <AbsoluteFill style={{ backgroundColor: "#6f86d8", mixBlendMode: "multiply", opacity: 0.55, pointerEvents: "none" }} /> : null; };
+const Noite: React.FC<{ layer: 0 | 1 }> = ({ layer }) => { const F = useCurrentFrame(); return viewAt(F, layer)?.shot.night ? <AbsoluteFill style={{ backgroundColor: "#6f86d8", mixBlendMode: "multiply", opacity: 0.55, pointerEvents: "none" }} /> : null; };
 /** passagem do tempo: mergulho na cor (branco no voo, azul-escuro na noite e na manhã) nos primeiros quadros do plano e nos últimos do anterior */
 const FADES = SHOTS.filter((s) => s.fade).map((s) => ({ f: s.f0, color: s.fade === "branco" ? "#ffffff" : "#0b1430" }));
 const Fade: React.FC = () => { const F = useCurrentFrame(); for (const d of FADES) { const k = F < d.f ? 1 - (d.f - F) / 5 : 1 - (F - d.f) / 9;
@@ -96,13 +96,24 @@ const Selo: React.FC = () => (
   </AbsoluteFill>
 );
 
+/** uma camada = um palco 3D inteiro (no dissolve há duas: a imagem que sai e a que entra por cima, como na referência) */
+const Layer: React.FC<{ layer: 0 | 1 }> = ({ layer }) => (
+  <AbsoluteFill>
+    <ThreeCanvas width={WIDTH} height={HEIGHT} shadows gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 60, near: 0.2, far: 2500 }}>
+      <Inner layer={layer} />
+    </ThreeCanvas>
+    <Noite layer={layer} />
+  </AbsoluteFill>
+);
+/** a camada que entra: montada só durante o dissolve (uma por dissolve: a chave muda e o palco é montado de novo) */
+const Entrando: React.FC = () => { const F = useCurrentFrame(), d = dissolveAt(F), v = viewAt(F, 1);
+  return d && v ? <AbsoluteFill key={d.a} style={{ opacity: v.alpha }}><Layer layer={1} /></AbsoluteFill> : null; };
+
 export const Espinho: React.FC<{ captions?: boolean }> = ({ captions = true }) => (
   <AbsoluteFill style={{ backgroundColor: "#cfdcf2" }}>
-    <ThreeCanvas width={WIDTH} height={HEIGHT} shadows gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 60, near: 0.2, far: 2500 }}>
-      <Inner />
-    </ThreeCanvas>
+    <Layer layer={0} />
+    <Entrando />
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 75% at 50% 50%, rgba(0,0,0,0) 65%, rgba(30,30,60,0.12) 100%)", pointerEvents: "none" }} />
-    <Noite />
     <Fade />
     {captions && <><Captions /><Selo /></>}
   </AbsoluteFill>

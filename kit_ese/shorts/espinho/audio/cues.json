@@ -11,10 +11,20 @@
   "max": 3
  },
  {
+  "f": 15,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_1.flac",
+  "db": -15
+ },
+ {
   "f": 60,
   "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/carro_interior.mp3",
   "db": -15,
   "max": 1.2
+ },
+ {
+  "f": 69,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_4.flac",
+  "db": -15
  },
  {
   "f": 84,
@@ -32,10 +42,20 @@
   "db": -12
  },
  {
+  "f": 129,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_7.flac",
+  "db": -15
+ },
+ {
   "f": 150,
   "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/cidade_ambiente.mp3",
   "db": -17,
   "max": 5
+ },
+ {
+  "f": 212,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_10.flac",
+  "db": -15
  },
  {
   "f": 228,
@@ -43,14 +63,19 @@
   "db": -15
  },
  {
-  "f": 308,
-  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_1.flac",
+  "f": 250,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_13.flac",
   "db": -15
  },
  {
   "f": 318,
   "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/pop_cartao.mp3",
   "db": -14
+ },
+ {
+  "f": 346,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_1.flac",
+  "db": -15
  },
  {
   "f": 352,
@@ -61,11 +86,6 @@
   "f": 374,
   "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/pop_cartao.mp3",
   "db": -14
- },
- {
-  "f": 397,
-  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_4.flac",
-  "db": -15
  },
  {
   "f": 406,
@@ -84,8 +104,8 @@
   "db": -10
  },
  {
-  "f": 455,
-  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_7.flac",
+  "f": 473,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_4.flac",
   "db": -15
  },
  {
@@ -94,13 +114,18 @@
   "db": -11
  },
  {
+  "f": 502,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_7.flac",
+  "db": -15
+ },
+ {
   "f": 520,
   "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/catraca_parafuso.mp3",
   "db": -12,
   "rate": 1.1
  },
  {
-  "f": 536,
+  "f": 551,
   "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_10.flac",
   "db": -15
  },
@@ -143,6 +168,11 @@
   "db": -11
  },
  {
+  "f": 738,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_13.flac",
+  "db": -15
+ },
+ {
   "f": 743,
   "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/espinho_brilho.mp3",
   "db": -8
@@ -166,16 +196,11 @@
  },
  {
   "f": 925,
-  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_13.flac",
-  "db": -15
- },
- {
-  "f": 925,
   "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/porta_abre.mp3",
   "db": -13
  },
  {
-  "f": 960,
+  "f": 967,
   "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_1.flac",
   "db": -15
  },
@@ -185,19 +210,29 @@
   "db": -18
  },
  {
+  "f": 1009,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_4.flac",
+  "db": -15
+ },
+ {
+  "f": 1036,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_7.flac",
+  "db": -15
+ },
+ {
   "f": 1092,
   "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/nota_suspense.mp3",
   "db": -14
  },
  {
-  "f": 1139,
-  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_4.flac",
-  "db": -15
- },
- {
   "f": 1157,
   "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/placar_vira.mp3",
   "db": -9
+ },
+ {
+  "f": 1175,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_10.flac",
+  "db": -15
  },
  {
   "f": 1181,
@@ -210,8 +245,8 @@
   "db": -9
  },
  {
-  "f": 1224,
-  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_7.flac",
+  "f": 1239,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_13.flac",
   "db": -15
  },
  {
@@ -226,13 +261,23 @@
   "db": -8
  },
  {
+  "f": 1365,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_1.flac",
+  "db": -15
+ },
+ {
   "f": 1385,
   "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/oculos_desliza.mp3",
   "db": -10
  },
  {
-  "f": 1451,
-  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_10.flac",
+  "f": 1432,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_4.flac",
+  "db": -15
+ },
+ {
+  "f": 1444,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_7.flac",
   "db": -15
  },
  {
@@ -242,8 +287,8 @@
   "max": 6
  },
  {
-  "f": 1515,
-  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_13.flac",
+  "f": 1488,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_10.flac",
   "db": -15
  },
  {
@@ -260,7 +305,12 @@
   "max": 3.5
  },
  {
-  "f": 1635,
+  "f": 1564,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_13.flac",
+  "db": -15
+ },
+ {
+  "f": 1640,
   "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_1.flac",
   "db": -15
  },
@@ -275,9 +325,19 @@
   "db": -11
  },
  {
+  "f": 1682,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_4.flac",
+  "db": -15
+ },
+ {
   "f": 1692,
   "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/notificacao.mp3",
   "db": -11
+ },
+ {
+  "f": 1764,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_7.flac",
+  "db": -15
  },
  {
   "f": 1776,

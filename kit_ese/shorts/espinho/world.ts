@@ -61,7 +61,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
     /** monta o lugar do plano no quadro F: o que aparece, onde ficam os carros e objetos, o estado da história, a luz, os efeitos */
     update: (shot: Shot, F: number, cam: THREE.PerspectiveCamera) => {
       Object.values(M).forEach((o) => { o.visible = false; });
-      const st = stateAt(F);
+      const st = stateAt(F, shot);
       if (shot.place === "cidade") { M.cidade.visible = true; if (shot.lojas) M.lojas.visible = true; } else M.rodovia.visible = true;
       for (const c of shot.cars) { const o = M[c.model], p = c.at(F); o.visible = true; o.position.set(p.x, p.y, p.z); o.rotation.set(0, p.yaw, 0); }
       for (const c of shot.props ?? []) { const o = M[c.model], p = c.at(F); o.visible = p.y > -10; o.position.set(p.x, p.y, p.z); o.rotation.set(0, p.yaw, 0); }

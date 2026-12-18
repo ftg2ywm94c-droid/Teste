@@ -1,6 +1,6 @@
 // Espinho · DEIXAS DE SOM tiradas do código da animação (nunca digitadas à mão): batidas, viagens de câmera, placar, airbag, celular.
 //   npx esbuild shorts/espinho/sons.ts --bundle --platform=node --outfile=out/sons_espinho.cjs --log-level=error && node out/sons_espinho.cjs > shorts/espinho/audio/cues.json
-import { SHOTS, JOIN, OLD_LADY } from "./layout";
+import { SHOTS, SEGS, OLD_LADY } from "./layout";
 
 const IA = "/home/user/Teste/projeto_videos3d/assets/sfx_ia/", CC0 = "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/";
 type Cue = { f: number; file: string; db?: number; pan?: number; max?: number; rate?: number };
@@ -11,7 +11,8 @@ const add = (f: number, file: string, db = -9, o: Partial<Cue> = {}) => cues.pus
 add(0, IA + "carro_passa.mp3", -7); add(0, IA + "acelera_motor.mp3", -13, { max: 3 });
 add(60, IA + "carro_interior.mp3", -15, { max: 1.2 }); add(84, IA + "freio_choque.mp3", -6);
 // viagens rápidas de câmera: um sopro curto
-SHOTS.filter((s) => JOIN.has(s.id)).forEach((s, i) => add(s.f0, CC0 + `swish_${[1, 4, 7, 10, 13][i % 5]}.flac`, -15));
+// viagens rápidas da câmera (as da referência, com fluxo alto): um sopro no começo
+SEGS.filter((g) => g.tipo === "viagem" && !g.corte && g.flow >= 12).forEach((g, i) => add(g.a, CC0 + `swish_${[1, 4, 7, 10, 13][i % 5]}.flac`, -15));
 add(121, CC0 + "whoosh_ar.flac", -12); add(150, IA + "cidade_ambiente.mp3", -17, { max: 5 }); add(228, IA + "carro_passa.mp3", -15);
 // batidas: freada antes, pancada e a estrela
 for (const s of SHOTS) for (const fx of s.fx ?? []) if (fx.kind === "estrela") {

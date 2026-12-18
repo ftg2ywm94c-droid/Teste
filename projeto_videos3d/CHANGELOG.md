@@ -1,5 +1,12 @@
 # Registro de mudanças
 
+## C1 calibração do espinho — Blender 5.2 e câmera igual à referência (2026-12-18)
+- Pedido do Bruno: "Cada cena desenhe no blender 5.2 ... repasse cada medida para nosso vídeo. Deixando iguais".
+- Blender 5.2.6 LTS; 15 conjuntos de textura PBR 2k (Poly Haven, CC0) em `blender/baixar_texturas.py`; `cenario.py` com materiais PBR e exportação WEBP; todos os GLB refeitos.
+- Câmera: os 71 trechos medidos na referência (`kit_ese/shorts/espinho/ritmo_referencia.json`, só números) com a mesma duração e o mesmo movimento; cortes secos só onde a referência corta (6); troca de lugar por dissolve (duas camadas 3D), como na referência. Regra 12 no `RULES.md` e no `checks.ts` (71/71 PASS).
+- Planos reajustados aos trechos (limites dos 22 planos); o carro laranja agora bate no verde parado na posição do quadro aprovado; o chefe já está na calçada no fim do voo; rosto BRAVO no quadro aprovado.
+- A câmera antiga (planos com JOIN e cortes nos limites) continua no histórico do git (commit `249f2dc`).
+
 ## C1 calibração do espinho — troca de pipeline (2026-12-18)
 - Bruno aprovou a cena feita com o cartoon-shorts-kit + cenário e objetos no Blender: "Isso exatamente. Vamos continuar usando o kit por completo."
 - Novo padrão: `kit_shorts/` (fluxo do `SKILL.md`, personagem do kit, checadores, revisor separado); cenário e objetos em `kit_shorts/shorts/espinho/blender/cenario.py` → GLB.

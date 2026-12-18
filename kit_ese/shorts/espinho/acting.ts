@@ -6,7 +6,7 @@ import { blinkAt, stepWalk, talk, faceChange, ramp, mix3, type StepPlan } from "
 import type { Style3 } from "../../kit/character/build";
 import { AGENTE, MOTORISTA, TAXISTA, REPORTER, VELHINHA, MULTIDAO, FELIZ, BRAVO, SERIO, SUSTO, SUANDO, RINDO, DUVIDA, CONFIANTE } from "./cast";
 import { CHIEF_AT, CHIEF_TAXI, TAXISTA_AT, CROWD_TAXI, CROWD_SEC, CHIEF_PLACAR, REPORTER_AT, CHIEF_OFFICE, OLD_LADY, CROSSWALK_Z, CART_WALK, POLE, BLITZ,
-  SEDAN, OFFICE, CURB_H, D_SCALE, WORDS, TAXI_AT, carToWorld, shotAt, carOf, cartAt, type CarPose } from "./layout";
+  SEDAN, OFFICE, CURB_H, D_SCALE, WORDS, TAXI_AT, carToWorld, shotAt, carOf, cartAt, type CarPose, type Shot } from "./layout";
 
 export const HAND_R = DIM.hand * D_SCALE;
 /** escala de quem está sentado no carro (m por D): a cabeça cabe sob o forro do teto (1,46 m) */
@@ -37,7 +37,9 @@ export type Actor = { name: string; style: Style3; pose: Pose3;
   quepe?: boolean; mug?: boolean; mic?: boolean; glasses?: number; sweat?: boolean };
 
 /** a câmera do MEIO do plano (o corpo não gira acompanhando a câmera: o pé de apoio não escorrega) */
-const camD = (F: number, ground: number): [number, number] => { const s = shotAt(F), c = s.cam((s.f0 + s.f1) / 2); void ground; return [c.pos[0] / D_SCALE, c.pos[2] / D_SCALE]; };
+/** o plano que está sendo montado (no dissolve, a imagem que entra é de outro plano) */
+let CUR: Shot | undefined;
+const camD = (F: number, ground: number): [number, number] => { const s = CUR ?? shotAt(F), c = s.cam((s.f0 + s.f1) / 2); void ground; return [c.pos[0] / D_SCALE, c.pos[2] / D_SCALE]; };
 const stand = (name: string, style: Style3, ground: number, pose: Pose3, extra: Partial<Actor> = {}): Actor =>
   ({ name, style, pose, origin: [0, ground, 0], yaw: 0, scale: D_SCALE, kind: "stand", ...extra });
 
@@ -55,7 +57,7 @@ export function chiefStreet(F: number): Pose3 {
   let hR = mix3(rest, reach(pole), a); hR = mix3(hR, reach(low, 0.95), b);
   const hL = mix3(restL, reach(blitz), c);
   const scare = ramp(F, 420, 424) * (1 - ramp(F, 446, 454));
-  let face: Face = F < 312 ? SERIO : F < 397 ? FELIZ : SUSTO;
+  let face: Face = F < 312 ? BRAVO : F < 397 ? FELIZ : SUSTO;
   if (F >= 397 && F < 420) face = FELIZ;
   if (F >= 424) face = faceChange(SUSTO, BRAVO, ramp(F, 440, 452));
   return stance({ at, turn, weight: 1, open: 0.02, lean: [-0.02, 0.06 * scare], bend: [0.02, 0], head: { turn: 0.12 - turn - 0.5 * scare, tilt: -0.03 + 0.08 * scare, dy: breathe + 0.06 * scare },
@@ -129,13 +131,13 @@ const seat = (name: string, style: Style3, car: CarPose, pose: Pose3, extra: Par
   ({ name, style, pose, car, origin: [car.x, car.y, car.z], yaw: car.yaw, scale: SEAT_SCALE, kind: "seat", ...extra });
 
 // ---------- o elenco de cada plano ----------
-export function castAt(F: number): Actor[] {
-  const s = shotAt(F), out: Actor[] = [], car = (m: string) => carOf(s, m, F);
+export function castAt(F: number, shot?: Shot): Actor[] {
+  const s = shot ?? shotAt(F); CUR = s; const out: Actor[] = [], car = (m: string) => carOf(s, m, F);
   const shake = (a: number) => 0.02 * Math.sin(F * 1.7) * a;
   switch (s.id) {
     case "s01a": case "s01b": { const c = car("carro_seda_azul_int"); if (c) out.push(seat("motorista", MOTORISTA, c,
       seated(F, { ...SUANDO, blink: blinkAt(F, [30, 70]) }, { wiggle: Math.sin(F * 0.9), head: { turn: 0.1 * Math.sin(F * 0.3), tilt: 0, dy: shake(1) } }), { sweat: true })); break; }
-    case "s04": case "s05": case "s06": out.push(stand("chefe", AGENTE, CURB_H, chiefStreet(F), { quepe: true })); break;
+    case "s02": case "s04": case "s05": case "s06": out.push(stand("chefe", AGENTE, CURB_H, chiefStreet(F), { quepe: true })); break;
     case "s07": out.push(stand("chefe", AGENTE, CURB_H, chiefTire(F), { quepe: true, kind: "crouch" }), stand("taxista", TAXISTA, CURB_H, taxistaStand(F))); break;
     case "s08": {
       out.push(stand("chefe", AGENTE, CURB_H, chiefBesideTaxi(F), { quepe: true }));
@@ -150,7 +152,7 @@ export function castAt(F: number): Actor[] {
       out.push(stand("reporter", REPORTER, OFFICE.y0, stance({ at, turn, weight: -1, open: 0.04, lean: [0.04, 0], head: { turn: 0.1, tilt: 0.04 * Math.sin(F * 0.5), dy: 0 },
         handR: [0.3, 0.95, 0.42], handL: [-0.45, 0.1, 0.1], handRAt: local(hips, turn, 0.3, 0.95, 0.42), elbowR: dl(turn, 1, -0.6, -0.1), elbowL: dl(turn, -1, -0.3, -0.3),
         face: speaking({ ...DUVIDA, eyes: "O", blink: blinkAt(F, [940]) }, F, 925, 960) }), { mic: true })); break; }
-    case "s13": { const at = D2(CHIEF_OFFICE), turn = 0.25, hips: V3 = [at[0], 1.21, at[1]], sip = ramp(F, 970, 977) * (1 - ramp(F, 988, 996));
+    case "s13": { const at = D2(CHIEF_OFFICE), turn = 0.25, hips: V3 = [at[0], 1.21, at[1]], sip = ramp(F, 950, 957) * (1 - ramp(F, 966, 974));
       const cup = mix3(local(hips, turn, 0.42, 0.55, 0.42), local(hips, turn, 0.18, 1.62, 0.62), sip);
       out.push(stand("chefe", AGENTE, OFFICE.y0, stance({ at, turn, weight: 1, open: 0.03, head: { turn: 0, tilt: -0.12 * sip, dy: 0 },
         handR: [0, 0, 0], handL: [-0.46, 0.08, 0.16], handRAt: cup, elbowR: dl(turn, 1, -0.6, -0.1), elbowL: dl(turn, -1, -0.2, -0.3),
@@ -167,7 +169,7 @@ export function castAt(F: number): Actor[] {
       const face = F < 1266 ? DUVIDA : F < 1302 ? SUSTO : CONFIANTE, hit = ramp(F, 1266, 1269) * (1 - ramp(F, 1290, 1306));
       out.push(seat("motorista", MOTORISTA, c, seated(F, { ...face, blink: blinkAt(F, [1235, 1320, 1360, 1420]) }, { lean: 0.16 - 0.08 * hit,
         head: { turn: 0.08 * Math.sin(F * 0.05), tilt: 0.12 * hit, dy: 0.01 * Math.sin(F * 0.2) } }),
-        { glasses: s.id === "s18" ? ramp(F, 1385, 1420) : undefined })); break; }
+        { glasses: s.id === "s18" ? ramp(F, 1350, 1385) : undefined })); break; }
     case "s20": { const w = stepWalk({ f0: OLD_LADY.f0 + 18, origin: D2(OLD_LADY.from), heading: Math.PI / 2, L: OLD_LADY.L, width: 0.16, steps: OLD_LADY.steps, height: 1.15, drop: 0.06 }, F);
       const turn = Math.PI / 2;
       out.push({ ...stand("velhinha", VELHINHA, 0, { hips: w.hips, turn, lean: [0.08, 0], head: { turn: turn - 0.6, tilt: 0.05, dy: 0 }, footR: w.footR, footL: w.footL,
@@ -179,6 +181,6 @@ export function castAt(F: number): Actor[] {
       out.push(seat("motorista", MOTORISTA, c, seated(F, { ...faceChange(SUANDO, BRAVO, angry), blink: blinkAt(F, [1650, 1700, 1740, 1790]) },
         { wiggle: 0.3 * Math.sin(F * 0.6), head: { turn: s.id === "s21" ? 0.35 : 0.05, tilt: 0.03, dy: 0.01 * Math.sin(F * 0.25) } }), { sweat: true })); break; }
   }
-  return out;
+  CUR = undefined; return out;
 }
 export { CROSSWALK_Z };

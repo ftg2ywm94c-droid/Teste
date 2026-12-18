@@ -5,14 +5,31 @@ import * as THREE from "three";
 import { checkCamera } from "../../checkers/camera_check";
 import { checkContacts, capsuleAir, plane, type P3, type Planted, type Touch, type Clear } from "../../checkers/contacts";
 import { DIM, solvePose, type Pose3, type V3 } from "../../kit/character/skeleton";
-import { SHOTS, HEIGHT, FRAMES, POLE, CONES, CHIEF_AT, SEDAN, SPORT, CUTS, JOIN, JOIN_F, camAt, carToWorld, cartAt, type CarPose, type Shot } from "./layout";
+import { SHOTS, HEIGHT, FRAMES, POLE, CONES, CHIEF_AT, SEDAN, SPORT, CUTS, SWEEPS, SEGS, segAnchor, dissolveOfSeg, toCar, camAt, carToWorld, cartAt, type CarPose, type Shot } from "./layout";
 import { castAt, SEAT_SCALE, WHEEL_GRIP, type Actor } from "./acting";
 
 let ok = true; const out: string[] = [];
 // ---------- câmera: o filme inteiro como um caminho; cortes secos declarados, as entradas por viagem rápida declaradas como varredura ----------
-const sweeps = SHOTS.filter((s) => JOIN.has(s.id)).map((s) => ({ f0: s.f0 - 1, f1: s.f0 + JOIN_F }));
+const sweeps = SWEEPS;
 const cam = checkCamera({ frames: FRAMES - 1, height: HEIGHT, shot: (F) => camAt(F), cuts: CUTS, sweeps, limits: { maxCuts: 12, maxFov: 112 } });
 out.push("CÂMERA (filme inteiro)", ...cam.lines, ""); ok = ok && cam.pass;
+// regra 12: a câmera igual à da referência, trecho por trecho (mesma duração; fluxo da imagem em px por quadro, 1080 de largura)
+{ const proj = (c: { pos: V3; target: V3; fov: number }, p: V3) => { const f = new THREE.Vector3(...c.target).sub(new THREE.Vector3(...c.pos)).normalize(),
+      r = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize(), u = new THREE.Vector3().crossVectors(r, f), q = new THREE.Vector3(...p).sub(new THREE.Vector3(...c.pos)),
+      k = 960 / Math.tan((c.fov * Math.PI) / 360), z = Math.max(0.05, q.dot(f)); return [540 + (k * q.dot(r)) / z, 960 - (k * q.dot(u)) / z]; };
+  // no dissolve mede-se a imagem que sai (a que entra já começa com o movimento do trecho seguinte)
+  const flowAt = (F: number, an?: (F: number) => CarPose, cf: (F: number) => { pos: V3; target: V3; fov: number } = camAt) => { const c = cf(F), n = cf(F + 1), f = new THREE.Vector3(...c.target).sub(new THREE.Vector3(...c.pos)), d = f.length(); f.normalize();
+    const r = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize(), u = new THREE.Vector3().crossVectors(r, f), t = new THREE.Vector3(...c.target), m: number[] = [];
+    const k = Math.tan((c.fov * Math.PI) / 360) / 960;   // pontos na tela: centro e (±270, ±480) px, na distância do alvo
+    for (const [a, b] of [[0, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const p = t.clone().addScaledVector(r, 270 * k * d * a).addScaledVector(u, 480 * k * d * b).toArray() as V3;
+      const p1w = an ? carToWorld(an(F + 1), toCar(an(F), p)) : p, p0 = proj(c, p), p1 = proj(n, p1w); m.push(Math.hypot(p1[0] - p0[0], p1[1] - p0[1])); }
+    return m.sort((x, y) => x - y)[2]; };
+  let bad = 0; const rows: string[] = [];
+  for (const g of SEGS) { const fr: number[] = []; const an = segAnchor(g.i), dz = dissolveOfSeg(g.i); for (let F = g.a; F < g.b; F++) fr.push(dz ? flowAt(F, an, dz.camA) : flowAt(F, an)); fr.sort((x, y) => x - y);
+    const ours = fr.length ? fr[Math.floor(fr.length / 2)] : 0, lento = g.tipo === "lento" || g.corte, ref = g.flow;
+    const pass = lento ? Math.abs(ours - ref) <= Math.max(1.5, 0.5 * ref) : (ours >= 0.4 * ref && ours <= 2.5 * ref) || Math.abs(ours - ref) <= 3;
+    if (!pass) bad++; rows.push(`  trecho ${String(g.i).padStart(2)} ${String(g.a).padStart(4)}-${String(g.b).padEnd(4)} ${lento ? "lento " : "viagem"}${g.corte ? " corte" : "      "} ref ${ref.toFixed(1).padStart(5)} · nosso ${ours.toFixed(1).padStart(5)} px/q → ${pass ? "PASS" : "FAIL"}`); }
+  out.push(`REGRA 12 · câmera igual à referência: ${SEGS.length} trechos, mesma duração; ${bad} fora da medida`, ...rows, ""); ok = ok && bad === 0; }
 // regra 11: lente e altura da câmera medidas na referência (plano do chefe na calçada)
 { const s = SHOTS.find((k) => k.id === "s04")!, c0 = s.cam(s.f0), c1 = s.cam(s.f1), okL = Math.min(c0.fov, c1.fov) >= 40 && Math.max(c0.fov, c1.fov) <= 47, okH = Math.min(c0.pos[1], c1.pos[1]) >= 1.1 && Math.max(c0.pos[1], c1.pos[1]) <= 1.4;
   out.push(`REFERÊNCIA s04: lente ${c1.fov}-${c0.fov}° (40-47) · altura ${c0.pos[1]}-${c1.pos[1]} m (1,1-1,4) → ${okL && okH ? "PASS" : "FAIL"}`, ""); ok = ok && okL && okH; }
