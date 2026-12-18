@@ -380,3 +380,11 @@
 ## 17/12/2026: Regra permanente "detalhe extraído do Rick"
 - Nova Seção 16 no CLAUDE.md, com o texto completo em `REGRA_DETALHE_RICK.md` e um item novo no QA da Seção 9. Vale do V36 em diante.
 - Referência "The Spike Effect": folhas de quadros em `analysis/rick_espinho/`.
+
+## C1 calibração do espinho — vídeo teste noturno (2026-12-18, NÃO POSTAR)
+- Carros refeitos no Blender: esportivo (vermelho) e sedã (verde, branco, táxi) com frisos, cromado, grade, difusor, ponteiras, pinça vermelha, aros de 10 raios, vidro semitransparente e interior.
+- Correções do revisor separado: rosto neutro e mais claro, asfalto mais claro, carro vermelho maior e mais perto, pneus sem preto, blitz e táxi reenquadrados.
+- Mundo vivo: carro passando ao fundo, nuvens andando, semáforo trocando para amarelo.
+- Fim do z-fighting no asfalto (faixas de desgaste a 1 mm do chão) e sombra ajustada uma vez por plano.
+- checks.ts PASS; flaw_scan Q11 PASS, Q08 com 2 cintilações leves numa linha distante.
+- Entrega: `projeto_videos3d/entregas/C1_espinho_TESTE_NAO_POSTAR.mp4` (1080x1920 nativo, 30 fps, 5,5 s, sem narração).
