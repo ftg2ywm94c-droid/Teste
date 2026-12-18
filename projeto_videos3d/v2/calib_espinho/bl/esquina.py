@@ -226,7 +226,7 @@ def agente(nome, expr, pos, alt=ALT):
     nc.links.new(tcc.outputs["Object"], gr.inputs["Vector"]); rmp = nc.nodes.new("ShaderNodeValToRGB")
     rmp.color_ramp.elements[0].color = (0, 0, 0, 1); rmp.color_ramp.elements[1].position = 0.6; rmp.color_ramp.elements[1].color = (0.75, 0.75, 0.75, 1)
     nc.links.new(gr.outputs["Fac"], rmp.inputs["Fac"]); nc.links.new(rmp.outputs["Color"], bc.inputs["Alpha"])
-    fx = wp * 58 / SPR["W"]
+    fx = wp * 128 / SPR["W"]   # pé do desenho a ±128 px do centro (canvas 1200)
     for i, s_ in enumerate((-1, 1)):
         bpy.ops.mesh.primitive_circle_add(vertices=24, radius=1.0, fill_type="NGON", location=(0, 0, 0))
         c = bpy.context.object; c.name = f"contato_{nome}_{i}"; c.data.materials.append(mc); c.scale = (0.075, 0.05, 1)
