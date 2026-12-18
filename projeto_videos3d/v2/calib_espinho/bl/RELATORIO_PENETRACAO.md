@@ -20,3 +20,8 @@ O teste pegou a lataria do carro vermelho 3,8 cm dentro da calçada e do meio-fi
 | 11 s (q11) | 0,45 cm | pneu × asfalto | 0 cm | nenhum |
 
 Resultado: **APROVADO**.
+
+## Rodada 3 (18/12/2026): personagem antigo com colete e quepe da referência, sol mais atrás, agente do q08 fora do meio-fio
+- q08: maior penetração 0,45 cm (carro verde × asfalto); pés × chão 0,00 cm; nada acima de 2 cm.
+- q11: maior penetração 0,45 cm (carro vermelho × asfalto); pés × chão 0,00 cm; nada acima de 2 cm.
+- Aprovado no critério da Seção 15.

@@ -20,10 +20,10 @@ w = bpy.data.worlds.new("mundo"); sc.world = w; w.use_nodes = True; N = w.node_t
 bg = N["Background"]; env = N.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(HDR)
 tc = N.new("ShaderNodeTexCoord"); mp = N.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value = (0, 0, math.radians(150))
 L.new(tc.outputs["Generated"], mp.inputs["Vector"]); L.new(mp.outputs["Vector"], env.inputs["Vector"])
-hs = N.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 1.45; L.new(env.outputs["Color"], hs.inputs["Color"]); L.new(hs.outputs["Color"], bg.inputs["Color"])
+hs = N.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 1.15; L.new(env.outputs["Color"], hs.inputs["Color"]); L.new(hs.outputs["Color"], bg.inputs["Color"])
 bg.inputs["Strength"].default_value = 0.95
 sd = bpy.data.lights.new("sol", "SUN"); sd.energy = 9.0; sd.color = (1.0, 0.90, 0.76); sd.angle = math.radians(1.5)
-so = link(bpy.data.objects.new("sol", sd)); dirv = V((-0.75, 0.15, -0.6)).normalized()  # sol da direita (como na referência): sombra longa para a esquerda, fachada rasante
+so = link(bpy.data.objects.new("sol", sd)); dirv = V((-0.75, -0.3, -0.55)).normalized()  # sol da direita e um pouco atrás (como na referência): sombra longa para a esquerda e para a câmera
 so.rotation_euler = dirv.to_track_quat("-Z", "Y").to_euler()
 
 # ---------- chão: asfalto, calçadas, meio-fio, faixas ----------
@@ -112,7 +112,7 @@ for i, (x, y, rz, comp) in enumerate([(-1.0, -4.0, 0.12, 5.0), (1.6, -2.0, -0.08
 CAMS = {
     "q11": dict(p=(-6.03, -8.09, 1.2), alvo=(1.3, 9.9, 2.2), fov=72, agente=(-5.05, -5.2, HC), expr="feliz_aponta", pp=(-5.3, -2.45), carro=-3.3, carx=-3.0, carrz=3.3),
     "dbg": dict(p=(-12.0, -14.0, 9.0), alvo=(-5.05, -5.2, 0.5), fov=40, carro=-2.9, carx=-2.3, carrz=0.12, agente=(-5.05, -5.2, HC), expr="feliz_aponta", pp=(-5.3, -2.45)),
-    "q08": dict(p=(-6.22, -6.18, 1.2), alvo=(1.3, 16.4, 4.3), fov=70, agente=(-4.8, -3.1, HC), expr="raiva_dobrado", pp=(-5.7, -2.5), carro=-2.9, carx=-2.3, carrz=0.12),
+    "q08": dict(p=(-6.22, -6.18, 1.2), alvo=(1.3, 16.4, 4.3), fov=70, agente=(-5.05, -3.1, HC), expr="raiva_dobrado", pp=(-5.7, -2.5), carro=-2.9, carx=-2.3, carrz=0.12),
 }
 cfg = CAMS[CAM]; PORTA = cfg.get("porta", 0.0)
 # ---------- mobiliário ----------
@@ -199,12 +199,13 @@ carro("amarelo", "#f2c20f", (-8.7, -0.35, 0.0) if CAM == "q08" else (11.0, 22.6,
 import json
 SPR = json.load(open(f"{TEX}/agente.json"))
 ALT = 1.7
-def desenho(nome, path, forca=3.2):
+def desenho(nome, path, forca=2.6):
     """material do desenho: emissão pura (o volume já vem pintado no PNG), recorte pelo alfa; não escurece com sombra"""
     m = bpy.data.materials.new(nome); m.use_nodes = True; nt = m.node_tree; N2 = nt.nodes; L2 = nt.links
     for n in list(N2): N2.remove(n)
     t = N2.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(path); t.interpolation = "Cubic"
-    em = N2.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = forca; L2.new(t.outputs["Color"], em.inputs["Color"])
+    hsd = N2.new("ShaderNodeHueSaturation"); hsd.inputs["Saturation"].default_value = 1.8; L2.new(t.outputs["Color"], hsd.inputs["Color"])   # compensa o AgX que lava a cor clara
+    em = N2.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = forca; L2.new(hsd.outputs["Color"], em.inputs["Color"])
     tr = N2.new("ShaderNodeBsdfTransparent"); mx2 = N2.new("ShaderNodeMixShader"); L2.new(t.outputs["Alpha"], mx2.inputs[0])
     L2.new(tr.outputs[0], mx2.inputs[1]); L2.new(em.outputs[0], mx2.inputs[2])
     out = N2.new("ShaderNodeOutputMaterial"); L2.new(mx2.outputs[0], out.inputs["Surface"])
@@ -226,7 +227,7 @@ def agente(nome, expr, pos, alt=ALT):
     nc.links.new(tcc.outputs["Object"], gr.inputs["Vector"]); rmp = nc.nodes.new("ShaderNodeValToRGB")
     rmp.color_ramp.elements[0].color = (0, 0, 0, 1); rmp.color_ramp.elements[1].position = 0.6; rmp.color_ramp.elements[1].color = (0.75, 0.75, 0.75, 1)
     nc.links.new(gr.outputs["Fac"], rmp.inputs["Fac"]); nc.links.new(rmp.outputs["Color"], bc.inputs["Alpha"])
-    fx = wp * 128 / SPR["W"]   # pé do desenho a ±128 px do centro (canvas 1200)
+    fx = wp * 155 / SPR["W"]   # pé do desenho a ±155 px do centro (canvas 1200, personagem antigo)
     for i, s_ in enumerate((-1, 1)):
         bpy.ops.mesh.primitive_circle_add(vertices=24, radius=1.0, fill_type="NGON", location=(0, 0, 0))
         c = bpy.context.object; c.name = f"contato_{nome}_{i}"; c.data.materials.append(mc); c.scale = (0.075, 0.05, 1)
@@ -261,5 +262,11 @@ LL.new(mx.outputs[0], gl.inputs[0]); LL.new(gl.outputs[0], hsc.inputs["Image"]);
 if len(argv) > 4 and argv[4] == "pen":
     import penetracao; penetracao.teste(CAM, cfg, ALT, HC, OUT); raise SystemExit
 sc.render.filepath = OUT
+# o desenho do personagem não passa pelo mapeamento de cor da cena (o AgX acinzenta o branco): a cena sai com o plano dele,
+# e compor.py cola o PNG por cima com a cor exata, projetando cada pixel no plano (geometria exata, sem passe de UV)
+bpy.context.view_layer.update()
+json.dump({"cam": [list(r) for r in cam.matrix_world], "angulo": cd.angle, "res": [sc.render.resolution_x, sc.render.resolution_y],
+           "plano": [list(r) for r in ag.matrix_world], "w": ag.dimensions.x, "h": ag.dimensions.z,
+           "sprite": f"{TEX}/agente_{cfg['expr']}.png"}, open(OUT[:-4] + "_desenho.json", "w"))
 bpy.ops.render.render(write_still=True)
 print("OK", OUT)
