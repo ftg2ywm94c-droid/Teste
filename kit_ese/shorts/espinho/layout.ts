@@ -242,9 +242,9 @@ export const FRAMING: Record<number, Frm> = {
   20: { shot: "s09", f: 652 }, 24: { pos: [-0.25, 1.38, -3.0], target: [-0.38, 1.1, -0.3], fov: 50, anchor: parked(3.3, 4.0) }, 26: { shot: "s10", f: 760 }, 28: { shot: "s10", f: 800 },
   29: { shot: "s11", f: 826 }, 30: { pos: [27.5, 4.6, -26.6], target: [27.0, 0.9, -22.6], fov: 50 }, 32: { shot: "s12", f: 925 }, 33: { shot: "s13", f: 960 },
   37: { shot: "s14", f: 1004 }, 39: { pos: [20.3, 4.75, -22.6], target: [PLACAR[0], PLACAR[1], PLACAR[2]], fov: 34 }, 41: { shot: "s14", f: 1062 },
-  45: { pos: [31.0, 1.3, -17.0], target: [24.0, 4.5, -27.7], fov: 42 }, 47: { shot: "s16", f: 1224 }, 49: { shot: "s17", f: 1260 },
+  45: { pos: [31.6, 2.2, -16.8], target: [22.5, 5.4, -27.7], fov: 42 }, 47: { shot: "s16", f: 1224 }, 49: { shot: "s17", f: 1260 },
   54: { pos: [2.5, 1.3, -7.2], target: [0.2, 0.85, 0], fov: 44, anchor: HERO_DIA }, 55: { shot: "s18", f: 1420 }, 56: { shot: "s19", f: 1451 },
-  62: { shot: "s20", f: 1515 }, 64: { shot: "s20", f: 1600 }, 66: { shot: "s21", f: 1660 }, 68: { shot: "s22", f: 1715 },
+  62: { pos: [5.6, 1.5, -20.0], target: [0.6, 0.9, -14.2], fov: 44 }, 64: { shot: "s20", f: 1600 }, 66: { shot: "s21", f: 1660 }, 68: { shot: "s22", f: 1715 },
   70: { pos: carToWorld(FINAL_C, [2.4, 2.0, 7.5]), target: carToWorld(FINAL_C, [0, 0.9, -1.0]), fov: 46 },
 };
 /** trocas de lugar = DISSOLVE, como na referência (ela não voa de um lugar ao outro: funde as imagens, cada uma com seu movimento lento).

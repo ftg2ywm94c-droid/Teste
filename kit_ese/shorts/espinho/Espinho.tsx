@@ -79,7 +79,7 @@ const CHUNKS = (() => { const out: { t: string; f0: number; f1: number }[] = [];
     const pair = b && a.t.length + b.t.length <= 11 && !/[.,?!:]$/.test(a.t) && b.f0 - a.f1 < 6;
     out.push(pair ? { t: `${a.t} ${b.t}`, f0: a.f0, f1: b.f1 } : { ...a }); i += pair ? 2 : 1; }
   return out.map((c, k) => ({ ...c, f1: Math.max(c.f1, (out[k + 1]?.f0 ?? c.f1 + 8) - 1) })); })();
-const Captions: React.FC = () => {
+export const Captions: React.FC = () => {
   const F = useCurrentFrame(), c = CHUNKS.find((w) => F >= w.f0 && F <= w.f1);
   if (!c) return null;
   const pop = Math.min(1, (F - c.f0) / 3);
@@ -90,7 +90,7 @@ const Captions: React.FC = () => {
     </AbsoluteFill>
   );
 };
-const Selo: React.FC = () => (
+export const Selo: React.FC = () => (
   <AbsoluteFill style={{ alignItems: "center", paddingTop: 110, pointerEvents: "none" }}>
     <div style={{ fontFamily: "Arial, sans-serif", fontSize: 30, fontWeight: 700, letterSpacing: 3, color: "#ffffff", background: "rgba(20,20,30,0.55)", padding: "8px 22px", borderRadius: 8 }}>HISTÓRIA DE FICÇÃO</div>
   </AbsoluteFill>
@@ -118,3 +118,6 @@ export const Espinho: React.FC<{ captions?: boolean }> = ({ captions = true }) =
     {captions && <><Captions /><Selo /></>}
   </AbsoluteFill>
 );
+
+/** só a legenda e o selo, com fundo transparente: vão por cima do render sem legenda (o 3D é renderizado uma vez só) */
+export const SoLegenda: React.FC = () => (<AbsoluteFill><Captions /><Selo /></AbsoluteFill>);

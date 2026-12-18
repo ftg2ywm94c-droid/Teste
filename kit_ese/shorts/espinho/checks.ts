@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { checkCamera } from "../../checkers/camera_check";
 import { checkContacts, capsuleAir, plane, type P3, type Planted, type Touch, type Clear } from "../../checkers/contacts";
 import { DIM, solvePose, type Pose3, type V3 } from "../../kit/character/skeleton";
-import { SHOTS, HEIGHT, FRAMES, POLE, CONES, CHIEF_AT, SEDAN, SPORT, CUTS, SWEEPS, SEGS, segAnchor, dissolveOfSeg, toCar, camAt, carToWorld, cartAt, type CarPose, type Shot } from "./layout";
+import { SHOTS, HEIGHT, FRAMES, POLE, CONES, CHIEF_AT, SEDAN, SPORT, CUTS, SWEEPS, SEGS, segAnchor, dissolveOfSeg, toCar, camAt, stateAt, OFFICE, SEC, carToWorld, cartAt, type CarPose, type Shot } from "./layout";
 import { castAt, SEAT_SCALE, WHEEL_GRIP, type Actor } from "./acting";
 
 let ok = true; const out: string[] = [];
@@ -90,6 +90,66 @@ for (const s of SHOTS) {
   const con = checkContacts({ frames: n, feet, touches, clear });
   out.push(`CONTATOS ${s.id} (${names.join(", ") || "sem personagem"})`, ...con.lines, ""); ok = ok && con.pass;
 }
+// ---------- regra 14: o corpo INTEIRO no lugar certo (a mesma lógica do teste da mulher do avião) ----------
+// Pontos da silhueta de cada personagem, quadro a quadro: o tronco (o "feijão" do kit: anel de raio 0,365 → 0,31 D em volta da
+// espinha), a cabeça (disco de 0,5 D + tinta, virado para a câmera), o quepe, braços, mãos, pernas e pés. Sentado: TODO ponto dentro
+// da cabine do sedã (portas, teto, para-brisa, painel, console, encosto) e longe do aro do volante e do espinho. Em pé: nenhum ponto
+// dentro das paredes (fileiras de lojas, Secretaria) nem dos móveis do escritório; no escritório, dentro da sala.
+{ type Pt = { p: V3; part: string };
+  const sil = (a: Actor, F: number): Pt[] => { const cw = a.kind === "seat" ? toCar(a.car!, camAt(F).pos) : camAt(F).pos;
+    const S = a.kind === "seat" ? SEAT_SCALE : a.scale, ov: V3 = a.kind === "seat" ? [0, 0, 0] : a.origin;
+    const camD = new THREE.Vector3((cw[0] - ov[0]) / S, (cw[1] - ov[1]) / S, (cw[2] - ov[2]) / S);
+    if (a.kind !== "seat") camD.applyAxisAngle(new THREE.Vector3(0, 1, 0), -a.yaw).multiplyScalar(1);
+    const h = a.pose.hips, j = solvePose(a.pose, camD.clone().sub(new THREE.Vector3(h[0], h[1] + 1.5, h[2])).normalize());
+    const k = a.style.size ?? 1, w = a.style.width ?? 1, ys = Math.min(j.ankleR.y, j.ankleL.y, j.toeR.y, j.toeL.y);
+    const sz = (q: THREE.Vector3) => (k === 1 ? q : new THREE.Vector3(h[0] + (q.x - h[0]) * k, ys + (q.y - ys) * k, h[2] + (q.z - h[2]) * k));
+    const pts: Pt[] = [], push = (q: THREE.Vector3, part: string) => { const r = sz(q), m = a.kind === "seat" ? ([r.x * S, r.y * S, r.z * S] as V3) : toWorld(a, r); pts.push({ p: m, part }); };
+    // tronco
+    for (let i = 0; i <= 8; i++) { const t = (i / 8) * (DIM.chin / DIM.spineLen), c = j.spine(t).p, rr = (DIM.rmax + (DIM.rtop - DIM.rmax) * (i / 8)) * w + DIM.inkTorso;
+      for (let q = 0; q < 12; q++) { const ang = (q / 12) * Math.PI * 2; push(c.clone().add(new THREE.Vector3(Math.cos(ang) * rr, 0, Math.sin(ang) * rr)), "tronco"); } }
+    push(j.spine(0).p.clone().add(new THREE.Vector3(0, -DIM.rmax * 0.8, 0)), "tronco");
+    // cabeça: disco virado para a câmera
+    const toC = camD.clone().sub(j.head).setY(0).normalize(), side = new THREE.Vector3(-toC.z, 0, toC.x), R = DIM.headR + DIM.inkHead;
+    for (let q = 0; q < 16; q++) { const ang = (q / 16) * Math.PI * 2; push(j.head.clone().addScaledVector(side, Math.cos(ang) * R).add(new THREE.Vector3(0, Math.sin(ang) * R * (DIM.headH / (2 * DIM.headR)), 0)), "cabeça"); }
+    if (a.quepe) for (const u of [-0.55, 0, 0.55]) push(j.head.clone().addScaledVector(side, u).add(new THREE.Vector3(0, R + 0.2, 0)), "quepe");
+    // braços, mãos, pernas, pés
+    const seg = (p0: THREE.Vector3, p1: THREE.Vector3, part: string, r: number) => { for (let i = 0; i <= 4; i++) { const c = p0.clone().lerp(p1, i / 4);
+      for (const d of [[r, 0, 0], [-r, 0, 0], [0, r, 0], [0, -r, 0], [0, 0, r], [0, 0, -r]]) push(c.clone().add(new THREE.Vector3(d[0], d[1], d[2])), part); } };
+    seg(j.shoulderR, j.elbowR, "braço", 0.07); seg(j.elbowR, j.handR, "braço", 0.07); seg(j.shoulderL, j.elbowL, "braço", 0.07); seg(j.elbowL, j.handL, "braço", 0.07);
+    seg(j.hipR, j.kneeR, "perna", 0.1); seg(j.kneeR, j.ankleR, "perna", 0.09); seg(j.hipL, j.kneeL, "perna", 0.1); seg(j.kneeL, j.ankleL, "perna", 0.09);
+    seg(j.ankleR, j.toeR, "pé", 0.06); seg(j.ankleL, j.toeL, "pé", 0.06);
+    return pts; };
+  // cabine do sedã (cenario.py: interior_completo e carro "seda"; espinho com a ponta a 23 cm do cubo e 3 cm de ar até o peito), m no espaço do carro; folga = quanto falta para encostar (negativo = atravessa)
+  const C = new THREE.Vector3(-0.38, 1.0, -0.543), N = new THREE.Vector3(0, -Math.sin(0.45), Math.cos(0.45));
+  const cabin = (p: V3, part: string, espinho: boolean): [number, string] => { const out: [number, string][] = [];
+    out.push([0.8 - Math.abs(p[0]), "porta"], [1.455 - p[1], "teto"], [p[1] - 0.28, "assoalho"]);
+    if (p[1] >= 0.95) out.push([p[2] - (-1.22 + Math.min(1, (p[1] - 0.95) / 0.52) * 0.61), "para-brisa"]);
+    if (part !== "mão" && p[1] > 0.65 && p[1] < 1.06) out.push([p[2] + 0.74, "painel"]); else out.push([p[2] + 1.29, "painel (pés)"]);
+    if (Math.abs(p[0]) < 0.14 && p[1] < 0.69 && p[2] > -0.88 && p[2] < 0.03) out.push([Math.max(Math.abs(p[0]) - 0.13, p[1] - 0.68) , "console"]);
+    if (Math.abs(Math.abs(p[0]) - 0.38) < 0.25 && p[1] > 0.62 && p[1] < 1.17) out.push([0.132 + (p[1] - 0.88) * 0.18 - p[2], "encosto"]);
+    const q = new THREE.Vector3(...p).sub(C), hh = q.dot(N), rr = q.clone().addScaledVector(N, -hh).length();
+    if (part !== "braço" && part !== "mão") out.push([Math.hypot(rr - 0.18, hh) - 0.017, "aro do volante"]);
+    if (espinho && part !== "braço") { const t = Math.min(0.23, Math.max(0.06, hh)), d = q.clone().addScaledVector(N, -t).length(); out.push([d - 0.028 - 0.03 + 0.005, "espinho (3 cm de ar)"]); }
+    return out.reduce((m, x) => (x[0] < m[0] ? x : m)); };
+  const inBox = (p: V3, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => Math.max(x0 - p[0], p[0] - x1, y0 - p[1], p[1] - y1, z0 - p[2], p[2] - z1);
+  const Y0 = OFFICE.y0, DSK = OFFICE.desk;
+  const walls = (p: V3, s: Shot): [number, string] => { const out: [number, string][] = [[Infinity, ""]];
+    if (p[1] < 3.6) { if (s.lojas && p[2] > -18 && p[2] < 30) out.push([9.5 - p[0], "lojas (direita)"], [p[0] + 11.5, "lojas (esquerda)"]);
+      if (p[0] > SEC.x0) out.push([p[2] - SEC.zf, "fachada da Secretaria"]); }
+    else { out.push([-inBox(p, OFFICE.xa + 0.03, OFFICE.xb - 0.03, Y0 - 0.05, 2 * SEC.FL - 0.1, OFFICE.zb + 0.03, OFFICE.za - 0.03), "paredes do escritório"]);
+      out.push([inBox(p, DSK[0] - 0.95, DSK[0] + 0.95, Y0, Y0 + 0.785, DSK[1] - 0.45, DSK[1] + 0.45), "mesa"]);
+      out.push([inBox(p, DSK[0] - 0.35, DSK[0] + 0.15, Y0, Y0 + 1.2, DSK[1] + 0.45, DSK[1] + 1.1), "cadeira"]);
+      out.push([inBox(p, OFFICE.box[0] - 0.4, OFFICE.box[0] + 0.5, Y0, Y0 + 1.0, OFFICE.box[1] - 1.05, OFFICE.box[1] + 0.3), "caixas de espinhos"]); }
+    return out.reduce((m, x) => (x[0] < m[0] ? x : m)); };
+  let bad = 0; const rows: string[] = [];
+  for (const s of SHOTS) { const worst = new Map<string, { gap: number; F: number; what: string }>();
+    for (let F = s.f0; F <= s.f1; F++) for (const a of castAt(F, s)) { const esp = !!stateAt(F, s).espinho;
+      for (const t of sil(a, F)) { const part = t.part === "braço" && a.kind === "seat" && t.p[1] > 0.85 && t.p[2] < -0.4 ? "mão" : t.part;
+        const [g, what] = a.kind === "seat" ? cabin(t.p, part, esp) : walls(t.p, s), key = a.name, cur = worst.get(key);
+        if (!cur || g < cur.gap) worst.set(key, { gap: g, F, what: `${t.part} × ${what}` }); } }
+    for (const [nm, w] of worst) { if (w.gap === Infinity) continue; const pass = w.gap >= -0.005; if (!pass) bad++;
+      rows.push(`  ${s.id} ${nm.padEnd(10)} ${(w.gap * 100).toFixed(1).padStart(6)} cm (pior: ${w.what}, quadro ${w.F}) → ${pass ? "PASS" : "FAIL"}`); } }
+  out.push(`REGRA 14 · corpo inteiro dentro do carro / sem atravessar parede (folga ≥ −0,5 cm): ${bad} falha(s)`, ...rows, ""); ok = ok && bad === 0; }
 console.log([...out, `RESULT: ${ok ? "PASS" : "FAIL"}`].join("\n"));
 process.exit(ok ? 0 : 1);
 export type { Shot };

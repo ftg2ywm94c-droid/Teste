@@ -6,6 +6,8 @@
 - Câmera: os 71 trechos medidos na referência (`kit_ese/shorts/espinho/ritmo_referencia.json`, só números) com a mesma duração e o mesmo movimento; cortes secos só onde a referência corta (6); troca de lugar por dissolve (duas camadas 3D), como na referência. Regra 12 no `RULES.md` e no `checks.ts` (71/71 PASS).
 - Planos reajustados aos trechos (limites dos 22 planos); o carro laranja agora bate no verde parado na posição do quadro aprovado; o chefe já está na calçada no fim do voo; rosto BRAVO no quadro aprovado.
 - A câmera antiga (planos com JOIN e cortes nos limites) continua no histórico do git (commit `249f2dc`).
+- Regra 14 (pedido do Bruno, mesma lógica da mulher do avião): silhueta inteira dentro da cabine e sem atravessar paredes, quadro a quadro. Achou o espinho 1,8 cm dentro do peito → espinho encurtado (3,4 cm de ar). Luz de teto no carro na cena da noite; enquadramentos do placar (árvore) e da velhinha na faixa corrigidos.
+- Render 1080 aprovado pelo Bruno ("Daí renderiza em 1080"): 3D sem legenda em blocos; legenda e selo por cima (composição EspinhoSoLegenda).
 
 ## C1 calibração do espinho — troca de pipeline (2026-12-18)
 - Bruno aprovou a cena feita com o cartoon-shorts-kit + cenário e objetos no Blender: "Isso exatamente. Vamos continuar usando o kit por completo."

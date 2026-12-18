@@ -25,6 +25,8 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   const byMat: Record<string, Record<string, THREE.Mesh[]>> = {};
   const emissive: { m: THREE.MeshStandardMaterial; k: number }[] = [];
   const office = new THREE.PointLight("#fff1dc", 0, 14, 1.4); office.position.set(28.8, 6.8, -31.5); scene.add(office);
+  // luz de teto do carro (a cena da ideia, à noite): a fonte se vê, a luzinha do forro acesa sobre o chefe
+  const dome = new THREE.PointLight("#ffe2b8", 0, 3.5, 1.6); scene.add(dome);
   const nightLamps = [new THREE.PointLight("#ffc98a", 0, 18, 1.2), new THREE.PointLight("#ffc98a", 0, 18, 1.2)]; nightLamps.forEach((l) => scene.add(l));
   // efeitos: estrela de batida (sempre de frente para a câmera) e fumaça cinza que sobe e some
   const star = new THREE.Mesh(starGeo, new THREE.MeshBasicMaterial({ color: "#ffd21e", toneMapped: false, side: THREE.DoubleSide, transparent: true }));
@@ -85,6 +87,8 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
       // luz: noite e escritório
       setNight(!!shot.night);
       office.intensity = st.escritorio ? 30 : 0;
+      { const c = shot.night ? shot.cars.find((k) => k.model.endsWith("_int"))?.at(F) : undefined;
+        dome.intensity = c ? 2.2 : 0; if (c) { const s = Math.sin(c.yaw), co = Math.cos(c.yaw), p = [-0.2, 1.38, -0.35]; dome.position.set(c.x + p[0] * co + p[2] * s, c.y + p[1], c.z - p[0] * s + p[2] * co); } }
       if (shot.night) { const c = cam.position; nightLamps[0].position.set(9.0, 5.5, c.z - 3); nightLamps[1].position.set(9.0, 5.5, c.z - 14); }
       // efeitos
       [star, starInk, ...smoke].forEach((o) => { o.visible = false; });

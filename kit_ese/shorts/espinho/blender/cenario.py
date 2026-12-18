@@ -561,7 +561,7 @@ def interior_completo(zf, zr, L, T):
         cyl(macio, 0.065, 0.05, (0, 0, 0.02), (math.pi / 2, 0, 0), n=24)
         cyl(mat("espinho_base", hexc("#9aa1aa"), rough=0.25, metal=1.0), 0.05, 0.02, (0, 0, 0.055), (math.pi / 2, 0, 0), n=24)
         for k in range(4): cyl(mat("espinho_base", hexc("#9aa1aa")), 0.007, 0.01, (0.035 * math.cos(k * 1.57 + 0.78), 0.035 * math.sin(k * 1.57 + 0.78), 0.068), (math.pi / 2, 0, 0), n=6)
-        cyl(mat("espinho", hexc("#e4e8ee"), rough=0.08, metal=1.0), 0.028, 0.24, (0, 0, 0.18), (math.pi / 2, 0, 0), n=24, r2=0.001)
+        cyl(mat("espinho", hexc("#e4e8ee"), rough=0.08, metal=1.0), 0.028, 0.17, (0, 0, 0.145), (math.pi / 2, 0, 0), n=24, r2=0.001)
         ball(mat("airbag", hexc("#f4f2ee"), rough=0.85), 0.05, (0, 0, 0.06), (1, 1, 0.6), sub=3, noise=0.04, seed=3)
         cyl(macio, 0.03, 0.18, (0, -0.06, -0.08), (math.pi / 2 + 0.3, 0, 0), n=12)
     # bancos com costura dupla, apoio de cabeça e cinto preso na coluna B
