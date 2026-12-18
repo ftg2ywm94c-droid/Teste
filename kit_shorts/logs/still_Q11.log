@@ -1,0 +1,35 @@
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093020917.49 MB
+Memory reported by /proc/meminfo MemAvailable: 15384.19 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Bundling 6%
+Bundling 18%
+Bundling 51%
+Bundling 56%
+Bundling 65%
+Bundling 71%
+Bundling 76%
+Bundling 81%
+Bundling 87%
+Bundling 92%
+Bundling 98%
+Bundling 100%
+Getting composition
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093020264.68 MB
+Memory reported by /proc/meminfo MemAvailable: 14799.39 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Composition          Q11
+Format               png
+Output               out/Q11.png
+Rendered 0/1
+Rendered 0/1
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093020260.91 MB
+Memory reported by /proc/meminfo MemAvailable: 14763.32 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Rendered 1/1
+○                    out/Q11.png

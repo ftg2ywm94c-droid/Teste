@@ -1,5 +1,10 @@
 # Registro de mudanças
 
+## C1 calibração do espinho — troca de pipeline (2026-12-18)
+- Bruno aprovou a cena feita com o cartoon-shorts-kit + cenário e objetos no Blender: "Isso exatamente. Vamos continuar usando o kit por completo."
+- Novo padrão: `kit_shorts/` (fluxo do `SKILL.md`, personagem do kit, checadores, revisor separado); cenário e objetos em `kit_shorts/shorts/espinho/blender/cenario.py` → GLB.
+- O pipeline antigo da calibração (Blender/Cycles + sprite `toon_rick.ts`) fica arquivado sem apagar nada: `v2/calib_espinho/ARQUIVADO.md`.
+
 ## v0.1-poc — versão funcional preservada (commit `be24c75`; tag local `v0.1-poc`)
 - Prova de conceito de 10 s: motor NumPy (`engine/`), planos S1–S3, trilha sintetizada, `output/poc_540x960.mp4` (QC aprovado).
 - `scripts/add_narration.py`: MP3 → MP4 com legenda sincronizada, ducking e −14 LUFS.

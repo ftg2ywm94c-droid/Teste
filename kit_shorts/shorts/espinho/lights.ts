@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { palette, mountLight, paintedSky, setSky } from "../../kit/light";
 
 export const DAY = { sun: [0.85, 0.52, -0.2] as [number, number, number], strength: 3.9, fill: 1.15, warm: "#fff1dc", soft: 1.6,
-  skyCol: "#c9dafc", groundCol: "#efe4d6", env: 0.45, fog: [40, 700] as [number, number], fogColor: "#dbe5f5",
+  skyCol: "#c9dafc", groundCol: "#efe4d6", env: 0.45, fog: [25, 450] as [number, number], fogColor: "#dfe7f5",
   sky: { top: "#8eaee6", hor: "#e3e9f5" },
   character: { shadow: "#34407e", strength: 0.5, length: 1.3, color: "#fff4e8", ambient: "#bcc6e6" } };
 

@@ -8,5 +8,8 @@ export const Root: React.FC = () => (
   <>
     <Composition id="Q11" component={Espinho} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ id: "q11" as const }} />
     <Composition id="Q08" component={Espinho} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ id: "q08" as const }} />
+    {/* sem legenda, para o checkers/flaw_scan.py (cada troca de palavra contaria como salto) */}
+    <Composition id="Q11SemLegenda" component={Espinho} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ id: "q11" as const, captions: false }} />
+    <Composition id="Q08SemLegenda" component={Espinho} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ id: "q08" as const, captions: false }} />
   </>
 );

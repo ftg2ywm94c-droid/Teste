@@ -275,7 +275,8 @@ Faça estas perguntas e só avance se todas forem SIM:
 
 Valem junto com as seções acima. Onde houver conflito, as seções 1 a 13 vencem, com as leituras abaixo.
 
-- **Motor:** o "Blender" deste arquivo é o nosso pipeline atual: objetos modelados no Blender e cena montada em código (Remotion + three.js), personagem desenhado em 2D (`projeto_videos3d/v2/ESTILO.md`).
+- **Pipeline (18/12/2026, a pedido do Bruno):** usar o cartoon-shorts-kit por completo (`kit_shorts/`, fluxo do `SKILL.md`: personagem do kit, checadores, revisor separado, regras em `RULES.md`/`checks.ts`), com cenário e objetos modelados no Blender e carregados em GLB. O pipeline antigo fica arquivado (`projeto_videos3d/v2/calib_espinho/ARQUIVADO.md`). Onde este arquivo falar do pipeline antigo, vale o kit.
+- **Motor (antigo, arquivado):** o "Blender" deste arquivo era o nosso pipeline: objetos modelados no Blender e cena montada em código (Remotion + three.js), personagem desenhado em 2D (`projeto_videos3d/v2/ESTILO.md`).
 - **Câmera:** a câmera contínua de `ESTILO.md` §10/§11 (passagem de bastão entre personagens e objetos) é a forma de cumprir "poucos cortes duros" e "câmera sempre em movimento". "Corte a cada mudança de ideia" = nova passagem de bastão ou corte limpo; nunca plano parado por mais de 3 s.
 - **Personagens:** `ESTILO.md` §15 (nunca o rosto de perfil do principal; rosto chapado e limpo, volume no corpo, sombra no chão, luz própria no personagem).
 - **Visual realista:** `ESTILO.md` §14 (PBR/HDRI, texturas de foto); só o personagem é desenhado.

@@ -332,7 +332,8 @@ def arvore(x, z, s=1.0, seed=1):
     P = [(0, 3.2, 0, 1.0), (0.75, 2.9, 0.2, 0.8), (-0.65, 3.0, -0.2, 0.85), (0.2, 3.75, -0.25, 0.8), (-0.2, 2.8, 0.6, 0.7), (0.3, 3.0, -0.65, 0.7)]
     for i, (a, b, c, r) in enumerate(P):
         ball(mat("folha_%d" % (i % 4), hexc(greens[(i + seed) % 4]), rough=0.85), r * s, (x + a * s, CURB + b * s, z + c * s), (1, 0.85, 1), sub=3, noise=0.12, seed=seed * 10 + i)
-def cone(x, z, lying=None, y0=CURB):
+def cone(x, z, lying=None, y0=None):
+    if y0 is None: y0 = CURB if abs(x) > ROAD_X else 0.0   # apoiado na superfície real: calçada ou asfalto
     lar = mat("cone_laranja", hexc("#f0641e"), rough=0.45); br = mat("cone_faixa", hexc("#f6f4f0"), rough=0.4)
     rot = (0, lying, math.pi / 2 - 0.12) if lying is not None else (0, 0, 0)
     with at((x, y0 + (0.135 if lying is not None else 0.3), z), rot):
@@ -441,7 +442,7 @@ torres()
 for (x, z, s), sd in zip([(5.6, -21, 1), (5.6, -27.5, 0.9), (26 + OFF_X, -41.5 + OFF_Z, 1.1), (-12, -43 + OFF_Z, 1.0), (-16, -43.5 + OFF_Z, 1.15), (-9, -40 + OFF_Z, 0.9)], range(6)): arvore(x, z, s, sd + 1)
 poste_luz(5.4, -24.5, -1); poste_luz(-6.2, -30 + OFF_Z, 1)
 px, pz = S["pole"]
-cone(px + 0.7, pz - 0.5, 0.9); cone(px + 1.3, pz - 0.1, 1.3); cone(-2.2, pz - 3.5, None, 0)
+cone(px + 0.7, pz - 0.5, 0.9); cone(px + 1.3, pz - 0.1, 1.3); cone(-2.2, pz - 3.5, None)
 semaforo(12.5 + OFF_X * 0.4, -26 + OFF_Z * 0.4, 7.5)
 poste_pare()
 if "blitz" in S: blitz(*S["blitz"])

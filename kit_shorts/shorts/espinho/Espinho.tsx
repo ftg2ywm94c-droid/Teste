@@ -11,7 +11,7 @@ import { agentPose } from "./acting";
 import { AGENTE } from "./cast";
 import { makeQuepe } from "./cap";
 import { DAY } from "./lights";
-import { SHOTS, camAt, WIDTH, HEIGHT, type ShotId } from "./layout";
+import { SHOTS, camAt, WIDTH, HEIGHT, WORDS, type ShotId } from "./layout";
 
 const Inner: React.FC<{ id: ShotId }> = ({ id }) => {
   const F = useCurrentFrame();
@@ -35,11 +35,26 @@ const Inner: React.FC<{ id: ShotId }> = ({ id }) => {
   return null;
 };
 
-export const Espinho: React.FC<{ id: ShotId }> = ({ id }) => (
+/** legenda palavra a palavra do kit (1-2 palavras, faixa segura abaixo do personagem: CLAUDE.md §0 item 8) */
+const Captions: React.FC<{ id: ShotId }> = ({ id }) => {
+  const F = useCurrentFrame(), line = WORDS[id];
+  return (
+    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 200, pointerEvents: "none" }}>
+      <div style={{ maxWidth: 900, textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", fontSize: 84, lineHeight: 1.15, fontWeight: 900 }}>
+        {line.filter((w) => F >= w.f0).map((w, i) => { const on = F >= w.f0 && F < w.f1 + 2;
+          return <span key={i} style={{ color: on ? "#ffd23a" : "#ffffff", WebkitTextStroke: "10px #1a1010", paintOrder: "stroke", margin: "0 18px",
+            display: "inline-block", transform: `scale(${on ? 1.08 : 1})` }}>{w.t}</span>; })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const Espinho: React.FC<{ id: ShotId; captions?: boolean }> = ({ id, captions = true }) => (
   <AbsoluteFill style={{ backgroundColor: "#cfdcf2" }}>
     <ThreeCanvas width={WIDTH} height={HEIGHT} shadows gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 60, near: 0.05, far: 2500 }}>
       <Inner id={id} />
     </ThreeCanvas>
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 75% at 50% 50%, rgba(0,0,0,0) 65%, rgba(30,30,60,0.22) 100%)", pointerEvents: "none" }} />
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 75% at 50% 50%, rgba(0,0,0,0) 65%, rgba(30,30,60,0.12) 100%)", pointerEvents: "none" }} />
+    {captions && <Captions id={id} />}
   </AbsoluteFill>
 );
