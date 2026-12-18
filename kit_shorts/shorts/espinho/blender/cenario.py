@@ -1,0 +1,472 @@
+# Espinho · CENÁRIO E OBJETOS modelados no Blender (o personagem continua o do kit).
+#   blender -b -P shorts/espinho/blender/cenario.py -- q11     →  public/models/cena_q11.glb
+# Tudo é montado em coordenadas do three.js (x direita, y cima, z para a câmera, metros) dentro de um objeto RAIZ girado 90° em X;
+# o exportador glTF (Y para cima) devolve exatamente essas coordenadas. Números da esquina iguais aos de layout.ts.
+import bpy, bmesh, math, os, sys, random
+from mathutils import Matrix, Vector
+
+SHOTS = {  # igual a layout.ts (SHOTS)
+    "q11": dict(secX=10.98, secZ=-28.2, car=(-3.05, 4.1, "vermelho"), car2=(-3.05, -2.3, "verde", 0), white=(-12, -1.6, math.pi / 2), pole=(-5.46, 3.56), extra=False, poleYaw=0.55),
+    "q08": dict(secX=13.8, secZ=-37.2, car=(-3.05, -2.54, "verde"), car2=(-10.5, -4.2, "branco", math.pi / 2), taxi=(-8.5, 3.3, -math.pi / 2 + 0.25), pole=(-5.6, 2.28), extra=True, poleYaw=0.35, blitz=(-0.3, -3.6)),
+}
+ID = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "q11"
+S = SHOTS[ID]
+HERE = os.path.dirname(os.path.abspath(__file__)); PUB = os.path.normpath(os.path.join(HERE, "..", "..", "..", "public"))
+TEX = os.path.join(PUB, "tex"); OUT = os.path.join(PUB, "models"); os.makedirs(OUT, exist_ok=True)
+CURB, ROAD_X, ROAD_C = 0.15, 4.6, (-6.0, 2.0)
+OFF_X, OFF_Z = S["secX"] - 14, S["secZ"] + 43.5
+ROAD_A = (-41 + OFF_Z, -32 + OFF_Z)
+rnd = random.Random(7)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+
+# ---------------- materiais (Principled → glTF) ----------------
+MATS = {}
+def img(name, data=False):
+    p = os.path.join(TEX, name); i = bpy.data.images.load(p, check_existing=True)
+    if data: i.colorspace_settings.name = "Non-Color"
+    return i
+def mat(name, color=(0.8, 0.8, 0.8), rough=0.6, metal=0.0, col=None, nor=None, nor_k=1.0, emit=None, emit_k=1.0, coat=0.0, uv=1.0):
+    """uv = tamanho (m) de uma repetição da textura na projeção de caixa; uv=None: UV próprio da peça (placa com texto)"""
+    if name in MATS: return name
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*color, 1); b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal
+    if coat: b.inputs["Coat Weight"].default_value = coat; b.inputs["Coat Roughness"].default_value = 0.05
+    if col:
+        t = nt.nodes.new("ShaderNodeTexImage"); t.image = img(col); nt.links.new(t.outputs["Color"], b.inputs["Base Color"])
+    if nor:
+        t = nt.nodes.new("ShaderNodeTexImage"); t.image = img(nor, True); n = nt.nodes.new("ShaderNodeNormalMap"); n.inputs["Strength"].default_value = nor_k
+        nt.links.new(t.outputs["Color"], n.inputs["Color"]); nt.links.new(n.outputs["Normal"], b.inputs["Normal"])
+    if emit:
+        b.inputs["Emission Strength"].default_value = emit_k
+        if emit == "tex" and col: nt.links.new([n for n in nt.nodes if n.type == "TEX_IMAGE"][0].outputs["Color"], b.inputs["Emission Color"])
+        else: b.inputs["Emission Color"].default_value = (*emit, 1)
+    MATS[name] = dict(m=m, uv=uv, bm=bmesh.new(), smooth=False)
+    return name
+def hexc(h): h = h.lstrip("#"); return tuple((int(h[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4))
+
+# ---------------- primitivas (vértices já em coordenadas three) ----------------
+def M4(p=(0, 0, 0), r=(0, 0, 0), s=(1, 1, 1)):
+    return Matrix.Translation(Vector(p)) @ Matrix.Rotation(r[1], 4, "Y") @ Matrix.Rotation(r[0], 4, "X") @ Matrix.Rotation(r[2], 4, "Z") @ Matrix.Diagonal((*s, 1))
+STACK = [Matrix.Identity(4)]
+RXU = Matrix.Rotation(-math.pi / 2, 4, "X")   # eixo z do bmesh → +y
+CUTS = {}   # material da pintura → matrizes dos cortadores das caixas de roda
+class at:
+    def __init__(s, p=(0, 0, 0), r=(0, 0, 0), sc=(1, 1, 1)): s.m = M4(p, r, sc)
+    def __enter__(s): STACK.append(STACK[-1] @ s.m)
+    def __exit__(s, *a): STACK.pop()
+def _put(mname, build, smooth=None):
+    """roda build(bm_tmp) num bmesh novo, aplica a matriz da pilha e junta no bmesh do material"""
+    t = bmesh.new(); build(t); t.transform(STACK[-1])
+    if smooth is not None:
+        for f in t.faces: f.smooth = smooth(f)
+    me = bpy.data.meshes.new("t"); t.to_mesh(me); t.free(); MATS[mname]["bm"].from_mesh(me); bpy.data.meshes.remove(me)
+def box(mn, w, h, d, p=(0, 0, 0), r=(0, 0, 0), bev=0.0):
+    def b(t):
+        bmesh.ops.create_cube(t, size=1.0, matrix=M4(p, r, (w, h, d)))
+        if bev > 0: bmesh.ops.bevel(t, geom=list(t.edges), offset=min(bev, w / 2.2, h / 2.2, d / 2.2), segments=2, affect="EDGES", profile=0.5)
+    _put(mn, b)
+def cyl(mn, r, h, p=(0, 0, 0), rot=(0, 0, 0), n=16, r2=None, caps=True):
+    def b(t):
+        # cilindro em pé (eixo y, raio de baixo r, de cima r2); rot gira depois: (0, 0, pi/2) = eixo x
+        bmesh.ops.create_cone(t, cap_ends=caps, cap_tris=False, segments=n, radius1=r, radius2=r if r2 is None else r2, depth=h, matrix=M4(p, rot) @ RXU)
+    _put(mn, b, lambda f: len(f.verts) == 4)
+def ball(mn, r, p=(0, 0, 0), s=(1, 1, 1), sub=2, noise=0.0, seed=1):
+    def b(t):
+        bmesh.ops.create_icosphere(t, subdivisions=sub, radius=r)
+        if noise:
+            rr = random.Random(seed)
+            for v in t.verts: k = 1 + noise * (math.sin(v.co.x * 9 + seed) * math.sin(v.co.y * 7) * math.sin(v.co.z * 8 + rr.random()) + rr.uniform(-0.4, 0.4)); v.co *= k
+        t.transform(M4(p, (0, 0, 0), s))
+    _put(mn, b, lambda f: True)
+def quad(mn, w, h, p=(0, 0, 0), r=(0, 0, 0), uvr=(0, 0, 1, 1)):
+    """placa plana virada para +z com UV próprio (texto)"""
+    def b(t):
+        uvl = t.loops.layers.uv.new("UVMap")
+        vs = [t.verts.new(M4(p, r) @ Vector(c)) for c in ((-w / 2, -h / 2, 0), (w / 2, -h / 2, 0), (w / 2, h / 2, 0), (-w / 2, h / 2, 0))]
+        f = t.faces.new(vs)
+        for l, (u, v) in zip(f.loops, ((uvr[0], uvr[1]), (uvr[2], uvr[1]), (uvr[2], uvr[3]), (uvr[0], uvr[3]))): l[uvl].uv = (u, v)
+    _put(mn, b)
+def poly(mn, pts2, p=(0, 0, 0), r=(0, 0, 0), depth=0.0, uvbox=None):
+    """polígono 2D (x, y) virado para +z, com espessura opcional; uvbox=(x0,y0,x1,y1) dá UV 0-1 na frente"""
+    def b(t):
+        uvl = t.loops.layers.uv.new("UVMap"); m = M4(p, r)
+        front = [t.verts.new(m @ Vector((x, y, depth / 2))) for x, y in pts2]; f = t.faces.new(front)
+        if uvbox:
+            for l in f.loops:
+                q = m.inverted() @ l.vert.co; l[uvl].uv = ((q.x - uvbox[0]) / (uvbox[2] - uvbox[0]), (q.y - uvbox[1]) / (uvbox[3] - uvbox[1]))
+        if depth > 0:
+            back = [t.verts.new(m @ Vector((x, y, -depth / 2))) for x, y in pts2]; t.faces.new(list(reversed(back)))
+            for i in range(len(pts2)): j = (i + 1) % len(pts2); t.faces.new((front[i], back[i], back[j], front[j]))
+    _put(mn, b)
+
+# ---------------- materiais do cenário ----------------
+ASF = mat("asfalto", rough=0.85, col="asphalt_02_col_1k.jpg", nor="asphalt_02_nor_1k.jpg", nor_k=1.0, uv=5.0)
+ASF2 = mat("asfalto_remendo", hexc("#55565c"), rough=0.9, nor="asphalt_02_nor_1k.jpg", uv=5.0)
+CALC = mat("calcada", hexc("#c6c5c6"), rough=0.8, nor="smooth_concrete_floor_nor_1k.jpg", nor_k=1.0, uv=1.55)
+JUNTA = mat("junta", hexc("#6a686d"), rough=0.9)
+GUIA = mat("meio_fio", hexc("#cfcdca"), rough=0.7, nor="concrete_wall_008_nor_1k.jpg", uv=1.0)
+FAIXA = mat("faixa_branca", hexc("#f1f0ec"), rough=0.6, nor="asphalt_02_nor_1k.jpg", nor_k=0.5, uv=5.0)
+AMAR = mat("faixa_amarela", hexc("#e6be32"), rough=0.6)
+FERRO = mat("ferro_tampa", hexc("#3b3c40"), rough=0.5, metal=0.6)
+TEAL = mat("verde_agua", hexc("#16b5a2"), rough=0.55, nor="painted_plaster_wall_nor_1k.jpg", nor_k=0.6, uv=2.0)
+TEAL2 = mat("verde_agua_lateral", hexc("#2a9fa6"), rough=0.6, nor="painted_plaster_wall_nor_1k.jpg", nor_k=0.6, uv=2.0)
+MARROM = mat("pilastra", hexc("#6e4a3a"), rough=0.6, nor="concrete_wall_008_nor_1k.jpg", nor_k=0.5, uv=1.5)
+BRANCO = mat("friso_branco", hexc("#f0ede6"), rough=0.5, nor="painted_plaster_wall_nor_1k.jpg", nor_k=0.3, uv=2.0)
+REBOCO = mat("reboco", hexc("#e9e2d4"), rough=0.7, nor="painted_plaster_wall_nor_1k.jpg", nor_k=0.6, uv=2.0)
+PEDRA = mat("base_pedra", hexc("#4b4d56"), rough=0.6, nor="concrete_wall_008_nor_1k.jpg", uv=1.2)
+VIDRO = mat("vidro_cortina", rough=0.08, metal=0.25, col="espinho/cortina.png", uv=None)
+VIDRO_ESC = mat("vidro_escuro", hexc("#2d3a4c"), rough=0.06, metal=0.5)
+CAIXILHO = mat("caixilho", hexc("#f6f4ef"), rough=0.4)
+METAL = mat("metal_poste", hexc("#c2c6cd"), rough=0.3, metal=0.9)
+METAL_ESC = mat("metal_escuro", hexc("#3f4852"), rough=0.4, metal=0.7)
+PRETO = mat("plastico_preto", hexc("#1f2126"), rough=0.5)
+
+def box_uv():
+    """UV por projeção de caixa em escala real (m) para os materiais com textura repetida"""
+    for k, d in MATS.items():
+        if d["uv"] is None: continue
+        bm = d["bm"]; uvl = bm.loops.layers.uv.verify(); s = d["uv"]
+        for f in bm.faces:
+            n = f.normal; ax = max(range(3), key=lambda i: abs(n[i]))
+            for l in f.loops:
+                c = l.vert.co
+                l[uvl].uv = ((c.x / s, c.z / s) if ax == 1 else (c.z / s, c.y / s) if ax == 0 else (c.x / s, c.y / s))
+
+# ================= CHÃO =================
+def chao():
+    quad(ASF, 400, 400, (0, 0, -100), (-math.pi / 2, 0, 0)); MATS[ASF]["uv"] = 5.0
+    # remendos e marcas de pneu
+    for _ in range(14):
+        x = rnd.uniform(-4, 4); z = rnd.uniform(-60, 25); box(ASF2, rnd.uniform(0.8, 2.6), 0.004, rnd.uniform(0.6, 2.2), (x, 0.002, z), (0, rnd.uniform(-0.3, 0.3), 0))
+    for x in (-1.6, 1.6): box(ASF2, 0.5, 0.002, 90, (x, 0.001, -20))
+    # quarteirões de calçada: meio-fio contínuo + placas de concreto com junta (só perto da câmera; longe, placa única)
+    blocks = [(-60, -ROAD_X, ROAD_C[1], 30), (-60, -ROAD_X, ROAD_A[1], ROAD_C[0]), (ROAD_X, 60, ROAD_A[1], 30), (-60, -ROAD_X, -120, ROAD_A[0]), (ROAD_X, 60, -120, ROAD_A[0])]
+    for x0, x1, z0, z1 in blocks:
+        w, d = x1 - x0, z1 - z0
+        box(JUNTA, w, CURB - 0.01, d, ((x0 + x1) / 2, (CURB - 0.01) / 2, (z0 + z1) / 2))
+        # meio-fio de 18 cm nas bordas que dão para a rua
+        for side in ("x0", "x1", "z0", "z1"):
+            if side == "x1" and x1 == -ROAD_X or side == "x0" and x0 == ROAD_X:
+                xx = x1 - 0.09 if side == "x1" else x0 + 0.09; box(GUIA, 0.18, CURB + 0.005, d, (xx, (CURB + 0.005) / 2, (z0 + z1) / 2), bev=0.025)
+            if side == "z0" and z0 > -119 or side == "z1" and z1 < 29:
+                zz = z0 + 0.09 if side == "z0" else z1 - 0.09; box(GUIA, w, CURB + 0.005, 0.18, ((x0 + x1) / 2, (CURB + 0.005) / 2, zz), bev=0.025)
+        near = (-26 < x1 and x0 < 26) and (z1 > -50)
+        S_ = 1.55
+        if near:
+            xa, xb = max(x0, -26) + (0.18 if x1 == -ROAD_X else 0), min(x1, 26) - (0.18 if x1 == -ROAD_X else 0)
+            if x0 == ROAD_X: xa = x0 + 0.18
+            za, zb = max(z0, -50) + (0.18 if z0 > -119 else 0), z1 - (0.18 if z1 < 29 else 0)
+            nx, nz = max(1, round((xb - xa) / S_)), max(1, round((zb - za) / S_)); sx, sz = (xb - xa) / nx, (zb - za) / nz
+            for i in range(nx):
+                for j in range(nz):
+                    h = rnd.uniform(-0.002, 0.002)
+                    box(CALC, sx - 0.028, 0.03, sz - 0.028, (xa + sx * (i + 0.5), CURB - 0.015 + h, za + sz * (j + 0.5)), bev=0.004)
+            # resto do quarteirão (longe)
+            if x0 < -26: box(CALC, -26 - x0, 0.03, d, ((x0 - 26) / 2, CURB - 0.015, (z0 + z1) / 2))
+            if x1 > 26: box(CALC, x1 - 26, 0.03, d, ((x1 + 26) / 2, CURB - 0.015, (z0 + z1) / 2))
+            if z0 < -50: box(CALC, w, 0.03, -50 - z0, ((x0 + x1) / 2, CURB - 0.015, (z0 - 50) / 2))
+        else:
+            box(CALC, w, 0.03, d, ((x0 + x1) / 2, CURB - 0.015, (z0 + z1) / 2))
+    # faixas de pedestre, faixa amarela tracejada, linha de retenção, bueiros e tampas
+    st = lambda x, z, w, d: box(FAIXA, w, 0.008, d, (x, 0.004, z), bev=0.003)
+    for i in range(9): st(-3.8 + i * 0.95, ROAD_A[1] + 1.6, 0.5, 2.6)
+    for i in range(6): st(-6.4, ROAD_C[0] + 0.9 + i * 1.25, 2.6, 0.55)
+    for i in range(9): st(6.4, ROAD_A[0] + 1.2 + i * 0.95, 2.6, 0.5)
+    z = 30.0
+    while z > -120:
+        if z > ROAD_A[1] + 4 or z < ROAD_A[0]: box(AMAR, 0.13, 0.008, 3, (0, 0.004, z))
+        z -= 6
+    box(FAIXA, 4.4, 0.008, 0.4, (2.3, 0.004, ROAD_A[1] + 3.6))
+    for x, z in ((-1.2, 6.5), (1.8, -9), (-0.6, ROAD_A[1] + 6)): cyl(FERRO, 0.34, 0.012, (x, 0.006, z), n=24)
+    for z in (8.0, -6.5): box(FERRO, 0.4, 0.01, 0.9, (-ROAD_X + 0.25, 0.005, z))
+
+# ================= SECRETARIA =================
+def janela(x, y, z, w=1.05, h=1.6, flag=False, face=0.0):
+    """janela com caixilho saliente, peitoril e vidro com cortina (face: rotação em y)"""
+    with at((x, y, z), (0, face, 0)):
+        quad(VIDRO, w, h, (0, 0, 0.0))
+        box(PRETO, w + 0.04, h + 0.04, 0.02, (0, 0, -0.012))
+        for sx in (-1, 1): box(CAIXILHO, 0.08, h + 0.12, 0.1, (sx * (w / 2 + 0.02), 0, 0.03), bev=0.01)
+        box(CAIXILHO, w + 0.12, 0.08, 0.1, (0, h / 2 + 0.02, 0.03), bev=0.01); box(CAIXILHO, 0.05, h, 0.05, (0, 0, 0.02)); box(CAIXILHO, w, 0.05, 0.05, (0, h * 0.12, 0.02))
+        box(CAIXILHO, w + 0.3, 0.1, 0.22, (0, -h / 2 - 0.06, 0.09), bev=0.02)
+        if flag:
+            bd = mat("bandeira", rough=0.8, col="espinho/bandeira.png", uv=None)
+            quad(bd, 0.62, 0.44, (-0.18, 0.25, 0.08), (0, 0, -0.05)); cyl(METAL, 0.012, 1.2, (-0.5, 0.2, 0.12), (0, 0, -0.3), n=8)
+def secretaria():
+    W, D, FL, NF, HF = 21.6, 16.0, 3.7, 3, 1.3
+    x0, zf = 14 + OFF_X, -43.5 + OFF_Z; cx, zc, H = x0 + W / 2, zf - D / 2, NF * FL + HF
+    box(TEAL, W, H, D, (cx, H / 2, zc)); box(TEAL2, 0.04, H - 0.1, D - 0.3, (x0 - 0.02, H / 2, zc))
+    box(PEDRA, W + 0.2, 0.75, D + 0.2, (cx, 0.375, zc), bev=0.03)
+    nP = 7; bw = (W - 0.7) / (nP - 1)
+    for i in range(nP): box(MARROM, 0.55, NF * FL - 0.75, 0.32, (x0 + 0.35 + i * bw, 0.75 + (NF * FL - 0.75) / 2, zf + 0.12), bev=0.03)
+    for f in range(1, NF + 1):
+        box(BRANCO, W + 0.16, 0.32, 0.42, (cx, f * FL - 0.1, zf + 0.16), bev=0.03); box(BRANCO, 0.42, 0.32, D + 0.16, (x0 - 0.13, f * FL - 0.1, zc), bev=0.03)
+    # friso e cornija em degraus
+    box(REBOCO, W + 0.3, HF, D + 0.3, (cx, NF * FL + HF / 2, zc))
+    box(BRANCO, W + 0.7, 0.18, D + 0.7, (cx, NF * FL + 0.09, zc), bev=0.03)
+    box(BRANCO, W + 1.0, 0.16, D + 1.0, (cx, H + 0.02, zc), bev=0.03); box(BRANCO, W + 1.3, 0.2, D + 1.3, (cx, H + 0.2, zc), bev=0.05)
+    box(REBOCO, W + 0.6, 0.6, 0.25, (cx, H + 0.6, zf + 0.15)); box(REBOCO, 0.25, 0.6, D + 0.6, (x0 - 0.15, H + 0.6, zc))
+    fr = mat("friso_letreiro", rough=0.6, col="espinho/friso.png", uv=None); quad(fr, W - 1.2, 0.95, (cx, NF * FL + HF / 2 + 0.02, zf + 0.165))
+    # janelas: 2 por vão, 3 andares; no térreo os vãos 2 e 3 são a entrada
+    for f in range(NF):
+        for b in range(nP - 1):
+            if f == 0 and b in (2, 3): continue
+            bx = x0 + 0.35 + bw * (b + 0.5)
+            for s in (-1, 1): janela(bx + s * bw * 0.22, f * FL + 1.95, zf + 0.02, flag=(f == 2 and b == 1 and s < 0))
+    for f in range(NF):
+        for k in range(4): janela(x0 - 0.04, f * FL + 1.95, zf - 2.3 - k * 3.6, face=-math.pi / 2)
+    # entrada: portas de vidro escuro, marquise, degraus
+    dx = x0 + 0.35 + bw * 3
+    box(VIDRO_ESC, 4.2, 2.7, 0.05, (dx, 2.1, zf + 0.0))
+    for k in range(5): box(CAIXILHO, 0.07, 2.7, 0.08, (dx - 2.1 + k * 1.05, 2.1, zf + 0.04))
+    box(CAIXILHO, 4.3, 0.1, 0.1, (dx, 3.45, zf + 0.04)); box(BRANCO, 5.0, 0.22, 1.5, (dx, 3.6, zf + 0.75), bev=0.04)
+    for k in range(3): box(PEDRA, 5.0 - k * 0.3, 0.15, 0.4, (dx, 0.07 + k * 0.15, zf + 1.3 - k * 0.35), bev=0.01)
+    # placar com moldura verde e sacada com grade
+    px, py = x0 + 0.35 + bw * 4.0, FL + 1.95
+    verde = mat("placar_moldura", hexc("#1f6e45"), rough=0.4, metal=0.2); box(verde, 3.0, 2.0, 0.35, (px, py, zf + 0.36), bev=0.04)
+    pl = mat("placar", rough=0.35, col="espinho/placar.png", emit="tex", emit_k=0.25, uv=None); quad(pl, 2.7, 1.68, (px, py, zf + 0.54))
+    box(BRANCO, 3.7, 0.14, 1.0, (px, FL + 0.55, zf + 0.5), bev=0.02)
+    for i in range(10): cyl(METAL_ESC, 0.02, 0.85, (px - 1.75 + i * 0.39, FL + 1.05, zf + 0.96), n=8)
+    box(METAL_ESC, 3.7, 0.05, 0.06, (px, FL + 1.47, zf + 0.96), bev=0.01)
+    # cobertura: caixas de ar-condicionado e mastro
+    for k, (ax, az) in enumerate(((x0 + 4, zc + 2), (x0 + 9, zc - 3), (x0 + 15, zc + 1))): box(mat("ar_cond", hexc("#d9dbdf"), rough=0.4, metal=0.3), 1.6, 1.0, 1.2, (ax, H + 0.8, az), bev=0.05)
+    cyl(METAL, 0.04, 4.0, (x0 + 2.5, H + 2.3, zf - 1.5), n=10)
+
+# ================= OUTROS PRÉDIOS =================
+def predio(x0, x1, zf, h, d, wall, floors, cols, arch=False, band=None, shops=False, side_cols=4):
+    wm = mat("parede_" + wall, hexc(wall), rough=0.75, nor="painted_plaster_wall_nor_1k.jpg", nor_k=0.7, uv=2.0)
+    trim = mat("acabamento_" + wall, hexc("#f2ebe0"), rough=0.5)
+    w, cx = x1 - x0, (x0 + x1) / 2
+    box(wm, w, h, d, (cx, h / 2, zf - d / 2))
+    box(trim, w + 0.9, 0.45, d + 0.9, (cx, h + 0.1, zf - d / 2), bev=0.06)
+    if band: box(mat("faixa_" + band, hexc(band), rough=0.5), w + 0.2, 1.2, d + 0.2, (cx, h - 0.75, zf - d / 2))
+    fh = (h - (1.4 if band else 0.6)) / floors
+    glass = mat("vidro_predio", hexc("#7c97bf"), rough=0.07, metal=0.45)
+    def win(x, y, z, face, ww, hh):
+        with at((x, y, z), (0, face, 0)):
+            if arch:
+                pts = [(-ww / 2, -hh / 2), (ww / 2, -hh / 2)] + [(ww / 2 * math.cos(a), hh / 2 - ww / 2 + ww / 2 * math.sin(a)) for a in [i * math.pi / 10 for i in range(11)]]
+                poly(trim, [(x_ * 1.18, y_ * 1.08 - 0.02) for x_, y_ in pts], (0, 0, 0.0), depth=0.05); poly(glass, pts, (0, 0, 0.035))
+            else:
+                box(trim, ww + 0.18, hh + 0.16, 0.05, (0, 0, 0)); box(glass, ww, hh, 0.02, (0, 0, 0.03))
+            box(trim, ww + 0.3, 0.08, 0.16, (0, -hh / 2 - 0.08, 0.07))
+            if rnd.random() < 0.3: box(mat("cortina_clara", hexc("#efe9df"), rough=0.9), ww * 0.9, hh * 0.45, 0.01, (0, -hh * 0.2, 0.045))
+    for f in range(floors):
+        y = 0.4 + fh * (f + 0.5)
+        box(trim, w + 0.1, 0.12, 0.1, (cx, 0.4 + fh * f, zf + 0.05))
+        if shops and f == 0:
+            for k in range(cols // 2):
+                sx = x0 + w * (k + 0.5) / (cols // 2)
+                box(VIDRO_ESC, w / (cols // 2) * 0.7, fh * 0.7, 0.04, (sx, 0.4 + fh * 0.42, zf + 0.02))
+                aw = mat("toldo_%d" % (k % 3), hexc(["#c8323a", "#2d6fb0", "#e0a030"][k % 3]), rough=0.7)
+                box(aw, w / (cols // 2) * 0.8, 0.08, 1.0, (sx, fh * 0.86, zf + 0.5), (0.35, 0, 0))
+            continue
+        for k in range(cols): win(x0 + w * (k + 0.5) / cols, y, zf + 0.0, 0, 0.9, fh * 0.6)
+        for k in range(side_cols): win(x0 - 0.0, y, zf - d * (k + 0.5) / side_cols, -math.pi / 2, 0.9, fh * 0.6)
+def torres():
+    L = [(-10, -152, 22, 22, 80, "#c9cdd6"), (68, -234, 16, 16, 66, "#b9c2d4", True), (99, -217, 16, 16, 80, "#d2d4d8"), (140, -280, 18, 14, 95, "#bfc8d6"),
+         (30, -280, 20, 18, 110, "#cdd3dc"), (190, -320, 16, 16, 120, "#c4cad4"), (-30, -330, 22, 20, 100, "#9fb3cf"), (240, -360, 20, 20, 130, "#c9ced6")]
+    gl = mat("torre_vidro", rough=0.12, metal=0.4, col="espinho/torre_vidro.png", uv=4.0)
+    for t in L:
+        x, z, w, d, h, c = t[:6]
+        box(gl, w, h, d, (x, h / 2, z))
+        cm = mat("torre_" + c, hexc(c), rough=0.5, metal=0.2)
+        for y in range(0, int(h), 4): box(cm, w + 0.3, 0.45, d + 0.3, (x, y + 0.2, z))
+        for k in range(int(w // 3) + 1): box(cm, 0.35, h, 0.3, (x - w / 2 + k * 3, h / 2, z + d / 2 + 0.1))
+        box(cm, w + 0.6, 1.5, d + 0.6, (x, h + 0.75, z))
+        if len(t) > 6:
+            def b(tb):
+                bmesh.ops.create_cone(tb, cap_ends=True, segments=4, radius1=w * 0.72, radius2=0.2, depth=16, matrix=M4((x, h + 9.5, z), (0, math.pi / 4, 0)) @ RXU)
+            _put(mat("telhado_azul", hexc("#3a5cae"), rough=0.3, metal=0.4), b)
+
+# ================= RUA: poste de PARE, semáforo, luz, árvores, cones, barreira =================
+def placa_pare(y, dz=0.06, rz=0.0, ry=0.0, x=0.0, back=False, r=0.4):
+    octo = [(r * math.cos(math.pi / 8 + i * math.pi / 4), r * math.sin(math.pi / 8 + i * math.pi / 4)) for i in range(8)]
+    with at((x, y, dz), (0, ry, rz)):
+        poly(mat("chapa_placa", hexc("#a7adb5"), rough=0.35, metal=0.8), octo, (0, 0, 0), depth=0.012)
+        if not back: poly(mat("pare", rough=0.35, col="espinho/pare.png", emit="tex", emit_k=0.12, uv=None), [(x_ * 0.985, y_ * 0.985) for x_, y_ in octo], (0, 0, 0.0075), uvbox=(-r, -r, r, r))
+        box(METAL, 0.16, 0.05, 0.05, (0, r * 0.62, -0.03)); box(METAL, 0.16, 0.05, 0.05, (0, -r * 0.62, -0.03))
+def poste_pare():
+    px, pz = S["pole"]
+    with at((px, CURB, pz), (0, S["poleYaw"], 0)):
+        cyl(METAL, 0.045, 4.45, (0, 2.225, 0), n=16); ball(METAL, 0.06, (0, 4.47, 0)); cyl(METAL, 0.17, 0.04, (0, 0.02, 0), n=20)
+        for a in range(4): cyl(METAL_ESC, 0.012, 0.02, (0.12 * math.cos(a * 1.57), 0.045, 0.12 * math.sin(a * 1.57)), n=6)
+        placa_pare(3.55); placa_pare(2.2)
+        if S["extra"]: placa_pare(2.95, -0.05, back=True, ry=math.pi); placa_pare(3.9, 0.1, rz=-0.18, x=0.62)
+        td = mat("todos", rough=0.4, col="espinho/todos.png", emit="tex", emit_k=0.1, uv=None)
+        box(mat("chapa_placa", hexc("#a7adb5")), 0.74, 0.19, 0.01, (0, 1.66, 0.055)); quad(td, 0.72, 0.17, (0, 1.66, 0.061))
+        # tábua POR FAVOR (madeira com tinta) presa com duas cintas
+        pf = mat("porfavor", rough=0.8, col="espinho/porfavor.png", uv=None)
+        box(mat("madeira", hexc("#c9a96a"), rough=0.85), 0.97, 0.48, 0.025, (0, 1.25, 0.07), bev=0.006); quad(pf, 0.95, 0.46, (0, 1.25, 0.0835))
+        for y in (1.1, 1.4): box(METAL_ESC, 0.11, 0.03, 0.11, (0, y, 0.02))
+        if not S["extra"]:  # placa PARE caída no chão
+            with at((0.1, 0.008, 0.95), (-math.pi / 2, 0, 0.5)): placa_pare(0, 0)
+def semaforo(x, z, arm):
+    cyl(METAL_ESC, 0.13, 6.6, (x, CURB + 3.3, z), n=16, r2=0.1); cyl(METAL_ESC, 0.25, 0.3, (x, CURB + 0.15, z), n=16)
+    cyl(METAL_ESC, 0.07, arm, (x - arm / 2, 6.3, z), (0, 0, math.pi / 2), n=12, r2=0.05)
+    cyl(METAL_ESC, 0.025, 2.2, (x - 1.0, 6.9, z), (0, 0, 1.05), n=6)
+    def cabeca(hx, hy, hz):
+        box(mat("caixa_semaforo", hexc("#2a2d33"), rough=0.4), 0.38, 1.1, 0.32, (hx, hy, hz), bev=0.04)
+        box(PRETO, 0.52, 1.24, 0.03, (hx, hy, hz - 0.17), bev=0.01)
+        for i, (c, on) in enumerate((("#5a1010", 0), ("#5a4010", 0), ("#40ff80", 1))):
+            y = hy + 0.35 - i * 0.35
+            if on: ball(mat("luz_verde", hexc("#40ff80"), rough=0.2, emit=(0.25, 1.0, 0.5), emit_k=6), 0.105, (hx, y, hz + 0.16), (1, 1, 0.5))
+            else: ball(mat("lente_" + c, hexc(c), rough=0.15), 0.105, (hx, y, hz + 0.16), (1, 1, 0.5))
+            box(PRETO, 0.28, 0.025, 0.2, (hx, y + 0.13, hz + 0.24), (0.25, 0, 0))
+    for k in (0.45, 0.85): cabeca(x - arm * k, 5.6, z + 0.05)
+    cabeca(x - 0.3, 3.2, z + 0.1)
+    rua = mat("placa_rua", rough=0.4, col="espinho/rua.png", emit="tex", emit_k=0.1, uv=None)
+    box(mat("placa_rua_verso", hexc("#1f7a46"), rough=0.4), 1.62, 0.32, 0.02, (x - arm * 0.65, 6.7, z)); quad(rua, 1.6, 0.3, (x - arm * 0.65, 6.7, z + 0.011))
+def poste_luz(x, z, d=-1):
+    cyl(METAL, 0.09, 7.5, (x, CURB + 3.75, z), n=14, r2=0.06)
+    for i in range(8):
+        a = i / 7 * 1.2; cyl(METAL, 0.045, 0.34, (x + d * (math.sin(a) * 0.9), 7.6 + math.cos(a) * 0.3 - 0.3, z), (0, 0, -d * (a + 0.3)), n=8)
+    box(mat("luminaria", hexc("#d8dbe0"), rough=0.3, metal=0.5), 0.75, 0.14, 0.34, (x + d * 1.9, 7.45, z), bev=0.04)
+def arvore(x, z, s=1.0, seed=1):
+    tr = mat("tronco", hexc("#6b4a34"), rough=0.9, nor="concrete_wall_008_nor_1k.jpg", uv=0.6)
+    cyl(tr, 0.14 * s, 2.7 * s, (x, CURB + 1.35 * s, z), n=10, r2=0.08 * s)
+    cyl(tr, 0.05 * s, 1.0 * s, (x + 0.3 * s, CURB + 2.5 * s, z), (0, 0, -0.7), n=6); cyl(tr, 0.05 * s, 0.9 * s, (x - 0.28 * s, CURB + 2.4 * s, z + 0.1), (0, 0, 0.8), n=6)
+    cyl(mat("grade_arvore", hexc("#3b3c40"), rough=0.5, metal=0.6), 0.6, 0.02, (x, CURB + 0.005, z), n=20)
+    greens = ["#4f9a3a", "#5fae46", "#3f8a36", "#6cb84c"]
+    P = [(0, 3.2, 0, 1.0), (0.75, 2.9, 0.2, 0.8), (-0.65, 3.0, -0.2, 0.85), (0.2, 3.75, -0.25, 0.8), (-0.2, 2.8, 0.6, 0.7), (0.3, 3.0, -0.65, 0.7)]
+    for i, (a, b, c, r) in enumerate(P):
+        ball(mat("folha_%d" % (i % 4), hexc(greens[(i + seed) % 4]), rough=0.85), r * s, (x + a * s, CURB + b * s, z + c * s), (1, 0.85, 1), sub=3, noise=0.12, seed=seed * 10 + i)
+def cone(x, z, lying=None, y0=CURB):
+    lar = mat("cone_laranja", hexc("#f0641e"), rough=0.45); br = mat("cone_faixa", hexc("#f6f4f0"), rough=0.4)
+    rot = (0, lying, math.pi / 2 - 0.12) if lying is not None else (0, 0, 0)
+    with at((x, y0 + (0.135 if lying is not None else 0.3), z), rot):
+        box(lar, 0.32, 0.03, 0.32, (0, -0.285, 0), bev=0.01)
+        cyl(lar, 0.13, 0.54, (0, 0, 0), n=20, r2=0.025); cyl(br, 0.1, 0.1, (0, 0.04, 0), n=20, r2=0.081)
+def blitz(x, z):
+    leg = mat("perna_barreira", hexc("#e8e8ea"), rough=0.4)
+    for s in (-1, 1):
+        for k in (-1, 1): box(leg, 0.06, 1.15, 0.06, (x + s * 1.3, 0.55, z + k * 0.18), (k * 0.18, 0, 0))
+    bar = mat("barreira", rough=0.5, col="espinho/barreira.png", uv=None)
+    for y in (0.62, 0.92):
+        box(leg, 2.72, 0.22, 0.03, (x, y, z)); quad(bar, 2.7, 0.2, (x, y, z + 0.016))
+    cyl(leg, 0.035, 2.4, (x + 0.3, 1.2, z - 0.05), n=10)
+    bl = mat("blitz", rough=0.4, col="espinho/blitz.png", emit="tex", emit_k=0.1, uv=None)
+    box(leg, 1.94, 1.14, 0.03, (x + 0.3, 1.85, z - 0.03)); quad(bl, 1.9, 1.1, (x + 0.3, 1.85, z - 0.012))
+
+# ================= CARRO (sedã esportivo de superfície lisa) =================
+def smoothkeys(keys, u):
+    for (u0, a), (u1, b) in zip(keys, keys[1:]):
+        if u <= u1: t = (u - u0) / (u1 - u0); t = t * t * (3 - 2 * t); return a + (b - a) * t
+    return keys[-1][1]
+TOP = [(0, 0.5), (0.05, 0.66), (0.2, 0.84), (0.33, 0.95), (0.5, 0.985), (0.8, 0.985), (0.93, 0.93), (1, 0.7)]
+BOT = [(0, 0.38), (0.07, 0.25), (0.92, 0.25), (1, 0.4)]
+WID = [(0, 0.5), (0.04, 0.78), (0.15, 0.89), (0.5, 0.925), (0.85, 0.915), (0.97, 0.84), (1, 0.55)]
+CTOP = [(0.25, 0.0), (0.4, 0.42), (0.55, 0.45), (0.68, 0.42), (0.82, 0.0)]
+L, NSEC = 4.8, 34
+def superellipse(th, n=4.0): c, s = math.cos(th), math.sin(th); return (math.copysign(abs(c) ** (2 / n), c), math.copysign(abs(s) ** (2 / n), s))
+def carro(px, pz, yaw, cor, nome, taxi=False):
+    paint = mat("pintura_" + nome, hexc(cor), rough=0.32, metal=0.2, coat=1.0)
+    with at((px, 0, pz), (0, yaw, 0)):
+        def body(t):
+            NU = 56; rows = []
+            for i in range(NU + 1):
+                u = 0.5 - 0.5 * math.cos(math.pi * i / NU); z = -L / 2 + L * u
+                yt, yb, w = smoothkeys(TOP, u), smoothkeys(BOT, u), smoothkeys(WID, u); ym, hh = (yt + yb) / 2, (yt - yb) / 2
+                rows.append([t.verts.new((w * c, ym + hh * s, z)) for c, s in (superellipse(2 * math.pi * k / NSEC) for k in range(NSEC))])
+            for a, b in zip(rows, rows[1:]):
+                for k in range(NSEC): t.faces.new((a[k], a[(k + 1) % NSEC], b[(k + 1) % NSEC], b[k]))
+            for r_, flip in ((rows[0], True), (rows[-1], False)):
+                c = t.verts.new((0, sum(v.co.y for v in r_) / NSEC, r_[0].co.z))
+                for k in range(NSEC): t.faces.new((c, r_[(k + 1) % NSEC], r_[k]) if flip else (c, r_[k], r_[(k + 1) % NSEC]))
+            bmesh.ops.recalc_face_normals(t, faces=t.faces)
+        _put(paint, body, lambda f: True)
+        glass = mat("vidro_carro", hexc("#141b25"), rough=0.04, metal=0.4, coat=1.0)
+        def cab(t, region):
+            NU = 30; NS = 16; rows = []
+            for i in range(NU + 1):
+                u = 0.25 + 0.57 * i / NU; z = -L / 2 + L * u
+                base = smoothkeys(TOP, u) - 0.03; h = smoothkeys(CTOP, u) + 0.02; w = smoothkeys(WID, u)
+                row = []
+                for k in range(NS + 1):
+                    th = math.pi * k / NS; c, s = superellipse(th, 3.0); s = max(s, 0)
+                    ww = (w - 0.05) * (1 - s) + (w - 0.32) * s
+                    row.append(t.verts.new((ww * c, base + h * s, z)))
+                rows.append(row)
+            for i, (a, b) in enumerate(zip(rows, rows[1:])):
+                u = 0.25 + 0.57 * (i + 0.5) / NU
+                for k in range(NS):
+                    roof = 0.42 < u < 0.7 and 4 <= k < NS - 4
+                    if roof == region: t.faces.new((a[k], b[k], b[k + 1], a[k + 1]))
+            bmesh.ops.delete(t, geom=[v for v in t.verts if not v.link_faces], context="VERTS"); bmesh.ops.recalc_face_normals(t, faces=t.faces)
+        _put(glass, lambda t: cab(t, False), lambda f: True); _put(paint, lambda t: cab(t, True), lambda f: True)
+        # caixas de roda escuras, pneus, aros de 5 raios, disco de freio
+        well = mat("caixa_roda", hexc("#0b0c0f"), rough=0.9); tire = mat("pneu", hexc("#18191d"), rough=0.75)
+        rim = mat("aro", hexc("#9aa1aa"), rough=0.18, metal=1.0); disc = mat("disco", hexc("#6c7078"), rough=0.4, metal=0.8)
+        for sz in (-1, 1):
+            zc_ = sz * 1.45
+            cyl(well, 0.44, 1.72, (0, 0.36, zc_), (0, 0, math.pi / 2), n=28)
+            for sx in (-1, 1):
+                xw = sx * 0.8
+                cyl(tire, 0.355, 0.25, (xw, 0.355, zc_), (0, 0, math.pi / 2), n=32)
+                cyl(tire, 0.33, 0.27, (xw, 0.355, zc_), (0, 0, math.pi / 2), n=32)
+                cyl(disc, 0.2, 0.02, (xw + sx * 0.08, 0.355, zc_), (0, 0, math.pi / 2), n=20)
+                cyl(rim, 0.255, 0.03, (xw + sx * 0.12, 0.355, zc_), (0, 0, math.pi / 2), n=28); cyl(well, 0.22, 0.032, (xw + sx * 0.121, 0.355, zc_), (0, 0, math.pi / 2), n=28)
+                for k in range(5):
+                    a = 2 * math.pi * k / 5
+                    box(rim, 0.03, 0.21, 0.045, (xw + sx * 0.13, 0.355 + 0.11 * math.cos(a), zc_ + 0.11 * math.sin(a)), (-a, 0, 0))
+                cyl(rim, 0.055, 0.04, (xw + sx * 0.135, 0.355, zc_), (0, 0, math.pi / 2), n=12)
+            # recorte da caixa de roda: a lataria é cortada por um cilindro um pouco maior que o pneu
+            CUTS.setdefault(paint, []).append(STACK[-1] @ M4((0, 0.36, zc_), (0, 0, math.pi / 2)) @ RXU)
+        # lanterna traseira contínua acesa, refletor, placa, farol
+        red = mat("lanterna", hexc("#ff2030"), rough=0.2, emit=(1.0, 0.08, 0.12), emit_k=3.0)
+        box(red, 1.62, 0.07, 0.05, (0, 0.84, L / 2 - 0.12), bev=0.015)
+        for sx in (-1, 1): box(red, 0.28, 0.1, 0.05, (sx * 0.72, 0.82, L / 2 - 0.17), (0, sx * 0.35, 0), bev=0.02)
+        box(mat("farol", hexc("#eef4ff"), rough=0.1, emit=(1, 1, 1), emit_k=2.0), 1.4, 0.05, 0.05, (0, 0.72, -L / 2 + 0.08), bev=0.015)
+        pc = mat("placa_carro", rough=0.4, col="espinho/placa_carro.png", uv=None); quad(pc, 0.5, 0.16, (0, 0.5, L / 2 - 0.05))
+        box(PRETO, 1.2, 0.12, 0.06, (0, 0.32, L / 2 - 0.12), bev=0.02); box(PRETO, 1.3, 0.1, 0.06, (0, 0.3, -L / 2 + 0.1), bev=0.02)
+        # retrovisores e maçanetas
+        for sx in (-1, 1):
+            ball(paint, 0.1, (sx * 1.02, 1.0, -0.95), (1.1, 0.62, 0.9), sub=2); box(paint, 0.12, 0.04, 0.05, (sx * 0.93, 0.98, -0.92))
+            ball(mat("espelho", hexc("#c8d0da"), rough=0.02, metal=1.0), 0.08, (sx * 1.06, 1.0, -0.88), (0.3, 0.5, 0.4), sub=1)
+            for z in (-0.35, 0.65): box(mat("cromado", hexc("#d0d3d8"), rough=0.1, metal=1.0), 0.02, 0.025, 0.17, (sx * 0.932, 0.86, z), bev=0.008)
+        if taxi:
+            ch = mat("xadrez", rough=0.35, col="espinho/xadrez.png", uv=None)
+            for sx in (-1, 1): quad(ch, 3.4, 0.11, (sx * 0.935, 0.7, 0.1), (0, sx * math.pi / 2, 0))
+            tb = mat("taxi_placa", rough=0.4, col="espinho/taxi.png", emit="tex", emit_k=0.2, uv=None)
+            box(mat("taxi_caixa", hexc("#f6f3e6"), rough=0.4), 0.28, 0.22, 0.74, (0, 1.53, 0.05), bev=0.03)
+            for sx in (-1, 1): quad(tb, 0.7, 0.2, (sx * 0.142, 1.53, 0.05), (0, sx * math.pi / 2, 0))
+
+# ================= MONTAGEM =================
+chao(); secretaria()
+predio(44 + OFF_X, 70 + OFF_X, -70 + OFF_Z, 30.6, 20, "#c4a898", 9, 8, arch=True, side_cols=6)
+predio(-4 + OFF_X, 12.5 + OFF_X, -66 + OFF_Z, 14.5, 14, "#ece0c4", 4, 6, band="#e6c033", shops=True)
+predio(-40, -14, -48 + OFF_Z, 10, 16, "#d8cebf", 3, 8, shops=True)
+torres()
+for (x, z, s), sd in zip([(5.6, -21, 1), (5.6, -27.5, 0.9), (26 + OFF_X, -41.5 + OFF_Z, 1.1), (-12, -43 + OFF_Z, 1.0), (-16, -43.5 + OFF_Z, 1.15), (-9, -40 + OFF_Z, 0.9)], range(6)): arvore(x, z, s, sd + 1)
+poste_luz(5.4, -24.5, -1); poste_luz(-6.2, -30 + OFF_Z, 1)
+px, pz = S["pole"]
+cone(px + 0.7, pz - 0.5, 0.9); cone(px + 1.3, pz - 0.1, 1.3); cone(-2.2, pz - 3.5, None, 0)
+semaforo(12.5 + OFF_X * 0.4, -26 + OFF_Z * 0.4, 7.5)
+poste_pare()
+if "blitz" in S: blitz(*S["blitz"])
+CORES = {"vermelho": "#c3123e", "verde": "#3d5a48", "branco": "#e8e8e8"}
+c = S["car"]; carro(c[0], c[1], 0, CORES[c[2]], c[2])
+c = S["car2"]; carro(c[0], c[1], c[3], CORES[c[2]], c[2])
+if "white" in S: w = S["white"]; carro(w[0], w[1], w[2], CORES["branco"], "branco")
+if "taxi" in S: t = S["taxi"]; carro(t[0], t[1], t[2], "#f3c814", "taxi", taxi=True)
+
+box_uv()
+root = bpy.data.objects.new("RAIZ", None); bpy.context.scene.collection.objects.link(root); root.rotation_euler = (math.pi / 2, 0, 0)
+for k, d in MATS.items():
+    bm = d["bm"]
+    if not bm.faces: continue
+    me = bpy.data.meshes.new(k); bm.to_mesh(me); bm.free(); me.materials.append(d["m"])
+    o = bpy.data.objects.new(k, me); bpy.context.scene.collection.objects.link(o); o.parent = root
+for k, ms in CUTS.items():
+    o = bpy.data.objects[k]
+    for i, m in enumerate(ms):
+        t = bmesh.new(); bmesh.ops.create_cone(t, cap_ends=True, segments=36, radius1=0.44, radius2=0.44, depth=2.4, matrix=m)
+        cm = bpy.data.meshes.new("corte"); t.to_mesh(cm); t.free(); c = bpy.data.objects.new("corte", cm); bpy.context.scene.collection.objects.link(c); c.parent = root
+        md = o.modifiers.new("arco%d" % i, "BOOLEAN"); md.operation = "DIFFERENCE"; md.object = c; md.solver = "EXACT"
+    bpy.context.view_layer.update(); bpy.context.view_layer.objects.active = o
+    for md in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=md.name)
+for c in [o for o in bpy.data.objects if o.name.startswith("corte")]: bpy.data.objects.remove(c)
+out = os.path.join(OUT, "cena_%s.glb" % ID)
+bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True, export_apply=True)
+print("EXPORTADO", out, len(MATS), "materiais")

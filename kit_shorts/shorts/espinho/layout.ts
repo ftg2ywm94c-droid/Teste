@@ -19,7 +19,7 @@ export const SHOTS: Record<ShotId, Shot> = {
   q11: { pos: [-6.73, 1.51, 9.49], target: [-1.59, 1.71, 0.92], fov: 67.8, secX: 10.98, secZ: -28.2, agent: [-4.85, 5.82],
     car: { x: -3.05, z: 4.1, color: "#C3123E" }, car2: { x: -3.05, z: -2.3, color: "#3D5A48" }, pole: [-5.46, 3.56], expr: "feliz", sun: [0.75, 0.55, 0.4] },
   q08: { pos: [-6.9, 1.9, 6.92], target: [-2.73, 1.8, -2.17], fov: 68.1, secX: 13.8, secZ: -37.2, agent: [-4.85, 3.2],
-    car: { x: -3.05, z: -2.54, color: "#3D5A48" }, car2: { x: -10.5, z: -4.2, color: "#E8E8E8" }, taxi: { x: -8.75, z: 2.9 }, pole: [-5.6, 2.28], expr: "bravo", sun: [-0.75, 0.55, -0.35] },
+    car: { x: -3.05, z: -2.54, color: "#3D5A48" }, car2: { x: -10.5, z: -4.2, color: "#E8E8E8" }, taxi: { x: -8.5, z: 3.3 }, pole: [-5.6, 2.28], expr: "bravo", sun: [-0.75, 0.55, -0.35] },
 };
 /** a câmera desliza um pouco (nunca parada): 4 cm e 0,3° ao longo do trecho */
 export const camAt = (s: Shot, F: number) => { const k = F / (FRAMES - 1);
