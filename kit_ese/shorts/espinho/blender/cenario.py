@@ -28,14 +28,24 @@ def img(name, data=False):
     p = os.path.join(TEX, name); i = bpy.data.images.load(p, check_existing=True)
     if data: i.colorspace_settings.name = "Non-Color"
     return i
-def mat(name, color=(0.8, 0.8, 0.8), rough=0.6, metal=0.0, col=None, nor=None, nor_k=1.0, emit=None, emit_k=1.0, coat=0.0, uv=1.0):
-    """uv = tamanho (m) de uma repetição da textura na projeção de caixa; uv=None: UV próprio da peça (placa com texto)"""
+def mat(name, color=(0.8, 0.8, 0.8), rough=0.6, metal=0.0, col=None, nor=None, nor_k=1.0, emit=None, emit_k=1.0, coat=0.0, uv=1.0, pbr=None, tint=True):
+    """uv = tamanho (m) de uma repetição da textura na projeção de caixa; uv=None: UV próprio da peça (placa com texto)
+    pbr = textura PBR 2k da Poly Haven (public/tex/ph2k, baixar_texturas.py): cor, normal e rugosidade de verdade;
+          tint=True multiplica a versão sem cor (_alb) pela cor do material (paredes pintadas, asfalto, calçada); tint=False usa a cor da foto"""
     if name in MATS: return name
+    if pbr:
+        col = col or (f"ph2k/{pbr}_alb_2k.jpg" if tint else f"ph2k/{pbr}_diff_2k.jpg"); nor = f"ph2k/{pbr}_nor_gl_2k.jpg"
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*color, 1); b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal
     if coat: b.inputs["Coat Weight"].default_value = coat; b.inputs["Coat Roughness"].default_value = 0.05
     if col:
-        t = nt.nodes.new("ShaderNodeTexImage"); t.image = img(col); nt.links.new(t.outputs["Color"], b.inputs["Base Color"])
+        t = nt.nodes.new("ShaderNodeTexImage"); t.image = img(col)
+        if pbr and tint:   # cor do material × textura sem cor (o glTF leva como baseColorFactor × baseColorTexture)
+            mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs[0].default_value = 1.0
+            mx.inputs[7].default_value = (*color, 1); nt.links.new(t.outputs["Color"], mx.inputs[6]); nt.links.new(mx.outputs[2], b.inputs["Base Color"])
+        else: nt.links.new(t.outputs["Color"], b.inputs["Base Color"])
+    if pbr:
+        r = nt.nodes.new("ShaderNodeTexImage"); r.image = img(f"ph2k/{pbr}_rough_2k.jpg", True); nt.links.new(r.outputs["Color"], b.inputs["Roughness"])
     if nor:
         t = nt.nodes.new("ShaderNodeTexImage"); t.image = img(nor, True); n = nt.nodes.new("ShaderNodeNormalMap"); n.inputs["Strength"].default_value = nor_k
         nt.links.new(t.outputs["Color"], n.inputs["Color"]); nt.links.new(n.outputs["Normal"], b.inputs["Normal"])
@@ -103,24 +113,24 @@ def poly(mn, pts2, p=(0, 0, 0), r=(0, 0, 0), depth=0.0, uvbox=None):
     _put(mn, b)
 
 # ---------------- materiais do cenário ----------------
-ASF = mat("asfalto", rough=0.85, col="asphalt_02_col_claro.jpg", nor="asphalt_02_nor_1k.jpg", nor_k=1.0, uv=5.0)
-ASF2 = mat("asfalto_remendo", hexc("#7a7b82"), rough=0.9, nor="asphalt_02_nor_1k.jpg", uv=5.0)
-CALC = mat("calcada", hexc("#c6c5c6"), rough=0.8, nor="smooth_concrete_floor_nor_1k.jpg", nor_k=1.0, uv=1.55)
+ASF = mat("asfalto", hexc("#9a9ca3"), rough=0.85, pbr="asphalt_02", uv=4.0)
+ASF2 = mat("asfalto_remendo", hexc("#7a7b82"), rough=0.9, pbr="asphalt_02", uv=3.0)
+CALC = mat("calcada", hexc("#cfcdcd"), rough=0.8, pbr="concrete_pavement", uv=1.55)
 JUNTA = mat("junta", hexc("#6a686d"), rough=0.9)
-GUIA = mat("meio_fio", hexc("#cfcdca"), rough=0.7, nor="concrete_wall_008_nor_1k.jpg", uv=1.0)
-FAIXA = mat("faixa_branca", hexc("#f1f0ec"), rough=0.6, nor="asphalt_02_nor_1k.jpg", nor_k=0.5, uv=5.0)
+GUIA = mat("meio_fio", hexc("#d6d4d0"), rough=0.7, pbr="smooth_concrete_floor", uv=1.2)
+FAIXA = mat("faixa_branca", hexc("#f4f3ef"), rough=0.6, pbr="asphalt_02", uv=4.0)
 AMAR = mat("faixa_amarela", hexc("#e6be32"), rough=0.6)
 FERRO = mat("ferro_tampa", hexc("#6c6e75"), rough=0.6, metal=0.25)
-TEAL = mat("verde_agua", hexc("#16b5a2"), rough=0.55, nor="painted_plaster_wall_nor_1k.jpg", nor_k=0.6, uv=2.0)
-TEAL2 = mat("verde_agua_lateral", hexc("#2a9fa6"), rough=0.6, nor="painted_plaster_wall_nor_1k.jpg", nor_k=0.6, uv=2.0)
-MARROM = mat("pilastra", hexc("#6e4a3a"), rough=0.6, nor="concrete_wall_008_nor_1k.jpg", nor_k=0.5, uv=1.5)
-BRANCO = mat("friso_branco", hexc("#f0ede6"), rough=0.5, nor="painted_plaster_wall_nor_1k.jpg", nor_k=0.3, uv=2.0)
-REBOCO = mat("reboco", hexc("#e9e2d4"), rough=0.7, nor="painted_plaster_wall_nor_1k.jpg", nor_k=0.6, uv=2.0)
-PEDRA = mat("base_pedra", hexc("#4b4d56"), rough=0.6, nor="concrete_wall_008_nor_1k.jpg", uv=1.2)
+TEAL = mat("verde_agua", hexc("#16b5a2"), rough=0.55, pbr="white_plaster_rough_01", uv=2.5)
+TEAL2 = mat("verde_agua_lateral", hexc("#2a9fa6"), rough=0.6, pbr="white_plaster_rough_01", uv=2.5)
+MARROM = mat("pilastra", hexc("#6e4a3a"), rough=0.6, pbr="concrete_wall_008", uv=1.5)
+BRANCO = mat("friso_branco", hexc("#f2efe8"), rough=0.5, pbr="painted_plaster_wall", uv=2.0)
+REBOCO = mat("reboco", hexc("#ece5d7"), rough=0.7, pbr="plastered_wall_02", uv=2.5)
+PEDRA = mat("base_pedra", rough=0.6, pbr="granite_tile", tint=False, uv=1.2)
 VIDRO = mat("vidro_cortina", rough=0.08, metal=0.25, col="espinho/cortina.png", uv=None)
 VIDRO_ESC = mat("vidro_escuro", hexc("#2d3a4c"), rough=0.06, metal=0.5)
 CAIXILHO = mat("caixilho", hexc("#f6f4ef"), rough=0.4)
-METAL = mat("metal_poste", hexc("#c2c6cd"), rough=0.3, metal=0.9)
+METAL = mat("metal_poste", hexc("#c2c6cd"), rough=0.3, metal=0.9, nor="ph2k/metal_plate_nor_gl_2k.jpg", nor_k=0.4, uv=1.0)
 METAL_ESC = mat("metal_escuro", hexc("#3f4852"), rough=0.4, metal=0.7)
 PRETO = mat("plastico_preto", hexc("#1f2126"), rough=0.5)
 
@@ -243,7 +253,7 @@ def secretaria():
 
 # ================= OUTROS PRÉDIOS =================
 def predio(x0, x1, zf, h, d, wall, floors, cols, arch=False, band=None, shops=False, side_cols=4, tijolo=False):
-    wm = mat("tijolo", rough=0.8, col="espinho/tijolo.png", nor="concrete_wall_008_nor_1k.jpg", nor_k=0.5, uv=0.35) if tijolo else mat("parede_" + wall, hexc(wall), rough=0.75, nor="painted_plaster_wall_nor_1k.jpg", nor_k=0.7, uv=2.0)
+    wm = mat("tijolo", rough=0.8, pbr="red_brick_03", tint=False, uv=1.6) if tijolo else mat("parede_" + wall, hexc(wall), rough=0.75, pbr="white_plaster_rough_01", nor_k=0.7, uv=2.0)
     trim = mat("acabamento_" + wall, hexc("#f2ebe0"), rough=0.5)
     w, cx = x1 - x0, (x0 + x1) / 2
     box(wm, w, h, d, (cx, h / 2, zf - d / 2))
@@ -402,8 +412,8 @@ def escritorio():
     W, FL, bw = 21.6, 3.7, (21.6 - 0.7) / 6; x0, zf = 14 + OFF_X, -43.5 + OFF_Z
     xa, xb, za, zb, y0, y1 = x0 + 0.35 + bw * 4 + 0.1, x0 + W - 0.35, zf - 0.32, zf - 6.2, FL + 0.02, 2 * FL - 0.1
     cx, cz = (xa + xb) / 2, (za + zb) / 2
-    piso = mat("piso_madeira", hexc("#a87a4e"), rough=0.55, nor="concrete_wall_008_nor_1k.jpg", nor_k=0.3, uv=0.8)
-    parede = mat("parede_sala", hexc("#dfe6df"), rough=0.85, nor="painted_plaster_wall_nor_1k.jpg", nor_k=0.5, uv=2.0)
+    piso = mat("piso_madeira", rough=0.55, pbr="wood_floor", tint=False, uv=2.0)
+    parede = mat("parede_sala", hexc("#e3eae3"), rough=0.85, pbr="painted_plaster_wall", uv=2.0)
     rodape = mat("rodape", hexc("#6b5440"), rough=0.6)
     box(piso, xb - xa, 0.05, za - zb, (cx, y0 - 0.025, cz)); box(parede, xb - xa, 0.05, za - zb, (cx, y1 + 0.025, cz))
     for k in range(int((xb - xa) / 0.18)): box(mat("junta_piso", hexc("#7a5636"), rough=0.7), 0.012, 0.004, za - zb, (xa + 0.09 + k * 0.18, y0 + 0.001, cz))
@@ -483,10 +493,10 @@ def microfone():
     box(mat("cubo_tv", hexc("#e0302a"), rough=0.4), 0.07, 0.06, 0.07, (0, 0.18, 0), bev=0.008)
 def rodovia():
     """rodovia elevada (eixo x) com mureta, juntas, faixas e postes; embaixo, terreno, pátio de carros batidos cercado e o OUTDOOR da oficina"""
-    terra = mat("terra", hexc("#a8936c"), rough=0.95, nor="concrete_wall_008_nor_1k.jpg", nor_k=0.8, uv=3.0)
-    grama = mat("grama", hexc("#7aa04a"), rough=0.95, nor="painted_plaster_wall_nor_1k.jpg", nor_k=1.0, uv=2.0)
+    terra = mat("terra", rough=0.95, pbr="gravel_road", tint=False, uv=3.0)
+    grama = mat("grama", hexc("#8cbf52"), rough=0.95, pbr="sparse_grass", uv=2.5)
     quad(grama, 600, 600, (0, -0.02, 0), (-math.pi / 2, 0, 0)); box(terra, 60, 0.04, 34, (10, 0, 26))
-    conc = mat("concreto_viaduto", hexc("#c9c6bf"), rough=0.8, nor="concrete_wall_008_nor_1k.jpg", nor_k=0.8, uv=2.0)
+    conc = mat("concreto_viaduto", hexc("#cdcac3"), rough=0.8, pbr="concrete_wall_008", uv=2.5)
     Y, Wd = 9.0, 15.0
     box(ASF, 400, 0.3, Wd, (0, Y - 0.15, 0)); box(conc, 400, 1.2, Wd + 1.2, (0, Y - 0.9, 0))
     for sz in (-1, 1): box(conc, 400, 0.9, 0.35, (0, Y + 0.45, sz * (Wd / 2 + 0.1)), bev=0.04)
@@ -781,5 +791,5 @@ for k, ms in CUTS.items():
     for md in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=md.name)
 for c in [o for o in bpy.data.objects if o.name.startswith("corte")]: bpy.data.objects.remove(c)
 out = os.path.join(OUT, "cena_%s.glb" % ID)
-bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True, export_apply=True)
+bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True, export_apply=True, export_image_format="WEBP", export_image_quality=88)
 print("EXPORTADO", out, len(MATS), "materiais")
