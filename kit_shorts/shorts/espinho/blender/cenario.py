@@ -445,7 +445,7 @@ def carro(px, pz, yaw, cor, nome, taxi=False, tipo="esporte"):
                 a = 2 * math.pi * k / 16; box(painel, 0.035, 0.035, 0.075, (0.18 * math.cos(a), 0.18 * math.sin(a), 0), (0, 0, a))
             box(painel, 0.3, 0.04, 0.03, (0, 0, 0))
         # caixas de roda escuras, pneus, aros de 10 raios, disco e pinça de freio vermelha
-        well = mat("caixa_roda", hexc("#2a2230"), rough=0.9); tire = mat("pneu", hexc("#2a2b30"), rough=0.75)
+        well = mat("caixa_roda", hexc("#4a3c52"), rough=0.9); tire = mat("pneu", hexc("#4c4d55"), rough=0.85)
         rim = mat("aro", hexc("#a3aab3"), rough=0.15, metal=1.0); disc = mat("disco", hexc("#6c7078"), rough=0.35, metal=0.8)
         pinca = mat("pinca_freio", hexc("#c8202a"), rough=0.4)
         az = 1.68 if tipo == "esporte" else 1.4

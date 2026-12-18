@@ -11,6 +11,8 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, id: Shot
   gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.0;
   const L = mountDay(scene, gl, SHOTS[id].sun), root = new THREE.Group(); scene.add(root);
   const chars = new THREE.Group(); chars.scale.setScalar(D_SCALE); chars.position.y = CURB_H; scene.add(chars);
+  // luz rebatida do asfalto embaixo do carro da frente: a sombra fica azul-lilás, nunca preta (look_and_light: preto ≤ 3 %)
+  const car = SHOTS[id].car, bounce = new THREE.PointLight("#b9a6d8", 12, 3, 1.5); bounce.position.set(car.x + 0.45, 0.2, car.z); scene.add(bounce);
   const passer = new THREE.Group(), lamps = { green: [] as THREE.MeshStandardMaterial[], amber: [] as THREE.MeshStandardMaterial[] };
   return { root, chars, L,
     load: async () => {
