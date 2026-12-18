@@ -23,7 +23,7 @@ L.new(tc.outputs["Generated"], mp.inputs["Vector"]); L.new(mp.outputs["Vector"],
 hs = N.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 1.45; L.new(env.outputs["Color"], hs.inputs["Color"]); L.new(hs.outputs["Color"], bg.inputs["Color"])
 bg.inputs["Strength"].default_value = 0.95
 sd = bpy.data.lights.new("sol", "SUN"); sd.energy = 9.0; sd.color = (1.0, 0.90, 0.76); sd.angle = math.radians(1.5)
-so = link(bpy.data.objects.new("sol", sd)); dirv = V((0.55, 0.5, -0.67)).normalized()  # sol da frente-esquerda: fachada com relevo e sombra lateral
+so = link(bpy.data.objects.new("sol", sd)); dirv = V((-0.75, 0.15, -0.6)).normalized()  # sol da direita (como na referência): sombra longa para a esquerda, fachada rasante
 so.rotation_euler = dirv.to_track_quat("-Z", "Y").to_euler()
 
 # ---------- chão: asfalto, calçadas, meio-fio, faixas ----------
@@ -110,9 +110,9 @@ for i, (x, y, rz, comp) in enumerate([(-1.0, -4.0, 0.12, 5.0), (1.6, -2.0, -0.08
 
 # ---------- câmeras ----------
 CAMS = {
-    "q11": dict(p=(-6.03, -8.09, 1.2), alvo=(1.3, 9.9, 2.2), fov=72, agente=(-5.05, -5.2, HC), expr="riso", pp=(-5.3, -2.45), carro=-3.3, carx=-3.0, carrz=3.3),
-    "dbg": dict(p=(-12.0, -14.0, 9.0), alvo=(-5.05, -5.2, 0.5), fov=40, carro=-2.9, carx=-2.3, carrz=0.12, agente=(-5.05, -5.2, HC), expr="riso", pp=(-5.3, -2.45)),
-    "q08": dict(p=(-6.22, -6.18, 1.2), alvo=(1.3, 16.4, 4.3), fov=70, agente=(-4.8, -3.1, HC), expr="raiva", pp=(-5.7, -2.5), carro=-2.9, carx=-2.3, carrz=0.12),
+    "q11": dict(p=(-6.03, -8.09, 1.2), alvo=(1.3, 9.9, 2.2), fov=72, agente=(-5.05, -5.2, HC), expr="feliz_aponta", pp=(-5.3, -2.45), carro=-3.3, carx=-3.0, carrz=3.3),
+    "dbg": dict(p=(-12.0, -14.0, 9.0), alvo=(-5.05, -5.2, 0.5), fov=40, carro=-2.9, carx=-2.3, carrz=0.12, agente=(-5.05, -5.2, HC), expr="feliz_aponta", pp=(-5.3, -2.45)),
+    "q08": dict(p=(-6.22, -6.18, 1.2), alvo=(1.3, 16.4, 4.3), fov=70, agente=(-4.8, -3.1, HC), expr="raiva_dobrado", pp=(-5.7, -2.5), carro=-2.9, carx=-2.3, carrz=0.12),
 }
 cfg = CAMS[CAM]; PORTA = cfg.get("porta", 0.0)
 # ---------- mobiliário ----------
@@ -219,6 +219,18 @@ def agente(nome, expr, pos, alt=ALT):
     # sombra: cópia invisível para a câmera, virada para o sol, que projeta a silhueta inteira no chão
     sh = plane(nome + "_sombra", wp, hp, (pos[0], pos[1], z), (0, 0, math.atan2(-dirv.x, dirv.y)), m)
     sh.visible_camera = False; sh.visible_glossy = False; sh.visible_diffuse = False; sh.visible_transmission = False
+    # sombra de contato escura embaixo das bolinhas dos pés
+    mc = bpy.data.materials.new("contato"); mc.use_nodes = True; nc = mc.node_tree; bc = nc.nodes["Principled BSDF"]
+    bc.inputs["Base Color"].default_value = (0.01, 0.01, 0.015, 1); bc.inputs["Roughness"].default_value = 1.0
+    gr = nc.nodes.new("ShaderNodeTexGradient"); gr.gradient_type = "SPHERICAL"; tcc = nc.nodes.new("ShaderNodeTexCoord")
+    nc.links.new(tcc.outputs["Object"], gr.inputs["Vector"]); rmp = nc.nodes.new("ShaderNodeValToRGB")
+    rmp.color_ramp.elements[0].color = (0, 0, 0, 1); rmp.color_ramp.elements[1].position = 0.6; rmp.color_ramp.elements[1].color = (0.75, 0.75, 0.75, 1)
+    nc.links.new(gr.outputs["Fac"], rmp.inputs["Fac"]); nc.links.new(rmp.outputs["Color"], bc.inputs["Alpha"])
+    fx = wp * 58 / SPR["W"]
+    for i, s_ in enumerate((-1, 1)):
+        bpy.ops.mesh.primitive_circle_add(vertices=24, radius=1.0, fill_type="NGON", location=(0, 0, 0))
+        c = bpy.context.object; c.name = f"contato_{nome}_{i}"; c.data.materials.append(mc); c.scale = (0.075, 0.05, 1)
+        c["lado"] = s_; c["fx"] = fx; c.visible_shadow = False
     return o
 
 # ---------- câmera ----------
@@ -227,6 +239,8 @@ cam = link(bpy.data.objects.new("cam", cd)); cam.location = cfg["p"]
 cam.rotation_euler = (V(cfg["alvo"]) - V(cfg["p"])).to_track_quat("-Z", "Y").to_euler(); sc.camera = cam
 ag = agente("agente", cfg["expr"], cfg["agente"])
 d = V(cfg["p"]) - ag.location; ag.rotation_euler = (0, 0, math.atan2(d.x, -d.y))  # face −y do plano para a câmera
+for c in [o for o in bpy.data.objects if o.name.startswith("contato_agente")]:   # sombra de contato na posição de cada pé
+    rz = ag.rotation_euler.z; c.location = (cfg["agente"][0] + c["lado"] * c["fx"] * math.cos(rz), cfg["agente"][1] + c["lado"] * c["fx"] * math.sin(rz), cfg["agente"][2] + 0.003)
 
 # profundidade de campo leve, foco no agente (primeiro plano e fundo desfocam um pouco)
 cd.dof.use_dof = True; cd.dof.focus_object = ag; cd.dof.aperture_fstop = 5.6

@@ -5,7 +5,7 @@ import bpy, math, json
 from mathutils import Vector as V
 from mathutils.bvhtree import BVHTree
 
-IGNORA = ("zebra", "eixo", "linha_parada", "remendo", "pneu", "sem_", "luz_cabeca", "luz_braco", "torre", "letreiro", "cartaz")
+IGNORA = ("zebra", "eixo", "linha_parada", "remendo", "pneu", "sem_", "luz_cabeca", "luz_braco", "torre", "letreiro", "cartaz", "contato")
 
 def aabbs():
     out = []
