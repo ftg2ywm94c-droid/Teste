@@ -138,8 +138,8 @@ def chao():
     quad(ASF, 400, 400, (0, 0, -100), (-math.pi / 2, 0, 0)); MATS[ASF]["uv"] = 5.0
     # remendos e marcas de pneu
     for _ in range(14):
-        x = rnd.uniform(-4, 4); z = rnd.uniform(-60, 25); box(ASF2, rnd.uniform(0.8, 2.6), 0.004, rnd.uniform(0.6, 2.2), (x, 0.002, z), (0, rnd.uniform(-0.3, 0.3), 0))
-    for x in (-1.6, 1.6): box(ASF2, 0.5, 0.002, 90, (x, 0.001, -20))
+        x = rnd.uniform(-4, 4); z = rnd.uniform(-60, 25); box(ASF2, rnd.uniform(0.8, 2.6), 0.016, rnd.uniform(0.6, 2.2), (x, 0.008, z), (0, rnd.uniform(-0.3, 0.3), 0))
+    for x in (-1.6, 1.6): box(ASF2, 0.5, 0.012, 90, (x, 0.006, -20))
     # quarteirões de calçada: meio-fio contínuo + placas de concreto com junta (só perto da câmera; longe, placa única)
     blocks = [(-60, -ROAD_X, ROAD_C[1], 30), (-60, -ROAD_X, ROAD_A[1], ROAD_C[0]), (ROAD_X, 60, ROAD_A[1], 30), (-60, -ROAD_X, -120, ROAD_A[0]), (ROAD_X, 60, -120, ROAD_A[0])]
     for x0, x1, z0, z1 in blocks:
@@ -169,15 +169,15 @@ def chao():
         else:
             box(CALC, w, 0.03, d, ((x0 + x1) / 2, CURB - 0.015, (z0 + z1) / 2))
     # faixas de pedestre, faixa amarela tracejada, linha de retenção, bueiros e tampas
-    st = lambda x, z, w, d: box(FAIXA, w, 0.008, d, (x, 0.004, z), bev=0.003)
+    st = lambda x, z, w, d: box(FAIXA, w, 0.02, d, (x, 0.01, z), bev=0.003)
     for i in range(9): st(-3.8 + i * 0.95, ROAD_A[1] + 1.6, 0.5, 2.6)
     for i in range(6): st(-6.4, ROAD_C[0] + 0.9 + i * 1.25, 2.6, 0.55)
     for i in range(9): st(6.4, ROAD_A[0] + 1.2 + i * 0.95, 2.6, 0.5)
     z = 30.0
     while z > -120:
-        if z > ROAD_A[1] + 4 or z < ROAD_A[0]: box(AMAR, 0.13, 0.008, 3, (0, 0.004, z))
+        if z > ROAD_A[1] + 4 or z < ROAD_A[0]: box(AMAR, 0.13, 0.02, 3, (0, 0.01, z))
         z -= 6
-    box(FAIXA, 4.4, 0.008, 0.4, (2.3, 0.004, ROAD_A[1] + 3.6))
+    box(FAIXA, 4.4, 0.02, 0.4, (2.3, 0.01, ROAD_A[1] + 3.6))
     for x, z in ((-1.2, 6.5), (1.8, -9), (-0.6, ROAD_A[1] + 6)): cyl(FERRO, 0.34, 0.012, (x, 0.006, z), n=24)
     for z in (8.0, -6.5): box(FERRO, 0.4, 0.01, 0.9, (-ROAD_X + 0.25, 0.005, z))
 
