@@ -464,6 +464,23 @@ def cartazes():
     for i, n in enumerate(("protesto1", "protesto2")):
         x = i * 2.0; cyl(pau, 0.018, 1.3, (x, 0.65, 0), n=8); box(mat("papelao_cartaz", hexc("#d9c7a0"), rough=0.9), 0.82, 0.42, 0.01, (x, 1.35, -0.012))
         quad(mat(n, rough=0.8, col="espinho/%s.png" % n, uv=None), 0.8, 0.4, (x, 1.35, 0.0)); quad(mat(n, rough=0.8, col="espinho/%s.png" % n, uv=None), 0.8, 0.4, (x, 1.35, -0.025), (0, math.pi, 0))
+def carrinho():
+    """carrinho de ferramentas da noite: bandejas vermelhas, rodinhas, furadeira amarela, caixa de parafusos e espinhos de aço deitados; alça para o -z"""
+    verm = mat("carrinho_verm", hexc("#c8242c"), rough=0.35, metal=0.3); crom = crom_(); borr = mat("pneu", hexc("#4c4d55"), rough=0.85)
+    for y in (0.25, 0.62, 0.95): box(verm, 0.55, 0.05, 0.85, (0, y, 0), bev=0.01); box(verm, 0.55, 0.1, 0.02, (0, y + 0.05, 0.42)); box(verm, 0.55, 0.1, 0.02, (0, y + 0.05, -0.42))
+    for sx in (-1, 1):
+        for sz in (-1, 1): cyl(crom, 0.015, 0.95, (sx * 0.26, 0.55, sz * 0.4), n=8); cyl(borr, 0.07, 0.04, (sx * 0.24, 0.07, sz * 0.36), (0, 0, math.pi / 2), n=16)
+    torus(crom, 0.2, 0.015, (0, 1.12, -0.42), (0, 0, 0), nR=20, nr=6)
+    am = mat("furadeira", hexc("#f2c014"), rough=0.4); box(am, 0.08, 0.16, 0.22, (0.1, 1.08, 0.05), bev=0.03); box(am, 0.07, 0.16, 0.07, (0.1, 0.98, 0.1), (0.3, 0, 0), bev=0.02)
+    cyl(PRETO, 0.012, 0.12, (0.1, 1.1, -0.12), (math.pi / 2, 0, 0), n=8)
+    esp = mat("espinho", hexc("#e4e8ee"), rough=0.08, metal=1.0)
+    for k in range(5): cyl(esp, 0.022, 0.24, (-0.15, 0.99, -0.25 + k * 0.1), (0, 0, math.pi / 2), n=12, r2=0.001)
+    box(mat("caixa_parafusos", hexc("#3b6fb5"), rough=0.4), 0.2, 0.08, 0.14, (-0.12, 0.69, 0.15), bev=0.01)
+    box(mat("chave_inglesa", hexc("#9aa1aa"), rough=0.3, metal=0.9), 0.04, 0.02, 0.28, (0.15, 0.67, -0.1))
+def microfone():
+    """microfone de repórter com cubo da TV na cor do canal fictício"""
+    cyl(PRETO, 0.018, 0.22, (0, 0.11, 0), n=12); ball(mat("grade_mic", hexc("#6c7078"), rough=0.4, metal=0.7), 0.04, (0, 0.25, 0), sub=2)
+    box(mat("cubo_tv", hexc("#e0302a"), rough=0.4), 0.07, 0.06, 0.07, (0, 0.18, 0), bev=0.008)
 def rodovia():
     """rodovia elevada (eixo x) com mureta, juntas, faixas e postes; embaixo, terreno, pátio de carros batidos cercado e o OUTDOOR da oficina"""
     terra = mat("terra", hexc("#a8936c"), rough=0.95, nor="concrete_wall_008_nor_1k.jpg", nor_k=0.8, uv=3.0)
@@ -709,6 +726,10 @@ elif ID == "lojas":   # fileiras de lojas e placa de 30 (só nos planos da cidad
     fileira(9.5, -18, 30, 1, ["#b5533c", "#e8d6b0", "#9c4a3a", "#d9c7a8"], ["padaria", "farmacia", "autopecas", None])
     fileira(-11.5, ROAD_A[1] + 4, 30, -1, ["#a8483a", "#e2cfa6", "#c26a48"], ["autopecas", None, "padaria"])
     limite30(5.3, -12, -math.pi / 2 + 0.3)
+elif ID == "carrinho":
+    carrinho()
+elif ID == "microfone":
+    microfone()
 elif ID == "cartazes":
     cartazes()
 elif ID.startswith("carro_"):   # carro_<tipo>_<cor>[_taxi]: um carro na origem, nariz para -z

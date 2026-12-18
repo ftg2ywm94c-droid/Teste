@@ -7,48 +7,71 @@ import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { buildCharacter, disposeCharacter, type Env } from "../../kit/character/build";
 import { mountWorld } from "./world";
-import { chiefPose } from "./acting";
+import { castAt } from "./acting";
 import { AGENTE } from "./cast";
 import { makeQuepe } from "./cap";
-import { DAY } from "./lights";
-import { shotAt, WIDTH, HEIGHT, WORDS, D_SCALE, CURB_H } from "./layout";
+import { DAY, NIGHT } from "./lights";
+import { mug } from "../../kit/character/props3";
+import { shotAt, camAt, SHOTS, WIDTH, HEIGHT, WORDS } from "./layout";
+
+/** acessórios no espaço da cabeça (origem no centro, +z o rosto, unidade D): óculos escuros que descem e gota de suor */
+const glassesMesh = (k: number) => { const g = new THREE.Group(), ink = new THREE.MeshBasicMaterial({ color: "#14151c", side: THREE.DoubleSide }), lens = new THREE.MeshBasicMaterial({ color: "#2a3046", side: THREE.DoubleSide });
+  for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.CircleGeometry(0.15, 28), ink); r.position.set(sx * 0.19, 0, 0.001); const l = new THREE.Mesh(new THREE.CircleGeometry(0.12, 28), lens); l.position.set(sx * 0.19, 0, 0.004);
+    const shine = new THREE.Mesh(new THREE.CircleGeometry(0.03, 12), new THREE.MeshBasicMaterial({ color: "#c8d4ff" })); shine.position.set(sx * 0.19 - 0.05, 0.05, 0.006); g.add(r, l, shine); }
+  const bar = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.035), ink); bar.position.set(0, 0.04, 0.002); g.add(bar);
+  g.position.set(0, 0.42 - 0.4 * k, 0.53); return g; };
+const sweatMesh = (F: number) => { const s = new THREE.Shape(); s.moveTo(0, 0.09); s.quadraticCurveTo(0.055, -0.01, 0, -0.05); s.quadraticCurveTo(-0.055, -0.01, 0, 0.09);
+  const g = new THREE.Group(), a = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: "#7cc8ff", side: THREE.DoubleSide })), t = (F % 40) / 40;
+  const b = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: "#1a1a2a", side: THREE.DoubleSide })); b.scale.setScalar(1.25); b.position.z = -0.002;
+  g.add(b, a); g.position.set(0.4, 0.28 - 0.18 * t, 0.42); return g; };
 
 const Inner: React.FC = () => {
   const F = useCurrentFrame();
   const { camera, scene, gl, advance, invalidate } = useThree(), cam = camera as THREE.PerspectiveCamera;
   const W = useMemo(() => mountWorld(scene, gl), [scene, gl]);
-  const chars = useMemo(() => { const g = new THREE.Group(); g.scale.setScalar(D_SCALE); g.position.y = CURB_H; scene.add(g); return g; }, [scene]);
   const [handle] = useState(() => delayRender("cenários e texturas"));
   const [ready, setReady] = useState(false);
-  const shot = shotAt(F), c = shot.cam(F);
+  const shot = shotAt(F), c = camAt(F);
   useEffect(() => { (async () => { try { await W.load(); } catch (e) { console.error(e); }
     // monta o lugar já neste quadro, antes de liberar o render (senão o primeiro quadro sai sem o cenário)
     W.update(shot, F, cam); setReady(true);
     advance(performance.now()); requestAnimationFrame(() => { advance(performance.now()); requestAnimationFrame(() => { advance(performance.now()); continueRender(handle); }); }); })(); }, [W, handle, advance]);
   cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(new THREE.Vector3(...c.target)); if (c.roll) cam.rotateZ(c.roll);
-  cam.fov = c.fov; cam.near = 0.2; cam.far = 2500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  cam.fov = c.fov; cam.near = shot.cars.some((k) => k.model.endsWith("_int")) ? 0.03 : 0.2; cam.far = 2500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   if (ready) W.update(shot, F, cam);
   useLayoutEffect(() => {
-    if (shot.place !== "cidade") return;
-    const camD = chars.worldToLocal(cam.position.clone()), sun = W.L.light.sunDir;
-    const env: Env = { cam: [camD.x, camD.y, camD.z], light: [sun.x, sun.y, sun.z], shadow: DAY.character.shadow, shadowStrength: DAY.character.strength, shadowLength: DAY.character.length };
-    const g = buildCharacter(chiefPose(F), AGENTE, env);
-    const head = g.children.find((o) => (o as THREE.Group).isGroup) as THREE.Group | undefined;
-    chars.add(g); W.siteLight(chars);
-    // regra do canal: cabeça branca chapada, sem sombra nem brilho (vence a luz do lugar só na cabeça; o corpo segue a luz do kit)
-    // a pele é o material de cor AGENTE.skin (kit/character/build.ts skinMat)
+    const groups: THREE.Group[] = [], sun = W.L.light.sunDir, P = shot.night ? NIGHT : DAY;
     const skinC = new THREE.Color(AGENTE.skin), lin = skinC.clone().convertLinearToSRGB();
-    g.traverse((o) => { const u = ((o as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms, c = u?.uColor?.value as THREE.Vector3 | THREE.Color | undefined;
-      if (!u?.uLightColor || !c || u.uUseMap?.value > 0.5) return;
-      const v = c as unknown as { x?: number; y?: number; z?: number; r?: number; g?: number; b?: number }, cr = v.x ?? v.r ?? 0, cg = v.y ?? v.g ?? 0, cb = v.z ?? v.b ?? 0;
-      const near = (k: THREE.Color) => Math.abs(cr - k.r) + Math.abs(cg - k.g) + Math.abs(cb - k.b) < 0.01;
-      if (near(skinC) || near(lin)) { u.uLightColor.value.set(1, 1, 1); u.uAmbient.value.set(1, 1, 1); if (u.uBright) u.uBright.value = 0; } });
-    if (head) head.add(makeQuepe(env.light));
+    for (const a of castAt(F)) {
+      const root = new THREE.Group(); root.position.set(...a.origin); root.rotation.y = a.yaw; root.scale.setScalar(a.scale); scene.add(root); root.updateMatrixWorld(true);
+      const camL = root.worldToLocal(cam.position.clone()), sl = sun.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -a.yaw);
+      const env: Env = { cam: [camL.x, camL.y, camL.z], light: [sl.x, sl.y, sl.z], shadow: P.character.shadow, shadowStrength: P.character.strength, shadowLength: P.character.length };
+      const g = buildCharacter(a.pose, a.style, env); root.add(g); W.siteLight(root, !!shot.night);
+      // regra do canal: cabeça branca chapada, sem sombra nem brilho (a pele é o material de cor PELE; kit/character/build.ts skinMat)
+      g.traverse((o) => { const u = ((o as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms, v = u?.uColor?.value as { x?: number; y?: number; z?: number; r?: number; g?: number; b?: number } | undefined;
+        if (!u?.uLightColor || !v || u.uUseMap?.value > 0.5) return;
+        const cr = v.x ?? v.r ?? 0, cg = v.y ?? v.g ?? 0, cb = v.z ?? v.b ?? 0, near = (k: THREE.Color) => Math.abs(cr - k.r) + Math.abs(cg - k.g) + Math.abs(cb - k.b) < 0.01;
+        if (near(skinC) || near(lin)) { u.uLightColor.value.set(1, 1, 1); u.uAmbient.value.set(1, 1, 1); if (u.uBright) u.uBright.value = 0; } });
+      const head = g.children.find((o) => (o as THREE.Group).isGroup) as THREE.Group | undefined;
+      if (head && a.quepe) head.add(makeQuepe(env.light));
+      if (head && a.glasses !== undefined) head.add(glassesMesh(a.glasses));
+      if (head && a.sweat) head.add(sweatMesh(F));
+      if (a.mug) { const m = mug(env.light); m.position.set(...a.pose.handR); m.rotation.y = a.pose.turn + Math.PI / 2; g.add(m); }
+      if (a.mic && W.M.microfone) { const h = root.localToWorld(new THREE.Vector3(...a.pose.handR)); W.M.microfone.visible = true; W.M.microfone.position.copy(h).add(new THREE.Vector3(0, -0.12, 0)); W.M.microfone.rotation.set(0.5, -0.6, 0); }
+      groups.push(root);
+    }
     invalidate();
-    return () => { chars.remove(g); disposeCharacter(g); };
+    return () => { groups.forEach((r) => { scene.remove(r); disposeCharacter(r); }); };
   });
   return null;
 };
+
+/** noite: um véu azul por cima (noite azul e clara, nunca preta) */
+const Noite: React.FC = () => { const F = useCurrentFrame(); return shotAt(F).night ? <AbsoluteFill style={{ backgroundColor: "#6f86d8", mixBlendMode: "multiply", opacity: 0.55, pointerEvents: "none" }} /> : null; };
+/** passagem do tempo: mergulho na cor (branco no voo, azul-escuro na noite e na manhã) nos primeiros quadros do plano e nos últimos do anterior */
+const FADES = SHOTS.filter((s) => s.fade).map((s) => ({ f: s.f0, color: s.fade === "branco" ? "#ffffff" : "#0b1430" }));
+const Fade: React.FC = () => { const F = useCurrentFrame(); for (const d of FADES) { const k = F < d.f ? 1 - (d.f - F) / 5 : 1 - (F - d.f) / 9;
+  if (k > 0 && F > d.f - 5 && F < d.f + 9) return <AbsoluteFill style={{ backgroundColor: d.color, opacity: Math.min(1, k), pointerEvents: "none" }} />; } return null; };
 
 /** legenda de 1-2 palavras por vez, na faixa segura de baixo (regra do canal) */
 const CHUNKS = (() => { const out: { t: string; f0: number; f1: number }[] = []; let i = 0;
@@ -79,6 +102,8 @@ export const Espinho: React.FC<{ captions?: boolean }> = ({ captions = true }) =
       <Inner />
     </ThreeCanvas>
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 75% at 50% 50%, rgba(0,0,0,0) 65%, rgba(30,30,60,0.12) 100%)", pointerEvents: "none" }} />
+    <Noite />
+    <Fade />
     {captions && <><Captions /><Selo /></>}
   </AbsoluteFill>
 );

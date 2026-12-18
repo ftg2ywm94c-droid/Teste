@@ -1,7 +1,9 @@
-// Espinho (C1, calibração, NÃO POSTAR) · LAYOUT: onde e quando, só números (sem three.js). Metros.
-// Eixos do mundo (os mesmos do Blender exportado em y-up): x para a direita da rua, y para cima, z para o sul (a câmera do cruzamento olha para −z).
-// Personagens em D (largura da cabeça): 1 D = D_SCALE m; cada personagem fica num grupo apoiado no chão do seu lugar.
+// Espinho (C1, calibração, NÃO POSTAR) · LAYOUT: onde e quando, só números e funções puras (sem three.js).
+// Metros. Eixos do mundo (os mesmos do Blender exportado em y-up): x para a direita da rua B, y para cima, z para o "sul".
+// Câmera: padrão MEDIDO na referência (medicao_referencia.md): plano lento de 1-2 s com aproximação lenta, ligado ao próximo
+// por uma viagem rápida de ~0,7 s; cortes secos só na troca de lugar.
 import WORDS_RAW from "./audio/words_pt.json";
+import { stepWalk, type StepPlan } from "../../kit/character/motion";
 
 export const FPS = 30, FRAMES = 1823, WIDTH = 1080, HEIGHT = 1920;
 export const D_SCALE = 0.5;
@@ -12,32 +14,223 @@ export const WORDS = (WORDS_RAW as { w: string; s: number; e: number }[]).map((w
 
 export type V3 = [number, number, number];
 export type Cam = { pos: V3; target: V3; fov: number; roll?: number };
-export type Place = "cidade" | "rodovia" | "interior" | "escritorio";
-export type Shot = { id: string; f0: number; f1: number; place: Place; night?: boolean; cam: (F: number) => Cam };
+export type CarPose = { x: number; y: number; z: number; yaw: number };
+export type Place = "rodovia" | "cidade";
+export type FX = { kind: "estrela" | "fumaca"; f0: number; at: V3 };
+export type State = { placar?: "0" | "1" | "15" | "30"; teia?: boolean; espinho?: boolean; airbag?: number; celular?: 0 | 1 | 2; semaforo?: "verde" | "amarelo" | "vermelho"; escritorio?: boolean };
+export type CarOn = { model: string; at: (F: number) => CarPose };
+export type PropOn = { model: string; at: (F: number) => CarPose };
+export type Shot = { id: string; f0: number; f1: number; place: Place; night?: boolean; lojas?: boolean; fade?: "branco" | "noite" | "manha";
+  cam: (F: number) => Cam; cars: CarOn[]; props?: PropOn[]; fx?: FX[]; state?: (F: number) => State };
 
+// ---------- ferramentas ----------
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerp3 = (a: V3, b: V3, t: number): V3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-const ease = (t: number) => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
-/** câmera que viaja de A para B ao longo do plano (sempre em movimento, devagar) */
-const move = (f0: number, f1: number, a: Cam, b: Cam) => (F: number): Cam => { const t = ease((F - f0) / Math.max(1, f1 - f0)) * 0.85 + ((F - f0) / Math.max(1, f1 - f0)) * 0.15;
-  return { pos: lerp3(a.pos, b.pos, t), target: lerp3(a.target, b.target, t), fov: lerp(a.fov, b.fov, t), roll: lerp(a.roll ?? 0, b.roll ?? 0, t) }; };
+const cl = (t: number) => Math.min(1, Math.max(0, t));
+export const ease = (t: number) => { const k = cl(t); return k * k * k * (k * (6 * k - 15) + 10); };
+export const ramp01 = (F: number, a: number, b: number) => cl((F - a) / (b - a));
+/** chave de câmera: travel = viagem rápida (acelera e freia); sem travel = deriva lenta e linear (o plano "parado" da referência) */
+export type K = { f: number; pos: V3; target: V3; fov: number; travel?: boolean };
+export const path = (ks: K[]) => (F: number): Cam => {
+  if (F <= ks[0].f) return { pos: ks[0].pos, target: ks[0].target, fov: ks[0].fov };
+  for (let i = 0; i < ks.length - 1; i++) { const a = ks[i], b = ks[i + 1];
+    if (F <= b.f) { const t = (F - a.f) / (b.f - a.f), e = b.travel ? ease(t) : t;
+      return { pos: lerp3(a.pos, b.pos, e), target: lerp3(a.target, b.target, e), fov: lerp(a.fov, b.fov, e) }; } }
+  const z = ks[ks.length - 1]; return { pos: z.pos, target: z.target, fov: z.fov };
+};
+/** ponto no espaço do carro (nariz para −z) → mundo */
+export const carToWorld = (c: CarPose, p: V3): V3 => { const s = Math.sin(c.yaw), co = Math.cos(c.yaw);
+  return [c.x + p[0] * co + p[2] * s, c.y + p[1], c.z - p[0] * s + p[2] * co]; };
+/** câmera presa no carro (chaves no espaço do carro) */
+const inCar = (car: (F: number) => CarPose, ks: K[]) => { const P = path(ks); return (F: number): Cam => { const c = P(F), k = car(F);
+  return { pos: carToWorld(k, c.pos), target: carToWorld(k, c.target), fov: c.fov }; }; };
+const parked = (x: number, z: number, yaw = 0, y = 0) => () => ({ x, y, z, yaw });
 
-// ---------- marcas da cidade (cruzamento do prédio verde) ----------
+// ---------- medidas dos modelos do Blender (cenario.py) ----------
+/** sedã: L 4,7; bancos da frente em z −0,42 + 0,35; volante (−0,38, 1,0, −0,54) inclinado 0,45; celular (0,28, 0,96, −0,71) */
+export const SEDAN = { L: 4.7, W: 1.84, seatY: 0.62, seatZ: -0.07, driverX: -0.38, wheel: [-0.38, 1.0, -0.543] as V3, wheelR: 0.18, wheelTilt: 0.45,
+  phone: [0.28, 0.96, -0.706] as V3, airbag: [-0.38, 0.974, -0.489] as V3, roofIn: 1.46 };
+export const SPORT = { L: 5.3, W: 1.84 };
+/** cidade: poste das placas, Secretaria (placar e escritório), faixa de pedestre, semáforo */
 export const POLE: [number, number] = [-5.46, 3.56];
-/** o chefe na calçada esquerda, ao lado do poste de PARE */
-export const CHIEF_AT: [number, number] = [-4.85, 5.05];
-/** carro vermelho que bate atrás dele (na rua B, nariz para −z) */
-export const RED_CAR = { model: "carro_esporte_vermelho", x: -3.3, z: 6.5, len: 5.3, speed: 0.004 };
-/** cones do Blender (cenario.py cone()): x, z, deitado? — o carro e o chefe não podem entrar neles */
+export const BLITZ: [number, number] = [0.35, -0.8];
+export const SEC = { x0: 10.98, zf: -28.2, FL: 3.7 };
+export const PLACAR: V3 = [21.78, 5.85, -27.78];
+export const OFFICE = { xa: 25.36, xb: 32.23, za: -28.52, zb: -34.4, y0: 3.72, desk: [29.1, -30.92] as [number, number], box: [26.66, -29.92] as [number, number], door: [25.4, -31.76] as [number, number] };
+export const CROSSWALK_Z = -15.1;
+export const SEMAFORO: V3 = [7.9, 5.6, -19.8];
+/** cones do Blender (cenario.py cone()): x, z */
 export const CONES: [number, number][] = [[POLE[0] + 0.7, POLE[1] - 0.5], [POLE[0] + 1.9, POLE[1] - 1.6], [-2.2, POLE[1] - 3.5]];
-/** cavaletes com PARE / POR FAVOR em volta do chefe (cenario.py cavalete()): x, z */
-export const STANDS: [number, number][] = [];
-export const redCarZ = (F: number) => RED_CAR.z - (F - 256) * RED_CAR.speed;
-export const GREEN_CAR = { model: "carro_seda_verde", x: 0.2, z: -7.6, len: 4.7 };
+/** rodovia: tabuleiro a 9 m, faixas em z ±1,85 e ±5,55; pátio de batidos e outdoor no chão (z 12-40) */
+export const DECK_Y = 9.0;
 
-// ---------- os planos (por enquanto o do quadro do cenário; os 22 entram na animação) ----------
+// ---------- marcas dos personagens (m) ----------
+export const CHIEF_AT: [number, number] = [-4.85, 5.05];            // na beira da calçada, ao lado do poste (medido na referência)
+export const TAXI_AT: [number, number] = [3.3, 12.0];
+export const CHIEF_TAXI: [number, number] = [4.95, 13.4];           // agachado ao lado da roda traseira do táxi
+export const TAXISTA_AT: [number, number] = [5.7, 10.3];
+export const CROWD_TAXI = Array.from({ length: 12 }, (_, i) => [6.3 + (i % 4) * 0.75 + (i >= 8 ? 0.3 : 0), 15.8 - Math.floor(i / 4) * 1.1 - (i % 2) * 0.35] as [number, number]);
+export const CROWD_SEC = Array.from({ length: 12 }, (_, i) => [24.2 + (i % 6) * 0.9 + (i >= 6 ? 0.45 : 0), -23.2 + Math.floor(i / 6) * 1.2] as [number, number]);
+export const CHIEF_PLACAR: [number, number] = [19.9, -22.6];
+export const REPORTER_AT: [number, number] = [26.0, -31.7];
+export const CHIEF_OFFICE: [number, number] = [28.4, -32.1];
+export const OLD_LADY = { from: [-2.2, CROSSWALK_Z] as [number, number], steps: 12, L: 1.0, f0: 1515 };
+
+// ---------- carros que andam ----------
+const HERO_RODOVIA = (F: number): CarPose => ({ x: 46 - 1.15 * F, y: DECK_Y, z: 1.85, yaw: Math.PI / 2 });
+const ORANGE_S6 = (F: number): CarPose => ({ x: -0.6, y: 0, z: F < 420 ? 14 - (F - 397) * 0.65 : -0.95 + 0.3 * ease((F - 420) / 6), yaw: 0 });
+const GREEN_S6 = (F: number): CarPose => ({ x: -0.6, y: 0, z: -6.0 - 0.55 * ease((F - 420) / 8), yaw: 0 });
+export const TAXI_S8 = (F: number): CarPose => ({ x: TAXI_AT[0], y: 0, z: F < 570 ? TAXI_AT[1] : F < 590 ? TAXI_AT[1] - 0.5 * 0.0465 * (F - 570) ** 2 : 2.7 + 0.25 * ease((F - 590) / 5), yaw: 0 });
+const WHITE_S8: CarPose = { x: 3.3, y: 0, z: -2.05, yaw: 0 };
+/** carro do motorista (dia): anda na rua B, faixa da direita, para −z */
+const HERO_DIA = (F: number): CarPose => { let z: number;
+  if (F < 1270) z = 22 - (F - 1224) * 0.3;                                  // devagar, em dúvida
+  else if (F < 1374) z = 22 - 46 * 0.3 - (F - 1270) * 0.3 - 0.25 * Math.max(0, F - 1300) * ease((F - 1300) / 30);   // airbag, depois confiante
+  else z = HERO_DIA(1373.999).z - (F - 1374) * 0.5;                         // óculos (rápido)
+  return { x: 2.3, y: 0, z, yaw: 0 }; };
+export const HERO_FIM = (F: number): CarPose => ({ x: 2.3, y: 0, z: 18 - (F - 1635) * 0.28, yaw: 0 });   // 30 km/h ≈ 0,28 m/quadro
+/** táxi que freia para a velhinha: para 0,6 m antes da faixa */
+const TAXI_S20 = (F: number): CarPose => { const stop = CROSSWALK_Z + 0.6 + 4.7 / 2, z0 = stop + 9;
+  return { x: 2.3, y: 0, z: lerp(z0, stop, ease((F - 1515) / 38)), yaw: 0 }; };
+/** fila lenta da cidade devagar */
+const slowLane = (x: number, z0: number, dir: 1 | -1, v = 0.28) => (F: number): CarPose => ({ x, y: 0, z: z0 - dir * (F - 1451) * v, yaw: dir > 0 ? 0 : Math.PI });
+
+// ---------- os planos ----------
+const A0: K = { f: 256, pos: [-7.85, 1.21, 9.84], target: [-2.85, 1.95, 0.4], fov: 43.5 };   // quadro aprovado (parada 3)
+const A1: K = { f: 307, pos: [-7.2, 1.27, 8.62], target: [-2.85, 1.95, 0.4], fov: 43 };
+const INT = (f: number, travel = false, push = 0): K => ({ f, pos: [0.34 - push * 0.05, 1.24, -0.78 + push * 0.07], target: [-0.38, 1.17, -0.1], fov: 58, travel });
+
 export const SHOTS: Shot[] = [
-  { id: "s04", f0: 256, f1: 307, place: "cidade",
-    cam: move(256, 307, { pos: [-7.85, 1.21, 9.84], target: [-2.85, 1.95, 0.4], fov: 43.5 }, { pos: [-7.2, 1.27, 8.62], target: [-2.85, 1.95, 0.4], fov: 43 }) },
+  // 1 · gancho: rodovia elevada, carros correndo (drone acompanhando)
+  { id: "s01a", f0: 0, f1: 55, place: "rodovia", cars: [
+      { model: "carro_seda_azul_int", at: HERO_RODOVIA },
+      { model: "carro_esporte_vermelho", at: (F) => ({ x: 52 - 1.32 * F, y: DECK_Y, z: -1.85, yaw: Math.PI / 2 }) },
+      { model: "carro_seda_amarelo_taxi", at: (F) => ({ x: 38 - 1.05 * F, y: DECK_Y, z: 5.55, yaw: Math.PI / 2 }) },
+      { model: "carro_esporte_laranja", at: (F) => ({ x: 60 - 1.4 * F, y: DECK_Y, z: -5.55, yaw: Math.PI / 2 }) },
+      { model: "carro_seda_prata", at: (F) => ({ x: 22 - 0.95 * F, y: DECK_Y, z: -1.85, yaw: Math.PI / 2 }) }],
+    cam: (F) => { const h = HERO_RODOVIA(F), k = F / 55; return { pos: [h.x + 13 - 4 * k, 18 - 3 * k, 14 - 2 * k], target: [h.x - 6, DECK_Y + 0.5, 0.5], fov: 50 }; } },
+  // 1 · o motorista suando, cinto no peito; o carro bate (corte duro na batida)
+  { id: "s01b", f0: 56, f1: 94, place: "rodovia", cars: [{ model: "carro_seda_azul_int", at: HERO_RODOVIA },
+      { model: "carro_seda_prata", at: (F) => ({ x: 22 - 0.95 * F, y: DECK_Y, z: -1.85, yaw: Math.PI / 2 }) }],
+    cam: inCar(HERO_RODOVIA, [INT(56), INT(94, false, 1.2)]), state: () => ({ airbag: 1 }) },
+  // 1 · pátio de batidos com o outdoor da oficina
+  { id: "s01c", f0: 95, f1: 120, place: "rodovia", fade: "branco", cars: [{ model: "carro_seda_azul", at: parked(15.5, 25.5, 0.7) }],
+    fx: [{ kind: "estrela", f0: 95, at: [15.2, 1.2, 27.2] }, { kind: "fumaca", f0: 95, at: [15.0, 1.0, 26.8] }],
+    cam: path([{ f: 95, pos: [4.5, 1.8, 45], target: [13.5, 4.8, 20], fov: 48 }, { f: 120, pos: [5.5, 1.9, 42.5], target: [13.5, 4.8, 20], fov: 46 }]) },
+  // 2-3 · voo sobre a cidade até o cruzamento do prédio verde (uma viagem contínua; entra com dissolve)
+  { id: "s02", f0: 121, f1: 255, place: "cidade", fade: "branco",
+    cars: [{ model: "carro_esporte_vermelho", at: parked(-3.3, 6.5) }, { model: "carro_seda_verde", at: parked(0.2, -7.6) },
+      { model: "carro_seda_branco", at: (F) => ({ x: 2.3, y: 0, z: 40 - (F - 121) * 0.35, yaw: 0 }) }],
+    cam: path([{ f: 121, pos: [-55, 62, 85], target: [2, 0, -12], fov: 50 }, { f: 205, pos: [-18, 14, 32], target: [-1, 3, -8], fov: 46, travel: true },
+      { ...A0, f: 255, travel: true }]) },
+  // 4 · o chefe na calçada (o quadro aprovado)
+  { id: "s04", f0: 256, f1: 307, place: "cidade", cars: [{ model: "carro_esporte_vermelho", at: parked(-3.3, 6.5) }, { model: "carro_seda_verde", at: parked(0.2, -7.6) }],
+    cam: path([A0, A1]) },
+  // 5 · as tentativas: PARE, POR FAVOR, barreira (viagens curtas entre elas)
+  { id: "s05", f0: 308, f1: 396, place: "cidade", cars: [{ model: "carro_esporte_vermelho", at: parked(-3.3, 6.5) }, { model: "carro_seda_verde", at: parked(0.2, -7.6) }],
+    cam: path([{ ...A1, f: 308 }, { f: 322, pos: [-7.05, 1.35, 8.3], target: [-5.46, 3.1, 3.56], fov: 40, travel: true }, { f: 346, pos: [-6.9, 1.38, 8.0], target: [-5.46, 3.1, 3.56], fov: 39 },
+      { f: 356, pos: [-7.0, 1.15, 7.7], target: [-5.3, 1.35, 3.56], fov: 40, travel: true }, { f: 362, pos: [-6.95, 1.15, 7.55], target: [-5.3, 1.35, 3.56], fov: 40 },
+      { f: 372, pos: [-6.7, 1.3, 7.6], target: [BLITZ[0] + 0.3, 1.3, BLITZ[1]], fov: 40, travel: true }, { f: 396, pos: [-6.45, 1.32, 7.2], target: [BLITZ[0] + 0.3, 1.3, BLITZ[1]], fov: 38 }]) },
+  // 6 · 1º revés: o carro laranja bate atrás dele
+  { id: "s06", f0: 397, f1: 454, place: "cidade", cars: [{ model: "carro_esporte_laranja", at: ORANGE_S6 }, { model: "carro_seda_verde", at: GREEN_S6 }],
+    fx: [{ kind: "estrela", f0: 420, at: [-0.6, 1.1, -3.6] }, { kind: "fumaca", f0: 420, at: [-0.6, 0.9, -3.2] }],
+    cam: path([{ f: 397, pos: [-7.5, 1.25, 9.2], target: [-3.0, 1.7, 0.0], fov: 43 }, { f: 454, pos: [-6.8, 1.35, 7.6], target: [-3.6, 1.85, 0.6], fov: 37 }]) },
+  // 7 · insiste: troca pneu e freio do táxi (rua do táxi, com as lojas)
+  { id: "s07", f0: 455, f1: 535, place: "cidade", lojas: true, cars: [{ model: "carro_seda_amarelo_taxi", at: parked(TAXI_AT[0], TAXI_AT[1]) }, { model: "carro_seda_branco", at: () => WHITE_S8 }],
+    cam: path([{ f: 455, pos: [7.4, 0.6, 17.4], target: [4.4, 0.8, 13.2], fov: 45 }, { f: 490, pos: [7.2, 0.6, 17.0], target: [4.4, 0.8, 13.2], fov: 44 },
+      { f: 499, pos: [6.6, 0.55, 16.1], target: [4.35, 0.5, 13.4], fov: 40, travel: true }, { f: 514, pos: [6.5, 0.55, 15.9], target: [4.35, 0.5, 13.4], fov: 40 },
+      { f: 522, pos: [6.5, 0.75, 15.6], target: [4.6, 0.85, 13.3], fov: 38, travel: true }, { f: 535, pos: [6.4, 0.78, 15.4], target: [4.6, 0.85, 13.3], fov: 37 }]) },
+  // 8 · zombaria 1 + 2º revés: a calçada ri; o táxi sai e bate no carro branco
+  { id: "s08", f0: 536, f1: 611, place: "cidade", lojas: true, cars: [{ model: "carro_seda_amarelo_taxi_int", at: TAXI_S8 }, { model: "carro_seda_branco", at: () => WHITE_S8 }],
+    fx: [{ kind: "estrela", f0: 590, at: [3.3, 1.1, 0.4] }, { kind: "fumaca", f0: 590, at: [3.3, 0.9, 0.7] }],
+    cam: path([{ f: 536, pos: [-2.6, 2.3, 21.0], target: [6.6, 1.1, 12.0], fov: 46 }, { f: 568, pos: [-2.4, 2.25, 20.2], target: [6.6, 1.1, 12.0], fov: 45 },
+      { f: 584, pos: [-2.2, 2.1, 9.5], target: [3.3, 1.0, -1.0], fov: 42, travel: true }, { f: 611, pos: [-2.0, 2.0, 8.6], target: [3.3, 1.0, -1.0], fov: 40 }]) },
+  // 9 · virada (noite): o chefe empurra o carrinho de ferramentas pela calçada das lojas fechadas
+  { id: "s09", f0: 612, f1: 694, place: "cidade", night: true, lojas: true, fade: "noite", cars: [],
+    props: [{ model: "carrinho", at: (F) => cartAt(F) }],
+    cam: (F) => { const z = chiefCartZ(F); return { pos: [3.6 + 0.004 * (F - 612), 1.2, z + 2.9], target: [6.3, 1.0, z - 0.6], fov: 46 }; } },
+  // 10 · a ideia: atravessa o vidro do carro; espinho parafusado no centro do volante; suor, depois o sorriso
+  { id: "s10", f0: 695, f1: 825, place: "cidade", night: true, lojas: true, cars: [{ model: "carro_seda_azul_int", at: parked(3.3, 4.0) }],
+    cam: inCar(parked(3.3, 4.0), [{ f: 695, pos: [-0.25, 1.45, -5.6], target: [-0.38, 1.1, -0.3], fov: 50 }, { f: 718, pos: [-0.25, 1.4, -4.9], target: [-0.38, 1.1, -0.3], fov: 50 },
+      { f: 736, pos: [0.0, 1.2, -0.84], target: [-0.38, 1.05, -0.4], fov: 56, travel: true }, { f: 741, pos: [0.04, 1.18, -0.8], target: [-0.38, 1.05, -0.4], fov: 56 },
+      { f: 750, pos: [0.42, 1.13, -0.66], target: [-0.38, 1.04, -0.4], fov: 46, travel: true }, { f: 782, pos: [0.4, 1.13, -0.6], target: [-0.38, 1.05, -0.36], fov: 44 },
+      { f: 796, pos: INT(796).pos, target: INT(796).target, fov: 58, travel: true }, { ...INT(825, false, 0.6) }]),
+    state: (F) => ({ espinho: F >= 743, airbag: 1 }), fx: [{ kind: "estrela", f0: 743, at: [3.3 - 0.38, 1.0, 4.0 - 0.45] }] },
+  // 11 · zombaria 2 (manhã): escritório, caixa de espinhos; pela persiana, a multidão protestando lá embaixo
+  { id: "s11", f0: 826, f1: 924, place: "cidade", fade: "manha", cars: [{ model: "carro_seda_verde", at: parked(0.2, -7.6) }],
+    props: [{ model: "cartazes", at: () => ({ x: 25.0, y: CURB_H, z: -22.2, yaw: 0 }) }],
+    cam: path([{ f: 826, pos: [31.6, 5.3, -33.7], target: [26.7, 4.0, -29.9], fov: 50 }, { f: 862, pos: [31.2, 5.25, -33.2], target: [26.7, 4.0, -29.9], fov: 49 },
+      { f: 884, pos: [27.77, 5.6, -29.25], target: [27.4, 1.0, -22.6], fov: 50, travel: true }, { f: 924, pos: [27.77, 5.6, -29.05], target: [27.3, 1.0, -22.4], fov: 46 }]),
+    state: () => ({ escritorio: true }) },
+  // 12 · a repórter na porta: "O senhor enlouqueceu?"
+  { id: "s12", f0: 925, f1: 959, place: "cidade", cars: [], props: [{ model: "microfone", at: () => ({ x: 0, y: -50, z: 0, yaw: 0 }) }],
+    cam: path([{ f: 925, pos: [29.8, 5.05, -30.5], target: [26.0, 4.85, -31.7], fov: 42 }, { f: 959, pos: [29.4, 5.0, -30.7], target: [26.0, 4.85, -31.7], fov: 40 }]),
+    state: () => ({ escritorio: true }) },
+  // 13 · a resposta: o chefe toma um gole de café, calmo
+  { id: "s13", f0: 960, f1: 1003, place: "cidade", cars: [],
+    cam: path([{ f: 960, pos: [29.2, 5.15, -29.2], target: [28.4, 4.95, -32.1], fov: 40 }, { f: 1003, pos: [29.0, 5.1, -29.7], target: [28.4, 4.95, -32.1], fov: 36 }]),
+    state: () => ({ escritorio: true }) },
+  // 14 · falso fim: o placar gigante parado no zero, com teia e ninho; o chefe sério embaixo
+  { id: "s14", f0: 1004, f1: 1138, place: "cidade", cars: [{ model: "carro_seda_verde", at: parked(0.2, -7.6) }],
+    cam: path([{ f: 1004, pos: [16.8, 0.8, -16.4], target: [20.4, 2.6, -26.5], fov: 46 }, { f: 1040, pos: [17.2, 0.85, -17.0], target: [20.6, 2.9, -26.5], fov: 45 },
+      { f: 1062, pos: [18.6, 1.3, -18.6], target: [21.6, 5.5, -27.6], fov: 40, travel: true }, { f: 1138, pos: [19.0, 1.4, -19.4], target: [21.7, 5.6, -27.7], fov: 38 }]),
+    state: () => ({ placar: "0", teia: true }) },
+  // 15 · escalada: vira 1, salta para 15, chega em 30 (viagem lateral pela fachada)
+  { id: "s15", f0: 1139, f1: 1223, place: "cidade", cars: [{ model: "carro_seda_verde", at: parked(0.2, -7.6) }],
+    cam: path([{ f: 1139, pos: [16.6, 1.2, -18.4], target: [21.6, 5.0, -27.7], fov: 42 }, { f: 1223, pos: [25.8, 1.3, -18.2], target: [21.9, 5.2, -27.7], fov: 42 }]),
+    state: (F) => ({ placar: F < 1157 ? "0" : F < 1181 ? "1" : F < 1209 ? "15" : "30", teia: F < 1157 }) },
+  // 16 · "Mas por quê?": o motorista no carro, em dúvida (airbag no volante, sem espinho)
+  { id: "s16", f0: 1224, f1: 1248, place: "cidade", cars: [{ model: "carro_seda_azul_int", at: HERO_DIA }], cam: inCar(HERO_DIA, [INT(1224), INT(1248, false, 0.5)]),
+    state: () => ({ airbag: 1 }) },
+  // 17 · o airbag estoura na cara; depois dirige confiante e rápido
+  { id: "s17", f0: 1249, f1: 1373, place: "cidade", cars: [{ model: "carro_seda_azul_int", at: HERO_DIA }],
+    cam: inCar(HERO_DIA, [INT(1249, false, 0.5), INT(1290, false, 1.2), { f: 1302, pos: [0.25, 1.25, -0.75], target: [-0.38, 1.2, -0.1], fov: 62, travel: true }, { f: 1373, pos: [0.22, 1.25, -0.68], target: [-0.38, 1.2, -0.1], fov: 60 }]),
+    state: (F) => ({ airbag: F < 1266 ? 1 : F < 1300 ? 1 + 10 * ease((F - 1266) / 3) : Math.max(1, 11 - 10 * ease((F - 1300) / 8)) }) },
+  // 18 · "criança de capacete": dirige rápido, os óculos escuros descendo sozinhos
+  { id: "s18", f0: 1374, f1: 1450, place: "cidade", cars: [{ model: "carro_seda_azul_int", at: HERO_DIA }],
+    cam: inCar(HERO_DIA, [{ f: 1374, pos: [0.22, 1.25, -0.68], target: [-0.38, 1.2, -0.1], fov: 60 }, { f: 1392, pos: [0.3, 1.24, -0.62], target: [-0.38, 1.25, -0.08], fov: 52 }, { f: 1450, pos: [0.22, 1.24, -0.55], target: [-0.38, 1.25, -0.08], fov: 46 }]),
+    state: () => ({ airbag: 1 }) },
+  // 19 · clímax: a cidade devagar, placa de 30, carros em fila lenta
+  { id: "s19", f0: 1451, f1: 1514, place: "cidade", lojas: true,
+    cars: [{ model: "carro_seda_branco", at: slowLane(2.3, -2, 1) }, { model: "carro_seda_amarelo_taxi", at: slowLane(2.3, 4.5, 1) }, { model: "carro_seda_prata", at: slowLane(2.3, 11, 1) },
+      { model: "carro_esporte_laranja", at: slowLane(-2.3, -24, -1) }, { model: "carro_seda_verde", at: slowLane(-2.3, -31, -1) }],
+    cam: path([{ f: 1451, pos: [6.0, 0.85, -5.0], target: [3.2, 1.5, -13.5], fov: 44 }, { f: 1514, pos: [5.7, 0.95, -7.6], target: [3.0, 1.5, -14.5], fov: 44 }]) },
+  // 20 · prova: o táxi freia para a velhinha na faixa; o sinal vermelho volta a ser respeitado
+  { id: "s20", f0: 1515, f1: 1634, place: "cidade", lojas: true,
+    cars: [{ model: "carro_seda_amarelo_taxi", at: TAXI_S20 }, { model: "carro_seda_branco", at: (F) => { const t = TAXI_S20(F); return { ...t, z: t.z + 6.0 }; } },
+      { model: "carro_seda_prata", at: (F) => { const t = TAXI_S20(F); return { ...t, z: t.z + 12.0 }; } }],
+    cam: path([{ f: 1515, pos: [6.0, 0.8, -7.0], target: [1.5, 1.0, -15.6], fov: 44 }, { f: 1566, pos: [5.9, 0.82, -7.6], target: [1.5, 1.0, -15.6], fov: 43 },
+      { f: 1590, pos: [5.2, 1.2, -10.5], target: [SEMAFORO[0], 5.0, SEMAFORO[2]], fov: 42, travel: true }, { f: 1634, pos: [5.1, 1.25, -11.0], target: [SEMAFORO[0], 5.1, SEMAFORO[2]], fov: 40 }]),
+    state: () => ({ semaforo: "vermelho" }) },
+  // 21 · o celular no painel apitando sem parar
+  { id: "s21", f0: 1635, f1: 1700, place: "cidade", lojas: true, cars: [{ model: "carro_seda_azul_int", at: HERO_FIM }],
+    cam: inCar(HERO_FIM, [{ f: 1635, pos: [0.1, 1.14, -0.43], target: [0.28, 0.96, -0.706], fov: 42 }, { f: 1700, pos: [0.16, 1.09, -0.52], target: [0.28, 0.96, -0.706], fov: 38 }]),
+    state: (F) => ({ espinho: true, celular: F < 1650 ? 0 : F < 1675 ? 1 : 2 }) },
+  // 22 · última imagem: suando, bravo, não solta o volante; a câmera sai do carro e ele vai embora a 30 por hora
+  { id: "s22", f0: 1701, f1: 1822, place: "cidade", lojas: true, cars: [{ model: "carro_seda_azul_int", at: HERO_FIM }],
+    cam: (F) => { if (F <= 1776) return inCar(HERO_FIM, [INT(1701), INT(1748, false, 1.0), { f: 1762, pos: [0.36, 1.36, -0.5], target: [-0.38, 1.15, -0.2], fov: 55, travel: true },
+        { f: 1776, pos: [1.1, 1.3, -0.3], target: [-0.38, 1.1, -0.4], fov: 52, travel: true }])(F);
+      const c0 = HERO_FIM(1776), p0 = carToWorld(c0, [1.1, 1.3, -0.3]), end = carToWorld(c0, [2.4, 2.0, 7.5]), t = ease((F - 1776) / 24), c = HERO_FIM(F);
+      return { pos: lerp3(p0, end, t), target: lerp3(carToWorld(c0, [-0.38, 1.1, -0.4]), carToWorld(c, [0, 0.9, -1.0]), t), fov: lerp(52, 46, t) }; },
+    state: () => ({ espinho: true, celular: 2 }) },
 ];
-export const shotAt = (F: number) => SHOTS.find((s) => F >= s.f0 && F <= s.f1) ?? SHOTS[0];
+/** o chefe empurrando o carrinho (s09): 6 passos para −z; o carrinho anda junto com o quadril */
+export const CART_WALK: StepPlan = { f0: 618, origin: [m2D(6.3), m2D(15.0)], heading: Math.PI, L: 1.35, width: 0.17, steps: 6, height: 1.21, drop: 0.1 };
+export const chiefCartZ = (F: number) => stepWalk(CART_WALK, F).hips[2] * D_SCALE;
+export const cartAt = (F: number): CarPose => ({ x: 6.3, y: CURB_H, z: chiefCartZ(F) - 0.85, yaw: Math.PI });
+export const shotAt = (F: number) => SHOTS.find((s) => F >= s.f0 && F <= s.f1) ?? SHOTS[SHOTS.length - 1];
+/** onde está o carro de um modelo no plano (ou undefined) */
+export const carOf = (s: Shot, model: string, F: number) => s.cars.find((c) => c.model === model)?.at(F);
+/** planos que ENTRAM com uma viagem rápida (~0,7 s, o padrão medido na referência) a partir do fim do plano anterior, em vez de corte;
+ * só onde o caminho é aberto (sem atravessar parede) */
+// (dentro do mesmo carro andando, s17, s18 e s22 já começam onde o anterior terminou, no espaço do carro)
+export const JOIN = new Set(["s05", "s06", "s07", "s08", "s12", "s13", "s15", "s16", "s19", "s20", "s21"]);
+export const JOIN_F = 20;
+export const camAt = (F: number): Cam => { const i = SHOTS.findIndex((s) => F >= s.f0 && F <= s.f1), s = SHOTS[i < 0 ? SHOTS.length - 1 : i], c = s.cam(F);
+  if (i <= 0 || !JOIN.has(s.id) || F - s.f0 >= JOIN_F) return c;
+  const p = SHOTS[i - 1].cam(SHOTS[i - 1].f1), t = ease((F - s.f0 + 1) / JOIN_F);
+  return { pos: lerp3(p.pos, c.pos, t), target: lerp3(p.target, c.target, t), fov: lerp(p.fov, c.fov, t) }; };
+/** cortes secos (o resto são viagens): troca de lugar */
+export const CONTINUOUS = new Set(["s04", "s17", "s18"]);
+export const CUTS = SHOTS.slice(1).filter((s) => !JOIN.has(s.id) && !CONTINUOUS.has(s.id)).map((s) => s.f0);
+export const stateAt = (F: number): State => ({ placar: "0", teia: true, espinho: false, airbag: 1, celular: 0, semaforo: "verde", ...(shotAt(F).state?.(F) ?? {}) });

@@ -1,0 +1,288 @@
+[
+ {
+  "f": 0,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/carro_passa.mp3",
+  "db": -7
+ },
+ {
+  "f": 0,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/acelera_motor.mp3",
+  "db": -13,
+  "max": 3
+ },
+ {
+  "f": 60,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/carro_interior.mp3",
+  "db": -15,
+  "max": 1.2
+ },
+ {
+  "f": 84,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/freio_choque.mp3",
+  "db": -6
+ },
+ {
+  "f": 95,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/impacto_metal_hit_01.flac",
+  "db": -5
+ },
+ {
+  "f": 121,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/whoosh_ar.flac",
+  "db": -12
+ },
+ {
+  "f": 150,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/cidade_ambiente.mp3",
+  "db": -17,
+  "max": 5
+ },
+ {
+  "f": 228,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/carro_passa.mp3",
+  "db": -15
+ },
+ {
+  "f": 308,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_1.flac",
+  "db": -15
+ },
+ {
+  "f": 318,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/pop_cartao.mp3",
+  "db": -14
+ },
+ {
+  "f": 352,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/pop_cartao.mp3",
+  "db": -14
+ },
+ {
+  "f": 374,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/pop_cartao.mp3",
+  "db": -14
+ },
+ {
+  "f": 397,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_4.flac",
+  "db": -15
+ },
+ {
+  "f": 406,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/freada.mp3",
+  "db": -10,
+  "max": 0.6
+ },
+ {
+  "f": 420,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/impacto_metal_hit_02.flac",
+  "db": -5
+ },
+ {
+  "f": 422,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/impacto_hit_03.flac",
+  "db": -10
+ },
+ {
+  "f": 455,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_7.flac",
+  "db": -15
+ },
+ {
+  "f": 497,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/catraca_parafuso.mp3",
+  "db": -11
+ },
+ {
+  "f": 520,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/catraca_parafuso.mp3",
+  "db": -12,
+  "rate": 1.1
+ },
+ {
+  "f": 536,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_10.flac",
+  "db": -15
+ },
+ {
+  "f": 556,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/multidao_risada.mp3",
+  "db": -11
+ },
+ {
+  "f": 570,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/acelera_motor.mp3",
+  "db": -11,
+  "max": 1
+ },
+ {
+  "f": 576,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/freada.mp3",
+  "db": -10,
+  "max": 0.6
+ },
+ {
+  "f": 590,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/impacto_metal_hit_02.flac",
+  "db": -5
+ },
+ {
+  "f": 592,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/impacto_hit_03.flac",
+  "db": -10
+ },
+ {
+  "f": 618,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/carroca_rampa.mp3",
+  "db": -17,
+  "max": 2.5
+ },
+ {
+  "f": 714,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/catraca_parafuso.mp3",
+  "db": -11
+ },
+ {
+  "f": 743,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/espinho_brilho.mp3",
+  "db": -8
+ },
+ {
+  "f": 756,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/coracao.mp3",
+  "db": -15,
+  "max": 1.8
+ },
+ {
+  "f": 826,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/escritorio_ambiente.mp3",
+  "db": -18,
+  "max": 3
+ },
+ {
+  "f": 894,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/multidao_risada.mp3",
+  "db": -12
+ },
+ {
+  "f": 925,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_13.flac",
+  "db": -15
+ },
+ {
+  "f": 925,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/porta_abre.mp3",
+  "db": -13
+ },
+ {
+  "f": 960,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_1.flac",
+  "db": -15
+ },
+ {
+  "f": 989,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/tique.mp3",
+  "db": -18
+ },
+ {
+  "f": 1092,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/nota_suspense.mp3",
+  "db": -14
+ },
+ {
+  "f": 1139,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_4.flac",
+  "db": -15
+ },
+ {
+  "f": 1157,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/placar_vira.mp3",
+  "db": -9
+ },
+ {
+  "f": 1181,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/placar_vira.mp3",
+  "db": -9
+ },
+ {
+  "f": 1209,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/placar_vira.mp3",
+  "db": -9
+ },
+ {
+  "f": 1224,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_7.flac",
+  "db": -15
+ },
+ {
+  "f": 1264,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/ar_enchendo.mp3",
+  "db": -9,
+  "max": 0.8
+ },
+ {
+  "f": 1266,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/impacto_hit_01.flac",
+  "db": -8
+ },
+ {
+  "f": 1385,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/oculos_desliza.mp3",
+  "db": -10
+ },
+ {
+  "f": 1451,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_10.flac",
+  "db": -15
+ },
+ {
+  "f": 1451,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/cidade_ambiente.mp3",
+  "db": -18,
+  "max": 6
+ },
+ {
+  "f": 1515,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_13.flac",
+  "db": -15
+ },
+ {
+  "f": 1515,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/freada.mp3",
+  "db": -13,
+  "max": 1.4,
+  "rate": 0.9
+ },
+ {
+  "f": 1533,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/bengala_passos.mp3",
+  "db": -15,
+  "max": 3.5
+ },
+ {
+  "f": 1635,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_cc0/swish_1.flac",
+  "db": -15
+ },
+ {
+  "f": 1650,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/celular_vibra.mp3",
+  "db": -11
+ },
+ {
+  "f": 1675,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/notificacao.mp3",
+  "db": -11
+ },
+ {
+  "f": 1692,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/notificacao.mp3",
+  "db": -11
+ },
+ {
+  "f": 1776,
+  "file": "/home/user/Teste/projeto_videos3d/assets/sfx_ia/motor_marcha_lenta.mp3",
+  "db": -17,
+  "max": 1.5
+ }
+]

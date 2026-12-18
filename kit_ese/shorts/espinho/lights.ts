@@ -9,6 +9,10 @@ export const DAY = { sun: [0.85, 0.52, -0.2] as [number, number, number], streng
   sky: { top: "#3f7ee0", hor: "#bcd4f4" },
   character: { shadow: "#34407e", strength: 0.5, length: 1.3, color: "#fff6ec", ambient: "#e4e6ec" } };
 
+/** NOITE (planos 9-10): lua azul forte de cima, céu azul-marinho claro (nunca preto), lojas e postes acesos (world.ts) */
+export const NIGHT = { ...DAY, strength: 0.95, fill: 0.4, warm: "#a9c2ff", skyCol: "#5a72c0", groundCol: "#3a3550", fogColor: "#2c3a66",
+  sky: { top: "#0f1d4a", hor: "#3b5a9e" }, character: { ...DAY.character, color: "#c8d6ff", ambient: "#8e9ccc" } };
+
 /** direção do sol por quadro (a referência muda o sol entre os planos: no 11 s a sombra cai para a esquerda, no 8 s para a direita) */
 export function mountDay(scene: THREE.Scene, gl: THREE.WebGLRenderer, sun: [number, number, number] = DAY.sun) {
   const P = palette("#f2efe8", "#17b9a6", "#e01a2a"); P.skyTop = new THREE.Color(DAY.sky.top); P.horizon = new THREE.Color(DAY.sky.hor);
