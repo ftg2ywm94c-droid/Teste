@@ -23,6 +23,8 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
         const g = (await loader.loadAsync(staticFile(`models/${n}.glb`))).scene;
         g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.receiveShadow = true; m.castShadow = m.name !== "asfalto";
           const mt = m.material as THREE.MeshStandardMaterial; if (mt.map) mt.map.anisotropy = 8;
+          // placas pintadas: tinta fosca, sem o reflexo do céu que lavava o vermelho para rosa
+          if (mt.name === "pare" || mt.name === "porfavor") { mt.roughness = 1; mt.metalness = 0; mt.envMapIntensity = 0.35; }
           if (mt.name === "luz_verde") lamps.green.push(mt);
           if (mt.name.startsWith("lente_") && mt.name.includes("5a4010")) lamps.amber.push(mt); });
         M[n] = g; g.visible = false; root.add(g); }));

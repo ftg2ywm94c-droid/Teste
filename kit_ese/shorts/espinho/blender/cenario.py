@@ -207,11 +207,11 @@ def secretaria():
     for f in range(1, NF + 1):
         box(BRANCO, W + 0.16, 0.32, 0.42, (cx, f * FL - 0.1, zf + 0.16), bev=0.03); box(BRANCO, 0.42, 0.32, D + 0.16, (x0 - 0.13, f * FL - 0.1, zc), bev=0.03)
     # friso e cornija em degraus
-    box(REBOCO, W + 0.3, HF, D + 0.3, (cx, NF * FL + HF / 2, zc))
+    box(TEAL, W + 0.3, HF, D + 0.3, (cx, NF * FL + HF / 2, zc))
     box(BRANCO, W + 0.7, 0.18, D + 0.7, (cx, NF * FL + 0.09, zc), bev=0.03)
     box(BRANCO, W + 1.0, 0.16, D + 1.0, (cx, H + 0.02, zc), bev=0.03); box(BRANCO, W + 1.3, 0.2, D + 1.3, (cx, H + 0.2, zc), bev=0.05)
-    box(REBOCO, W + 0.6, 0.6, 0.25, (cx, H + 0.6, zf + 0.15)); box(REBOCO, 0.25, 0.6, D + 0.6, (x0 - 0.15, H + 0.6, zc))
-    fr = mat("friso_letreiro", rough=0.6, col="espinho/friso.png", uv=None); quad(fr, W - 1.2, 0.95, (cx, NF * FL + HF / 2 + 0.02, zf + 0.165))
+    box(BRANCO, W + 0.6, 0.35, 0.25, (cx, H + 0.47, zf + 0.15)); box(BRANCO, 0.25, 0.35, D + 0.6, (x0 - 0.15, H + 0.47, zc))
+    fr = mat("friso_letreiro", rough=0.6, col="espinho/friso.png", uv=None); quad(fr, W * 0.62, 0.6, (cx, NF * FL + HF / 2 + 0.02, zf + 0.165))
     # janelas: 2 por vão, 3 andares; no térreo os vãos 2 e 3 são a entrada
     for f in range(NF):
         for b in range(nP - 1):
@@ -242,8 +242,8 @@ def secretaria():
     cyl(METAL, 0.04, 4.0, (x0 + 2.5, H + 2.3, zf - 1.5), n=10)
 
 # ================= OUTROS PRÉDIOS =================
-def predio(x0, x1, zf, h, d, wall, floors, cols, arch=False, band=None, shops=False, side_cols=4):
-    wm = mat("parede_" + wall, hexc(wall), rough=0.75, nor="painted_plaster_wall_nor_1k.jpg", nor_k=0.7, uv=2.0)
+def predio(x0, x1, zf, h, d, wall, floors, cols, arch=False, band=None, shops=False, side_cols=4, tijolo=False):
+    wm = mat("tijolo", rough=0.8, col="espinho/tijolo.png", nor="concrete_wall_008_nor_1k.jpg", nor_k=0.5, uv=0.35) if tijolo else mat("parede_" + wall, hexc(wall), rough=0.75, nor="painted_plaster_wall_nor_1k.jpg", nor_k=0.7, uv=2.0)
     trim = mat("acabamento_" + wall, hexc("#f2ebe0"), rough=0.5)
     w, cx = x1 - x0, (x0 + x1) / 2
     box(wm, w, h, d, (cx, h / 2, zf - d / 2))
@@ -293,7 +293,7 @@ def placa_pare(y, dz=0.06, rz=0.0, ry=0.0, x=0.0, back=False, r=0.4):
     octo = [(r * math.cos(math.pi / 8 + i * math.pi / 4), r * math.sin(math.pi / 8 + i * math.pi / 4)) for i in range(8)]
     with at((x, y, dz), (0, ry, rz)):
         poly(mat("chapa_placa", hexc("#a7adb5"), rough=0.35, metal=0.8), octo, (0, 0, 0), depth=0.012)
-        if not back: poly(mat("pare", rough=0.35, col="espinho/pare.png", emit="tex", emit_k=0.12, uv=None), [(x_ * 0.985, y_ * 0.985) for x_, y_ in octo], (0, 0, 0.0075), uvbox=(-r, -r, r, r))
+        if not back: poly(mat("pare", rough=0.55, col="espinho/pare.png", uv=None), [(x_ * 0.985, y_ * 0.985) for x_, y_ in octo], (0, 0, 0.0075), uvbox=(-r, -r, r, r))
         box(METAL, 0.16, 0.05, 0.05, (0, r * 0.62, -0.03)); box(METAL, 0.16, 0.05, 0.05, (0, -r * 0.62, -0.03))
 def cavalete(x, z, yaw, tipo="pare"):
     """cavalete de rua (pés em A, listrado) com uma placa de PARE ou o cartaz POR FAVOR: as tentativas do chefe em volta dele"""
@@ -301,7 +301,7 @@ def cavalete(x, z, yaw, tipo="pare"):
     lst = mat("barreira", rough=0.5, col="espinho/barreira.png", uv=None)
     with at((x, y0, z), (0, yaw, 0)):
         for sx in (-1, 1):
-            for sz in (-1, 1): box(mat("perna_barreira", hexc("#e8e8ea"), rough=0.4), 0.05, 1.25, 0.05, (sx * 0.42, 0.6, sz * 0.16), (sz * 0.26, 0, 0))
+            for sz in (-1, 1): box(mat("perna_cavalete", hexc("#8d939c"), rough=0.4, metal=0.5), 0.032, 1.2, 0.032, (sx * 0.4, 0.59, sz * 0.1), (sz * 0.16, 0, 0))
         box(lst, 1.0, 0.16, 0.03, (0, 0.95, 0.0))
         if tipo == "pare": placa_pare(1.55, 0.0, r=0.38)
         else:
@@ -705,20 +705,23 @@ elif ID == "rodovia":
     for k, (x, z, yw, roll) in enumerate([(-2, 20, 0.4, 0), (3, 22, -0.8, 0.2), (8, 19, 1.9, 0), (12, 28, 0.2, 0.15), (18, 24, -1.2, 0), (23, 30, 2.5, 0.1), (5, 32, 1.1, 0), (0, 27, -0.3, 0)]):
         with at((x, 0, z), (0, 0, roll)): carro(0, 0, yw, r3.choice(list(CORES.values())), "batido%d" % k, tipo=r3.choice(["seda", "esporte"]))
     with at((9.5, 1.45, 23.5), (0.05, 0, 0.1)): carro(0, 0, 0.9, CORES["verde"], "batido_topo", tipo="seda")
+elif ID == "lojas":   # fileiras de lojas e placa de 30 (só nos planos da cidade devagar, 45-53 s; no cruzamento elas tapariam o prédio verde)
+    fileira(9.5, -18, 30, 1, ["#b5533c", "#e8d6b0", "#9c4a3a", "#d9c7a8"], ["padaria", "farmacia", "autopecas", None])
+    fileira(-11.5, ROAD_A[1] + 4, 30, -1, ["#a8483a", "#e2cfa6", "#c26a48"], ["autopecas", None, "padaria"])
+    limite30(5.3, -12, -math.pi / 2 + 0.3)
 elif ID == "cartazes":
     cartazes()
 elif ID.startswith("carro_"):   # carro_<tipo>_<cor>[_taxi]: um carro na origem, nariz para -z
     _, tipo, cor, *extra = ID.split("_"); carro(0, 0, 0, CORES[cor], cor, taxi="taxi" in extra, tipo=tipo, full="int" in extra)
 else:
     chao(); secretaria()
-    predio(44 + OFF_X, 70 + OFF_X, -70 + OFF_Z, 30.6, 20, "#c4a898", 9, 8, arch=True, side_cols=6)
-    predio(-4 + OFF_X, 12.5 + OFF_X, -66 + OFF_Z, 14.5, 14, "#ece0c4", 4, 6, band="#e6c033", shops=True)
+    # prédio de tijolo laranja logo atrás e à direita da Secretaria (referência 8-11 s): 5 andares, janelas de moldura branca
+    predio(S["secX"] + 6, S["secX"] + 30, S["secZ"] - 19, 24.5, 18, "#c4643c", 6, 10, side_cols=5, tijolo=True)
+    predio(44 + OFF_X + 30, 70 + OFF_X + 30, -90 + OFF_Z, 30.6, 20, "#c4a898", 9, 8, arch=True, side_cols=6)
+    if ID != "cidade": predio(-4 + OFF_X, 12.5 + OFF_X, -66 + OFF_Z, 14.5, 14, "#ece0c4", 4, 6, band="#e6c033", shops=True)
     predio(-40, -14, -48 + OFF_Z, 10, 16, "#d8cebf", 3, 8, shops=True)
     torres()
     if ID == "cidade":
-        fileira(9.5, -18, 30, 1, ["#b5533c", "#e8d6b0", "#9c4a3a", "#d9c7a8"], ["padaria", "farmacia", "autopecas", None])
-        fileira(-11.5, ROAD_A[1] + 4, 30, -1, ["#a8483a", "#e2cfa6", "#c26a48"], ["autopecas", None, "padaria"])
-        limite30(5.3, -12, -math.pi / 2 + 0.3)
         escritorio()
     for (x, z, s), sd in zip([(5.6, -21, 1), (5.6, -27.5, 0.9), (26 + OFF_X, -41.5 + OFF_Z, 1.1), (-12, -43 + OFF_Z, 1.0), (-16, -43.5 + OFF_Z, 1.15), (-9, -40 + OFF_Z, 0.9)], range(6)): arvore(x, z, s, sd + 1)
     poste_luz(5.4, -24.5, -1); poste_luz(-6.2, -30 + OFF_Z, 1)

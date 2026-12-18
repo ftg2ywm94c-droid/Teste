@@ -17,7 +17,7 @@ def save(im, n): im.save(os.path.join(OUT, n)); print("ok", n)
 # PARE: frente com borda branca (o recorte em octógono é a própria malha)
 im = Image.new("RGB", (512, 512), "#f2f0ee"); d = ImageDraw.Draw(im)
 oct_ = lambda r: [(256 + r * math.cos(math.pi / 8 + i * math.pi / 4), 256 + r * math.sin(math.pi / 8 + i * math.pi / 4)) for i in range(8)]
-d.polygon(oct_(232), fill="#c8101f"); centered(d, (256, 262), "PARE", F(150), "#ffffff", 400)
+d.polygon(oct_(232), fill="#8a0814"); centered(d, (256, 262), "PARE", F(150), "#ffffff", 400)
 for y in (62, 450): d.ellipse((248, y - 8, 264, y + 8), fill="#b9bcc2")
 save(im, "pare.png")
 # placas retangulares
@@ -39,7 +39,7 @@ plaque("rua2.png", ["R. DA BATIDA"], 512, 96, "#1f7a46", "#ffffff", "#ffffff", 5
 plaque("taxi.png", ["TÁXI"], 256, 80, "#f6f3e6", "#1c1c20", None, 56)
 plaque("placa_carro.png", ["BAT-0A00"], 256, 80, "#f2f2f2", "#1c1c20", "#2a4fa0", 40)
 # friso da Secretaria: letras de metal sobre reboco
-im = Image.new("RGB", (2048, 128), "#ebe6dc"); d = ImageDraw.Draw(im); centered(d, (1024, 66), "SECRETARIA DE TRÂNSITO DE BATIDÓPOLIS", F(62), "#3b3a3c", 1960); save(im, "friso.png")
+im = Image.new("RGB", (2048, 128), "#16b5a2"); d = ImageDraw.Draw(im); centered(d, (1024, 66), "SECRETARIA DE TRÂNSITO DE BATIDÓPOLIS", F(62), "#f4f2ec", 1960); save(im, "friso.png")
 # placar
 im = Image.new("RGB", (512, 320), "#f3f1ea"); d = ImageDraw.Draw(im)
 d.rectangle((0, 0, 511, 319), outline="#1f6e45", width=22); d.rectangle((22, 22, 490, 92), fill="#1f6e45")
@@ -118,3 +118,13 @@ for r in range(40, 520, 46):
     pts = [(cx + r * math.cos(math.radians(k * 11.25)), cy + r * math.sin(math.radians(k * 11.25))) for k in range(9)]
     d.line(pts, fill=(240, 240, 245, 210), width=2)
 im.save(os.path.join(OUT, "teia.png")); print("ok teia.png")
+# tijolo aparente laranja (prédio atrás da Secretaria, como na referência): fiadas alternadas, argamassa clara, tom variando por tijolo
+import random as _r
+_g = _r.Random(4); im = Image.new("RGB", (512, 512), "#e6d8c4"); d = ImageDraw.Draw(im); bh, bw = 32, 96
+for row in range(512 // bh):
+    off = (bw // 2) * (row % 2)
+    for k in range(-1, 512 // bw + 1):
+        x = k * bw + off; t = _g.uniform(-18, 18)
+        c = (int(150 + t), int(74 + t * 0.6), int(50 + t * 0.4))
+        d.rectangle((x + 3, row * bh + 3, x + bw - 3, row * bh + bh - 3), fill=c)
+save(im, "tijolo.png")

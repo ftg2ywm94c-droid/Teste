@@ -38,6 +38,6 @@ export const GREEN_CAR = { model: "carro_seda_verde", x: -2.9, z: -6.5, len: 4.7
 // ---------- os planos (por enquanto o do quadro do cenário; os 22 entram na animação) ----------
 export const SHOTS: Shot[] = [
   { id: "s04", f0: 256, f1: 307, place: "cidade",
-    cam: move(256, 307, { pos: [-5.75, 0.95, 9.1], target: [-3.7, 1.6, 1.0], fov: 71 }, { pos: [-5.35, 1.0, 8.35], target: [-3.75, 1.6, 0.8], fov: 69 }) },
+    cam: move(256, 307, { pos: [-6.15, 1.0, 9.1], target: [-2.2, 2.1, 0.6], fov: 63 }, { pos: [-5.85, 1.05, 8.45], target: [-2.25, 2.1, 0.4], fov: 61 }) },
 ];
 export const shotAt = (F: number) => SHOTS.find((s) => F >= s.f0 && F <= s.f1) ?? SHOTS[0];
