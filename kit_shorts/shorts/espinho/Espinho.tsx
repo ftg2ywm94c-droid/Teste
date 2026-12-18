@@ -22,7 +22,7 @@ const Inner: React.FC<{ id: ShotId }> = ({ id }) => {
     advance(performance.now()); requestAnimationFrame(() => { advance(performance.now()); continueRender(handle); }); })(); }, [W, handle, advance]);
   const c = camAt(SHOTS[id], F);
   cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(new THREE.Vector3(...c.target)); cam.fov = c.fov; cam.near = 0.05; cam.far = 2500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  W.update(cam);
+  W.update(cam, F);
   const camD = W.chars.worldToLocal(cam.position.clone()), sun = W.L.light.sunDir;
   const env: Env = { cam: [camD.x, camD.y, camD.z], light: [sun.x, sun.y, sun.z], shadow: DAY.character.shadow, shadowStrength: DAY.character.strength, shadowLength: DAY.character.length };
   useLayoutEffect(() => {

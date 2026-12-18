@@ -6,11 +6,11 @@ import bpy, bmesh, math, os, sys, random
 from mathutils import Matrix, Vector
 
 SHOTS = {  # igual a layout.ts (SHOTS)
-    "q11": dict(secX=10.98, secZ=-28.2, car=(-3.05, 4.1, "vermelho"), car2=(-3.05, -2.3, "verde", 0), white=(-12, -1.6, math.pi / 2), pole=(-5.46, 3.56), extra=False, poleYaw=0.55),
-    "q08": dict(secX=13.8, secZ=-37.2, car=(-3.05, -2.54, "verde"), car2=(-10.5, -4.2, "branco", math.pi / 2), taxi=(-8.5, 3.3, -math.pi / 2 + 0.25), pole=(-5.6, 2.28), extra=True, poleYaw=0.35, blitz=(-0.3, -3.6)),
+    "q11": dict(secX=10.98, secZ=-28.2, car=(-3.2, 4.85, "vermelho"), car2=(-3.05, -2.3, "verde", 0), white=(-12, -1.6, math.pi / 2), pole=(-5.46, 3.56), extra=False, poleYaw=0.55),
+    "q08": dict(secX=13.8, secZ=-37.2, car=(-3.05, -2.54, "verde"), car2=(-10.5, -4.2, "branco", math.pi / 2), taxi=(-8.2, 2.4, -math.pi / 2 + 0.55), pole=(-5.6, 2.28), extra=True, poleYaw=0.35, blitz=(0.35, -0.8)),
 }
 ID = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "q11"
-S = SHOTS[ID]
+S = SHOTS.get(ID, SHOTS["q11"])
 HERE = os.path.dirname(os.path.abspath(__file__)); PUB = os.path.normpath(os.path.join(HERE, "..", "..", "..", "public"))
 TEX = os.path.join(PUB, "tex"); OUT = os.path.join(PUB, "models"); os.makedirs(OUT, exist_ok=True)
 CURB, ROAD_X, ROAD_C = 0.15, 4.6, (-6.0, 2.0)
@@ -101,7 +101,7 @@ def poly(mn, pts2, p=(0, 0, 0), r=(0, 0, 0), depth=0.0, uvbox=None):
     _put(mn, b)
 
 # ---------------- materiais do cenário ----------------
-ASF = mat("asfalto", rough=0.85, col="asphalt_02_col_1k.jpg", nor="asphalt_02_nor_1k.jpg", nor_k=1.0, uv=5.0)
+ASF = mat("asfalto", rough=0.85, col="asphalt_02_col_claro.jpg", nor="asphalt_02_nor_1k.jpg", nor_k=1.0, uv=5.0)
 ASF2 = mat("asfalto_remendo", hexc("#55565c"), rough=0.9, nor="asphalt_02_nor_1k.jpg", uv=5.0)
 CALC = mat("calcada", hexc("#c6c5c6"), rough=0.8, nor="smooth_concrete_floor_nor_1k.jpg", nor_k=1.0, uv=1.55)
 JUNTA = mat("junta", hexc("#6a686d"), rough=0.9)
@@ -355,21 +355,33 @@ def smoothkeys(keys, u):
     for (u0, a), (u1, b) in zip(keys, keys[1:]):
         if u <= u1: t = (u - u0) / (u1 - u0); t = t * t * (3 - 2 * t); return a + (b - a) * t
     return keys[-1][1]
-TOP = [(0, 0.5), (0.05, 0.66), (0.2, 0.84), (0.33, 0.95), (0.5, 0.985), (0.8, 0.985), (0.93, 0.93), (1, 0.7)]
-BOT = [(0, 0.38), (0.07, 0.25), (0.92, 0.25), (1, 0.4)]
-WID = [(0, 0.5), (0.04, 0.78), (0.15, 0.89), (0.5, 0.925), (0.85, 0.915), (0.97, 0.84), (1, 0.55)]
-CTOP = [(0.25, 0.0), (0.4, 0.42), (0.55, 0.45), (0.68, 0.42), (0.82, 0.0)]
-L, NSEC = 4.8, 34
+# perfis (u = 0 nariz → 1 traseira): esportivo (herói vermelho) e sedã (verde, branco, táxi)
+TIPOS = {
+    "esporte": dict(L=5.3, TOP=[(0, 0.5), (0.05, 0.66), (0.2, 0.84), (0.33, 0.95), (0.5, 0.985), (0.8, 0.985), (0.93, 0.93), (1, 0.7)],
+                    BOT=[(0, 0.38), (0.07, 0.25), (0.92, 0.25), (1, 0.4)],
+                    WID=[(0, 0.5), (0.04, 0.78), (0.15, 0.89), (0.5, 0.925), (0.85, 0.915), (0.97, 0.84), (1, 0.55)],
+                    CTOP=[(0.25, 0.0), (0.4, 0.42), (0.55, 0.45), (0.68, 0.42), (0.82, 0.0)], cab=(0.25, 0.82), roof=(0.42, 0.7), doors=[0.33, 0.6], top_in=0.32),
+    "seda": dict(L=4.7, TOP=[(0, 0.6), (0.05, 0.74), (0.2, 0.9), (0.3, 0.97), (0.5, 1.0), (0.82, 1.0), (0.95, 0.96), (1, 0.8)],
+                 BOT=[(0, 0.4), (0.07, 0.27), (0.92, 0.27), (1, 0.42)],
+                 WID=[(0, 0.55), (0.04, 0.8), (0.15, 0.88), (0.5, 0.91), (0.85, 0.9), (0.97, 0.84), (1, 0.6)],
+                 CTOP=[(0.24, 0.0), (0.36, 0.48), (0.5, 0.52), (0.7, 0.5), (0.84, 0.0)], cab=(0.24, 0.84), roof=(0.37, 0.72), doors=[0.31, 0.52, 0.72], top_in=0.27),
+}
+NSEC = 34
 def superellipse(th, n=4.0): c, s = math.cos(th), math.sin(th); return (math.copysign(abs(c) ** (2 / n), c), math.copysign(abs(s) ** (2 / n), s))
-def carro(px, pz, yaw, cor, nome, taxi=False):
-    paint = mat("pintura_" + nome, hexc(cor), rough=0.32, metal=0.2, coat=1.0)
+def carro(px, pz, yaw, cor, nome, taxi=False, tipo="esporte"):
+    T = TIPOS[tipo]; L = T["L"]; TOP, BOT, WID, CTOP = T["TOP"], T["BOT"], T["WID"], T["CTOP"]
+    paint = mat("pintura_" + nome, hexc(cor), rough=0.3, metal=0.2, coat=1.0)
+    def surf(u, th, off=0.0):
+        """ponto da lataria na estação u e ângulo th, afastado `off` m para fora"""
+        yt, yb, w = smoothkeys(TOP, u), smoothkeys(BOT, u), smoothkeys(WID, u); c, s = superellipse(th)
+        x, y = w * c, (yt + yb) / 2 + (yt - yb) / 2 * s
+        return Vector((x + math.copysign(off, c) * abs(c) ** 0.5, y + off * s, -L / 2 + L * u))
     with at((px, 0, pz), (0, yaw, 0)):
         def body(t):
-            NU = 56; rows = []
+            NU = 64; rows = []
             for i in range(NU + 1):
-                u = 0.5 - 0.5 * math.cos(math.pi * i / NU); z = -L / 2 + L * u
-                yt, yb, w = smoothkeys(TOP, u), smoothkeys(BOT, u), smoothkeys(WID, u); ym, hh = (yt + yb) / 2, (yt - yb) / 2
-                rows.append([t.verts.new((w * c, ym + hh * s, z)) for c, s in (superellipse(2 * math.pi * k / NSEC) for k in range(NSEC))])
+                u = 0.5 - 0.5 * math.cos(math.pi * i / NU)
+                rows.append([t.verts.new(surf(u, 2 * math.pi * k / NSEC)) for k in range(NSEC)])
             for a, b in zip(rows, rows[1:]):
                 for k in range(NSEC): t.faces.new((a[k], a[(k + 1) % NSEC], b[(k + 1) % NSEC], b[k]))
             for r_, flip in ((rows[0], True), (rows[-1], False)):
@@ -377,86 +389,141 @@ def carro(px, pz, yaw, cor, nome, taxi=False):
                 for k in range(NSEC): t.faces.new((c, r_[(k + 1) % NSEC], r_[k]) if flip else (c, r_[k], r_[(k + 1) % NSEC]))
             bmesh.ops.recalc_face_normals(t, faces=t.faces)
         _put(paint, body, lambda f: True)
-        glass = mat("vidro_carro", hexc("#141b25"), rough=0.04, metal=0.4, coat=1.0)
+        # frisos da lataria (portas, capô, porta-malas): faixas finas escuras coladas na superfície
+        friso = mat("friso_lataria", hexc("#14161a"), rough=0.6)
+        def strip_u(u, th0, th1, n=14, w=0.006):
+            def b(t):
+                pts = [surf(u, th0 + (th1 - th0) * i / n, 0.0025) for i in range(n + 1)]
+                vs = [(t.verts.new(p + Vector((0, 0, -w))), t.verts.new(p + Vector((0, 0, w)))) for p in pts]
+                for (a1, a2), (b1, b2) in zip(vs, vs[1:]): t.faces.new((a1, b1, b2, a2))
+                bmesh.ops.recalc_face_normals(t, faces=t.faces)
+            _put(friso, b)
+        for u in T["doors"]:
+            strip_u(u, -0.85, 0.62); strip_u(u, math.pi - 0.62, math.pi + 0.85)
+        strip_u(T["cab"][0] - 0.02, 0.95, math.pi - 0.95); strip_u(0.9, 0.95, math.pi - 0.95)
+        # cromado da linha da cintura (base dos vidros) e saia lateral escura
+        crom = mat("cromado", hexc("#d0d3d8"), rough=0.1, metal=1.0)
+        for sx in (-1, 1):
+            for i in range(12):
+                u0 = T["cab"][0] + 0.02 + (T["cab"][1] - T["cab"][0] - 0.04) * i / 12; u1 = u0 + (T["cab"][1] - T["cab"][0] - 0.04) / 12
+                a, b = surf(u0, 0 if sx > 0 else math.pi), surf(u1, 0 if sx > 0 else math.pi)
+                y0, y1 = smoothkeys(TOP, u0) - 0.035, smoothkeys(TOP, u1) - 0.035; w0, w1 = smoothkeys(WID, u0) - 0.07, smoothkeys(WID, u1) - 0.07
+                box(crom, 0.02, 0.02, abs(b.z - a.z) + 0.004, (sx * (w0 + w1) / 2, (y0 + y1) / 2, (a.z + b.z) / 2), bev=0.006)
+            box(PRETO, 0.05, 0.07, L * 0.55, (sx * (smoothkeys(WID, 0.5) - 0.02), 0.3, 0.0), bev=0.02)
+        glass = mat("vidro_carro_" + tipo, hexc("#1a2430"), rough=0.03, metal=0.3, coat=1.0)
+        MATS[glass]["alpha"] = 0.62
+        u_a, u_b = T["cab"]
         def cab(t, region):
-            NU = 30; NS = 16; rows = []
+            NU = 34; NS = 16; rows = []
             for i in range(NU + 1):
-                u = 0.25 + 0.57 * i / NU; z = -L / 2 + L * u
+                u = u_a + (u_b - u_a) * i / NU
                 base = smoothkeys(TOP, u) - 0.03; h = smoothkeys(CTOP, u) + 0.02; w = smoothkeys(WID, u)
                 row = []
                 for k in range(NS + 1):
                     th = math.pi * k / NS; c, s = superellipse(th, 3.0); s = max(s, 0)
-                    ww = (w - 0.05) * (1 - s) + (w - 0.32) * s
-                    row.append(t.verts.new((ww * c, base + h * s, z)))
+                    ww = (w - 0.05) * (1 - s) + (w - T["top_in"]) * s
+                    row.append(t.verts.new((ww * c, base + h * s, -L / 2 + L * u)))
                 rows.append(row)
             for i, (a, b) in enumerate(zip(rows, rows[1:])):
-                u = 0.25 + 0.57 * (i + 0.5) / NU
+                u = u_a + (u_b - u_a) * (i + 0.5) / NU
                 for k in range(NS):
-                    roof = 0.42 < u < 0.7 and 4 <= k < NS - 4
-                    if roof == region: t.faces.new((a[k], b[k], b[k + 1], a[k + 1]))
+                    roof = T["roof"][0] < u < T["roof"][1] and 4 <= k < NS - 4
+                    pillar = abs(u - T["doors"][1]) < 0.012 and not (4 <= k < NS - 4)   # coluna B na cor do carro
+                    if (roof or pillar) == region: t.faces.new((a[k], b[k], b[k + 1], a[k + 1]))
             bmesh.ops.delete(t, geom=[v for v in t.verts if not v.link_faces], context="VERTS"); bmesh.ops.recalc_face_normals(t, faces=t.faces)
         _put(glass, lambda t: cab(t, False), lambda f: True); _put(paint, lambda t: cab(t, True), lambda f: True)
-        # caixas de roda escuras, pneus, aros de 5 raios, disco de freio
-        well = mat("caixa_roda", hexc("#0b0c0f"), rough=0.9); tire = mat("pneu", hexc("#18191d"), rough=0.75)
-        rim = mat("aro", hexc("#9aa1aa"), rough=0.18, metal=1.0); disc = mat("disco", hexc("#6c7078"), rough=0.4, metal=0.8)
+        # INTERIOR visto pelo vidro: bancos com encosto e apoio de cabeça, painel, volante, console
+        couro = mat("couro_banco", hexc("#2b2c31"), rough=0.7); painel = mat("painel", hexc("#1c1d21"), rough=0.5)
+        zf_, zr_ = -L / 2 + L * (T["cab"][0] + 0.17), -L / 2 + L * (T["cab"][0] + 0.33)
+        for sx in (-1, 1):
+            box(couro, 0.5, 0.14, 0.5, (sx * 0.38, 0.55, zf_ + 0.35), bev=0.05); box(couro, 0.48, 0.58, 0.13, (sx * 0.38, 0.88, zf_ + 0.62), (-0.18, 0, 0), bev=0.05)
+            box(couro, 0.26, 0.17, 0.1, (sx * 0.38, 1.23, zf_ + 0.7), bev=0.04)
+        if tipo == "seda": box(couro, 1.3, 0.5, 0.15, (0, 0.82, zr_ + 0.75), (-0.15, 0, 0), bev=0.05); box(couro, 1.3, 0.14, 0.5, (0, 0.55, zr_ + 0.45), bev=0.05)
+        box(painel, 1.6, 0.25, 0.42, (0, 0.88, zf_ - 0.45), bev=0.06); box(painel, 0.22, 0.3, 0.9, (0, 0.6, zf_ + 0.1), bev=0.04)
+        with at((-0.38, 1.0, zf_ - 0.12), (0.45, 0, 0)):
+            for k in range(16):
+                a = 2 * math.pi * k / 16; box(painel, 0.035, 0.035, 0.075, (0.18 * math.cos(a), 0.18 * math.sin(a), 0), (0, 0, a))
+            box(painel, 0.3, 0.04, 0.03, (0, 0, 0))
+        # caixas de roda escuras, pneus, aros de 10 raios, disco e pinça de freio vermelha
+        well = mat("caixa_roda", hexc("#2a2230"), rough=0.9); tire = mat("pneu", hexc("#2a2b30"), rough=0.75)
+        rim = mat("aro", hexc("#a3aab3"), rough=0.15, metal=1.0); disc = mat("disco", hexc("#6c7078"), rough=0.35, metal=0.8)
+        pinca = mat("pinca_freio", hexc("#c8202a"), rough=0.4)
+        az = 1.68 if tipo == "esporte" else 1.4
         for sz in (-1, 1):
-            zc_ = sz * 1.45
+            zc_ = sz * az
             cyl(well, 0.44, 1.72, (0, 0.36, zc_), (0, 0, math.pi / 2), n=28)
             for sx in (-1, 1):
-                xw = sx * 0.8
-                cyl(tire, 0.355, 0.25, (xw, 0.355, zc_), (0, 0, math.pi / 2), n=32)
-                cyl(tire, 0.33, 0.27, (xw, 0.355, zc_), (0, 0, math.pi / 2), n=32)
-                cyl(disc, 0.2, 0.02, (xw + sx * 0.08, 0.355, zc_), (0, 0, math.pi / 2), n=20)
-                cyl(rim, 0.255, 0.03, (xw + sx * 0.12, 0.355, zc_), (0, 0, math.pi / 2), n=28); cyl(well, 0.22, 0.032, (xw + sx * 0.121, 0.355, zc_), (0, 0, math.pi / 2), n=28)
-                for k in range(5):
-                    a = 2 * math.pi * k / 5
-                    box(rim, 0.03, 0.21, 0.045, (xw + sx * 0.13, 0.355 + 0.11 * math.cos(a), zc_ + 0.11 * math.sin(a)), (-a, 0, 0))
-                cyl(rim, 0.055, 0.04, (xw + sx * 0.135, 0.355, zc_), (0, 0, math.pi / 2), n=12)
-            # recorte da caixa de roda: a lataria é cortada por um cilindro um pouco maior que o pneu
+                xw = sx * (smoothkeys(WID, 0.5) - 0.125)
+                cyl(tire, 0.355, 0.25, (xw, 0.355, zc_), (0, 0, math.pi / 2), n=36)
+                cyl(tire, 0.335, 0.27, (xw, 0.355, zc_), (0, 0, math.pi / 2), n=36)
+                cyl(disc, 0.2, 0.02, (xw + sx * 0.06, 0.355, zc_), (0, 0, math.pi / 2), n=24)
+                box(pinca, 0.06, 0.16, 0.1, (xw + sx * 0.08, 0.355 + 0.14, zc_ - sz * 0.06), (0.4 * sz, 0, 0), bev=0.02)
+                cyl(rim, 0.255, 0.03, (xw + sx * 0.12, 0.355, zc_), (0, 0, math.pi / 2), n=32); cyl(well, 0.225, 0.032, (xw + sx * 0.121, 0.355, zc_), (0, 0, math.pi / 2), n=32)
+                for k in range(10):
+                    a = 2 * math.pi * k / 10 + (0.12 if k % 2 else -0.12)
+                    box(rim, 0.022, 0.2, 0.03, (xw + sx * 0.13, 0.355 + 0.115 * math.cos(a), zc_ + 0.115 * math.sin(a)), (-a, 0, 0))
+                cyl(rim, 0.06, 0.04, (xw + sx * 0.135, 0.355, zc_), (0, 0, math.pi / 2), n=14)
             CUTS.setdefault(paint, []).append(STACK[-1] @ M4((0, 0.36, zc_), (0, 0, math.pi / 2)) @ RXU)
-        # lanterna traseira contínua acesa, refletor, placa, farol
+        # traseira: lanterna contínua acesa, lanternas laterais, brake light, difusor, duas ponteiras, placa
         red = mat("lanterna", hexc("#ff2030"), rough=0.2, emit=(1.0, 0.08, 0.12), emit_k=3.0)
-        box(red, 1.62, 0.07, 0.05, (0, 0.84, L / 2 - 0.12), bev=0.015)
-        for sx in (-1, 1): box(red, 0.28, 0.1, 0.05, (sx * 0.72, 0.82, L / 2 - 0.17), (0, sx * 0.35, 0), bev=0.02)
-        box(mat("farol", hexc("#eef4ff"), rough=0.1, emit=(1, 1, 1), emit_k=2.0), 1.4, 0.05, 0.05, (0, 0.72, -L / 2 + 0.08), bev=0.015)
-        pc = mat("placa_carro", rough=0.4, col="espinho/placa_carro.png", uv=None); quad(pc, 0.5, 0.16, (0, 0.5, L / 2 - 0.05))
-        box(PRETO, 1.2, 0.12, 0.06, (0, 0.32, L / 2 - 0.12), bev=0.02); box(PRETO, 1.3, 0.1, 0.06, (0, 0.3, -L / 2 + 0.1), bev=0.02)
-        # retrovisores e maçanetas
+        ty = smoothkeys(TOP, 0.97) - 0.07
+        box(red, 1.5, 0.06, 0.05, (0, ty, L / 2 - 0.1), bev=0.015)
+        for sx in (-1, 1): box(red, 0.3, 0.1, 0.05, (sx * 0.68, ty - 0.02, L / 2 - 0.15), (0, sx * 0.35, 0), bev=0.02)
+        box(red, 0.5, 0.03, 0.03, (0, smoothkeys(TOP, u_b) + 0.02, -L / 2 + L * u_b - 0.05))
+        box(PRETO, 1.3, 0.14, 0.08, (0, 0.3, L / 2 - 0.1), bev=0.02)
+        for sx in (-1, 1): cyl(crom, 0.045, 0.12, (sx * 0.45, 0.3, L / 2 - 0.04), (math.pi / 2, 0, 0), n=16)
+        pc = mat("placa_carro", rough=0.4, col="espinho/placa_carro.png", uv=None); quad(pc, 0.5, 0.16, (0, 0.52, L / 2 - 0.02))
+        # frente: faróis afilados acesos, grade com barras, para-choque
+        far = mat("farol", hexc("#eef4ff"), rough=0.1, emit=(1, 1, 1), emit_k=2.0)
+        hy = smoothkeys(TOP, 0.03) - 0.06
+        for sx in (-1, 1): box(far, 0.42, 0.05, 0.05, (sx * 0.5, hy, -L / 2 + 0.12), (0, -sx * 0.4, -sx * 0.05), bev=0.015)
+        box(PRETO, 0.9, 0.18, 0.06, (0, 0.38, -L / 2 + 0.06), bev=0.03)
+        for k in range(3): box(crom, 0.86, 0.015, 0.02, (0, 0.32 + k * 0.05, -L / 2 + 0.035))
+        # retrovisores com espelho, maçanetas cromadas, antena barbatana
         for sx in (-1, 1):
-            ball(paint, 0.1, (sx * 1.02, 1.0, -0.95), (1.1, 0.62, 0.9), sub=2); box(paint, 0.12, 0.04, 0.05, (sx * 0.93, 0.98, -0.92))
-            ball(mat("espelho", hexc("#c8d0da"), rough=0.02, metal=1.0), 0.08, (sx * 1.06, 1.0, -0.88), (0.3, 0.5, 0.4), sub=1)
-            for z in (-0.35, 0.65): box(mat("cromado", hexc("#d0d3d8"), rough=0.1, metal=1.0), 0.02, 0.025, 0.17, (sx * 0.932, 0.86, z), bev=0.008)
+            mz = -L / 2 + L * (T["cab"][0] + 0.06); mw = smoothkeys(WID, T["cab"][0] + 0.06)
+            ball(paint, 0.1, (sx * (mw + 0.1), smoothkeys(TOP, T["cab"][0]) + 0.05, mz), (1.1, 0.62, 0.9), sub=2); box(paint, 0.12, 0.04, 0.05, (sx * (mw + 0.02), smoothkeys(TOP, T["cab"][0]) + 0.02, mz + 0.03))
+            ball(mat("espelho", hexc("#c8d0da"), rough=0.02, metal=1.0), 0.08, (sx * (mw + 0.14), smoothkeys(TOP, T["cab"][0]) + 0.05, mz + 0.07), (0.3, 0.5, 0.4), sub=1)
+            for u in T["doors"][:-1]:
+                z = -L / 2 + L * (u + 0.1); box(crom, 0.02, 0.025, 0.17, (sx * (smoothkeys(WID, u + 0.1) + 0.006), smoothkeys(TOP, u + 0.1) - 0.13, z), bev=0.008)
+        box(PRETO, 0.05, 0.06, 0.16, (0, smoothkeys(TOP, T["roof"][1]) + smoothkeys(CTOP, T["roof"][1]) + 0.04, -L / 2 + L * T["roof"][1]), (0.3, 0, 0), bev=0.02)
         if taxi:
             ch = mat("xadrez", rough=0.35, col="espinho/xadrez.png", uv=None)
-            for sx in (-1, 1): quad(ch, 3.4, 0.11, (sx * 0.935, 0.7, 0.1), (0, sx * math.pi / 2, 0))
+            for sx in (-1, 1): quad(ch, 3.2, 0.11, (sx * (smoothkeys(WID, 0.5) + 0.006), 0.7, 0.1), (0, sx * math.pi / 2, 0))
             tb = mat("taxi_placa", rough=0.4, col="espinho/taxi.png", emit="tex", emit_k=0.2, uv=None)
-            box(mat("taxi_caixa", hexc("#f6f3e6"), rough=0.4), 0.28, 0.22, 0.74, (0, 1.53, 0.05), bev=0.03)
-            for sx in (-1, 1): quad(tb, 0.7, 0.2, (sx * 0.142, 1.53, 0.05), (0, sx * math.pi / 2, 0))
+            ry = smoothkeys(TOP, 0.55) + smoothkeys(CTOP, 0.55) + 0.13
+            box(mat("taxi_caixa", hexc("#f6f3e6"), rough=0.4), 0.28, 0.22, 0.74, (0, ry, 0.05), bev=0.03)
+            for sx in (-1, 1): quad(tb, 0.7, 0.2, (sx * 0.142, ry, 0.05), (0, sx * math.pi / 2, 0))
 
 # ================= MONTAGEM =================
-chao(); secretaria()
-predio(44 + OFF_X, 70 + OFF_X, -70 + OFF_Z, 30.6, 20, "#c4a898", 9, 8, arch=True, side_cols=6)
-predio(-4 + OFF_X, 12.5 + OFF_X, -66 + OFF_Z, 14.5, 14, "#ece0c4", 4, 6, band="#e6c033", shops=True)
-predio(-40, -14, -48 + OFF_Z, 10, 16, "#d8cebf", 3, 8, shops=True)
-torres()
-for (x, z, s), sd in zip([(5.6, -21, 1), (5.6, -27.5, 0.9), (26 + OFF_X, -41.5 + OFF_Z, 1.1), (-12, -43 + OFF_Z, 1.0), (-16, -43.5 + OFF_Z, 1.15), (-9, -40 + OFF_Z, 0.9)], range(6)): arvore(x, z, s, sd + 1)
-poste_luz(5.4, -24.5, -1); poste_luz(-6.2, -30 + OFF_Z, 1)
-px, pz = S["pole"]
-cone(px + 0.7, pz - 0.5, 0.9); cone(px + 1.3, pz - 0.1, 1.3); cone(-2.2, pz - 3.5, None)
-semaforo(12.5 + OFF_X * 0.4, -26 + OFF_Z * 0.4, 7.5)
-poste_pare()
-if "blitz" in S: blitz(*S["blitz"])
-CORES = {"vermelho": "#c3123e", "verde": "#3d5a48", "branco": "#e8e8e8"}
-c = S["car"]; carro(c[0], c[1], 0, CORES[c[2]], c[2])
-c = S["car2"]; carro(c[0], c[1], c[3], CORES[c[2]], c[2])
-if "white" in S: w = S["white"]; carro(w[0], w[1], w[2], CORES["branco"], "branco")
-if "taxi" in S: t = S["taxi"]; carro(t[0], t[1], t[2], "#f3c814", "taxi", taxi=True)
+if ID == "fundo":   # carro que passa ao fundo (animado em world.ts)
+    carro(0, 0, 0, "#2f5d9e", "fundo", tipo="seda")
+else:
+    chao(); secretaria()
+    predio(44 + OFF_X, 70 + OFF_X, -70 + OFF_Z, 30.6, 20, "#c4a898", 9, 8, arch=True, side_cols=6)
+    predio(-4 + OFF_X, 12.5 + OFF_X, -66 + OFF_Z, 14.5, 14, "#ece0c4", 4, 6, band="#e6c033", shops=True)
+    predio(-40, -14, -48 + OFF_Z, 10, 16, "#d8cebf", 3, 8, shops=True)
+    torres()
+    for (x, z, s), sd in zip([(5.6, -21, 1), (5.6, -27.5, 0.9), (26 + OFF_X, -41.5 + OFF_Z, 1.1), (-12, -43 + OFF_Z, 1.0), (-16, -43.5 + OFF_Z, 1.15), (-9, -40 + OFF_Z, 0.9)], range(6)): arvore(x, z, s, sd + 1)
+    poste_luz(5.4, -24.5, -1); poste_luz(-6.2, -30 + OFF_Z, 1)
+    px, pz = S["pole"]
+    cone(px + 0.7, pz - 0.5, 0.9); cone(px + (1.9 if S["extra"] else 1.3), pz - (0.4 if S["extra"] else 0.1), 1.3); cone(-2.2, pz - 3.5, None)
+    semaforo(12.5 + OFF_X * 0.4, -26 + OFF_Z * 0.4, 7.5)
+    poste_pare()
+    if "blitz" in S: blitz(*S["blitz"])
+    CORES = {"vermelho": "#a80c2c", "verde": "#3d5a48", "branco": "#e8e8e8"}
+    c = S["car"]; carro(c[0], c[1], 0, CORES[c[2]], c[2], tipo="esporte" if c[2] == "vermelho" else "seda")
+    c = S["car2"]; carro(c[0], c[1], c[3], CORES[c[2]], c[2], tipo="seda")
+    if "white" in S: w = S["white"]; carro(w[0], w[1], w[2], CORES["branco"], "branco", tipo="seda")
+    if "taxi" in S: t = S["taxi"]; carro(t[0], t[1], t[2], "#f3c814", "taxi", taxi=True, tipo="seda")
 
 box_uv()
 root = bpy.data.objects.new("RAIZ", None); bpy.context.scene.collection.objects.link(root); root.rotation_euler = (math.pi / 2, 0, 0)
 for k, d in MATS.items():
     bm = d["bm"]
     if not bm.faces: continue
+    if "alpha" in d:
+        d["m"].node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = d["alpha"]; d["m"].surface_render_method = "BLENDED"
     me = bpy.data.meshes.new(k); bm.to_mesh(me); bm.free(); me.materials.append(d["m"])
     o = bpy.data.objects.new(k, me); bpy.context.scene.collection.objects.link(o); o.parent = root
 for k, ms in CUTS.items():

@@ -11,6 +11,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, id: Shot
   gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.0;
   const L = mountDay(scene, gl, SHOTS[id].sun), root = new THREE.Group(); scene.add(root);
   const chars = new THREE.Group(); chars.scale.setScalar(D_SCALE); chars.position.y = CURB_H; scene.add(chars);
+  const passer = new THREE.Group(), lamps = { green: [] as THREE.MeshStandardMaterial[], amber: [] as THREE.MeshStandardMaterial[] };
   return { root, chars, L,
     load: async () => {
       await L.load(staticFile("sky/kloppenheim_06_puresky_2k.hdr"));
@@ -19,7 +20,21 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, id: Shot
         m.receiveShadow = true; m.castShadow = m.name !== "asfalto";
         const mt = m.material as THREE.MeshStandardMaterial; if (mt.map) mt.map.anisotropy = 8; });
       root.add(g.scene);
+      g.scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const n = (m.material as THREE.Material).name;
+        if (n === "luz_verde") lamps.green.push(m.material as THREE.MeshStandardMaterial);
+        if (n.startsWith("lente_") && n.includes("5a4010")) lamps.amber.push(m.material as THREE.MeshStandardMaterial); });
+      // carro que passa ao fundo (mesmo construtor de carro do Blender, exportado sozinho)
+      const f = await new GLTFLoader().loadAsync(staticFile("models/cena_fundo.glb"));
+      f.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+      passer.add(f.scene); root.add(passer);
     },
-    update: (cam: THREE.PerspectiveCamera) => { L.light.fit(cam, 30, 14); scene.userData.camera = cam; },
+    /** o que se mexe no mundo (kit: ≥ 3 coisas vivas no externo): carro passando, nuvens andando, semáforo trocando */
+    update: (cam: THREE.PerspectiveCamera, F = 0) => {
+      passer.position.set(0.7, 0, -13 - F * 0.26);
+      L.sky.uniforms.uT.value = F * 0.004;
+      const amber = F >= 52;
+      lamps.green.forEach((m) => { m.emissiveIntensity = amber ? 0 : 6; m.color.set(amber ? "#103018" : "#40ff80"); });
+      lamps.amber.forEach((m) => { m.emissive.set(amber ? "#ffb020" : "#000000"); m.emissiveIntensity = amber ? 5 : 0; m.color.set(amber ? "#ffc040" : "#5a4010"); });
+      L.light.fit(cam, 30, 14); scene.userData.camera = cam; },
     siteLight: (g: THREE.Object3D) => applySiteLight(g, { color: DAY.character.color, ambient: DAY.character.ambient, lamps: [] }) };
 };

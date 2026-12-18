@@ -20,7 +20,7 @@ const towards = (p: [number, number], q: [number, number]) => Math.atan2(q[0] - 
 
 export function agentPose(id: ShotId, f: number): Pose3 {
   const s = SHOTS[id], at: [number, number] = [m2D(s.agent[0]), m2D(s.agent[1])], cam: [number, number] = [m2D(s.pos[0]), m2D(s.pos[2])];
-  const blink = blinkAt(f, [22]), breathe = 0.012 * Math.sin(f * 0.21);
+  const blink = blinkAt(f, [22, 68]), breathe = 0.012 * Math.sin(f * 0.21);
   if (id === "q11") {
     // debochado, de frente para a câmera: braço direito aberto para o lado (sobre o carro, como na referência), mão esquerda no cinto
     const turn = towards(at, cam) - 0.1;

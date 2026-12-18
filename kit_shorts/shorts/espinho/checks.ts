@@ -16,7 +16,7 @@ const body = (pose: Pose3): Cap[] => { const x = pose.hips[0] * D_SCALE, z = pos
   return [{ x, z, y0: y * D_SCALE + CURB_H, y1: (y + 1.3) * D_SCALE + CURB_H, r: 0.365 * w * D_SCALE }, { x, z, y0: (y + 1.5) * D_SCALE + CURB_H, y1: (y + 2.2 - hr) * D_SCALE + CURB_H, r: hr * D_SCALE }]; };
 const air = (A: Cap[], B: Cap[]) => { let w = Infinity; for (const a of A) for (const b of B) w = Math.min(w, capsuleAir(a, b)); return w; };
 /** carro (nariz para −z) como fileira de cápsulas da largura da lataria */
-const car = (c: { x: number; z: number }): Cap[] => Array.from({ length: 6 }, (_, i) => ({ x: c.x, z: c.z - 1.9 + i * 0.76, y0: 0.3, y1: 1.0, r: CAR.wid / 2 }));
+const car = (c: { x: number; z: number }, len = 5.3): Cap[] => Array.from({ length: 7 }, (_, i) => ({ x: c.x, z: c.z - len / 2 + 0.5 + i * (len - 1) / 6, y0: 0.3, y1: 1.0, r: CAR.wid / 2 }));
 const ANKLE = 0.034 * D_SCALE + CURB_H;
 /** pé de apoio: em q11 o peso está na perna esquerda (weight −1), em q08 na direita */
 const sup = (id: ShotId, p: Pose3) => (id === "q11" ? p.footL : p.footR);
