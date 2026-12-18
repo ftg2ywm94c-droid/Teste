@@ -388,3 +388,8 @@
 - Fim do z-fighting no asfalto (faixas de desgaste a 1 mm do chão) e sombra ajustada uma vez por plano.
 - checks.ts PASS; flaw_scan Q11 PASS, Q08 com 2 cintilações leves numa linha distante.
 - Entrega: `projeto_videos3d/entregas/C1_espinho_TESTE_NAO_POSTAR.mp4` (1080x1920 nativo, 30 fps, 5,5 s, sem narração).
+
+## Base antiga arquivada — produção só com a skill (2026-12-18)
+- Por decisão do Bruno, a produção do E se? usa SOMENTE a skill cartoon-shorts-kit.
+- Arquivados sem apagar em `projeto_videos3d/arquivo_base_2026-12-18/`: CLAUDE.md até 18/12/2026, CLAUDE antigos v1-v3, GUIA_CANAL_ESE, PLAYBOOK_DADOS, REGRA_DETALHE_RICK, REGRA_FISICA_CONTATO_E_QUALIDADE e v2/ESTILO, LIMITACOES, DESEMPENHO, README.
+- CLAUDE.md novo (4ª versão): só regras do canal; o método é o da skill.
