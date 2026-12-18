@@ -24,7 +24,7 @@ def smooth(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
 
 # ================================================================ planos externos (o corte por dentro é outro mundo: corte_bolha.py)
 SHOT = {"gancho": (F(0.0), F(3.77) - 1), "calc": (F(3.77), F(7.25)), "loop": (F(31.9), N)}
-WALK_SPEED = 0.765         # passeio tranquilo; 12_02 dura 5,6 s -> cobre 0 a 7,2 s sem emenda
+WALK_SPEED = 1.0           # velocidade real da captura (nada de câmera lenta)
 
 arm = bpy.data.objects["Moca_rig"]; body = bpy.data.objects["Moca_body"]
 arm.animation_data_clear(); arm.location = (0, 0, 0); arm.rotation_euler = (0, 0, 0); upd()
@@ -52,12 +52,101 @@ for _tn in ("Moca_TenisL", "Moca_TenisR"):
     _bm.to_mesh(_o.data); _bm.free(); _o.data.update()
 walk = M.load_bvh(os.path.join(HERE, "mocap", "walk_long.bvh"))
 START = (-3.6, 0.25)
+# velocidade REAL (1,0): em câmera lenta o andar flutuava. O clipe 12_02 tem 5,6 s; para cobrir 0-7,25 s ele é emendado
+# em si mesmo num ponto do passo com a mesma pose (3,41 s ~ 4,73 s, um ciclo de 1,32 s; diferença ~5 mm por articulação).
+SEAM_A, SEAM_B = 3.41, 4.73
+def root_xy(f):
+    sc.frame_set(f); p = arm.matrix_world @ arm.pose.bones["root"].head; return Vector((p.x, p.y))
+# sola do tênis (pontos de baixo, no espaço da armadura, pose de repouso): cada pé encosta a sola de verdade no chão
+arm.location.z = 0.0; upd()
+_AWi = arm.matrix_world.inverted()
+SOLE = {}
+for _sd in ("L", "R"):
+    _o = bpy.data.objects["Moca_Tenis" + _sd]
+    _pts = [_AWi @ (_o.matrix_world @ v.co) for v in _o.data.vertices]
+    _z0 = min(q.z for q in _pts)
+    SOLE[_sd] = [q for q in _pts if q.z < _z0 + 0.02]
+# calibra: a malha avaliada (modificadores) fica mais baixa que a malha crua
+arm.data.pose_position = "REST"; upd(); _dg = bpy.context.evaluated_depsgraph_get(); _cal = []
+for _sd in ("L", "R"):
+    _o = bpy.data.objects["Moca_Tenis" + _sd]; _e = _o.evaluated_get(_dg); _m = _e.to_mesh()
+    _ze = min((_AWi @ (_o.matrix_world @ v.co)).z for v in _m.vertices); _e.to_mesh_clear()
+    _cal.append(_ze - min(q.z for q in SOLE[_sd]))
+arm.data.pose_position = "POSE"; upd()
+GROUND_A = (_AWi @ Vector((0, 0, -0.0075))).z - sum(_cal) / 2
+print("CAL mm", [round(c * 1000, 2) for c in _cal])
+print("SOLE pts", {k: len(v) for k, v in SOLE.items()}, "ground_a", round(GROUND_A, 4))
+def stance_xy(f):
+    sc.frame_set(f); best = None
+    for _sd in ("L", "R"):
+        Mf = arm.matrix_world @ arm.pose.bones["foot." + _sd].matrix @ arm.data.bones["foot." + _sd].matrix_local.inverted()
+        z = min((Mf @ q).z for q in SOLE[_sd][::8])
+        if best is None or z < best[0]: best = (z, Mf.to_translation())
+    return Vector((best[1].x, best[1].y))
+def seg(f0, n, src, start):
+    M.apply(arm, walk, frame_start=f0, frames=n, fps=FPS, start=start, heading=(1.0, 0.0), speed=WALK_SPEED, src_from=src, plant=True, sole=SOLE, ground=GROUND_A)
 f0, _ = SHOT["gancho"]; f1 = SHOT["calc"][1]
-M.apply(arm, walk, frame_start=f0, frames=f1 - f0 + 1, fps=FPS, start=START, heading=(1.0, 0.0), speed=WALK_SPEED, src_from=0.05, plant=True)
+pieces = []; f = f0; src = 0.05
+while f <= f1:
+    n = min(f1 - f + 1, int((SEAM_B - src) * FPS) + 1)       # até o ponto da emenda (inclui 1 quadro a mais para casar a posição)
+    pieces.append((f, n, src)); nf = f + n - 1
+    src = SEAM_A - ((src + (n - 1) / FPS) - SEAM_B); f = nf
+    if f >= f1: break
+OVL = 8                                                          # emendas: 8 quadros de sobreposição com fusão suave das poses
+def bone_curves():
+    cb = arm.animation_data.action.layers[0].strips[0].channelbag(arm.animation_data.action_slot)
+    G = {}
+    for fc in cb.fcurves:
+        if fc.data_path.startswith("pose.bones"): G.setdefault((fc.data_path, ), []).append(fc)
+    return G
+def snap(fr):
+    G = bone_curves(); return {k: {f: [fc.evaluate(f) for fc in sorted(v, key=lambda c: c.array_index)] for f in fr} for k, v in G.items()}
+def put(fc_list, f, vals):
+    for fc, v in zip(sorted(fc_list, key=lambda c: c.array_index), vals):
+        for kp in fc.keyframe_points:
+            if abs(kp.co.x - f) < 0.01: kp.co.y = v; kp.handle_left.y = v; kp.handle_right.y = v; break
+for k, (fa, n, sr) in enumerate(pieces):
+    if k == 0: seg(fa, n, sr, START); continue
+    fs = fa - OVL; fm = fa - OVL // 2; ss = sr - OVL / FPS
+    want = stance_xy(fm)                                         # onde a peça anterior deixou o PÉ DE APOIO (não a raiz)
+    old = snap(range(fs, fa + 1))
+    seg(fs, n + OVL, ss, START); got = stance_xy(fm)
+    seg(fs, n + OVL, ss, tuple(Vector(START) + (want - got)))
+    G = bone_curves()
+    for i, f in enumerate(range(fs, fa + 1)):
+        u = i / OVL; w = u * u * (3 - 2 * u)                     # 0 = peça antiga, 1 = peça nova (smoothstep)
+        for key, fcs in G.items():
+            if key not in old: continue
+            a0 = old[key][f]; b0 = [fc.evaluate(f) for fc in sorted(fcs, key=lambda c: c.array_index)]
+            if len(a0) == 4 and sum(x * y for x, y in zip(a0, b0)) < 0: b0 = [-x for x in b0]
+            v = [x + (y - x) * w for x, y in zip(a0, b0)]
+            if len(v) == 4:
+                L = sum(x * x for x in v) ** 0.5; v = [x / L for x in v]
+            put(fcs, f, v)
+# nas janelas de fusão, se a sola afundar, o corpo sobe só o necessário (curva suave)
+_dg = bpy.context.evaluated_depsgraph_get()
+def sole_low(f):
+    sc.frame_set(f); zm = 9.0
+    for _sd in ("L", "R"):
+        o = bpy.data.objects["Moca_Tenis" + _sd]; e = o.evaluated_get(_dg); m = e.to_mesh(); W = o.matrix_world
+        zm = min(zm, min((W @ v.co).z for v in m.vertices)); e.to_mesh_clear()
+    return zm
+FIXF = {}
+for k, (fa, n, sr) in enumerate(pieces):
+    if k == 0: continue
+    for f in range(fa - OVL - 2, fa + 3):
+        d = -0.0075 - sole_low(f)
+        FIXF[f] = max(0.0, d)
+FRALL = list(range(SHOT["gancho"][0], SHOT["calc"][1] + 1))
+for f in FRALL:
+    arm.location.z = FIXF.get(f, 0.0); arm.keyframe_insert("location", index=2, frame=f)
+arm.location.z = 0.0; arm.keyframe_insert("location", index=2, frame=SHOT["loop"][0])
+print("FIX mm", {f: round(v * 1000, 1) for f, v in FIXF.items() if v > 0})
+print("EMENDAS", pieces)
 a, b = SHOT["loop"]          # o loop final repete o começo da caminhada no mesmo lugar: a última imagem conversa com a primeira
-M.apply(arm, walk, frame_start=a, frames=b - a + 1, fps=FPS, start=START, heading=(1.0, 0.0), speed=WALK_SPEED, src_from=0.05, plant=True)
+seg(a, b - a + 1, 0.05, START)
 
-arm.location.z = 0.0042; upd()     # a sola apoiada afundava ~4 mm na calçada: agora encosta
+# contato com o chão resolvido dentro do retarget (sola do tênis), sem mexer no quadril quadro a quadro
 
 # ================================================================ rosto: neutro calmo + piscadas a cada 2-4 s (com easing)
 face = [body] + [o for o in bpy.data.objects if o.name.startswith("Human.") and o.type == "MESH" and o.data.shape_keys]
