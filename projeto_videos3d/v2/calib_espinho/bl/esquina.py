@@ -20,15 +20,23 @@ w = bpy.data.worlds.new("mundo"); sc.world = w; w.use_nodes = True; N = w.node_t
 bg = N["Background"]; env = N.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(HDR)
 tc = N.new("ShaderNodeTexCoord"); mp = N.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value = (0, 0, math.radians(150))
 L.new(tc.outputs["Generated"], mp.inputs["Vector"]); L.new(mp.outputs["Vector"], env.inputs["Vector"])
-hs = N.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 1.15; L.new(env.outputs["Color"], hs.inputs["Color"]); L.new(hs.outputs["Color"], bg.inputs["Color"])
-bg.inputs["Strength"].default_value = 0.95
+hs = N.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 0.8; L.new(env.outputs["Color"], hs.inputs["Color"]); L.new(hs.outputs["Color"], bg.inputs["Color"])
+bg.inputs["Strength"].default_value = 1.5   # fill do céu mais forte: sombra azulada clara, nunca preta
+# o céu visto pela câmera é claro e lavado como na referência (azul-pastel com nuvem fina); a luz da cena continua vindo do HDRI
+hc = N.new("ShaderNodeHueSaturation"); hc.inputs["Saturation"].default_value = 0.85; hc.inputs["Value"].default_value = 1.4; L.new(env.outputs["Color"], hc.inputs["Color"])
+pastel = N.new("ShaderNodeMix"); pastel.data_type = "RGBA"; pastel.inputs["Factor"].default_value = 0.65
+L.new(hc.outputs["Color"], pastel.inputs[6]); pastel.inputs[7].default_value = (*hexc("#8ea4dc"), 1)
+lp = N.new("ShaderNodeLightPath"); bgc = N.new("ShaderNodeBackground"); bgc.inputs["Strength"].default_value = 0.95; L.new(pastel.outputs[2], bgc.inputs["Color"])
+ms = N.new("ShaderNodeMixShader"); L.new(lp.outputs["Is Camera Ray"], ms.inputs[0]); L.new(bg.outputs[0], ms.inputs[1]); L.new(bgc.outputs[0], ms.inputs[2])
+L.new(ms.outputs[0], N["World Output"].inputs["Surface"])
 sd = bpy.data.lights.new("sol", "SUN"); sd.energy = 9.0; sd.color = (1.0, 0.90, 0.76); sd.angle = math.radians(1.5)
 so = link(bpy.data.objects.new("sol", sd)); dirv = V((-0.75, -0.3, -0.55)).normalized()  # sol da direita e um pouco atrás (como na referência): sombra longa para a esquerda e para a câmera
 so.rotation_euler = dirv.to_track_quat("-Z", "Y").to_euler()
 
 # ---------- chão: asfalto, calçadas, meio-fio, faixas ----------
 box("asfalto", (-200, -200, -0.2), (200, 200, 0.0), M["asfalto"])
-XR, YA0, YA1, HC = 4.6, 20.0, 29.0, 0.15
+DY = cfg_dy = {"q08": 2.0}.get(CAM, 12.0)  # profundidade: tudo da rua A para lá fica 12 m mais longe (a referência tem muito mais fundo)
+XR, YA0, YA1, HC = 4.6, 20.0 + DY, 29.0 + DY, 0.15
 branca = solid("tinta_branca", hexc("#f2f2ee"), 0.55)
 YC0, YC1 = -2.0, 6.0  # rua C (lateral, à esquerda do poste de PARE)
 blocos = [(-200, -XR, -200, YC0), (-200, -XR, YC1, YA0), (XR, 200, -200, YA0), (-200, 200, YA1, 200)]
@@ -45,38 +53,25 @@ for k in range(7):  # faixa de pedestres na rua C, junto da esquina
     y = YC0 + 0.6 + k * 1.0; box(f"zebra_c{k}", (-7.6, y, 0), (-5.2, y + 0.55, 0.006), branca)
 amarela = solid("tinta_amarela", hexc("#f2c418"), 0.55)
 for k in range(9):  # faixa de pedestres atravessando a rua B
-    x = -XR + 0.6 + k * 1.0; box(f"zebra_b{k}", (x, 17.2, 0), (x + 0.55, 19.6, 0.006), branca)
-box("linha_parada", (0.2, 16.5, 0), (XR, 16.8, 0.006), branca)
+    x = -XR + 0.6 + k * 1.0; box(f"zebra_b{k}", (x, 17.2 + DY, 0), (x + 0.55, 19.6 + DY, 0.006), branca)
+box("linha_parada", (0.2, 16.5 + DY, 0), (XR, 16.8 + DY, 0.006), branca)
 for k in range(-12, 1):  # eixo da rua B, tracejado amarelo duplo
     y = k * 4.0; box(f"eixo{k}a", (-0.12, y, 0), (-0.02, y + 2.6, 0.006), amarela); box(f"eixo{k}b", (0.02, y, 0), (0.12, y + 2.6, 0.006), amarela)
 
 # ---------- prédios ----------
-# Secretaria (verde-água), esquina de lá à direita
-H = C.predio("secretaria", -4.5, 16.5, 31.5, 14, 2, 3.7, M["verde"], M, terreo=True, janela=(1.15, 1.9), passo=2.3)
-# lateral esquerda da secretaria (aparece na referência)
-for a in range(1, 3):
-    for k in range(4):
-        y = 33.5 + k * 2.8; z0 = a * 3.7 + 0.9
-        box(f"sec_lat_{a}{k}", (-4.52, y - 0.6, z0), (-4.3, y + 0.6, z0 + 1.9), M["interior"])
-        box(f"sec_latm_{a}{k}", (-4.65, y - 0.7, z0 - 0.1), (-4.5, y + 0.7, z0 + 2.0), M["moldura"])
-        plane(f"sec_latv_{a}{k}", 1.2, 1.9, (-4.56, y, z0 + 0.95), (0, 0, -math.pi / 2), M["vidro"])
-for k in range(10):  # pilastras escuras entre as janelas
-    x = -3.85 + k * 2.3
-    if x < 16.2: box(f"sec_pil{k}", (x - 0.16, 31.1, 3.6), (x + 0.16, 31.5, H - 0.45), solid("pilastra", hexc("#0f6f66"), 0.6))
-letreiro = plane("letreiro", 14.0, 0.9, (6.0, 31.08, H - 0.28), (0, 0, 0), imgmat("m_letreiro", f"{TEX}/letreiro_dp.png", 0.3, alpha=True, metal=0.6))
-# varanda com placar (versão simples nesta etapa; detalhe completo na etapa 2)
-box("placar_caixa", (3.6, 29.9, 4.6), (8.4, 31.4, 6.9), solid("placar_verde", hexc("#127a5a"), 0.4), bevel=0.03)
-box("placar_moldura", (3.8, 29.86, 4.85), (8.2, 29.9, 6.65), M["moldura"])
-box("placar_tela", (4.1, 29.84, 5.05), (7.9, 29.86, 6.45), solid("placar_tela", hexc("#1a1c1c"), 0.3))
-box("varanda_piso", (3.2, 29.5, 4.4), (8.8, 31.5, 4.6), M["moldura"], bevel=0.02)
+# Secretaria (verde-água): cópia do prédio da referência, desenhada peça por peça em cidade.secretaria (9 baias de 2,4 m)
+SX = {"q08": 4.0}.get(CAM, 14.0)
+H = C.secretaria(M, TEX, SX, SX + 21.6, 31.5 + DY)
 # prédio bege alto atrás, à direita
-C.predio("bege", 21.0, 42.0, 50.0, 16, 7, 3.4, M["reboco"], M, terreo=True, janela=(1.0, 1.7), passo=2.4)
+C.predio("bege", 44.0, 70.0, 58.0 + DY, 16, 8, 3.4, M["reboco"], M, terreo=True, janela=(1.0, 1.5), passo=2.4, arco=True)
 # tijolo à esquerda da secretaria (lado de lá da rua A)
-C.predio("tijolo1", -24.0, -5.0, 36.0, 12, 3, 3.5, M["tijolo"], M, terreo=True, cor_moldura=solid("verde_corn", hexc("#2f7d4a"), 0.5))
-C.predio("tijolo2", -48.0, -29.0, 40.0, 12, 5, 3.4, M["reboco_r"], M, terreo=True)
+if CAM != "q08": C.predio("tijolo1", -24.0, -5.0, 36.0 + DY, 12, 3, 3.5, M["tijolo"], M, terreo=True, cor_moldura=solid("verde_corn", hexc("#2f7d4a"), 0.5))
+# prédio creme com último andar amarelo, à esquerda da Secretaria (aparece entre o poste e a Secretaria na referência)
+if CAM != "q08": C.predio("creme", -4.0, 12.5, 54.0 + DY, 14, 5, 3.4, C.liso("creme", "#e9dfc4", 0.7), M, terreo=True, janela=(1.0, 1.6), passo=2.3, cor_moldura=solid("creme_m", hexc("#f3c94a"), 0.5))
+C.predio("tijolo2", -48.0, -29.0, 40.0 + DY, 12, 5, 3.4, M["reboco_r"], M, terreo=True)
 # arranha-céus no fundo
 ar = M["arranha"]
-for (x, y, w_, d, h, top) in [(24, 170, 14, 14, 62, "pir"), (48, 190, 16, 16, 82, None), (85, 210, 18, 14, 70, None), (-30, 200, 20, 18, 90, None), (120, 220, 16, 16, 85, None)]:
+for (x, y, w_, d, h, top) in [(-10, 152, 22, 22, 80, None), (68, 234, 16, 16, 66, "pir"), (99, 217, 16, 16, 80, None), (140, 280, 18, 14, 95, None), (30, 280, 20, 18, 110, None), (190, 320, 16, 16, 120, None), (-30, 330, 22, 20, 100, None), (240, 360, 20, 20, 130, None)]:
     box(f"torre{x}", (x - w_ / 2, y - d / 2, 0), (x + w_ / 2, y + d / 2, h), ar)
     box(f"torre{x}_t", (x - w_ / 2 - 0.4, y - d / 2 - 0.4, h), (x + w_ / 2 + 0.4, y + d / 2 + 0.4, h + 1.2), M["moldura"])
     if top == "pir":
@@ -96,12 +91,11 @@ def ar_cond(nome, x, yf, z):
     box(nome, (x - 0.4, yf - 0.32, z), (x + 0.4, yf, z + 0.5), solid("ar_branco", hexc("#e9e9e4"), 0.5), bevel=0.02)
     for k in range(6): box(nome + f"_g{k}", (x - 0.32, yf - 0.335, z + 0.08 + k * 0.06), (x + 0.32, yf - 0.32, z + 0.1 + k * 0.06), solid("ar_grade", hexc("#9a9c9e"), 0.5))
     cyl(nome + "_cano", (x + 0.3, yf - 0.05, z - 0.6), 0.012, 0.6, M["metal"])
-toldo("toldo_pizza", 23.0, 31.0, 50.0, 2.75, "toldo_vermelho"); letreiro_loja("placa_pizza", 27.0, 49.95, 3.05 + 0.0, 7.0, "loja_pizza")
-toldo("toldo_auto", -13.0, -6.0, 36.0, 2.8, "toldo_verde"); letreiro_loja("placa_auto", -9.5, 35.95, 3.1, 6.5, "loja_autoescola")
-for (k, a) in [(1, 1), (6, 1), (3, 2), (7, 2)]:
-    ar_cond(f"ar_sec{k}{a}", -4.5 + 1.3 + 2.3 * (k + 0.5), 31.5, a * 3.7 + 0.15)
+toldo("toldo_pizza", 46.0, 54.0, 58.0 + DY, 2.75, "toldo_vermelho"); letreiro_loja("placa_pizza", 50.0, 57.95 + DY, 3.05 + 0.0, 7.0, "loja_pizza")
+toldo("toldo_auto", -13.0, -6.0, 36.0 + DY, 2.8, "toldo_verde"); letreiro_loja("placa_auto", -9.5, 35.95 + DY, 3.1, 6.5, "loja_autoescola")
+# (sem ar-condicionado na Secretaria: a fachada da referência é limpa)
 for (k, a) in [(0, 1), (3, 2), (5, 1), (2, 4), (6, 3), (1, 5)]:
-    ar_cond(f"ar_bege{k}{a}", 21.0 + 1.5 + 2.4 * (k + 0.5), 50.0, a * 3.4 + 0.15)
+    ar_cond(f"ar_bege{k}{a}", 44.0 + 1.5 + 2.4 * (k + 0.5), 58.0 + DY, a * 3.4 + 0.15)
 remendo = pbr("remendo", "asphalt_track", 3.0, sat=0.3, val=0.62)
 for i, (x0, y0, x1, y1) in enumerate([(-2.2, -9.5, -0.6, -8.2), (0.6, 1.0, 2.4, 2.6), (-9.0, -1.2, -7.9, 0.5), (1.2, -12.0, 3.4, -10.6), (-1.8, 9.0, -0.4, 10.2)]):
     box(f"remendo{i}", (x0, y0, 0), (x1, y1, 0.004), remendo)
@@ -110,9 +104,9 @@ for i, (x, y, rz, comp) in enumerate([(-1.0, -4.0, 0.12, 5.0), (1.6, -2.0, -0.08
 
 # ---------- câmeras ----------
 CAMS = {
-    "q11": dict(p=(-6.03, -8.09, 1.2), alvo=(1.3, 9.9, 2.2), fov=72, agente=(-5.05, -5.2, HC), expr="feliz_aponta", pp=(-5.3, -2.45), carro=-3.3, carx=-3.0, carrz=3.3),
+    "q11": dict(p=(-6.77, -8.08, 1.39), alvo=(4.13, 8.68, 1.93), fov=75, agente=(-5.05, -5.2, HC), expr="feliz_aponta", pp=(-5.6, -2.69), carro=-3.57, carx=-3.15, carrz=0.0),  # pose resolvida a partir de 6 pontos da referência (fit11.py), lente mais aberta como no estilo medido
     "dbg": dict(p=(-12.0, -14.0, 9.0), alvo=(-5.05, -5.2, 0.5), fov=40, carro=-2.9, carx=-2.3, carrz=0.12, agente=(-5.05, -5.2, HC), expr="feliz_aponta", pp=(-5.3, -2.45)),
-    "q08": dict(p=(-6.22, -6.18, 1.2), alvo=(1.3, 16.4, 4.3), fov=70, agente=(-5.05, -3.1, HC), expr="raiva_dobrado", pp=(-5.7, -2.5), carro=-2.9, carx=-2.3, carrz=0.12),
+    "q08": dict(p=(-6.95, -6.89, 1.44), alvo=(-0.35, 11.94, 2.82), fov=70, agente=(-5.05, -3.1, HC), expr="raiva_dobrado", pp=(-6.19, -2.45), carro=3.94, carx=-3.15, carrz=0.0),  # pose resolvida a partir da referência (fit08.py)
 }
 cfg = CAMS[CAM]; PORTA = cfg.get("porta", 0.0)
 # ---------- mobiliário ----------
@@ -127,7 +121,7 @@ C.cone("cone1", (PP[0] + 0.7, PP[1] + 1.6, HC), M, deitado=True, rz=1.2)
 C.cone("cone2", (PP[0] + 0.3, PP[1] + 2.4, HC), M, deitado=True, rz=-0.6)
 C.cone("cone3", (-5.0, 3.0, 0.0), M)
 # semáforo com braço sobre a rua B (esquina de cá, à direita)
-MS = (5.6, 19.4, HC); preto = M["preto"]
+MS = (12.5, 26.0, HC); preto = M["preto"]
 cyl("sem_mastro", MS, 0.13, 6.2, preto); box("sem_braco", (-1.5, MS[1] - 0.09, 5.8), (MS[0], MS[1] + 0.09, 5.98), preto)
 vermelho = solid("luz_verm", hexc("#300806"), 0.3, emit=hexc("#ff2a1a"), estr=0.0)
 verde_on = solid("luz_verde", hexc("#0a3010"), 0.3, emit=hexc("#2aff6a"), estr=18.0)
@@ -141,7 +135,7 @@ for (x, nm) in [(1.6, "a"), (-1.0, "b"), (MS[0], "c")]:
 plane("placa_rua", 1.6, 0.36, (3.6, MS[1] - 0.12, 6.35), (0, 0, 0), imgmat("m_rua", f"{TEX}/rua.png", 0.3))
 cyl("rua_haste", (3.6, MS[1], 5.98), 0.02, 0.2, preto)
 # poste de luz (esquina de lá, à esquerda)
-for (px, py, ang) in [(-5.3, 19.4, 0.0), (-5.3, -30.0, 0.0)]:
+for (px, py, ang) in [(5.4, 24.5, 0.0), (-5.3, -30.0, 0.0)]:
     cyl(f"luz_poste{py}", (px, py, HC), 0.1, 7.5, M["metal"], r2=0.07)
     box(f"luz_braco{py}", (px, py - 0.05, 7.4), (px + 2.2, py + 0.05, 7.5), M["metal"])
     box(f"luz_cabeca{py}", (px + 1.8, py - 0.2, 7.3), (px + 2.6, py + 0.2, 7.45), M["metal"], bevel=0.03)
@@ -157,7 +151,7 @@ cyl("blitz_haste", (BX[0] - 1.0, BX[1], 0), 0.025, 2.4, M["metal"]); cyl("blitz_
 plane("blitz_placa", 1.5, 1.17, (BX[0] - 0.4, BX[1] - 0.06, 1.85), (0, 0, 0), imgmat("m_blitz", f"{TEX}/blitz.png", 0.35))
 # árvores simples ao longe
 folha = solid("folha", hexc("#5b8f2e"), 0.8); tronco = solid("tronco", hexc("#5a4030"), 0.9)
-for (tx, ty) in [(-12, 31.0), (-16, 31.5), (13.5, 31.5), (-12, -2)]:
+for (tx, ty) in [(-12, 31.0 + DY), (-16, 31.5 + DY), (26.0, 31.5 + DY), (-12, -2), (5.6, 21.0), (5.6, 27.5)]:
     cyl(f"tr{tx}{ty}", (tx, ty, HC), 0.15, 2.6, tronco)
     for j in range(4):
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1.1 - j * 0.12, location=(tx + random.uniform(-0.6, 0.6), ty + random.uniform(-0.6, 0.6), HC + 3.0 + j * 0.45))
@@ -190,10 +184,16 @@ def carro(nome, cor, loc, rz=0.0, porta=0.0, cor2="#1c1c1e"):
         pt.rotation_mode = "QUATERNION"; pt.rotation_quaternion = pt.rotation_quaternion @ Q((0, 0, 1), -porta)
     return e
 
-if CAM != "q08": carro("vermelho", "#8a0628", (cfg.get("carx", -3.05), cfg.get("carro", -4.6), 0.0), rz=cfg.get("carrz", 0.0), porta=PORTA)
-carro("verde", "#3d5a48", (-2.6, 5.0, 0.0) if CAM == "q08" else (-3.05, cfg.get("carro", -4.6) + 7.2, 0.0))
+if CAM != "q08": carro("vermelho", "#8a0346", (cfg.get("carx", -3.05), cfg.get("carro", -4.6), 0.0), rz=cfg.get("carrz", 0.0), porta=PORTA)
+carro("verde", "#3d5a48", (cfg["carx"], cfg["carro"], 0.0) if CAM == "q08" else (-3.05, cfg.get("carro", -4.6) + 7.2, 0.0))
 carro("branco", "#e8e8e8", (-14.0, 3.9, 0.0), rz=-math.pi / 2)
-carro("amarelo", "#f2c20f", (-8.7, -0.35, 0.0) if CAM == "q08" else (11.0, 22.6, 0.0), rz=-math.pi / 2 if CAM == "q08" else math.pi / 2)
+tx = carro("amarelo", "#f5cf14", (-9.6, -0.2, 0.0) if CAM == "q08" else (11.0, 22.6 + DY, 0.0), rz=-math.pi / 2 if CAM == "q08" else math.pi / 2)
+# táxi da referência: faixa xadrez dos dois lados e luminoso no teto
+for lado in (1, -1):
+    fx_ = plane(f"taxi_xadrez{lado}", 3.0, 0.14, (lado * 1.13, -0.1, 0.8), (0, 0, lado * math.pi / 2), imgmat(f"m_xadrez{lado}", f"{TEX}/xadrez.png", 0.5)); fx_.parent = tx
+lum = box("taxi_luminoso", (-0.32, -0.55, 1.2), (0.32, -0.3, 1.42), solid("taxi_lum", hexc("#f4f0e0"), 0.4), bevel=0.03); lum.parent = tx
+for lado in (1, -1):
+    tl = plane(f"taxi_txt{lado}", 0.6, 0.2, (lado * 0.33, -0.425, 1.31), (0, 0, lado * math.pi / 2), imgmat(f"m_taxi{lado}", f"{TEX}/taxi.png", 0.4)); tl.parent = tx
 
 # ---------- agente de trânsito (desenho em plano que olha para a câmera) ----------
 import json
@@ -244,21 +244,23 @@ for c in [o for o in bpy.data.objects if o.name.startswith("contato_agente")]:  
     rz = ag.rotation_euler.z; c.location = (cfg["agente"][0] + c["lado"] * c["fx"] * math.cos(rz), cfg["agente"][1] + c["lado"] * c["fx"] * math.sin(rz), cfg["agente"][2] + 0.003)
 
 # profundidade de campo leve, foco no agente (primeiro plano e fundo desfocam um pouco)
-cd.dof.use_dof = True; cd.dof.focus_object = ag; cd.dof.aperture_fstop = 5.6
-sc.view_settings.exposure = 0.25
+cd.dof.use_dof = False  # referência: tudo nítido, sem desfoque de fundo; cd.dof.focus_object = ag; cd.dof.aperture_fstop = 5.6
+sc.view_settings.exposure = 1.1  # medido: L50 da referência ≈ 66 (lab.py)
 # névoa de distância (céu claro no horizonte, como na referência) + brilho leve
 vl = bpy.context.view_layer; vl.use_pass_mist = True; vl.use_pass_z = True
-w.mist_settings.start = 25; w.mist_settings.depth = 260; w.mist_settings.falloff = "LINEAR"
+w.mist_settings.start = 12; w.mist_settings.depth = 300; w.mist_settings.falloff = "LINEAR"
 sc.use_nodes = True; nt = sc.node_tree; NN = nt.nodes; LL = nt.links
 rl = NN["Render Layers"]; comp = NN["Composite"]
 mx = NN.new("CompositorNodeMixRGB"); mx.blend_type = "MIX"; mx.inputs[2].default_value = (0.74, 0.84, 0.95, 1)
-mm = NN.new("CompositorNodeMath"); mm.operation = "MULTIPLY"; mm.inputs[1].default_value = 0.15
+mm = NN.new("CompositorNodeMath"); mm.operation = "MULTIPLY"; mm.inputs[1].default_value = 0.3
 lt = NN.new("CompositorNodeMath"); lt.operation = "LESS_THAN"; lt.inputs[1].default_value = 3000.0; LL.new(rl.outputs["Depth"], lt.inputs[0])
 m2 = NN.new("CompositorNodeMath"); m2.operation = "MULTIPLY"; LL.new(rl.outputs["Mist"], m2.inputs[0]); LL.new(lt.outputs[0], m2.inputs[1])
 LL.new(m2.outputs[0], mm.inputs[0]); LL.new(mm.outputs[0], mx.inputs[0]); LL.new(rl.outputs["Image"], mx.inputs[1])
 gl = NN.new("CompositorNodeGlare"); gl.glare_type = "FOG_GLOW"; gl.quality = "HIGH"; gl.mix = -0.85; gl.threshold = 0.9; gl.size = 7
-hsc = NN.new("CompositorNodeHueSat"); hsc.inputs["Saturation"].default_value = 1.15
-LL.new(mx.outputs[0], gl.inputs[0]); LL.new(gl.outputs[0], hsc.inputs["Image"]); LL.new(hsc.outputs["Image"], comp.inputs[0])
+hsc = NN.new("CompositorNodeHueSat"); hsc.inputs["Saturation"].default_value = 1.35
+LL.new(mx.outputs[0], gl.inputs[0]); LL.new(gl.outputs[0], hsc.inputs["Image"]); cb = NN.new("CompositorNodeColorBalance"); cb.correction_method = "LIFT_GAMMA_GAIN"   # sombra e meio-tom puxados para o lilás-azulado da referência
+cb.lift = (0.96, 0.96, 1.07); cb.gamma = (0.99, 0.98, 1.05); cb.gain = (1.03, 1.0, 0.97)
+LL.new(hsc.outputs["Image"], cb.inputs["Image"]); LL.new(cb.outputs["Image"], comp.inputs[0])
 if len(argv) > 4 and argv[4] == "pen":
     import penetracao; penetracao.teste(CAM, cfg, ALT, HC, OUT); raise SystemExit
 sc.render.filepath = OUT
