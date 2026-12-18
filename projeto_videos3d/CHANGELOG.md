@@ -8,6 +8,8 @@
 - A câmera antiga (planos com JOIN e cortes nos limites) continua no histórico do git (commit `249f2dc`).
 - Regra 14 (pedido do Bruno, mesma lógica da mulher do avião): silhueta inteira dentro da cabine e sem atravessar paredes, quadro a quadro. Achou o espinho 1,8 cm dentro do peito → espinho encurtado (3,4 cm de ar). Luz de teto no carro na cena da noite; enquadramentos do placar (árvore) e da velhinha na faixa corrigidos.
 - Render 1080 aprovado pelo Bruno ("Daí renderiza em 1080"): 3D sem legenda em blocos; legenda e selo por cima (composição EspinhoSoLegenda).
+- Entrega: `entregas/C2_espinho_1080_TESTE_NAO_POSTAR.mp4` (calibração privada, NÃO POSTAR). 1080x1920 nativo (three.js/Remotion, sem ampliação), 30 fps, 1823 quadros, 60,77 s, −14,0 LUFS; sha256 `a2664272fe7eb4daba9a69fed827b676355ab56c86c7d7ede3b99bf6b5dfebf9`. O C1 anterior fica como está.
+- flaw_scan no 3D sem legenda: 613 eventos marcados; os 24 mais fortes foram vistos um a um e são todos movimento de câmera, dissolve ou evento previsto (placar trocando, airbag, gole na caneca), sem defeito de geometria.
 
 ## C1 calibração do espinho — troca de pipeline (2026-12-18)
 - Bruno aprovou a cena feita com o cartoon-shorts-kit + cenário e objetos no Blender: "Isso exatamente. Vamos continuar usando o kit por completo."
