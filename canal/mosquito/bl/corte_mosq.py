@@ -75,7 +75,8 @@ slab("dermF", -XB, XW, lambda x: junc(x) - 0.0003, dbot, "derm", dx=0.006, ys=YS
 # ---------------- vasinhos: alças nas papilas (meio-tubo saltado da face) + o vaso-alvo aberto com hemácias
 paths = []; radii = []
 for x in np.arange(-XB + 0.05, XB - 0.05, 0.11) + 0.11 / 4 - 0.9 * 0.11 / (2 * math.pi):
-    top = float(junc(np.array([x]))[0]) - 0.012; deep = -0.2
+    if -0.06 < x < 0.3: continue                 # nada no caminho das agulhas (nada atravessa nada)
+    top = float(junc(np.array([x]))[0]) - 0.012; deep = -0.206
     up = [(x - 0.007, 0.0, deep + (top - deep) * math.sin(i / 13 * math.pi / 2)) for i in range(14)]
     arc = [(x - 0.007 + 0.014 * (0.5 - 0.5 * math.cos(math.pi * s)), 0.0, top + 0.006 * math.sin(math.pi * s)) for s in np.linspace(0, 1, 9)[1:-1]]
     dn = [(x + 0.007, 0.0, deep + (top - deep) * math.sin((1 - i / 13) * math.pi / 2)) for i in range(14)]
@@ -121,7 +122,7 @@ def tube_u(path, rad, n=12):
     for i in range(N_ - 1):
         for k in range(n): a0 = i * n + k; a1 = i * n + (k + 1) % n; Ff.append((a0, a1, a1 + n, a0 + n))
     Ff.append(tuple(range(n))[::-1]); Vv.append(tuple(path[-1])); U.append(1.0); c = len(Vv) - 1
-    for k in range(n): Ff.append(((N_ - 1) * n + k, (N_ - 1) * n + (k + 1) % n, c)) if False else None
+    for k in range(n): Ff.append(((N_ - 1) * n + k, (N_ - 1) * n + (k + 1) % n, c))
     return Vv, Ff, U
 
 
@@ -157,14 +158,14 @@ def inside_path(Lin, bend, wob=0.0, ns=90):
     for i in range(ns):
         s = (i + 0.5) * ds
         th_t = th0 + (math.radians(22) - th0) * sm1(s / 0.16)
-        th_t += math.radians(bend) * sm1((s - (Lin - 0.075)) / 0.06) + math.radians(wob) * math.sin(s * 40)
+        th_t += math.radians(bend + wob) * sm1((s - (Lin - 0.075)) / 0.06)
         th = th_t
         pts.append(pts[-1] + Vector((math.sin(th), 0, -math.cos(th))) * ds)
     for i, p in enumerate(pts):
         t = pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]; t.normalize(); nrm.append(Vector((-t.z, 0, t.x)))
     return pts, nrm
 
-def pose(depth=0.0, fold=0.0, bend=0.0, spread=1.0):
+def pose(depth=0.0, fold=0.0, bend=0.0, spread=1.0, extra=None, wob=0.0):
     """depth: comprimento do feixe dentro da pele (mm); fold: 0 tromba reta, 1 cotovelo dobrado; bend: graus da ponta."""
     # lábio: comprimento 2 mm de H até E, curvando para trás (cotovelo) conforme o feixe entra
     ch = (E - H); Lc = ch.length; dch = ch.normalized()
@@ -183,13 +184,14 @@ def pose(depth=0.0, fold=0.0, bend=0.0, spread=1.0):
     if depth <= 0.002:
         for o in STY_OB: o.hide_render = True
         return
-    pts, nr = inside_path(depth, bend)
-    n = len(pts)
+    extra = extra or {}
+    PATHS.clear()
     for (nm, off, oy, r, teeth), o in zip(STY, STY_OB):
         o.hide_render = False
+        dep = max(0.004, depth + extra.get(nm, 0.0)); pts, nr = inside_path(dep, bend, wob); n = len(pts)
         P_ = []; RR = []
         for i, (p, q) in enumerate(zip(pts, nr)):
-            u = i / (n - 1); s_from_tip = depth * (1 - u)
+            u = i / (n - 1); s_from_tip = dep * (1 - u)
             sp = 0.45 + 0.55 * spread * sm1(1 - s_from_tip / 0.05)     # abrem um pouco na ponta (dá para contar)
             pp = p + q * off * sp + Vector((0, oy, 0))
             P_.append(pp)
@@ -203,8 +205,8 @@ def pose(depth=0.0, fold=0.0, bend=0.0, spread=1.0):
             side = 1 if off > 0 else -1; m_ = len(P_)
             for k in range(1, 8):
                 sft = k * 0.0058
-                if sft > depth - 0.004: break
-                i0 = m_ - 1 - int(round(sft / depth * (n - 1)))
+                if sft > dep - 0.004: break
+                i0 = m_ - 1 - int(round(sft / dep * (n - 1)))
                 i0 = max(2, min(m_ - 2, i0))
                 p = P_[i0]; t = (P_[i0 - 1] - P_[i0 + 1]).normalized()        # para a base
                 q = Vector((-t.z, 0, t.x)) * side
@@ -215,7 +217,9 @@ def pose(depth=0.0, fold=0.0, bend=0.0, spread=1.0):
                 U += [1.0] * 5
                 F += [(o0, o0 + 1, o0 + 4), (o0 + 1, o0 + 2, o0 + 4), (o0 + 2, o0 + 3, o0 + 4), (o0 + 3, o0, o0 + 4)]
         set_mesh(o, V, F, U)
+        PATHS[nm] = (P_, RR)
 
+PATHS = {}
 DEPTH_MAX, BEND_MAX = 0.36, 70.0
 _tp = inside_path(DEPTH_MAX, BEND_MAX)[0][-1]; VR = 0.016; VZ = _tp.z + 0.002
 print('VZ', VZ, 'tip', _tp)
@@ -261,3 +265,135 @@ if "LEGS" in SHOTS:
     for key, chain in LEGS.items():
         ys = [g.matrix_world.translation.y for g in chain]; zs = [g.matrix_world.translation.z for g in chain]
         print("LEG", key, "ymin %.3f zmin %.3f" % (min(ys), min(zs)), [(round(g.matrix_world.translation.x,2), round(g.matrix_world.translation.y,2), round(g.matrix_world.translation.z,2)) for g in chain if g.matrix_world.translation.y < 0.1])
+
+
+# ================================================================ animação (cenas 3 a 7)
+# Uso: ... -- <pasta> <amostras> <largura> ANIM <quadros "a-b,c-d"> [passo]
+m, nt, out = node_mat("saliva")
+b = P(nt, **{"Base Color": (0.95, 0.97, 1.0, 1), "Roughness": 0.04, "Transmission Weight": 0.92, "IOR": 1.34, "Specular IOR Level": 0.8, "Coat Weight": 0.5})
+nt.links.new(b.outputs[0], out.inputs[0])
+simple("sangue_canal", (0.5, 0.02, 0.03), 0.22, 0.4, (1, 0.2, 0.15), 0.6, 0.002, 1200)
+bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=1.0); SPV = [tuple(v.co) for v in bm.verts]; SPF = [[v.index for v in f.verts] for f in bm.faces]; bm.free()
+SAL = [mesh_obj("sal%d" % i, SPV, SPF, "saliva") for i in range(60)]
+CANAL = mesh_obj("canal_sangue", [], [], "sangue_canal")
+UPRBC = [mesh_obj("rbc_sobe%d" % i, RBC_V, RBC_F, "rbc") for i in range(16)]
+RB0 = [(o.location.copy(), o.rotation_euler.copy()) for o in RBCS]
+FPS = 30
+def rt(t, a, b): return sm1((t - a) / (b - a))
+def path_at(P_, sft):
+    """ponto e tangente (para a base) a uma distância sft (mm) da ponta, ao longo de P_"""
+    acc = 0.0
+    for i in range(len(P_) - 1, 0, -1):
+        seg = (P_[i] - P_[i - 1]).length
+        if acc + seg >= sft:
+            u = (sft - acc) / max(seg, 1e-9); return P_[i].lerp(P_[i - 1], u), (P_[i - 1] - P_[i]).normalized()
+        acc += seg
+    return P_[0].copy(), (P_[0] - P_[1]).normalized()
+
+def state(t):
+    fold = rt(t, 6.0, 8.6)
+    # entra aos trancos curtos (com easing), nunca em velocidade constante
+    d = 0.11 * rt(t, 6.6, 10.4)
+    steps = [(10.9, 11.6), (11.9, 12.6), (12.9, 13.6), (13.9, 14.6), (14.9, 15.6)]
+    for a, b in steps: d += 0.03 * rt(t, a, b)
+    d += 0.10 * rt(t, 16.3, 19.1)
+    ex = {}
+    for k, (a, b) in enumerate(steps):                           # as lâminas com dentinhos avançam alternadas e travam
+        nm = "maxila_e" if k % 2 == 0 else "maxila_d"
+        ex[nm] = ex.get(nm, 0.0) + 0.012 * (rt(t, a - 0.45, a - 0.05) - rt(t, a, b))
+    bend = BEND_MAX * rt(t, 16.6, 18.9)
+    wob = 14 * math.sin(2 * math.pi * (t - 16.6) / 1.1) * math.sin(math.pi * rt(t, 16.6, 18.9))   # tateia para um lado e para o outro
+    return d, fold, bend, ex, wob
+
+def flow_rbcs(t, suck):
+    tip = PATHS["labro"][0][-1] if "labro" in PATHS else Vector((9, 9, 9))
+    for i, o in enumerate(RBCS):
+        p0, r0 = RB0[i]; x = (p0.x + 0.010 * (t - 5.0) + 0.9) % 1.8 - 0.9
+        o.location = (x, p0.y, vz_of(x) + (p0.z - vz_of(p0.x))); o.rotation_euler = (r0.x, r0.y + 0.4 * t, r0.z)
+        if suck > 0:                                           # perto da ponta, as hemácias são puxadas para dentro
+            v = Vector(o.location); dd = (tip - v).length
+            if dd < 0.03:
+                w = suck * (1 - dd / 0.03); o.location = v.lerp(tip, w * 0.85); s_ = 0.0036 * (1 - 0.6 * w); o.scale = (s_, s_, s_)
+            else: o.scale = (0.0036,) * 3
+
+def saliva(t):
+    on = rt(t, 20.0, 20.6) * (1 - rt(t, 23.6, 24.1))
+    if "hipofaringe" not in PATHS or on <= 0:
+        for o in SAL: o.hide_render = True
+        return
+    P_, RR = PATHS["hipofaringe"]; tip = P_[-1]
+    for i, o in enumerate(SAL):
+        ph = (t * 0.9 + i / len(SAL)) % 1.0                    # cada gota: desce pelo tubo (0-0,5) e se espalha no sangue (0,5-1)
+        if ph < 0.5:
+            p, tg = path_at(P_, 0.07 * (1 - ph / 0.5)); pos = p + Vector((0, -0.0032, 0)); r = 0.0016
+        else:
+            k = (ph - 0.5) / 0.5; rg = random.Random(i)
+            dirv = Vector((rg.uniform(0.2, 1.0), -rg.uniform(0.002, 0.006) / 0.03, rg.uniform(-0.6, 0.6))).normalized()
+            pos = tip + Vector((0.025 * k * dirv.x + 0.010 * (t - 20) * 0.05, -0.003 - 0.002 * k, 0.014 * k * dirv.z)); r = 0.0016 * (1 - 0.7 * k)
+        o.location = pos; o.scale = (r * on,) * 3; o.hide_render = on < 0.02
+
+def blood_up(t):
+    fill = rt(t, 24.1, 26.3)
+    if "labro" not in PATHS or fill <= 0:
+        CANAL.hide_render = True
+        for o in UPRBC: o.hide_render = True
+        return 0.0
+    P_, RR = PATHS["labro"]; tot = sum((P_[i] - P_[i - 1]).length for i in range(1, len(P_)))
+    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * (t - 24.1) * 2.2)          # bomba da cabeça: sobe em pulsos
+    Lf = min(tot, (0.02 + 0.33 * fill) * (0.93 + 0.07 * pulse))
+    pts = []; k = 0
+    while k <= 40:
+        p, _ = path_at(P_, 0.004 + Lf * k / 40); pts.append(p + Vector((0, -0.0058, 0))); k += 1
+    V, F, U = tube_u(pts, [0.0026] * len(pts), 10); set_mesh(CANAL, V, F); CANAL.hide_render = False
+    for i, o in enumerate(UPRBC):
+        sft = ((t - 24.1) * 0.09 * (0.8 + 0.4 * pulse) + i * 0.022) % max(Lf, 0.01)
+        p, tg = path_at(P_, 0.004 + sft); o.location = p + Vector((0, -0.0068, 0)); s_ = 0.0024; o.scale = (s_, s_, s_)
+        o.rotation_euler = tg.to_track_quat("Z", "Y").to_euler(); o.hide_render = False
+    return fill
+
+# ---------------- câmera: (t, alvo, deslocamento da câmera) ligados por Catmull-Rom
+def tip_now():
+    return PATHS["labro"][0][-1].copy() if "labro" in PATHS else Vector((0, 0, -0.02))
+def catm(keys, t):
+    if t <= keys[0][0]: return keys[0][1].copy()
+    if t >= keys[-1][0]: return keys[-1][1].copy()
+    for i in range(len(keys) - 1):
+        if keys[i][0] <= t <= keys[i + 1][0]: break
+    t0, p1 = keys[i]; t1, p2 = keys[i + 1]
+    p0 = keys[i - 1][1] if i > 0 else p1 - (p2 - p1); p3 = keys[i + 2][1] if i + 2 < len(keys) else p2 + (p2 - p1)
+    u = (t - t0) / (t1 - t0); u2 = u * u; u3 = u2 * u
+    return 0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 + (-p0 + 3 * p1 - 3 * p2 + p3) * u3)
+def camera(t):
+    tip = tip_now()
+    lab = PATHS["labro"][0] if "labro" in PATHS else [Vector((0, 0, 0))]
+    up_pt = path_at(lab, min(0.3, 0.3 * rt(t, 24.1, 26.3)))[0] if len(lab) > 1 else tip
+    TG = [(5.6, Vector((-0.45, 0.3, 0.3))), (7.8, Vector((-0.2, 0.15, 0.08))), (10.6, Vector((0.02, 0, -0.06))),
+          (12.5, tip + Vector((0, 0, 0.02))), (15.9, tip + Vector((0, 0, 0.015))), (18.0, Vector((0.12, 0, -0.2))),
+          (19.76, tip + Vector((-0.01, 0, 0.01))), (22.0, tip + Vector((0.004, 0, 0.0))), (24.05, tip + Vector((-0.004, 0, 0.004))),
+          (26.8, up_pt + Vector((0, 0, 0.01)))]
+    OF = [(5.6, Vector((0.35, -4.0, 0.7))), (7.8, Vector((0.2, -2.2, 0.45))), (10.6, Vector((0.03, -0.7, 0.08))),
+          (12.5, Vector((0.01, -0.24, 0.02))), (15.9, Vector((-0.01, -0.2, 0.012))), (18.0, Vector((0.03, -0.62, 0.04))),
+          (19.76, Vector((0.0, -0.3, 0.02))), (22.0, Vector((0.01, -0.17, 0.01))), (24.05, Vector((-0.01, -0.2, 0.012))),
+          (26.8, Vector((0.02, -0.42, 0.03)))]
+    tg = catm(TG, t); of = catm(OF, t)
+    drift = Vector((math.sin(t * 0.8), 0, math.sin(t * 0.6 + 1))) * 0.004 * of.length
+    CAM.location = tg + of + drift; CAM.rotation_euler = (tg - CAM.location).to_track_quat("-Z", "Y").to_euler(); cd.lens = 50
+    cd.clip_start = max(0.0005, of.length * 0.05)
+
+def update(t):
+    d, fold, bend, ex, wob = state(t)
+    pose(depth=d, fold=fold, bend=bend, extra=ex, wob=wob)
+    saliva(t); suck = blood_up(t); flow_rbcs(t, suck)
+    camera(t)
+
+if SHOTS[0] == "ANIM":
+    FRL = argv[4]; STEP_ = int(argv[5]) if len(argv) > 5 else 1
+    fl = []
+    for part in FRL.split(","):
+        a_, b_ = [int(v) for v in part.split("-")]; fl += list(range(a_, b_ + 1, STEP_))
+    os.makedirs(OUT, exist_ok=True); sc.render.image_settings.file_format = "PNG"
+    for f in fl:
+        pth = os.path.join(OUT, "f_%04d.png" % f)
+        if os.path.exists(pth): continue
+        update((f - 1) / FPS); bpy.context.view_layer.update()
+        sc.render.filepath = os.path.abspath(pth); bpy.ops.render.render(write_still=True); print("SEC", f, flush=True)
