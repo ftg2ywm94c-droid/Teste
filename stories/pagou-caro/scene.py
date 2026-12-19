@@ -37,7 +37,7 @@ rafael = CharacterSpec("Rafael", "waiter", expression="smile")  # camisa clara, 
 rival = CharacterSpec("Rival", "swept", "#ffe0cc", "#8e2a7e", "#ffc23a", hair="#1e1830",
                       expression="smile", ratio=1.05, band=(1.01, 1.09))
 clerk = owner  # o "cartório" da disputa
-CAST = (rafael, rival, clerk, guest, fur)
+CAST = (rafael, rival, clerk)  # guest e fur ficam fora do quadro o filme todo (sem rosto para o check)
 
 ROAD_W = 7.0
 ASSETS = HERE / "assets"
@@ -76,6 +76,27 @@ def pop(t, t0, d=0.35):
     if u >= 1.6:
         return 1.0
     return float(1 - np.exp(-5 * u) * np.cos(7 * u))
+
+
+def pivot_feet(t, o, yaw0, turns):
+    """Giro no lugar com passos de verdade: cada giro (ta, tb, yaw_fim) é feito em dois passos, primeiro o pé
+    d=-1 (levanta, gira, planta), depois o d=+1. O pé plantado guarda posição E direção (não gira colado no chão)."""
+    out = []
+    for i, d in enumerate((-1, 1)):
+        y_prev, anchor = yaw0, 0
+        pos, yaw_f = o + rot(yaw0) @ V(0.17 * d, 0, 0), yaw0
+        for j, (ta, tb, y1) in enumerate(turns):
+            s0 = ta + i * (tb - ta) / 2
+            w = ease(s0, s0 + (tb - ta) / 2, t)
+            if w <= 0:
+                break
+            p0, p1 = o + rot(y_prev) @ V(0.17 * d, 0, 0), o + rot(y1) @ V(0.17 * d, 0, 0)
+            if w < 1:
+                pos, anchor, yaw_f = lerp(p0, p1, w) + V(0, 0.25 * sin(pi * w), 0), None, lerp(y_prev, y1, w)
+                break
+            pos, anchor, yaw_f, y_prev = p1, j + 1, y1, y1
+        out.append((pos, anchor, rot(yaw_f)))
+    return tuple(out)
 
 
 def env(t, a, b, c, d):
@@ -351,9 +372,15 @@ def rain(m, t, eye, amount):
 POSTO_KEYS_BASE = ((3.2, 2.1, 8.0), (11.0, 2.0, -10.5), 44)  # ângulo do beat 9 (também beats 5 e 6)
 
 
-def posto_keys(t0, t1):
+def posto_keys(t0, t1, n=6):
+    """Mesmo enquadramento nos beats 5, 6 e 9; deriva suave com saída e chegada amaciadas (sem tranco no check)."""
     e, a, f = POSTO_KEYS_BASE
-    return [(t0, e, a, f), (t1, (e[0] + 0.15, e[1], e[2] - 0.1), a, f)]
+    out = []
+    for i in range(n + 1):
+        u = i / n
+        w = u * u * (3 - 2 * u)
+        out.append((t0 + (t1 - t0) * u, (e[0] + 0.15 * w, e[1], e[2] - 0.1 * w), a, f))
+    return out
 
 
 def T(x):
@@ -377,7 +404,7 @@ shot("gancho", 0.0, [(-0.4, tb + V(0.3, 0.8, 16.0), tb + V(0.0, 1.0, 0), 40),
 # 2 a rodovia mais longa (3.85): planeio baixo descendo a pista
 shot("rodovia", 2.62, [(2.62, V(-1.5, 1.2, 36.0), V(-0.5, 1.6, 10.0), 44),
                        (3.85, V(-2.2, 1.5, 22.0), V(-1.2, 1.4, -10.0), 46),
-                       (5.6, V(-3.2, 1.7, 2.0), V(-5.0, 2.0, -16.0), 44)], shadow=((0, 0, 10), 30), rush=((2.62, 5.6),))
+                       (5.6, V(-3.2, 1.7, 2.0), V(-5.0, 2.0, -16.0), 44)], shadow=((0, 0, 10), 30), rush=((2.62, 5.6),), sd=0.9)
 # 3 km "2.314" (5.93) e "no meio do nada" (8.16): recua e sobe
 shot("km", 5.6, [(5.3, V(-3.2, 1.7, 2.0), V(-5.0, 2.0, -16.0), 44),
                  (5.93, V(-3.6, 1.9, -6.0), V(-5.6, 2.35, -16.0), 40),
@@ -400,7 +427,7 @@ shot("riu", 15.7, [(15.7, tb + V(2.6, 0.72, 11.8), tb + V(1.5, 0.92, 0), 36),
 # 7 close grande do rival por cima da mesa: "Medo de asfalto, campeão?" (17.61). A borda da mesa cobre a faixa da legenda.
 shot("close", 17.5, [(17.5, tb + V(0.85, 1.2, 3.6), tb + V(0.95, 2.19, -1.0), 34),
                      (18.68, tb + V(0.9, 1.2, 3.3), tb + V(0.95, 2.19, -1.0), 33),
-                     (19.78, tb + V(0.92, 1.2, 3.1), tb + V(0.95, 2.19, -1.0), 32)], shadow=(T(tb), 12))
+                     (19.78, tb + V(0.92, 1.2, 3.1), tb + V(0.95, 2.19, -1.0), 32)], shadow=(T(tb), 12), sd=0.9)
 # 8 Rafael guarda a caneta (20.38) e sorri (21.36)
 shot("caneta", 19.7, [(19.7, tb + V(-2.6, 0.72, 11.4), tb + V(-1.5, 0.85, 0), 36),
                       (20.38, tb + V(-2.5, 0.72, 10.8), tb + V(-1.5, 0.82, 0), 36),
@@ -409,7 +436,7 @@ shot("caneta", 19.7, [(19.7, tb + V(-2.6, 0.72, 11.4), tb + V(-1.5, 0.85, 0), 36
 shot("assina", 22.2, [(22.2, tb + V(1.6, 0.72, 12.6), tb + V(1.4, 0.92, 0), 40),
                       (22.78, tb + V(1.7, 0.72, 12.0), tb + V(1.5, 0.92, 0), 40),
                       (24.04, tb + V(2.0, 0.72, 11.0), tb + V(1.8, 0.92, 0), 38),
-                      (26.4, tb + V(2.1, 0.72, 10.6), tb + V(1.8, 0.92, 0), 38)], shadow=(T(tb), 16))
+                      (26.4, tb + V(2.1, 0.72, 10.6), tb + V(1.8, 0.92, 0), 38)], shadow=(T(tb), 16), sd=0.6)
 # 10 obra: travelling pela pista; mata (28.04), pedra (28.61), rio (29.37)
 shot("obra", 26.2, [(26.2, V(-3.6, 1.6, -26.0), V(-1.0, 1.4, -48.0), 46),
                     (26.57, V(-3.6, 1.6, -28.0), V(-1.5, 1.4, -50.0), 46),
@@ -667,11 +694,13 @@ def animate(m, t):
             rest = tbx + V(-1.42, 1.61 + 0.075, 0.42)  # palma em cima do tampo (topo 1,61)
             free = rf_o + rot(RFY + 1.2 * no) @ V(-0.5, 1.5, 0.1)
             pose(m, t, rafael, rf_o, RFY + 1.2 * no, id="rf_r", expression="smile",
+                 feet=pivot_feet(t, rf_o, RFY, ((54.8, 55.2, RFY + 1.2), (56.6, 57.0, RFY))),
                  hands=[None, lerp(rest, free, ease(54.6, 54.9, t))],
                  turn=0.35 * sin(9 * t) * env(t, 55.4, 55.6, 56.0, 56.3))
         if s == "devolver":
             o = tbx + V(-0.4, 0, -2.2)
             pose(m, t, clerk, o, 0.2 - 1.6 * no, id="cl_r", expression="squint",
+                 feet=pivot_feet(t, o, 0.2, ((54.8, 55.2, 0.2 - 1.6), (56.6, 57.0, 0.2))),
                  turn=0.4 * sin(9 * t) * env(t, 55.4, 55.6, 56.0, 56.3))
     elif s == "revelacao":
         on = ease(56.6, 57.2, t)
