@@ -8,3 +8,4 @@ stories/pagou-caro/out/frame-*.png
 stories/freou-sozinho/out/grid.jpg
 stories/freou-sozinho/out/frame-*.png
 stories/e-se-silencio/out/preview.mp4
+stories/*/out/*.mp4
