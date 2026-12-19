@@ -86,6 +86,11 @@ Fica só como referência de checagem de fatos. A estrutura e a duração dele N
 
 > Decisão do Bruno (05/12/2026): o visual é **mais realista**. Manter a estrutura do Zack (mundo claro, legível, câmera que viaja, corte por dentro), mas com materiais e texturas realistas — não o desenho estilizado/cartunesco. O realismo nunca pode atrapalhar a leitura: farpas, saco de veneno e peças internas continuam óbvios em 3 segundos.
 
+### Estilo da abelha — decisão do Bruno (19/12/2026)
+- Todo vídeo novo segue o **estilo do vídeo da abelha**: macro do bicho/da coisa na pele + corte por dentro da pele. A câmera fica perto do assunto o tempo todo.
+- **Sem personagem de corpo inteiro andando ou em plano aberto.** Do corpo humano aparece só a parte envolvida (antebraço, mão, pé), em macro. O cenário (sala, jardim, rua) aparece só como fundo desfocado.
+- A duração continua a da Seção 3 (30–38 s). A bolha no pé (caminhada de corpo inteiro) foi arquivada por essa decisão.
+
 ### Materiais e texturas realistas
 - **Realismo acima do vídeo da abelha** em todo vídeo novo. Corte transversal claro e legível com o brilho do celular em 50%. Máximo 2 rótulos e no máximo 1 número exato por vídeo.
 - Abelha/insetos: pelos de verdade no tórax e abdômen, quitina com variação de rugosidade e brilho suave, proporções anatomicamente corretas, asas semitransparentes com veias.
