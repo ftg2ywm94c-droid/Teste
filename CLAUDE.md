@@ -29,6 +29,13 @@
 - "Ele freou sozinho e passou primeiro" (stories/freou-sozinho): animation-engine + Blender 5.2.6 LTS (cartoon-shorts-kit
   revogada pelo Bruno em 19/12/2026). Personagens: os bonecos fixos do E se? (regra abaixo), não o recorte 2D.
 
+## CÂMERA DO E SE? (regra permanente, Bruno, 19/12/2026, a partir do vídeo seguinte ao "Pagou caro")
+- Mais viagem de câmera: cada tomada se desloca de verdade (travelling, grua, órbita, aproximação), não só deriva
+  de poucos centímetros. Tomada parada só quando o beat pedir, e curta.
+- Câmera um pouco mais alta que a regra antiga (~0,8 m): olho por volta de 1,4–2,2 m na escala do boneco (~3,3 m),
+  mirando levemente para baixo. Continua valendo: pés acima da faixa da legenda, nada atrás da legenda.
+- Movimento suave (checks de câmera da engine PASS: sem tranco isolado; chaves extras além dos cortes).
+
 ## PERSONAGENS FIXOS DO E SE? (regra permanente, Bruno, 19/12/2026)
 - Todo vídeo do E se? usa SEMPRE os bonecos da animation-engine no estilo da vila do silêncio e da rodovia
   ("Ele pagou caro pra perder"): `pose()` de `engine.characters`, com os presets e o traço de tinta da engine.
