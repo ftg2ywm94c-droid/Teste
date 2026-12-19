@@ -1,0 +1,1385 @@
+{
+ "resumo": {
+  "teste": "FÍSICA DE CONTATO (Claude) — complementa os checks da engine",
+  "quadros_testados": 586,
+  "materiais_ignorados": [
+   3
+  ],
+  "pior_corpo_objeto": [
+   0.602,
+   {
+    "t": 34.0,
+    "shot": "carro",
+    "who": "dr1",
+    "part": "tronco",
+    "k": 32
+   }
+  ],
+  "pior_corpo_corpo": [
+   0.0,
+   null
+  ],
+  "camera_menor_folga": [
+   0.29,
+   {
+    "t": 56.7,
+    "shot": "maquete"
+   }
+  ],
+  "falhas_corpo_objeto": 492,
+  "falhas_corpo_corpo": 0,
+  "falhas_pes": 169,
+  "falhas_locomocao": 33,
+  "falhas_camera": 0,
+  "resultado": "FAIL"
+ },
+ "corpo_objeto": [
+  {
+   "shot": "abertura",
+   "who": "tur0",
+   "part": "perna",
+   "material_k": 32,
+   "de": 6.4,
+   "ate": 6.4,
+   "quadros": 1,
+   "max_depth": 0.078,
+   "pos": [
+    -44.15,
+    -19.18,
+    93.1
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur1",
+   "part": "perna",
+   "material_k": 35,
+   "de": 6.4,
+   "ate": 6.4,
+   "quadros": 1,
+   "max_depth": 0.071,
+   "pos": [
+    -46.75,
+    -19.19,
+    94.55
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur2",
+   "part": "perna",
+   "material_k": 48,
+   "de": 6.4,
+   "ate": 6.4,
+   "quadros": 1,
+   "max_depth": 0.078,
+   "pos": [
+    -49.35,
+    -19.18,
+    93.8
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur0",
+   "part": "perna",
+   "material_k": 32,
+   "de": 6.9,
+   "ate": 6.9,
+   "quadros": 1,
+   "max_depth": 0.058,
+   "pos": [
+    -43.21,
+    -19.2,
+    93.12
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur1",
+   "part": "perna",
+   "material_k": 35,
+   "de": 6.9,
+   "ate": 6.9,
+   "quadros": 1,
+   "max_depth": 0.048,
+   "pos": [
+    -45.82,
+    -19.2,
+    94.58
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur2",
+   "part": "perna",
+   "material_k": 48,
+   "de": 6.9,
+   "ate": 6.9,
+   "quadros": 1,
+   "max_depth": 0.058,
+   "pos": [
+    -48.41,
+    -19.2,
+    93.82
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur0",
+   "part": "perna",
+   "material_k": 32,
+   "de": 7.4,
+   "ate": 7.4,
+   "quadros": 1,
+   "max_depth": 0.035,
+   "pos": [
+    -42.5,
+    -19.18,
+    93.13
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur1",
+   "part": "perna",
+   "material_k": 35,
+   "de": 7.4,
+   "ate": 7.4,
+   "quadros": 1,
+   "max_depth": 0.035,
+   "pos": [
+    -45.1,
+    -19.18,
+    94.56
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur2",
+   "part": "perna",
+   "material_k": 48,
+   "de": 7.4,
+   "ate": 7.4,
+   "quadros": 1,
+   "max_depth": 0.035,
+   "pos": [
+    -47.7,
+    -19.18,
+    93.83
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur0",
+   "part": "perna",
+   "material_k": 32,
+   "de": 8.3,
+   "ate": 8.3,
+   "quadros": 1,
+   "max_depth": 0.063,
+   "pos": [
+    -40.95,
+    -19.19,
+    93.11
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur1",
+   "part": "perna",
+   "material_k": 35,
+   "de": 8.3,
+   "ate": 8.3,
+   "quadros": 1,
+   "max_depth": 0.048,
+   "pos": [
+    -43.55,
+    -19.18,
+    94.57
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur2",
+   "part": "perna",
+   "material_k": 48,
+   "de": 8.3,
+   "ate": 8.3,
+   "quadros": 1,
+   "max_depth": 0.063,
+   "pos": [
+    -46.15,
+    -19.19,
+    93.81
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur0",
+   "part": "perna",
+   "material_k": 32,
+   "de": 8.8,
+   "ate": 8.8,
+   "quadros": 1,
+   "max_depth": 0.047,
+   "pos": [
+    -40.04,
+    -19.2,
+    93.13
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur1",
+   "part": "perna",
+   "material_k": 35,
+   "de": 8.8,
+   "ate": 8.8,
+   "quadros": 1,
+   "max_depth": 0.055,
+   "pos": [
+    -42.63,
+    -19.2,
+    94.57
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur2",
+   "part": "perna",
+   "material_k": 48,
+   "de": 8.8,
+   "ate": 8.8,
+   "quadros": 1,
+   "max_depth": 0.047,
+   "pos": [
+    -45.24,
+    -19.2,
+    93.83
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur0",
+   "part": "perna",
+   "material_k": 32,
+   "de": 9.3,
+   "ate": 9.3,
+   "quadros": 1,
+   "max_depth": 0.054,
+   "pos": [
+    -39.31,
+    -19.19,
+    93.11
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur1",
+   "part": "perna",
+   "material_k": 35,
+   "de": 9.3,
+   "ate": 9.3,
+   "quadros": 1,
+   "max_depth": 0.054,
+   "pos": [
+    -41.91,
+    -19.18,
+    94.55
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur2",
+   "part": "perna",
+   "material_k": 48,
+   "de": 9.3,
+   "ate": 9.3,
+   "quadros": 1,
+   "max_depth": 0.054,
+   "pos": [
+    -44.51,
+    -19.19,
+    93.81
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur0",
+   "part": "perna",
+   "material_k": 32,
+   "de": 10.2,
+   "ate": 10.2,
+   "quadros": 1,
+   "max_depth": 0.044,
+   "pos": [
+    -37.76,
+    -19.2,
+    93.13
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur1",
+   "part": "perna",
+   "material_k": 35,
+   "de": 10.2,
+   "ate": 10.2,
+   "quadros": 1,
+   "max_depth": 0.042,
+   "pos": [
+    -40.36,
+    -19.19,
+    94.58
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur2",
+   "part": "perna",
+   "material_k": 48,
+   "de": 10.2,
+   "ate": 10.2,
+   "quadros": 1,
+   "max_depth": 0.044,
+   "pos": [
+    -42.96,
+    -19.2,
+    93.83
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur0",
+   "part": "perna",
+   "material_k": 32,
+   "de": 10.7,
+   "ate": 10.7,
+   "quadros": 1,
+   "max_depth": 0.06,
+   "pos": [
+    -36.86,
+    -19.19,
+    93.11
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur1",
+   "part": "perna",
+   "material_k": 35,
+   "de": 10.7,
+   "ate": 10.7,
+   "quadros": 1,
+   "max_depth": 0.074,
+   "pos": [
+    -39.45,
+    -19.2,
+    94.55
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur2",
+   "part": "perna",
+   "material_k": 48,
+   "de": 10.7,
+   "ate": 10.7,
+   "quadros": 1,
+   "max_depth": 0.06,
+   "pos": [
+    -42.06,
+    -19.19,
+    93.81
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur0",
+   "part": "perna",
+   "material_k": 32,
+   "de": 11.2,
+   "ate": 11.2,
+   "quadros": 1,
+   "max_depth": 0.072,
+   "pos": [
+    -36.11,
+    -19.2,
+    93.1
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur1",
+   "part": "perna",
+   "material_k": 35,
+   "de": 11.2,
+   "ate": 11.2,
+   "quadros": 1,
+   "max_depth": 0.065,
+   "pos": [
+    -38.71,
+    -19.19,
+    94.56
+   ]
+  },
+  {
+   "shot": "abertura",
+   "who": "tur2",
+   "part": "perna",
+   "material_k": 48,
+   "de": 11.2,
+   "ate": 11.2,
+   "quadros": 1,
+   "max_depth": 0.072,
+   "pos": [
+    -41.31,
+    -19.2,
+    93.8
+   ]
+  },
+  {
+   "shot": "proibe",
+   "who": "pref2",
+   "part": "braço",
+   "material_k": 8,
+   "de": 16.3,
+   "ate": 17.2,
+   "quadros": 10,
+   "max_depth": 0.044,
+   "pos": [
+    -80.69,
+    -6.4,
+    90.83
+   ]
+  },
+  {
+   "shot": "proibe",
+   "who": "pref2",
+   "part": "mão",
+   "material_k": 8,
+   "de": 16.3,
+   "ate": 17.2,
+   "quadros": 10,
+   "max_depth": 0.095,
+   "pos": [
+    -80.69,
+    -6.4,
+    90.83
+   ]
+  },
+  {
+   "shot": "portas",
+   "who": "irmao3",
+   "part": "mão",
+   "material_k": 32,
+   "de": 22.9,
+   "ate": 22.9,
+   "quadros": 1,
+   "max_depth": 0.042,
+   "pos": [
+    -7.4,
+    -18.44,
+    76.3
+   ]
+  },
+  {
+   "shot": "quieto",
+   "who": "tip0",
+   "part": "perna",
+   "material_k": 32,
+   "de": 25.4,
+   "ate": 25.4,
+   "quadros": 1,
+   "max_depth": 0.064,
+   "pos": [
+    -46.59,
+    -18.96,
+    93.21
+   ]
+  },
+  {
+   "shot": "quieto",
+   "who": "tip1",
+   "part": "perna",
+   "material_k": 48,
+   "de": 25.4,
+   "ate": 25.4,
+   "quadros": 1,
+   "max_depth": 0.043,
+   "pos": [
+    -48.19,
+    -18.97,
+    94.43
+   ]
+  },
+  {
+   "shot": "quieto",
+   "who": "tip0",
+   "part": "perna",
+   "material_k": 32,
+   "de": 26.1,
+   "ate": 26.1,
+   "quadros": 1,
+   "max_depth": 0.045,
+   "pos": [
+    -46.26,
+    -19.18,
+    93.23
+   ]
+  },
+  {
+   "shot": "quieto",
+   "who": "tip1",
+   "part": "perna",
+   "material_k": 48,
+   "de": 26.1,
+   "ate": 26.1,
+   "quadros": 1,
+   "max_depth": 0.062,
+   "pos": [
+    -47.86,
+    -19.19,
+    94.41
+   ]
+  },
+  {
+   "shot": "quieto",
+   "who": "tip0",
+   "part": "perna",
+   "material_k": 32,
+   "de": 26.9,
+   "ate": 26.9,
+   "quadros": 1,
+   "max_depth": 0.074,
+   "pos": [
+    -45.71,
+    -19.2,
+    93.2
+   ]
+  },
+  {
+   "shot": "quieto",
+   "who": "tip1",
+   "part": "perna",
+   "material_k": 48,
+   "de": 26.9,
+   "ate": 26.9,
+   "quadros": 1,
+   "max_depth": 0.06,
+   "pos": [
+    -47.32,
+    -19.19,
+    94.41
+   ]
+  },
+  {
+   "shot": "carro",
+   "who": "dr1",
+   "part": "cabeça",
+   "material_k": 32,
+   "de": 33.2,
+   "ate": 33.7,
+   "quadros": 6,
+   "max_depth": 0.086,
+   "pos": [
+    -21.97,
+    -18.64,
+    60.11
+   ]
+  },
+  {
+   "shot": "carro",
+   "who": "dr1",
+   "part": "tronco",
+   "material_k": 32,
+   "de": 33.2,
+   "ate": 35.1,
+   "quadros": 20,
+   "max_depth": 0.602,
+   "pos": [
+    -22.01,
+    -19.72,
+    65.84
+   ]
+  },
+  {
+   "shot": "carro",
+   "who": "dr1",
+   "part": "tronco",
+   "material_k": 31,
+   "de": 33.2,
+   "ate": 35.1,
+   "quadros": 20,
+   "max_depth": 0.329,
+   "pos": [
+    -22.03,
+    -19.36,
+    73.29
+   ]
+  },
+  {
+   "shot": "carro",
+   "who": "dr1",
+   "part": "braço",
+   "material_k": 32,
+   "de": 33.2,
+   "ate": 35.1,
+   "quadros": 20,
+   "max_depth": 0.156,
+   "pos": [
+    -22.39,
+    -19.19,
+    66.01
+   ]
+  },
+  {
+   "shot": "carro",
+   "who": "dr1",
+   "part": "braço",
+   "material_k": 8,
+   "de": 33.2,
+   "ate": 35.1,
+   "quadros": 20,
+   "max_depth": 0.062,
+   "pos": [
+    -21.8,
+    -18.66,
+    60.7
+   ]
+  },
+  {
+   "shot": "carro",
+   "who": "dr1",
+   "part": "mão",
+   "material_k": 8,
+   "de": 33.2,
+   "ate": 35.1,
+   "quadros": 20,
+   "max_depth": 0.113,
+   "pos": [
+    -21.8,
+    -18.66,
+    60.7
+   ]
+  },
+  {
+   "shot": "carro",
+   "who": "dr1",
+   "part": "cabeça",
+   "material_k": 32,
+   "de": 34.0,
+   "ate": 34.8,
+   "quadros": 9,
+   "max_depth": 0.087,
+   "pos": [
+    -21.97,
+    -18.66,
+    68.92
+   ]
+  },
+  {
+   "shot": "carro",
+   "who": "dr1",
+   "part": "cabeça",
+   "material_k": 32,
+   "de": 35.0,
+   "ate": 35.1,
+   "quadros": 2,
+   "max_depth": 0.049,
+   "pos": [
+    -22.02,
+    -18.66,
+    75.24
+   ]
+  },
+  {
+   "shot": "punhado",
+   "who": "dr2",
+   "part": "perna",
+   "material_k": 25,
+   "de": 35.2,
+   "ate": 37.5,
+   "quadros": 24,
+   "max_depth": 0.038,
+   "pos": [
+    -20.29,
+    -20.3,
+    69.96
+   ]
+  },
+  {
+   "shot": "punhado",
+   "who": "dr2",
+   "part": "pé",
+   "material_k": 25,
+   "de": 35.2,
+   "ate": 37.5,
+   "quadros": 24,
+   "max_depth": 0.05,
+   "pos": [
+    -20.29,
+    -20.3,
+    69.96
+   ]
+  },
+  {
+   "shot": "punhado",
+   "who": "dr2",
+   "part": "braço",
+   "material_k": 24,
+   "de": 35.3,
+   "ate": 35.6,
+   "quadros": 4,
+   "max_depth": 0.06,
+   "pos": [
+    -21.57,
+    -17.69,
+    69.38
+   ]
+  },
+  {
+   "shot": "punhado",
+   "who": "dr2",
+   "part": "braço",
+   "material_k": 32,
+   "de": 35.6,
+   "ate": 35.8,
+   "quadros": 3,
+   "max_depth": 0.072,
+   "pos": [
+    -21.52,
+    -17.79,
+    69.91
+   ]
+  },
+  {
+   "shot": "punhado",
+   "who": "dr2",
+   "part": "mão",
+   "material_k": 13,
+   "de": 35.6,
+   "ate": 37.5,
+   "quadros": 20,
+   "max_depth": 0.085,
+   "pos": [
+    -21.61,
+    -17.59,
+    70.34
+   ]
+  },
+  {
+   "shot": "bloco",
+   "who": "dr3",
+   "part": "cabeça",
+   "material_k": 32,
+   "de": 37.6,
+   "ate": 37.6,
+   "quadros": 1,
+   "max_depth": 0.041,
+   "pos": [
+    -22.02,
+    -18.64,
+    62.73
+   ]
+  },
+  {
+   "shot": "bloco",
+   "who": "dr3",
+   "part": "tronco",
+   "material_k": 32,
+   "de": 37.6,
+   "ate": 39.6,
+   "quadros": 21,
+   "max_depth": 0.601,
+   "pos": [
+    -21.97,
+    -19.72,
+    63.74
+   ]
+  },
+  {
+   "shot": "bloco",
+   "who": "dr3",
+   "part": "tronco",
+   "material_k": 31,
+   "de": 37.6,
+   "ate": 39.6,
+   "quadros": 21,
+   "max_depth": 0.326,
+   "pos": [
+    -21.98,
+    -19.36,
+    63.08
+   ]
+  },
+  {
+   "shot": "bloco",
+   "who": "dr3",
+   "part": "braço",
+   "material_k": 32,
+   "de": 37.6,
+   "ate": 39.6,
+   "quadros": 21,
+   "max_depth": 0.156,
+   "pos": [
+    -22.39,
+    -19.19,
+    62.82
+   ]
+  },
+  {
+   "shot": "bloco",
+   "who": "dr3",
+   "part": "braço",
+   "material_k": 8,
+   "de": 37.6,
+   "ate": 39.6,
+   "quadros": 21,
+   "max_depth": 0.062,
+   "pos": [
+    -22.2,
+    -18.66,
+    63.32
+   ]
+  },
+  {
+   "shot": "bloco",
+   "who": "dr3",
+   "part": "mão",
+   "material_k": 8,
+   "de": 37.6,
+   "ate": 39.6,
+   "quadros": 21,
+   "max_depth": 0.113,
+   "pos": [
+    -22.2,
+    -18.66,
+    63.32
+   ]
+  },
+  {
+   "shot": "bloco",
+   "who": "dr3",
+   "part": "cabeça",
+   "material_k": 32,
+   "de": 37.9,
+   "ate": 39.6,
+   "quadros": 18,
+   "max_depth": 0.089,
+   "pos": [
+    -21.97,
+    -18.64,
+    63.82
+   ]
+  },
+  {
+   "shot": "parabrisa",
+   "who": "dr4",
+   "part": "cabeça",
+   "material_k": 8,
+   "de": 40.5,
+   "ate": 40.6,
+   "quadros": 2,
+   "max_depth": 0.089,
+   "pos": [
+    -21.97,
+    -18.67,
+    69.16
+   ]
+  },
+  {
+   "shot": "parabrisa",
+   "who": "dr4",
+   "part": "tronco",
+   "material_k": 32,
+   "de": 40.5,
+   "ate": 42.3,
+   "quadros": 19,
+   "max_depth": 0.601,
+   "pos": [
+    -22.01,
+    -19.72,
+    69.04
+   ]
+  },
+  {
+   "shot": "parabrisa",
+   "who": "dr4",
+   "part": "tronco",
+   "material_k": 31,
+   "de": 40.5,
+   "ate": 42.3,
+   "quadros": 19,
+   "max_depth": 0.328,
+   "pos": [
+    -22.0,
+    -19.36,
+    69.04
+   ]
+  },
+  {
+   "shot": "parabrisa",
+   "who": "dr4",
+   "part": "braço",
+   "material_k": 32,
+   "de": 40.5,
+   "ate": 42.3,
+   "quadros": 19,
+   "max_depth": 0.157,
+   "pos": [
+    -22.4,
+    -19.19,
+    69.2
+   ]
+  },
+  {
+   "shot": "parabrisa",
+   "who": "dr4",
+   "part": "braço",
+   "material_k": 8,
+   "de": 40.5,
+   "ate": 42.3,
+   "quadros": 19,
+   "max_depth": 0.062,
+   "pos": [
+    -22.2,
+    -18.65,
+    69.65
+   ]
+  },
+  {
+   "shot": "parabrisa",
+   "who": "dr4",
+   "part": "mão",
+   "material_k": 8,
+   "de": 40.5,
+   "ate": 42.3,
+   "quadros": 19,
+   "max_depth": 0.113,
+   "pos": [
+    -22.2,
+    -18.65,
+    69.65
+   ]
+  },
+  {
+   "shot": "parabrisa",
+   "who": "dr4",
+   "part": "cabeça",
+   "material_k": 32,
+   "de": 40.7,
+   "ate": 41.2,
+   "quadros": 6,
+   "max_depth": 0.074,
+   "pos": [
+    -21.97,
+    -18.67,
+    69.15
+   ]
+  },
+  {
+   "shot": "parabrisa",
+   "who": "dr4",
+   "part": "cabeça",
+   "material_k": 32,
+   "de": 41.6,
+   "ate": 42.3,
+   "quadros": 8,
+   "max_depth": 0.088,
+   "pos": [
+    -21.97,
+    -18.64,
+    69.12
+   ]
+  },
+  {
+   "shot": "maquete",
+   "who": "pref4",
+   "part": "braço",
+   "material_k": 44,
+   "de": 56.4,
+   "ate": 57.2,
+   "quadros": 9,
+   "max_depth": 0.057,
+   "pos": [
+    -8.72,
+    -17.97,
+    96.47
+   ]
+  },
+  {
+   "shot": "maquete",
+   "who": "pref4",
+   "part": "mão",
+   "material_k": 44,
+   "de": 57.1,
+   "ate": 57.2,
+   "quadros": 2,
+   "max_depth": 0.089,
+   "pos": [
+    -8.78,
+    -18.07,
+    96.49
+   ]
+  }
+ ],
+ "corpo_corpo": [],
+ "pes": [
+  {
+   "shot": "abertura",
+   "who": "tur0",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 6.4,
+   "ate": 6.4,
+   "quadros": 1
+  },
+  {
+   "shot": "abertura",
+   "who": "tur1",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 6.4,
+   "ate": 6.4,
+   "quadros": 1
+  },
+  {
+   "shot": "abertura",
+   "who": "tur2",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 6.4,
+   "ate": 6.4,
+   "quadros": 1
+  },
+  {
+   "shot": "abertura",
+   "who": "tur0",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 8.3,
+   "ate": 8.3,
+   "quadros": 1
+  },
+  {
+   "shot": "abertura",
+   "who": "tur1",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 8.3,
+   "ate": 8.3,
+   "quadros": 1
+  },
+  {
+   "shot": "abertura",
+   "who": "tur2",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 8.3,
+   "ate": 8.3,
+   "quadros": 1
+  },
+  {
+   "shot": "abertura",
+   "who": "tur0",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 10.2,
+   "ate": 10.2,
+   "quadros": 1
+  },
+  {
+   "shot": "abertura",
+   "who": "tur1",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 10.2,
+   "ate": 10.2,
+   "quadros": 1
+  },
+  {
+   "shot": "abertura",
+   "who": "tur2",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 10.2,
+   "ate": 10.2,
+   "quadros": 1
+  },
+  {
+   "shot": "hotel",
+   "who": "guest62.5/6.289",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 23.7,
+   "ate": 24.9,
+   "quadros": 13
+  },
+  {
+   "shot": "hotel",
+   "who": "guest66.5/6.289",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 23.7,
+   "ate": 24.9,
+   "quadros": 13
+  },
+  {
+   "shot": "quieto",
+   "who": "tip0",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 26.1,
+   "ate": 26.1,
+   "quadros": 1
+  },
+  {
+   "shot": "quieto",
+   "who": "tip1",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 26.1,
+   "ate": 26.1,
+   "quadros": 1
+  },
+  {
+   "shot": "avalanche",
+   "who": "guest62.5/6.289",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 51.3,
+   "ate": 54.5,
+   "quadros": 33
+  },
+  {
+   "shot": "avalanche",
+   "who": "guest66.5/6.289",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 51.3,
+   "ate": 54.5,
+   "quadros": 33
+  },
+  {
+   "shot": "avalanche",
+   "who": "guest62.5/1.939",
+   "side": 1,
+   "problem": "enterrado",
+   "de": 51.3,
+   "ate": 54.5,
+   "quadros": 33
+  },
+  {
+   "shot": "avalanche",
+   "who": "guest74.5/1.939",
+   "side": -1,
+   "problem": "enterrado",
+   "de": 51.3,
+   "ate": 54.5,
+   "quadros": 33
+  }
+ ],
+ "locomocao": [
+  {
+   "t": 33.2,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 7.5
+  },
+  {
+   "t": 33.3,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 7.42
+  },
+  {
+   "t": 33.4,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 7.31
+  },
+  {
+   "t": 33.5,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 7.22
+  },
+  {
+   "t": 33.6,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 7.17
+  },
+  {
+   "t": 33.7,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 7.15
+  },
+  {
+   "t": 33.8,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 7.17
+  },
+  {
+   "t": 33.9,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 7.21
+  },
+  {
+   "t": 34.0,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 7.29
+  },
+  {
+   "t": 34.1,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 7.41
+  },
+  {
+   "t": 34.2,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 7.55
+  },
+  {
+   "t": 34.3,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 7.73
+  },
+  {
+   "t": 34.4,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 7.94
+  },
+  {
+   "t": 34.5,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 8.18
+  },
+  {
+   "t": 34.6,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 8.88
+  },
+  {
+   "t": 34.7,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 9.65
+  },
+  {
+   "t": 34.8,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 9.92
+  },
+  {
+   "t": 34.9,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 9.67
+  },
+  {
+   "t": 35.0,
+   "who": "dr1",
+   "problem": "desliza sem passo",
+   "v": 8.92
+  },
+  {
+   "t": 38.2,
+   "who": "dr3",
+   "problem": "desliza sem passo",
+   "v": 0.51
+  },
+  {
+   "t": 38.3,
+   "who": "dr3",
+   "problem": "desliza sem passo",
+   "v": 0.81
+  },
+  {
+   "t": 38.4,
+   "who": "dr3",
+   "problem": "desliza sem passo",
+   "v": 1.15
+  },
+  {
+   "t": 38.5,
+   "who": "dr3",
+   "problem": "desliza sem passo",
+   "v": 1.49
+  },
+  {
+   "t": 38.6,
+   "who": "dr3",
+   "problem": "desliza sem passo",
+   "v": 1.85
+  },
+  {
+   "t": 38.7,
+   "who": "dr3",
+   "problem": "desliza sem passo",
+   "v": 2.21
+  },
+  {
+   "t": 38.8,
+   "who": "dr3",
+   "problem": "desliza sem passo",
+   "v": 2.58
+  },
+  {
+   "t": 38.9,
+   "who": "dr3",
+   "problem": "desliza sem passo",
+   "v": 2.94
+  },
+  {
+   "t": 39.0,
+   "who": "dr3",
+   "problem": "desliza sem passo",
+   "v": 3.29
+  },
+  {
+   "t": 39.1,
+   "who": "dr3",
+   "problem": "desliza sem passo",
+   "v": 3.62
+  },
+  {
+   "t": 39.2,
+   "who": "dr3",
+   "problem": "desliza sem passo",
+   "v": 3.9
+  },
+  {
+   "t": 39.3,
+   "who": "dr3",
+   "problem": "desliza sem passo",
+   "v": 4.1
+  },
+  {
+   "t": 39.4,
+   "who": "dr3",
+   "problem": "desliza sem passo",
+   "v": 4.29
+  },
+  {
+   "t": 39.5,
+   "who": "dr3",
+   "problem": "desliza sem passo",
+   "v": 4.49
+  }
+ ],
+ "camera": []
+}

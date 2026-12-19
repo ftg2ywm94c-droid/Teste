@@ -627,4 +627,6 @@ def animate(m, t):
         m.uniforms.update(flash=0.3 * flash, burst=tuple(burst))
 
 
+CONTACT_IGNORE_K = {136}  # fios de chuva: partícula, não corpo (tools/check_contact.py)
+
 scene = Scene(60.2, SHOTS, world, animate, cast=CAST, shader=(HERE / "look.glsl").read_text(), music=0)
