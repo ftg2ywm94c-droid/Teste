@@ -2,17 +2,17 @@
 
 **HISTÓRIA DE FICÇÃO** (selo uma vez no topo). Calibração privada: NÃO POSTAR.
 
-Ferramentas: animation-engine + Blender 5.2.6 LTS. Personagem 2D chapado construído à parte (`flat2d.py`).
+Ferramentas: animation-engine + Blender 5.2.6 LTS. Personagens: bonecos fixos do E se? (`docs/personagens-e-se.md`).
 
 ## Narração (156 palavras, ~54,9 s a 2,84 palavras/s, voz Luciano, velocidade normal)
 Texto do brief, sem mudanças: ver `script.txt`. Voz ainda NÃO gerada (só depois da aprovação do texto).
 
-## Elenco
-- Rafa: recorte 2D chapado, cabeça 45 % / corpo 25 % / pernas-palito 30 % com bolinhas, contorno escuro grosso,
-  camisa clara, cabelo castanho. Hatch verde-água (142).
-- Zombador: recorte 2D, terno ameixa com gravata dourada, topete escuro; ri com olhos ^ ^ e ombros sacudindo.
+## Elenco (bonecos fixos da engine)
+- Rafa: Rafael (figurino "waiter": camisa clara, colete, óculos). Hatch verde-água (142).
+- Zombador: o Rival ("swept", terno ameixa, detalhes dourados); ri com olhos apertados e a mão solta no ar.
   Mesma malha do hatch, vermelho (133) com aros dourados (147).
-- Motoristas da fila: recortes 2D com variações de pele, camisa e cabelo.
+- Motoristas da fila: bonecos guest, fur, owner e driver, sentados de verdade (banco, encosto, volante, pedais, cinto).
+- Mercado (beat 9): clientes empurrando carrinho com pés plantados e mãos na alça.
 
 ## Mundo
 - Avenida modular (Blender): três faixas no mesmo sentido, faixas gastas, remendos, meio-fio, calçada de pedra,

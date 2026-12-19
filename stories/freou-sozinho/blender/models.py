@@ -39,7 +39,13 @@ def hatch():
     tapered("capo", (1.56, 0.8), (1.46, 0.6), 0.8, 0.95, (0, -1.42, 0), 0.12, 123, shift=0.08)
     # estufa SEM vidro (como o carro da vila): o motorista aparece de todo ângulo; o vidro é sugerido por frisos
     # brancos de reflexo no para-brisa, na vigia e nas janelas. Teto apoiado nas colunas A, B e C.
-    tapered("teto", (1.4, 1.58), (1.32, 1.46), 1.38, 1.49, (0, 0.74, 0), 0.06, 123)
+    # CABINE DE VERDADE (regra de física de contato): a lataria é uma banheira aberta com assoalho; o boneco senta
+    # no banco, encosta no encosto, põe as mãos no volante e os pés no assoalho, sem atravessar nada. Medidas para
+    # o boneco de 3,3 m com CAR_S 1,7: assento z 0,52, cabeça até ~1,68, teto por dentro em 1,74.
+    boolean(bpy.data.objects["lataria"], rounded_box("corte_cabine", (1.44, 2.56, 1.2), (0, 0.33, 1.0), 0.06, 2, 123))
+    rounded_box("int_assoalho", (1.44, 2.56, 0.04), (0, 0.33, 0.40), 0.01, 1, 109)
+    rounded_box("int_painel", (1.44, 0.34, 0.27), (0, -0.79, 0.75), 0.06, 2, 109)
+    tapered("teto", (1.4, 1.95), (1.32, 1.85), 1.74, 1.84, (0, 0.62, 0), 0.05, 123)
 
     def glint(name, a0, a1, w=0.035):
         a0, a1 = Vector(a0), Vector(a1)
@@ -50,23 +56,58 @@ def hatch():
         ob.location = (a0 + a1) / 2
 
     def ws(x, u):  # ponto no plano do para-brisa (u=0 base, 1 topo)
-        return (x, -0.955 + u * 0.97, 0.86 + u * 0.56)
+        return (x, -0.98 + u * 0.63, 0.88 + u * 0.86)
 
     def rw(x, u):  # ponto no plano da vigia traseira
-        return (x, 1.6 - u * 0.13, 0.86 + u * 0.56)
+        return (x, 1.6 - u * 0.05, 0.88 + u * 0.86)
 
-    glint("reflexo_pb1", ws(-0.42, 0.18), ws(-0.12, 0.8))
-    glint("reflexo_pb2", ws(-0.24, 0.15), ws(-0.06, 0.5), 0.022)
-    glint("reflexo_pb3", ws(0.3, 0.25), ws(0.48, 0.62), 0.022)
-    glint("reflexo_vigia1", rw(0.15, 0.2), rw(0.42, 0.75))
-    glint("reflexo_vigia2", rw(0.32, 0.18), rw(0.48, 0.45), 0.022)
-    for sx in (-1, 1):  # um friso em cada janela lateral traseira
-        glint(f"reflexo_lat{sx}", (sx * 0.74, 0.75, 0.95), (sx * 0.7, 1.15, 1.3), 0.03)
-    rounded_box("moldura_pb", (1.5, 0.05, 0.05), (0, -0.955, 0.87), 0.02, 1, 109)
+    glint("reflexo_pb1", ws(0.3, 0.2), ws(0.44, 0.85))  # reflexos só do lado do passageiro: rosto do motorista livre
+    glint("reflexo_pb3", ws(0.5, 0.25), ws(0.58, 0.7), 0.022)
+    glint("reflexo_vigia1", rw(0.15, 0.2), rw(0.42, 0.8))
+
+    def pane(name, pts, th=0.012):  # vidro translúcido (160): polígono plano com espessura
+        me = bpy.data.meshes.new(name)
+        me.from_pydata([Vector(q) for q in pts], [], [tuple(range(len(pts)))])
+        o = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(o)
+        sm = o.modifiers.new("esp", "SOLIDIFY")
+        sm.thickness, sm.offset = th, 0
+        set_mat(o, 160)
+        return o
+
+    def side_x(z):  # plano das colunas laterais (x de 0,78 embaixo a 0,67 no teto)
+        return 0.775 - 0.11 * (z - 0.86) / 0.89
+
+    pane("vidro_parabrisa", [ws(-0.7, 0.02), ws(0.7, 0.02), ws(0.66, 0.97), ws(-0.66, 0.97)])
+    pane("vidro_vigia", [rw(-0.7, 0.02), rw(0.7, 0.02), rw(0.66, 0.97), rw(-0.66, 0.97)])
+    for sx in (-1, 1):
+        z0, z1 = 0.9, 1.72
+        pane(f"vidro_dianteiro{sx}", [(sx * side_x(z0), -0.93, z0), (sx * side_x(z0), 0.46, z0),
+                                      (sx * side_x(z1), 0.46, z1), (sx * side_x(z1), -0.38, z1)])
+        pane(f"vidro_traseiro{sx}", [(sx * side_x(z0), 0.57, z0), (sx * side_x(z0), 1.54, z0),
+                                     (sx * side_x(z1), 1.51, z1), (sx * side_x(z1), 0.57, z1)])
+    # painel com detalhes: capela dos instrumentos, dois mostradores com ponteiro, saídas de ar, rádio, porta-luvas
+    rounded_box("int_capela", (0.44, 0.16, 0.1), (-0.36, -0.7, 0.92), 0.04, 2, 109)
+    for gx in (-0.46, -0.26):
+        cylinder(f"int_mostrador{gx}", 0.06, 0.012, (gx, -0.618, 0.82), rot=(math.pi / 2, 0, 0), k=125, verts=20)
+        turned(f"int_ponteiro{gx}", (0.008, 0.004, 0.05), (gx + 0.01, -0.61, 0.83), 0.002, 1, 141, (0, 0.6, 0))
+    for vx in (-0.62, -0.1, 0.1, 0.62):
+        rounded_box(f"int_ar{vx}", (0.12, 0.02, 0.06), (vx, -0.615, 0.84), 0.01, 1, 108)
+    rounded_box("int_radio", (0.24, 0.02, 0.1), (0, -0.615, 0.72), 0.01, 1, 108)
+    rounded_box("int_portaluvas", (0.36, 0.012, 0.012), (0.36, -0.614, 0.7), 0.004, 1, 108)
+    # pedais (embreagem, freio, acelerador) pendurados do painel; os pés do boneco apoiam neles
+    for px in (-0.47, -0.36, -0.25):
+        turned(f"int_pedal{px}", (0.075, 0.02, 0.09), (px, -0.48, 0.5), 0.01, 1, 108, (0.5, 0, 0))
+        turned(f"int_haste{px}", (0.02, 0.02, 0.14), (px, -0.53, 0.6), 0.005, 1, 109, (0.5, 0, 0))
+    # retrovisor interno no alto do para-brisa
+    rounded_box("int_retrovisor", (0.26, 0.04, 0.08), (0, -0.42, 1.6), 0.02, 2, 109)
+    rounded_box("int_retrovisor_vidro", (0.22, 0.01, 0.06), (0, -0.398, 1.6), 0.005, 1, 110)
+    rounded_box("int_retrovisor_haste", (0.02, 0.02, 0.1), (0, -0.4, 1.7), 0.005, 1, 109)
+    rounded_box("moldura_pb", (1.5, 0.05, 0.05), (0, -0.98, 0.89), 0.02, 1, 109)
     for sx in (-1, 1):  # colunas A, B e C
-        for y0, y1, z1x in ((-0.75, -0.08, 0.68), (0.5, 0.52, 0.66), (1.58, 1.42, 0.66)):
-            a0 = Vector((sx * (0.78 if y0 < 1 else 0.77), y0, 0.86))
-            a1 = Vector((sx * z1x, y1, 1.42))
+        for y0, y1 in ((-0.98, -0.35), (0.5, 0.52), (1.6, 1.55)):
+            a0 = Vector((sx * 0.78, y0, 0.86))
+            a1 = Vector((sx * 0.67, y1, 1.75))
             d = a1 - a0
             ob = rounded_box(f"coluna{sx}{y0}", (0.07, 0.1, d.length), (0, 0, 0), 0.02, 1, 123 if y0 != 0.5 else 109)
             ob.rotation_mode = "QUATERNION"
@@ -76,29 +117,35 @@ def hatch():
         rounded_box(f"friso{sx}", (0.02, 0.025, 0.56), (x, 0.5, 0.66), 0.01, 1, 109)
         rounded_box(f"saia{sx}", (0.04, 1.9, 0.12), (x, 0.0, 0.36), 0.02, 1, 109)
         rounded_box(f"macaneta{sx}", (0.04, 0.16, 0.04), (x + 0.01 * sx, 0.3, 0.8), 0.015, 1, 108)
-        rounded_box(f"espelho{sx}", (0.22, 0.12, 0.15), (sx * 0.93, -0.66, 1.0), 0.05, 2, 123)
-        rounded_box(f"espelho_vidro{sx}", (0.18, 0.02, 0.11), (sx * 0.95, -0.6, 1.0), 0.02, 1, 110)
+        rounded_box(f"espelho{sx}", (0.22, 0.12, 0.15), (sx * 0.93, -0.8, 1.0), 0.05, 2, 123)
+        rounded_box(f"espelho_vidro{sx}", (0.18, 0.02, 0.11), (sx * 0.95, -0.74, 1.0), 0.02, 1, 110)
         for y in (-1.22, 1.18):
             cylinder(f"caixa{sx}{y}", 0.4, 0.12, (sx * 0.81, y, 0.33), rot=(0, math.pi / 2, 0), k=109, verts=24)
         rounded_box(f"farol{sx}", (0.44, 0.07, 0.2), (sx * 0.55, -1.93, 0.8), 0.06, 2, 111)
         rounded_box(f"seta{sx}", (0.12, 0.07, 0.12), (sx * 0.8, -1.9, 0.8), 0.03, 2, 119)
         rounded_box(f"freio{sx}", (0.2, 0.07, 0.36), (sx * 0.7, 1.93, 0.92), 0.05, 2, 140)
         rounded_box(f"re{sx}", (0.2, 0.072, 0.08), (sx * 0.7, 1.935, 0.7), 0.02, 1, 125)
-    rounded_box("freio_alto", (0.5, 0.05, 0.06), (0, 1.47, 1.43), 0.02, 1, 140)
+        # bancos (motorista x<0 e passageiro): assento z 0,40-0,52, encosto à frente em y 0,47
+        rounded_box(f"int_assento{sx}", (0.5, 0.5, 0.12), (sx * 0.36, 0.28, 0.46), 0.04, 2, 109)
+        turned(f"int_encosto{sx}", (0.5, 0.14, 0.72), (sx * 0.36, 0.56, 0.86), 0.05, 2, 109, (-0.08, 0, 0))
+    rounded_box("freio_alto", (0.5, 0.05, 0.06), (0, 1.56, 1.70), 0.02, 1, 140)
     rounded_box("grade", (0.8, 0.05, 0.14), (0, -1.94, 0.62), 0.04, 2, 109)
     rounded_box("parachoque", (1.72, 0.18, 0.2), (0, -1.94, 0.42), 0.07, 2, 109)
     rounded_box("parachoque_tras", (1.72, 0.18, 0.2), (0, 1.94, 0.45), 0.07, 2, 109)
     rounded_box("placa", (0.42, 0.02, 0.12), (0, -2.04, 0.44), 0.01, 1, 125)
     rounded_box("placa_tras", (0.42, 0.02, 0.12), (0, 1.95, 0.62), 0.01, 1, 125)
-    rounded_box("banco", (0.5, 0.5, 0.55), (-0.38, 0.42, 0.75), 0.1, 3, 109)  # banco visto pela janela aberta
-    rounded_box("volante_coluna", (0.06, 0.4, 0.06), (-0.38, -0.32, 0.76), 0.02, 1, 109)
-    cylinder("volante", 0.14, 0.04, (-0.38, -0.5, 0.82), rot=(math.pi / 2 - 0.4, 0, 0), k=109, verts=20)
+    # volante: centro (-0.36, -0.08, 0.84), raio 0,13, aro 0,025, inclinado 25 graus para o motorista
+    turned("int_coluna", (0.05, 0.55, 0.05), (-0.36, -0.35, 0.795), 0.02, 1, 109, (0.17, 0, 0))
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.13, minor_radius=0.025, major_segments=24, minor_segments=8,
+                                     location=(-0.36, -0.08, 0.84), rotation=(math.pi / 2 - 0.44, 0, 0))
+    bpy.context.object.name = "int_volante"
+    set_mat(bpy.context.object, 109)
     export("hatch")
     for ob in list(bpy.context.scene.objects):  # carroceria leve para longe: mesma forma, ~1/4 dos triângulos
-        if ob.type == "MESH" and ob.name not in ("banco", "volante", "volante_coluna"):
+        if ob.type == "MESH" and not ob.name.startswith("int_") and not ob.name.startswith("vidro"):
             d = ob.modifiers.new("lod", "DECIMATE")
             d.ratio = 0.22
-        elif ob.type == "MESH":
+        elif ob.type == "MESH" and ob.name.startswith("int_"):  # longe: sem interior (sem motorista), vidro fica
             bpy.data.objects.remove(ob, do_unlink=True)
     export("hatch_lo")
     reset()
@@ -109,6 +156,41 @@ def hatch():
     for sx in (-1, 1):
         cylinder(f"aro{sx}", 0.21, 0.02, (sx * 0.11, 0, 0), rot=(0, math.pi / 2, 0), k=108, verts=10)
     export("hatch_wheel_lo")
+
+
+def cart():
+    """Carrinho de mercado na escala do boneco (1 unidade = 1 m da engine). Frente em -Y, alça em y=0, altura 1,75
+    (onde as mãos do boneco alcançam empurrando). Rodízios exportados à parte (raio 0,12, giram na engine) em
+    x ±0,4, y -0,2 e -1,55, eixo a z 0,12. Cesta aramada: frisos de metal (108), fundo em grade, para-choque de borracha."""
+    reset()
+    cylinder("alca", 0.03, 1.0, (0, 0, 1.75), rot=(0, math.pi / 2, 0), k=109, verts=12)
+    for sx in (-1, 1):
+        turned(f"montante{sx}", (0.04, 0.04, 1.5), (sx * 0.45, -0.1, 1.03), 0.01, 1, 108, (0.07, 0, 0))
+        rounded_box(f"pe_frente{sx}", (0.04, 0.04, 0.52), (sx * 0.4, -1.55, 0.55), 0.01, 1, 108)
+        rounded_box(f"pe_tras{sx}", (0.04, 0.04, 0.52), (sx * 0.4, -0.25, 0.55), 0.01, 1, 108)
+        rounded_box(f"longarina_base{sx}", (0.05, 1.45, 0.05), (sx * 0.4, -0.88, 0.3), 0.01, 1, 108)
+        for y in (-0.2, -1.55):
+            rounded_box(f"garfo{sx}{y}", (0.04, 0.04, 0.16), (sx * 0.4, y, 0.25), 0.01, 1, 109)
+        for z in np.linspace(0.8, 1.62, 5):  # laterais da cesta
+            rounded_box(f"lat{sx}{z:.2f}", (0.025, 1.5, 0.025), (sx * 0.5, -0.9, z), 0.008, 1, 108)
+        for y in np.linspace(-1.65, -0.15, 7):
+            rounded_box(f"vert{sx}{y:.2f}", (0.025, 0.025, 0.84), (sx * 0.5, y, 1.21), 0.008, 1, 108)
+    for z in np.linspace(0.8, 1.62, 5):  # frente e trás da cesta
+        for y in (-1.65, -0.15):
+            rounded_box(f"ft{y}{z:.2f}", (1.0, 0.025, 0.025), (0, y, z), 0.008, 1, 108)
+    for x in np.linspace(-0.5, 0.5, 7):
+        for y in (-1.65, -0.15):
+            rounded_box(f"ftv{y}{x:.2f}", (0.025, 0.025, 0.84), (x, y, 1.21), 0.008, 1, 108)
+        rounded_box(f"fundo{x:.2f}", (0.025, 1.5, 0.025), (x, -0.9, 0.8), 0.008, 1, 108)
+    for y in np.linspace(-1.65, -0.15, 7):
+        rounded_box(f"fundo_t{y:.2f}", (1.0, 0.025, 0.025), (0, y, 0.8), 0.008, 1, 108)
+    rounded_box("bandeja", (0.9, 1.35, 0.03), (0, -0.88, 0.36), 0.01, 1, 108)
+    rounded_box("parachoque", (1.08, 0.06, 0.1), (0, -1.68, 0.8), 0.03, 2, 133)
+    rounded_box("placa_logo", (0.3, 0.012, 0.14), (0, -1.67, 1.3), 0.01, 1, 125)
+    export("cart")
+    reset()
+    wheel_model("rodizio", 0.12, 0.06)
+    export("cart_wheel")
 
 
 def avenue():
@@ -168,6 +250,6 @@ def facade():
 
 
 ONLY = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-for fn in (hatch, avenue, facade):
+for fn in (hatch, cart, avenue, facade):
     if not ONLY or fn.__name__ in ONLY:
         fn()

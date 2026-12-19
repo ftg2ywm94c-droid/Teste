@@ -146,6 +146,9 @@ void paint0(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         vec3 Vd=normalize(eye-P);float fr=pow(1.-sat(abs(dot(n,Vd))),2.);
         alb=vec3(.30,.40,.58);col=cel(alb,nl,sh,.3)+mix(vec3(.10,.10,.18),vec3(1.,.72,.55),fr)*.55
             +.35*pow(sat(dot(reflect(-Vd,n),light)),12.);return;}
+    if(k==160){                                             // vidro translúcido (2a passada com alfa da engine)
+        vec3 Vd=normalize(eye-P);float fr=pow(1.-sat(abs(dot(n,Vd))),2.);
+        col=mix(vec3(.42,.50,.66),vec3(1.15,.86,.66),fr)+.6*pow(sat(dot(reflect(-Vd,n),light)),18.);return;}
     if(k==148){col=vec3(1.25,1.12,.86);return;}             // farol aceso (fim de tarde)
     if(k==111){                                             // lâmpada: apagada ou acesa
         col=mix(vec3(.42,.40,.50),vec3(2.4,1.8,.9),stationOn);return;

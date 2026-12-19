@@ -41,3 +41,32 @@
   extrair em /opt e ligar `blender` em /usr/local/bin. Confirmar com `blender --version` → `Blender 5.2.6 LTS`.
 - Modelos-herói (carroceria, placa de neve, carreta do canhão): `cd stories/e-se-silencio/blender && blender -b --factory-startup --python models.py`
   grava `../assets/*.npz`. Os .npz atuais foram gerados no 5.2.6.
+
+## FÍSICA DE CONTATO (regra permanente, Bruno, 19/12/2026) — falhou um item, render reprovado
+1. Nada atravessa nada (personagem × objeto × pessoa × parede × chão × teto). Proxies de colisão em personagem, objetos e
+   cenário. Mão não entra no que segura; objeto não afunda na mesa nem flutua.
+2. Caminhada: pé plantado a cada passo, sem deslize; passo casado com a velocidade; peso transferido; sobe e desce sutil.
+   Andar sem mover as pernas, ou pernas movendo sem sair do lugar, reprova.
+3. Chão e gravidade: tudo apoiado toca a superfície com sombra de contato macia. Nada flutuando/enterrado. Objeto largado
+   cai e assenta com peso.
+4. Mãos: contato exato ao pegar/empurrar/segurar/largar; objeto acompanha a mão sem escorregar nem girar sozinho.
+5. Sentar/encostar/dirigir: apoio exato no assento/encosto/volante; corpo não atravessa banco nem painel; pés no chão ou
+   no apoio. (O truque antigo do motorista "afundado abaixo do assoalho" está proibido.)
+6. Veículos: rodas tocando o chão e girando na velocidade certa; nada atravessa carroceria, porta ou para-brisa.
+7. Profundidade coerente (quem está atrás é coberto), escala consistente, sombra no chão na direção da luz.
+8. Câmera nunca dentro de geometria nem atravessando nada; nenhum quadro escuro/lavado de transição quebrada.
+9. Neve, poeira, água, fumaça, confete: partícula + rastro, nada sólido tipo isopor.
+Entrega obrigatória: quadros de teste de contato (encostando, andando, segurando) antes dos trechos; teste de penetração
+no filme inteiro com timestamps (`tools/check_contact.py`); checks da engine + teste de câmera/personagem dentro de
+geometria. Contato que falhar e não tiver correção: parar e mostrar o quadro ao Bruno, nunca esconder.
+
+## PERSONAGEM EM VEÍCULO (regra permanente, Bruno, 19/12/2026) — carro, avião, trator, barco, moto, trem
+- Sentado certo no banco, proporcional ao veículo; cabeça abaixo do teto e visível pelo para-brisa/janela.
+- Mãos no volante/manche/guidão, pés nos pedais/apoios, costas no encosto, cinto quando couber.
+- Nada atravessa banco, painel, porta, vidro, carroceria ou teto.
+- Interior modelado no Blender 5.2.6: banco, painel com detalhes, volante, pedais, retrovisor, vidro TRANSLÚCIDO
+  (`scene.glass` + `tools/engine-patches/vidro-translucido.patch`). Interior vazio ou caixa colorida reprova.
+- Exterior no mesmo padrão: para-brisa, faróis, rodas no chão girando sem patinar, para-choques, retrovisores.
+- Entrar/sair: porta abre, corpo passa pela abertura, pé toca o chão antes do peso transferir.
+- Quadro de teste obrigatório do personagem dentro do veículo (frente e lateral) antes dos trechos.
+- Referência pronta: hatch de `stories/freou-sozinho` (`seated_driver()` + `blender/models.py hatch`).

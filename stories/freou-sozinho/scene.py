@@ -11,7 +11,7 @@ LOD: rodas detalhadas e motoristas só perto da câmera; longe, roda leve e cabi
 """
 
 import sys
-from math import pi, sin
+from math import cos, pi, sin
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +19,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from engine.animation import steps  # noqa: E402
 from engine.camera import Shot  # noqa: E402
 from engine.characters import pose  # noqa: E402
 from engine.characters.presets import CharacterSpec, driver, fur, guest, owner  # noqa: E402
@@ -29,7 +30,7 @@ from engine.scene import Scene  # noqa: E402
 SUNS["golden"] = ((-0.60, 0.42, -0.68), 1.0, 0.0)
 ASSETS = HERE / "assets"
 _HERO = {}
-CAR_S = 1.65           # hatch na escala dos bonecos (~3,3 m; teto ~2,46 como o carro da vila)
+CAR_S = 1.7           # hatch na escala dos bonecos: cabine com teto interno a 2,96 m (boneco sentado cabe)
 AVE_SX = 1.25         # avenida alargada para os carros maiores
 LANES = (-4.4, 0.0, 4.4)
 RAFA_Z = 0.0
@@ -98,19 +99,55 @@ def car(m, t, x, z, color, rim, who, eye, speed=0.0):
             p = o + V(sx * 0.74, 0.34, wz) * CAR_S
             hero(m, "hatch_wheel" if near else "hatch_wheel_lo", p, W, scale=CAR_S, recolor={108: rim})
     STATS["cars"] += 1
-    if near:  # motorista sentado (boneco da engine): cabeça ~1,8 m, abaixo do teto; pernas somem dentro da lataria
-        seat = o + V(-0.4, 0.0, 0.05) * CAR_S
-        po = seat + V(0, -1.05, 0)
-        spec = rafael if who == "rafa" else rival if who == "zombador" else LOOKS[int(abs(z) * 7) % 4]
-        laugh = who == "zombador"
-        hands = (seat + V(-0.3, 1.35, -0.75), seat + V(0.3, 1.35, -0.75))
-        if laugh:
-            hands = (seat + V(-0.45, 1.25 + 0.12 * abs(sin(9 * t)), -0.6), seat + V(-1.0, 2.0, -0.2))
-        pose(m, t, spec, po, pi, turn=-0.5 if laugh else 0.0, id=f"m{who}{int(z * 10)}",
-             feet=((po + V(-0.2, 0, -0.4), None), (po + V(0.2, 0, -0.4), None)), hands=hands,
-             expression="squint" if laugh else ("smile" if who == "rafa" else "neutral"),
-             nod=-0.2 * abs(sin(8 * t)) if laugh else 0.0)
-        STATS["drivers"] += 1
+    if near:
+        seated_driver(m, t, o, who, z)
+
+
+L_HIP = {"mayor": 1.184, "owner": 1.59, "waiter": 1.48}
+
+
+def M(x, y, z):
+    """Ponto do modelo do hatch (Blender: x, y frente=-y, z cima) em metros da engine a partir da origem do carro."""
+    return V(x, z, y) * CAR_S
+
+
+def seated_driver(m, t, o, who, z):
+    """Motorista SENTADO de verdade (regra de física de contato): quadril no assento (z 0,52 do modelo), costas a um
+    dedo do encosto, mãos fechadas no aro do volante, pés no assoalho sob o painel. Nada afunda na lataria."""
+    spec = rafael if who == "rafa" else rival if who == "zombador" else LOOKS[int(abs(z) * 7) % 4]
+    hip = o + M(-0.36, 0.25, 0.52)
+    po = hip - V(0, L_HIP.get(spec.style, 1.36), 0)
+    wheel_c, rim = o + M(-0.36, -0.08, 0.84), 0.13 * CAR_S
+    toward = V(0, -0.43, 0.9) / np.linalg.norm(V(0, -0.43, 0.9))  # normal do aro, voltada para o motorista
+    grip = 0.083 + 0.025 * CAR_S - 0.018  # mão encostada no aro (contato de ~2 cm, sem entrar)
+    hands = [wheel_c + V(d * rim * 0.93, 0.03, 0) + toward * grip for d in (-1, 1)]
+    laugh = who == "zombador"
+    if laugh:  # uma mão no volante, a outra solta no ar, batendo de rir
+        hands[1] = hip + V(0.55, 1.05 + 0.1 * abs(sin(9 * t)), -0.35)
+    feet = tuple((o + M(-0.36 + d * 0.11, -0.31, 0.42), None) for d in (-1, 1))  # pontas nos pedais
+    pose(m, t, spec, po, pi, turn=-0.45 if laugh else 0.0, id=f"m{who}{int(z * 10)}", feet=feet, hands=tuple(hands),
+         expression="squint" if laugh else ("smile" if who == "rafa" else "neutral"),
+         nod=-0.15 * abs(sin(8 * t)) if laugh else 0.0)
+    seatbelt(m, hip, o)
+    STATS["drivers"] += 1
+
+
+TORSO_R = np.array([0.009, 0.54, 0.78, 0.953, 1.056, 1.01, 0.934, 0.87, 0.61, 0.001]) * 0.36
+TORSO_H = np.array([0, 0.003, 0.026, 0.067, 0.25, 0.53, 0.9, 1.02, 1.1, 1.136])
+
+
+def seatbelt(m, hip, o):
+    """Cinto de três pontos por FORA do tronco (perfil do feijão da engine + 4 cm): do ombro esquerdo à fivela no
+    quadril direito, e do ombro até a coluna B."""
+    pts = []
+    for s_ in np.linspace(0, 1, 14):
+        h = 0.98 - 0.8 * s_
+        phi = 0.95 - 1.9 * s_  # do lado da porta (x local + com yaw pi) ao lado de dentro, passando pela frente
+        r = float(np.interp(h, TORSO_H, TORSO_R)) + 0.04
+        pts.append(hip + rot(pi) @ V(r * sin(phi), h, (r - 0.04) * 0.84 * cos(phi) + 0.04))
+    pts.insert(0, o + M(-0.68, 0.5, 1.4))  # ancoragem na coluna B
+    for a_, b_ in zip(pts, pts[1:]):
+        m.rod(a_, b_, 0.022, 109)
 
 
 def world(m):
@@ -131,12 +168,51 @@ def world(m):
         for a, b, h in zip(xs[:-1], xs[1:], hts):
             P = np.array([[[a, -1, zb], [b, -1, zb]], [[a, h, zb], [b, h, zb]]], float)
             m.add(P, 118, n=np.broadcast_to(V(0, 0, 1 if zb < 0 else -1), P.shape).copy())
+    # piso do mercado (teste de andar/segurar): lajotas e duas gôndolas com produtos
+    X, Z = np.meshgrid(np.linspace(MKT[0] - 9, MKT[0] + 9, 10), np.linspace(MKT[2] - 14, MKT[2] + 14, 15))
+    m.add(np.stack([X, np.zeros_like(X), Z], 2), 150, n=np.broadcast_to(V(0, 1, 0), (*X.shape, 3)).copy())
+    for gx in (3.2, -9.5):
+        for lvl in range(4):
+            m.box(MKT + V(gx, 0.1 + 0.7 * lvl, 0), (1.0, 0.06, 18.0), 109)
+            for j in range(22):
+                m.box(MKT + V(gx + 0.05 * (j % 3), 0.42 + 0.7 * lvl, -8.6 + 0.8 * j),
+                      (0.7, 0.55 - 0.08 * ((j * 7 + lvl) % 3), 0.6), 152 + (j * 3 + lvl) % 5)
     STATS["world_tris"] = STATS["tris"]
+
+
+MKT = V(70.0, 0.0, 0.0)  # mercado do teste de contato, longe da avenida
+
+
+def push_cart(m, t, spec, origin, yaw, stride, cadence, id):
+    """Boneco empurrando carrinho: pés plantados pelo steps() da engine, corpo andando um passo por meia fase
+    (velocidade = passo x cadência), mãos fechadas na alça, rodízios girando pela distância andada."""
+    phase = t * cadence
+    A = rot(yaw)
+    feet = steps(phase, lambda j, d: origin + A @ V(0.17 * d, 0, (j + 0.5) * stride))
+    o = origin + A[:, 2] * phase * stride
+    fwd = A[:, 2]
+    cpos = o + fwd * 0.62
+    Rc = rot(yaw - pi)
+    hero(m, "cart", cpos, Rc)
+    spin = tilt(-(phase * stride) / 0.12)
+    for sx in (-1, 1):
+        for wz in (-0.2, -1.55):
+            hero(m, "cart_wheel", cpos + Rc @ V(sx * 0.4, 0.12, wz), Rc @ spin)
+    grip = 0.083 + 0.03 - 0.02
+    hands = [cpos + Rc @ V(d * 0.42, 1.75, 0) - fwd * grip for d in (-1, 1)]
+    return pose(m, t, spec, o, yaw, feet=feet, hands=hands, bob=0.07 * sin(phase * pi) ** 2, lean=0.12,
+                bank=0.054 * cos(phase * pi), id=id)
+
+
+def market(m, t):
+    tl = t - 8.0 + 1.0
+    push_cart(m, tl, rafael, MKT + V(0, 0, 6.0), pi, 0.75, 2.0, "rafa_carrinho")
+    push_cart(m, tl + 0.37, guest, MKT + V(-1.4, 0, 9.4), pi, 0.75, 2.0, "cliente_carrinho")
 
 
 def standing(m, t):
     """Personagens de corpo inteiro na calçada (teste de pé plantado, sombra de contato e proporções)."""
-    a, b = V(-9.9, 0.19, -10.0), V(-8.1, 0.19, -10.3)
+    a, b = V(-9.1, 0.19, -10.0), V(-7.4, 0.19, -10.3)
     pose(m, t, rafael, a, 0.25, id="rafa_pe", expression="smile")
     pose(m, t, rival, b, -0.25, id="zomb_pe", expression="squint", hands=[b + V(-0.6, 1.8, 0.3), b + V(-1.4, 2.5, 0.8)],
          nod=-0.2 * abs(sin(8 * t)))
@@ -149,6 +225,8 @@ def animate(m, t):
         car(m, t, x, z, c, rim, who, eye)
     if m.shot == "personagens":
         standing(m, t)
+    if m.shot == "mercado":
+        market(m, t)
     feet = np.zeros((16, 3), "f4")
     fp = [p for sl in m.soles[:8] for p in sl]
     if fp:
@@ -172,8 +250,12 @@ SHOTS = [
     shot("hatch", 0.0, R + V(-2.2, 1.9, -11.5), R + V(0.0, 1.55, 0.0), 38, (T(R), 14), (0.2, 0, 0.1)),
     shot("traseira", 1.0, R + V(-4.6, 1.6, 12.5), R + V(0.6, 1.4, 0.0), 38, (T(R), 14)),
     shot("zombador", 2.0, V(-1.7, 2.3, -9.6), V(-0.66, 1.95, -1.3), 26, ((0, 0, -1.4), 12)),
-    shot("personagens", 3.0, V(-9.0, 1.6, -0.5), V(-9.0, 1.7, -10.2), 40, ((-9, 0, -10), 10)),
+    shot("personagens", 3.0, V(-8.3, 1.6, -0.5), V(-8.3, 1.7, -10.2), 40, ((-9, 0, -10), 10)),
     shot("avenida", 4.0, V(-2.6, 2.2, -12.0), V(0.3, 1.4, -110.0), 44, ((0, 0, -60), 80), (0.3, 0, -1.0)),
     shot("contagem", 5.0, V(22.0, 36.0, 30.0), V(0.0, 0.0, -65.0), 50, ((0, 0, -60), 95)),
+    shot("carro_lado", 6.0, R + V(-6.4, 2.2, -1.8), R + V(-0.5, 1.8, 0.3), 42, (T(R), 10)),
+    shot("carro_frente", 7.0, R + V(0.4, 2.3, -8.5), R + V(-0.55, 2.0, 0.2), 28, (T(R), 10)),
+    shot("mercado", 8.0, MKT + V(-6.6, 2.4, 0.6), MKT + V(-0.7, 1.4, 3.2), 44, (T(MKT), 12)),
 ]
-scene = Scene(6.0, SHOTS, world, animate, shader=(HERE / "look.glsl").read_text(), music=0, cast=CAST)
+scene = Scene(9.0, SHOTS, world, animate, shader=(HERE / "look.glsl").read_text(), music=0, cast=CAST)
+scene.glass = 160  # vidro translúcido das janelas (passada alfa da engine; ver tools/engine-patches)

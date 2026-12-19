@@ -1,0 +1,71 @@
+diff --git a/engine/renderer/__init__.py b/engine/renderer/__init__.py
+index 83d57b2..2ef2d91 100644
+--- a/engine/renderer/__init__.py
++++ b/engine/renderer/__init__.py
+@@ -117,10 +117,17 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
+         self.letters.use(1)
+         self.field.use(2)
+         depth = program(
+-            "in vec3 pos; in float kind; void main(){gl_Position=kind==3.?vec4(0.,0.,2.,1.):vp*vec4(pos,1.);}",
++            "in vec3 pos; in float kind; uniform float glassK=-1.;"
++            "void main(){gl_Position=kind==3.||kind==glassK?vec4(0.,0.,2.,1.):vp*vec4(pos,1.);}",
+             "void main(){}",
+         )
+         self.depth = depth
++        # vidro translúcido opcional: scene.glass = id do material (desenhado numa 2a passada com mistura alfa,
++        # sem escrever profundidade e sem projetar sombra)
++        self.glass = getattr(scene, "glass", None)
++        if self.glass is not None:
++            _set_uniform(depth, glassK=float(self.glass))
++            _set_uniform(self.model, glassK=int(self.glass))
+ 
+         def meshes(buf, idx):
+             return (
+@@ -222,6 +229,18 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
+             self.land[0].render()
+         if geom is not None:
+             self.people.render(vertices=i.size)
++        if self.glass is not None:
++            ctx.enable(gl.BLEND)
++            self.img.depth_mask = False
++            ctx.blend_func = gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE
++            _set_uniform(self.model, glassPass=True)
++            if self.land:
++                self.land[0].render()
++            if geom is not None:
++                self.people.render(vertices=i.size)
++            _set_uniform(self.model, glassPass=False)
++            self.img.depth_mask = True
++            ctx.disable(gl.BLEND)
+         if flakes is not None and flakes.size:
+             z = (eye - flakes[:, :3]) @ basis[:, 2]
+             flakes[:, 4] *= np.clip((z - 0.32) / (flakes[:, 3] * 1.3 + 0.38), 0, 1)
+diff --git a/engine/renderer/shaders/model.frag.glsl b/engine/renderer/shaders/model.frag.glsl
+index 2acdbbb..83047e0 100644
+--- a/engine/renderer/shaders/model.frag.glsl
++++ b/engine/renderer/shaders/model.frag.glsl
+@@ -3,6 +3,8 @@ flat in int k;
+ flat in float seedValue;
+ uniform vec3 palette[162];
+ uniform bool trace;
++uniform int glassK=-1;
++uniform bool glassPass=false;
+ int slot,mood;
+ float v;
+ out vec4 color;
+@@ -89,6 +91,7 @@ void main(){
+     mood=int(palette[slot].y);
+     vec3 V=normalize(eye-P),n=normalize(N);
+     if(k==3&&gl_FrontFacing)discard;
++    if(glassK>=0&&(glassPass!=(k==glassK)))discard;
+     if(k==20||k==21||k==25){
+         n=normalize(cross(dFdx(P),dFdy(P)));
+         if(k==20)n=normalize(mix(n,N,normalBlend));
+@@ -369,6 +372,7 @@ void main(){
+         col*=1.-vec3(.98,.891,.61)*occlusion;
+     }
+     color=vec4(col,dist);
++    if(glassPass)color=vec4(col,.07+.55*pow(1.-nv,4.));
+     if(trace){
+         color=vec4(0.);
+         if(k==4){
