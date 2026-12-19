@@ -30,11 +30,14 @@
   revogada pelo Bruno em 19/12/2026). Personagens: os bonecos fixos do E se? (regra abaixo), não o recorte 2D.
 
 ## CÂMERA DO E SE? (regra permanente, Bruno, 19/12/2026, a partir do vídeo seguinte ao "Pagou caro")
-- Mais viagem de câmera: cada tomada se desloca de verdade (travelling, grua, órbita, aproximação), não só deriva
-  de poucos centímetros. Tomada parada só quando o beat pedir, e curta.
-- Câmera um pouco mais alta que a regra antiga (~0,8 m): olho por volta de 1,4–2,2 m na escala do boneco (~3,3 m),
-  mirando levemente para baixo. Continua valendo: pés acima da faixa da legenda, nada atrás da legenda.
-- Movimento suave (checks de câmera da engine PASS: sem tranco isolado; chaves extras além dos cortes).
+- Câmera MAIS ALTA: olho por volta de 2,2–3,5 m na escala do boneco (~3,3 m), mirando para baixo (vista de quem
+  sobrevoa a cena), nunca mais na altura do joelho. Pés acima da faixa da legenda, nada atrás da legenda.
+- VIAGEM ENTRE CENAS: o cenário é um mundo contínuo (cenas posicionadas no mesmo mapa) e a câmera viaja por ele de
+  uma cena até a outra (sobrevoo, grua, travelling), mostrando o caminho. Alguns cortes secos são permitidos, mas a
+  maioria das passagens é viagem contínua. Dentro da cena, a câmera também se desloca (travelling, órbita,
+  aproximação); tomada parada só quando o beat pedir, e curta.
+- Movimento suave (checks de câmera da engine PASS: sem tranco isolado; chaves extras além dos cortes); a câmera
+  nunca atravessa geometria durante a viagem (`tools/check_contact.py` + `tools/check_clipping.py`).
 
 ## PERSONAGENS FIXOS DO E SE? (regra permanente, Bruno, 19/12/2026)
 - Todo vídeo do E se? usa SEMPRE os bonecos da animation-engine no estilo da vila do silêncio e da rodovia
