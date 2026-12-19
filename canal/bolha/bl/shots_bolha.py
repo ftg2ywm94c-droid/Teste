@@ -287,3 +287,8 @@ if FRAMES != "none":
     else: fl_ = [(f"f{int(x):04d}", int(x)) for x in FRAMES.split(",")]
     for nm, f in fl_:
         sc.frame_set(f); r.filepath = os.path.join(OUT, nm + ".png"); bpy.ops.render.render(write_still=True); print("RENDERED", nm, f)
+
+# PÓS-PROCESSO (19/12/2026): depois deste script, rodar armfix.py para abrir os braços a partir do ombro
+# (12° nos dois lados + 3,5° extra no esquerdo), senão a mão entra no quadril/short:
+#   blender -b renders/shots_bolha.blend -P armfix.py -- renders/shots_bolha.blend 12 ex.json
+# ex.json = {"L": {"<quadro>": 3.5, ...}} para os quadros 1-219 e 958-1035. Conferir com handcheck.py (0 mm em todos).
