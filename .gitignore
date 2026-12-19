@@ -3,3 +3,5 @@ stories/*/.cache/
 stories/*/out/*.partial.mp4
 stories/*/out/frame-*.png
 __pycache__/
+stories/pagou-caro/out/grid.jpg
+stories/pagou-caro/out/frame-*.png
