@@ -25,12 +25,34 @@ _orig = engine.characters.pose
 
 def rec(m, t, spec, o, *a, **k):
     out = _orig(m, t, spec, o, *a, **k)
-    heads.append((k.get("id") or spec.name, np.asarray(out[0], float)))
+    who = k.get("id") or spec.name
+    seated = str(who).startswith("dr")
+    heads.append((who, np.asarray(out[0], float), None if seated else np.asarray(o, float)))
     return out
 
 
 engine.characters.pose = rec
 engine.animation.pose = rec
+import examples.avalanche.scene as AV  # noqa: E402
+
+_sk, _tu = AV.skier, AV.tourist
+
+
+def skier_rec(m, t):
+    out = _sk(m, t)
+    p, _ = AV.run(t)
+    heads.append(("esquiador77", np.asarray(p, float) + np.array([0, 2.9, 0]), np.asarray(p, float)))
+    return out
+
+
+def tourist_rec(m, t, z, floor, who):
+    out = _tu(m, t, z, floor, who)
+    feet = np.array([5.58, AV.base + floor, z])
+    heads.append((f"hospede{z}/{floor}", feet + np.array([0, 2.9, 0]), feet))
+    return out
+
+
+AV.skier, AV.tourist = skier_rec, tourist_rec
 scene = runpy.run_path(str(story / "scene.py"))["scene"]
 words = json.loads((story / "words.json").read_text(encoding="utf-8"))
 
@@ -61,31 +83,51 @@ def on_screen(t):
     return any(s <= t < e for s, e in spans)
 
 
-H, W = 1920, 1080
-band = (0.685 - 0.045, 0.685 + 0.045)  # caption glyph box (draft and preview scale together)
+band = (0.64, 0.735)  # caption glyph box, measured on rendered frames (centre 0.685 of the height)
+
+
+def word_at(t):
+    for (s0, e0), w in zip(spans, words):
+        if s0 <= t < e0:
+            return w["w"]
+    return None
+
+
 overlaps = []
 frames = list(scene.frames())[::3]
 for f in frames:
     t = f / scene.fps
-    if not on_screen(t):
+    word = word_at(t)
+    if word is None:
         continue
+    half = min(0.95, 0.075 * len(word) + 0.06)  # half-width of the caption in NDC (-1..1)
     shot = scene.shot(f)
     eye, basis, lens, vp, focus = project(shot.spline(t))
+    B_ = np.asarray(basis)
     heads.clear()
     scene.geometry(t, np.asarray(eye, float), shot)
-    for who, h in heads:
-        q = vp @ np.r_[h, 1.0]
-        if q[3] <= 0:
+    for who, h, feet in heads:
+        pts = [h + B_[:, 1] * 0.6, h - B_[:, 1] * 0.6] + ([feet] if feet is not None else [])
+        P = []
+        for q in pts:
+            c = vp @ np.r_[q, 1.0]
+            if c[3] > 0:
+                P.append((c[0] / c[3], (1 - c[1] / c[3]) / 2))
+        if len(P) < 2:
             continue
-        x, y = q[0] / q[3], q[1] / q[3]
-        top = vp @ np.r_[h + np.asarray(basis)[:, 1] * 0.55, 1.0]
-        r = abs(top[1] / top[3] - y) / 2  # head radius in screen-height fraction
-        fy = (1 - y) / 2
-        if abs(x) < 0.8 and fy + r > band[0] and fy - r < band[1]:
-            overlaps.append({"t": round(t, 2), "plano": shot.name, "quem": who, "rosto_y": round(fy, 3)})
+        cw = vp @ np.r_[h + B_[:, 0] * 0.65, 1.0]
+        ch = vp @ np.r_[h, 1.0]
+        hw = abs(cw[0] / cw[3] - ch[0] / ch[3])
+        xs = [p[0] for p in P]
+        ys = [p[1] for p in P]
+        x0, x1, y0, y1 = min(xs) - hw, max(xs) + hw, min(ys), max(ys)
+        if x1 > -half and x0 < half and y1 > band[0] and y0 < band[1] and x1 > -1 and x0 < 1 and y1 > 0 and y0 < 1:
+            part = "rosto" if (h[1] and band[0] < (1 - (ch[1] / ch[3])) / 2 + 0.0 and False) else "corpo/rosto"
+            overlaps.append({"t": round(t, 2), "plano": shot.name, "quem": who, "palavra": word,
+                             "faixa_personagem_y": [round(y0, 2), round(y1, 2)]})
 
 report = {"teste": "EXTRA (Claude) - não é check da engine", "ancoras": rows,
-          "ancoras_ok": ok_all, "legenda_sobre_rosto": overlaps,
+          "ancoras_ok": ok_all, "legenda_sobre_personagem": overlaps,
           "quadros_com_legenda_testados": sum(1 for f in frames if on_screen(f / scene.fps))}
 (story / "out").mkdir(exist_ok=True)
 (story / "out" / "ancoras-legendas.json").write_text(json.dumps(report, indent=1, ensure_ascii=False))
@@ -94,6 +136,6 @@ for r in rows:
 by = {}
 for o in overlaps:
     by.setdefault((o["plano"], o["quem"]), []).append(o["t"])
-print("legenda sobre rosto:", "nenhuma" if not overlaps else "")
+print("legenda sobre corpo/rosto:", "nenhuma" if not overlaps else "")
 for (p, w), ts in by.items():
     print(f"   {p} / {w}: {len(ts)} amostras, {min(ts)}-{max(ts)} s")

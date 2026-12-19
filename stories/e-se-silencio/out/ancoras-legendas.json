@@ -1,0 +1,92 @@
+{
+ "teste": "EXTRA (Claude) - não é check da engine",
+ "ancoras": [
+  {
+   "palavra": "dispara",
+   "t": 0.83,
+   "plano": "torre",
+   "previsto": "torre",
+   "ok": true
+  },
+  {
+   "palavra": "estrondo",
+   "t": 14.5,
+   "plano": "prefeito",
+   "previsto": "prefeito",
+   "ok": true
+  },
+  {
+   "palavra": "silêncio",
+   "t": 20.0,
+   "plano": "irmao",
+   "previsto": "irmao",
+   "ok": true
+  },
+  {
+   "palavra": "frear",
+   "t": 28.76,
+   "plano": "estrela",
+   "previsto": "estrela",
+   "ok": true
+  },
+  {
+   "palavra": "fracas",
+   "t": 32.22,
+   "plano": "camadas",
+   "previsto": "camadas",
+   "ok": true
+  },
+  {
+   "palavra": "freou",
+   "t": 48.4,
+   "plano": "avalanche",
+   "previsto": "avalanche",
+   "ok": true
+  },
+  {
+   "palavra": "avalanche",
+   "t": 49.65,
+   "plano": "avalanche",
+   "previsto": "avalanche",
+   "ok": true
+  },
+  {
+   "palavra": "pijama",
+   "t": 57.27,
+   "plano": "maquete",
+   "previsto": "maquete",
+   "ok": true
+  },
+  {
+   "palavra": "desce",
+   "t": 3.83,
+   "plano": "projetil",
+   "previsto": "projetil",
+   "ok": true
+  },
+  {
+   "palavra": "ponte",
+   "t": 9.28,
+   "plano": "abertura",
+   "previsto": "abertura",
+   "ok": true
+  },
+  {
+   "palavra": "mala",
+   "t": 9.73,
+   "plano": "abertura",
+   "previsto": "abertura",
+   "ok": true
+  },
+  {
+   "palavra": "Bruno",
+   "t": 12.13,
+   "plano": "bruno",
+   "previsto": "bruno",
+   "ok": true
+  }
+ ],
+ "ancoras_ok": true,
+ "legenda_sobre_personagem": [],
+ "quadros_com_legenda_testados": 581
+}

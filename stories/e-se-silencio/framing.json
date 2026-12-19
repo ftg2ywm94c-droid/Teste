@@ -1,0 +1,118 @@
+{
+ "abertura": {
+  "f": 1.3,
+  "theta": 3.0,
+  "pan": -3.5,
+  "antes": 60,
+  "depois": 0,
+  "cabeca_cortada": 0
+ },
+ "bruno": {
+  "f": 1.6,
+  "theta": 13.5,
+  "pan": 0.0,
+  "antes": 11,
+  "depois": 0,
+  "cabeca_cortada": 0
+ },
+ "prefeito": {
+  "f": 1.7,
+  "theta": 13.5,
+  "pan": 0.0,
+  "antes": 36,
+  "depois": 0,
+  "cabeca_cortada": 0
+ },
+ "proibe": {
+  "f": 1.6,
+  "theta": 6.0,
+  "pan": 0.0,
+  "antes": 56,
+  "depois": 0,
+  "cabeca_cortada": 0
+ },
+ "sinos": {
+  "f": 1.0,
+  "theta": 0.0,
+  "pan": 7.0,
+  "antes": 2,
+  "depois": 0,
+  "cabeca_cortada": 0
+ },
+ "quieto": {
+  "f": 1.5,
+  "theta": 6.0,
+  "pan": 0.0,
+  "antes": 66,
+  "depois": 0,
+  "cabeca_cortada": 0
+ },
+ "estrela": {
+  "f": 2.0,
+  "theta": 12.0,
+  "pan": 0.0,
+  "antes": 29,
+  "depois": 0,
+  "cabeca_cortada": 0
+ },
+ "carro": {
+  "f": 1.1,
+  "theta": 0.0,
+  "pan": 3.5,
+  "antes": 6,
+  "depois": 0,
+  "cabeca_cortada": 0
+ },
+ "maquete": {
+  "f": 1.0,
+  "theta": 13.5,
+  "pan": 0.0,
+  "antes": 27,
+  "depois": 0,
+  "cabeca_cortada": 0
+ },
+ "avalanche": {
+  "f": 1.2,
+  "theta": 4.5,
+  "pan": 0.0,
+  "antes": 70,
+  "depois": 24,
+  "cabeca_cortada": 2
+ },
+ "irmao": {
+  "zoom": true,
+  "f": 1.5,
+  "theta": 21.0,
+  "pan": 0.0,
+  "antes": 54,
+  "depois": 0,
+  "cabeca_cortada": 0
+ },
+ "portas": {
+  "zoom": true,
+  "f": 1.0,
+  "theta": 7.5,
+  "pan": -3.5,
+  "antes": 24,
+  "depois": 0,
+  "cabeca_cortada": 0
+ },
+ "hotel": {
+  "zoom": true,
+  "f": 1.2,
+  "theta": 1.5,
+  "pan": 0.0,
+  "antes": 50,
+  "depois": 0,
+  "cabeca_cortada": 0
+ },
+ "culpado": {
+  "zoom": true,
+  "f": 1.5,
+  "theta": 21.0,
+  "pan": 0.0,
+  "antes": 26,
+  "depois": 0,
+  "cabeca_cortada": 0
+ }
+}

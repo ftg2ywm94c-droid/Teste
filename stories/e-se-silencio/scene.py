@@ -11,6 +11,8 @@ Reaproveitado: o voo da avalanche da referência (retemporizado) e a sequência 
 (stories/avalanche-pt, retemporizada). O resto é novo.
 """
 
+import json
+import os
 import runpy
 from math import cos, pi, sin
 from pathlib import Path
@@ -36,7 +38,6 @@ LENGTH = 58.6
 # ---------------------------------------------------------------- places
 TOWER = V(-82.0, B + 12.0, 94.0)  # top deck of the clock tower
 BRIDGE = V(-41.0, B + 0.24, 94.0)
-MUZZLE_O = TOWER + V(0.4, 0.55, -1.5)
 HIT = A.world(-8.0, 0.3, 24.0)  # across the gorge: the slope above the hotel, far from the houses
 T_FIRE, T_HIT = 0.83, 3.15  # hook: the cannon opens the film ("dispara" 0.83, "desce" 3.83)
 SQUARE = V(-12.0, B, 88.0)
@@ -84,35 +85,61 @@ def tourist_walk(m, t, o, yaw, key, spec, k, cadence=2.1, stride=0.8, tiptoe=Fal
     suitcase(m, hand, A_, k)
 
 
+CS = 1.4  # cannon scale: wheel up to Bruno's waist
+TRUNNION = TOWER + V(0.2, 0.62 * CS, -1.6)
+BARREL = 1.7 * CS
+
+
 def cannon_dir():
-    return unit(HIT - MUZZLE_O + up * 40.0)
+    return unit(HIT - (TRUNNION + V(0.0, 0.6, 0.0)) + up * 40.0)
+
+
+def muzzle():
+    return TRUNNION + cannon_dir() * BARREL
 
 
 def cannon(m, T, fire=T_FIRE, banned=False):
+    """A real cannon: banded barrel on a wooden carriage with two spoked wheels."""
+    k = CS
     d = cannon_dir()
-    R = align(d)  # local Y along the barrel
-    kick = 0.3 * np.exp(-10 * max(T - fire, 0)) * (T > fire)
-    o = MUZZLE_O - d * (1.0 + kick)
-    m.shape(o, [0.36, 0.38, 0.31, 0.27, 0.31, 0.31, 0.01], [-0.3, -0.1, 0.2, 1.7, 1.75, 1.9, 1.9], 35, 0, R, 18)
-    m.ball(o - d * 0.3, 0.3, 48, n=12)
-    for s in (-1, 1):
-        w = TOWER + V(0.4 + 0.42 * s, 0.33, -1.25)
-        m.ball(w, (0.08, 0.33, 0.33), 44, n=14)
-    m.box(TOWER + V(0.4, 0.2, -1.2), (0.7, 0.35, 1.1), 44, 0.4)
+    flat = unit(V(d[0], 0, d[2]))
+    side = unit(np.cross(up, flat))
+    F = np.column_stack((side, up, flat))
+    kick = 0.25 * k * np.exp(-10 * max(T - fire, 0)) * (T > fire)
+    o = TRUNNION - flat * kick
+    R = align(d)
+    m.shape(o - d * 0.55 * k, [k * r for r in (0.22, 0.33, 0.33, 0.29, 0.25, 0.23, 0.27, 0.27, 0.16)],
+            [k * h for h in (0.0, 0.08, 0.35, 0.6, 1.2, 2.05, 2.1, 2.25, 2.25)], 8, 0, R, 20)
+    for y in (0.3, 0.95, 1.65):
+        m.shape(o - d * 0.55 * k + d * y * k, [k * (0.34 - 0.04 * y)] * 2, [0.0, 0.07 * k], 48, 0, R, 20)
+    m.ball(o - d * 0.62 * k, 0.13 * k, 48, n=10)  # cascabel knob
+    for sgn in (-1, 1):
+        cheek = o + (side * 0.36 * sgn - up * 0.22 - flat * 0.25) * k
+        m.box(cheek, (0.12 * k, 0.42 * k, 1.25 * k), 44, 0.35, F)
+        w = o + (side * 0.52 * sgn - up * 0.2) * k
+        m.ball(w, (0.07 * k, 0.42 * k, 0.42 * k), 44, 0.6, n=18, R=F @ rot(pi / 2))
+        m.ball(w + side * 0.05 * sgn * k, 0.09 * k, 48, n=10)
+        for j in range(6):
+            a = j * pi / 3 + 0.4 * kick
+            m.rod(w, w + (up * 0.36 * cos(a) + flat * 0.36 * sin(a)) * k, 0.025 * k, 44, 0, 6)
+        m.ball(w, (0.05 * k, 0.43 * k, 0.43 * k), 35, n=18, R=F @ rot(pi / 2))
+    m.rod(o + (-side * 0.6 - up * 0.2) * k, o + (side * 0.6 - up * 0.2) * k, 0.05 * k, 35, 0, 8)
+    m.box(o + (-flat * 0.95 - up * 0.48) * k, (0.5 * k, 0.12 * k, 0.6 * k), 44, 0.5, F)  # trail
     if banned:  # red ring with a slash, hung on the barrel
-        c = MUZZLE_O - d * 0.2 + V(0, 0.15, 0)
-        Rr = align(unit(V(0, 0.15, -1)))
+        c = muzzle() - d * 0.3 + V(0, 0.12, 0)
+        Rr = align(unit(d * 0.3 + V(0, 0.15, 0) - flat))
+        Rr = align(-flat)
         for j in range(24):
             a0, a1 = 2 * pi * j / 24, 2 * pi * (j + 1) / 24
-            m.rod(c + Rr @ V(0.55 * cos(a0), 0, 0.55 * sin(a0)), c + Rr @ V(0.55 * cos(a1), 0, 0.55 * sin(a1)), 0.07, 32, 0, 6)
-        m.rod(c + Rr @ V(-0.39, 0, -0.39), c + Rr @ V(0.39, 0, 0.39), 0.07, 32, 0, 6)
-        m.ball(c, (0.5, 0.5, 0.5) * np.array([1, 0.02, 1]), 13, R=Rr, n=16)
-    return MUZZLE_O
+            m.rod(c + Rr @ V(0.5 * cos(a0), 0, 0.5 * sin(a0)), c + Rr @ V(0.5 * cos(a1), 0, 0.5 * sin(a1)), 0.065, 32, 0, 6)
+        m.rod(c + Rr @ V(-0.35, 0, -0.35), c + Rr @ V(0.35, 0, 0.35), 0.065, 32, 0, 6)
+        m.ball(c, (0.45, 0.01, 0.45), 13, R=Rr, n=16)
+    return muzzle()
 
 
 def shell_pos(T):
     s = (T - T_FIRE) / (T_HIT - T_FIRE)
-    return lerp(MUZZLE_O, HIT, s) + up * 40.0 * s * (1 - s)
+    return lerp(muzzle(), HIT, s) + up * 40.0 * s * (1 - s)
 
 
 def shell_vel(T):
@@ -121,11 +148,8 @@ def shell_vel(T):
 
 
 def shell(m, T):
-    p = shell_pos(T)
-    R = align(unit(shell_vel(T)))
-    m.ball(p, (0.42, 0.95, 0.42), 8, R=R, n=18)
-    m.ball(p + R @ V(0, 0.2, 0), (0.44, 0.13, 0.44), 14, R=R, n=18)
-    m.ball(p - R @ V(0, 0.85, 0), (0.3, 0.12, 0.3), 35, R=R, n=12)
+    """Matte black cannonball, sized to the barrel (radius 0.24)."""
+    m.ball(shell_pos(T), 0.24, 8, 0.1, n=18)
 
 
 def mayor_pose(m, t, o, yaw, key, expression=None, hands=None, turn=0.0, bob=0.0, nod=0.0):
@@ -239,11 +263,27 @@ def clip_keys(keys, inv, t0, t1):
     return out
 
 
+GUEST_MOVE = {(66.5, 1.939): (58.5, 1.939), (70.5, 1.939): (74.5, 1.939),  # guests moved to windows clear of the captions
+              (70.5, 6.289): None, (74.5, 6.289): None}  # two upper guests left out of this film
+
+
 def run_reference(m, t_local):
     real = m.shot
     m.shot = "flight"
-    A.animate(m, t_local)
-    m.shot = real
+    orig = A.tourist
+
+    def moved(m_, t_, z, floor, who):
+        new = GUEST_MOVE.get((z, floor), (z, floor))
+        if new is None:  # not drawn; its cup steam goes under the ground, out of sight
+            return V(5.58, B - 60.0, z)
+        return orig(m_, t_, new[0], new[1], who)
+
+    A.tourist = moved
+    try:
+        A.animate(m, t_local)
+    finally:
+        A.tourist = orig
+        m.shot = real
 
 
 # ---------------------------------------------------------------- shot timing (narration seconds)
@@ -304,9 +344,9 @@ def k_torre():
     keys = []
     for T in span("torre"):
         u = ease(-0.4, 1.4, T)
-        eye = TOWER + lerp(V(-2.2, 2.2, -4.0), V(-1.5, 2.0, -3.1), u)
-        aim = TOWER + lerp(V(0.9, 1.9, -0.9), V(1.2, 2.0, -1.4), u)
-        keys.append((T, tuple(eye), tuple(aim), 50))
+        c = TOWER + V(0.7, lerp(0.5, 0.6, u), -1.0)
+        eye = TOWER + lerp(V(-3.6, 3.3, -8.4), V(-3.0, 3.0, -7.4), u)  # from the open south side, clear of the posts
+        keys.append((T, tuple(eye), tuple(c), 46))
     return keys
 
 
@@ -330,12 +370,12 @@ def k_projetil():
         v = unit(shell_vel(Tc))
         side = -unit(np.cross(v, up))
         u = ease(T_HIT - 1.0, T_HIT + 1.2, T)
-        follow_eye = p - v * 3.4 + side * 1.6 + up * 2.1
+        follow_eye = p - v * 4.4 + side * 0.5 + up * 1.25
         wide_eye = HIT + V(-10.0, 12.0, -14.0)
         eye = lerp(follow_eye, wide_eye, u) + up * 7.0 * sin(pi * u)
         slide_c = HIT + V(0, -2.5, 10.0 * ease(T_HIT + 0.45, T_HIT + 3.0, T))
-        aim = lerp(p - up * 0.55 + side * 0.1, HIT + V(0, 0.5, 10.0 * ease(T_HIT + 0.5, T_HIT + 3.0, T)),
-                   ease(T_HIT - 0.9, T_HIT - 0.1, T))
+        aim = lerp(p + v * 4.0 - up * 0.1, HIT + V(0, 0.5, 10.0 * ease(T_HIT + 0.5, T_HIT + 3.0, T)),
+                   ease(T_HIT - 0.55, T_HIT + 0.05, T))
         keys.append((T, tuple(eye), tuple(aim), lerp(46, 52, u)))
     return keys
 
@@ -389,9 +429,9 @@ def k_portas():
     keys = []
     for T in span("portas"):
         u = ease(START["portas"], END["portas"], T)
-        c = DOOR_O + V(lerp(-0.6, 0.4, u), 1.8, 0.2)
-        eye = DOOR_O + V(lerp(-3.4, 2.6, u), lerp(2.6, 2.0, u), lerp(4.6, 5.0, u))
-        keys.append((T, tuple(eye), tuple(c), 48))
+        c = DOOR_O + V(lerp(0.3, 0.6, u), 1.7, 0.2)
+        eye = DOOR_O + V(lerp(-1.8, 1.4, u), lerp(2.6, 2.3, u), lerp(7.3, 7.5, u))  # pulled back: the whole padded door reads
+        keys.append((T, tuple(eye), tuple(c), 54))
     return keys
 
 
@@ -432,7 +472,7 @@ def k_escova():
     keys = []
     for T in span("escova"):
         u = ease(START["escova"], END["escova"], T)
-        c = MUZZLE_O + V(0, -0.2, 0)
+        c = muzzle() + V(0, -0.2, 0)
         a = lerp(-1.4, -0.75, u)
         eye = c + V(sin(a) * lerp(6.5, 3.4, u), lerp(1.8, 0.7, u), -cos(a) * lerp(6.5, 3.4, u))
         keys.append((T, tuple(eye), tuple(c), 48))
@@ -517,9 +557,9 @@ def animate(m, T):
              id="bruno1", expression="determined" if T < T_FIRE else "smile")
         if T > T_FIRE:
             age = (T - T_FIRE) / 1.2
-            fx.powder(MUZZLE_O + cannon_dir() * 1.2, min(age, 0.99), 2.2)
-            fx.smoke(MUZZLE_O + cannon_dir() * 0.8, T - T_FIRE, 0.9)
-            m.uniforms.update(flash=max(0.0, 1 - (T - T_FIRE) * 6), burst=tuple(MUZZLE_O))
+            fx.powder(muzzle() + cannon_dir() * 1.2, min(age, 0.99), 2.2)
+            fx.smoke(muzzle() + cannon_dir() * 0.8, T - T_FIRE, 0.9)
+            m.uniforms.update(flash=max(0.0, 1 - (T - T_FIRE) * 6), burst=tuple(muzzle()))
             if T < T_FIRE + 0.6:
                 shell(m, T)
         return
@@ -527,9 +567,9 @@ def animate(m, T):
     if shot == "projetil":
         if T < T_HIT:
             shell(m, T)
-            for j in range(6):  # contrail
-                q = shell_pos(T - 0.04 * (j + 1))
-                fx.emit(q, 0.18 + 0.05 * j, 0.5 - 0.07 * j, 2, j * 0.1)
+            for j in range(14):  # trail of snow and smoke behind the ball
+                q = shell_pos(T - 0.03 * (j + 1)) + V(0.08 * sin(j * 2.1), 0.08 * cos(j * 1.7), 0.08 * sin(j * 3.3))
+                fx.emit(q, 0.1 + 0.035 * j, max(0.05, 0.55 - 0.035 * j), 1 if j % 3 else 2, j * 0.37)
         else:
             age = (T - T_HIT) / 1.8
             if age < 1:
@@ -566,7 +606,7 @@ def animate(m, T):
 
     if shot == "proibe":
         slap = ease(16.0, 16.25, T)
-        hand = lerp(TOWER + V(-1.0, 2.0, -0.8), MUZZLE_O + V(-0.35, 0.2, 0.1), slap)
+        hand = lerp(TOWER + V(-1.0, 2.0, -0.8), muzzle() + V(-0.35, 0.2, 0.1), slap)
         mayor_pose(m, T, TOWER + V(-1.5, 0, -0.9), 1.9, "pref2", expression="determined",
                    hands=(TOWER + V(-1.9, 1.5, -0.4), hand))
         pose(m, T, gunner, TOWER + V(1.6, 0, 0.3), -2.0, turn=-0.3, id="bruno2",
@@ -592,8 +632,8 @@ def animate(m, T):
     if shot == "portas":
         padded_door(m, T)
         pat = gesture(T, 22.5, 23.3)
-        pose(m, T, owner, DOOR_O + V(1.9, 0, 1.6), -2.1, turn=0.25,
-             hands=(DOOR_O + V(1.1, 2.0, 1.0), lerp(DOOR_O + V(1.3, 1.6, 1.3), DOOR_O + V(0.55, 1.9, 0.45), pat)),
+        pose(m, T, owner, DOOR_O + V(1.75, 0, 0.95), -2.1, turn=0.25,
+             hands=(DOOR_O + V(1.05, 2.0, 0.55), lerp(DOOR_O + V(1.25, 1.6, 0.75), DOOR_O + V(0.6, 1.9, 0.3), pat)),
              id="irmao3", expression="smile")
         return
 
@@ -644,13 +684,52 @@ def animate(m, T):
 
     if shot == "maquete":
         diorama(m, T)
-        mayor_pose(m, T, TABLE_O + V(0.6, 0, 4.4), -pi / 2, "pref4", expression="smile",
-                   hands=(TABLE_O + V(0.2, 2.55, 3.45), TABLE_O + V(1.1, 2.55, 3.45)), turn=-0.25)
+        o = TABLE_O + V(0.6, 0, 4.4)
+        look = ease(57.0, 57.7, T)  # on "pijama" he turns to face the camera
+        to_cam = np.arctan2(m.eye[0] - o[0], m.eye[2] - o[2])
+        yaw = -pi / 2 + look * ((to_cam + pi / 2 + pi) % (2 * pi) - pi)
+        grip = (TABLE_O + V(0.2, 2.55, 3.45), TABLE_O + V(1.1, 2.55, 3.45))
+        rest = (o + rot(yaw) @ V(-0.75, 1.15, 0.25), o + rot(yaw) @ V(0.75, 1.15, 0.25))
+        hands = tuple(lerp(np.asarray(g), np.asarray(r), look) for g, r in zip(grip, rest))
+        mayor_pose(m, T, o, yaw, "pref4", expression="smile", hands=hands, turn=-0.25 * (1 - look), nod=-0.35 * look)
         return
 
 
 def world(m):
     CAR["world"](m)
+
+
+FRAMING = {} if os.environ.get("E_SE_NOFRAME") else (
+    json.loads((HERE / "framing.json").read_text()) if (HERE / "framing.json").exists() else {})
+
+
+LOCAL_TILT = {"avalanche": ((51.9, 52.45, 6.0), (52.85, 54.1, 17.0))}
+
+
+def reframe(name, keys):
+    """Constant per-shot pull-back f and downward tilt theta (tools/autoframe.py) that keep bodies off the captions."""
+    fr = FRAMING.get(name)
+    if not fr:
+        return keys
+    f = fr["f"]
+    out = []
+    for k in keys:
+        local = sum(dt * ease(a - 0.7, a, k[0]) * (1 - ease(b, b + 0.7, k[0])) for a, b, dt in LOCAL_TILT.get(name, ()))
+        th = np.deg2rad(fr["theta"] + local)
+        eye, aim = np.asarray(k[1], float), np.asarray(k[2], float)
+        rest = tuple(k[3:])
+        if fr.get("zoom"):  # widen the lens (fov) instead of moving the camera back into a wall
+            rest = (float(np.rad2deg(2 * np.arctan(np.tan(np.deg2rad(k[3]) / 2) * f))),) + rest[1:]
+        else:
+            eye = aim + (eye - aim) * f
+        v = aim - eye
+        d = unit(v)
+        right = unit(np.cross(d, up))
+        d2 = d * cos(th) - np.cross(right, d) * sin(th)
+        b = np.deg2rad(fr.get("pan", 0.0))
+        d2 = d2 * cos(b) + np.cross(up, d2) * sin(b) + up * np.dot(up, d2) * (1 - cos(b))
+        out.append((k[0], tuple(eye), tuple(eye + d2 * np.linalg.norm(v))) + rest)
+    return out
 
 
 def build_shots():
@@ -672,14 +751,15 @@ def build_shots():
             keys = [(CAR_NEW(k[0] + CAR["OFF"]), k[1], tuple(np.asarray(k[2]) - up * drop)) + tuple(k[3:])
                     for k in old.keys]
             fast = tuple((CAR_NEW(a + CAR["OFF"]), CAR_NEW(b + CAR["OFF"])) for a, b in old.fast)
+            keys = reframe(name, keys)
             shots.append(Shot(name, start, keys, light="alpine", shadow=old.shadow, sd=old.sd, fast=fast))
         elif name == "avalanche":
-            keys = clip_keys(flight_keys, AV_INV, start, END[name])
+            keys = reframe(name, clip_keys(flight_keys, AV_INV, start, END[name]))
             shots.append(Shot(name, start, keys, light="alpine", shadow=((0, -8, 36), 62), sd=0.126,
                               fast=((AV_INV(2.13), AV_INV(3.44)), (AV_INV(4.92), AV_INV(7.35))),
                               rush=((AV_INV(170 / 30), AV_INV(213 / 30)),)))
         elif name == "estrela":
-            keys = clip_keys(flight_keys, SK_INV, start, END[name])
+            keys = reframe(name, clip_keys(flight_keys, SK_INV, start, END[name]))
             shots.append(Shot(name, start, keys, light="alpine", shadow=((0, -8, 36), 62), sd=0.126,
                               fast=((SK_INV(2.13), SK_INV(2.5)),)))
         else:
@@ -688,7 +768,7 @@ def build_shots():
                   "sinos": (tuple(BELL_O), 8), "portas": (tuple(DOOR_O), 8), "hotel": ((5, B, 62), 18),
                   "quieto": (tuple(BRIDGE), 14), "camadas": (tuple(LAYERS_O), 14), "escova": (tuple(TOWER), 10),
                   "inverno": (tuple(LAYERS_O), 16), "culpado": (tuple(CROWD), 10), "maquete": (tuple(TABLE_O), 14)}
-            shots.append(Shot(name, start, keyfn[name](), light=light.get(name, "alpine"), shadow=sh[name],
+            shots.append(Shot(name, start, reframe(name, keyfn[name]()), light=light.get(name, "alpine"), shadow=sh[name],
                               sd=0.14, fast=((T_FIRE, T_HIT),) if name == "projetil" else ()))
     return shots
 
