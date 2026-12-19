@@ -155,7 +155,16 @@ void paint0(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
     if(k==120)alb=vec3(1.,.80,.30);                         // moeda
     if(k==121)alb=vec3(.97,.94,.86);                        // papel
     if(k==122)alb=vec3(.20,.38,.62);                        // azul (caminhão)
+    if(k==128)alb=vec3(.42,.36,.62)*(.9+.15*noise(P.xy*4.+P.zy*3.));   // sofá (tecido gasto)
+    if(k==129)alb=vec3(.96,.80,.62)*grime;                  // parede da casinha
+    if(k==130)alb=vec3(.78,.34,.22)*(.9+.12*sin(P.y*28.));  // telhado de barro
+    if(k==131)alb=vec3(.22,.45,.82);                        // planta azul
+    if(k==136){col=mix(vec3(.72,.80,.95),vec3(.9,.92,1.),.5);return;}   // fio de chuva
     if(k==123)alb=vec3(.92,.50,.20);                        // laranja caminhão
+    if(k==132)alb=vec3(.20,.38,.62);                        // cabine azul
+    if(k==133)alb=vec3(.86,.20,.17);                        // cabine vermelha
+    if(k==134)alb=vec3(.97,.94,.86);                        // cabine branca
+    if(k==135)alb=vec3(.40,.65,.32);                        // confete verde (pontual)
     col=cel(alb,nl,sh,soft);
     if(stationOn>0.&&pool.z>0.){                            // luz da cobertura acesa: poça quente no pátio e no forro
         vec2 d=abs(P.xz-pool.xy)-pool.zw;
