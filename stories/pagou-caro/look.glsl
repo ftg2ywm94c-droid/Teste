@@ -86,12 +86,17 @@ void paint0(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
     if(k==90)alb=vec3(.88,.62,.30);                         // cachorro
     if(k==91)alb=vec3(.97,.90,.78);                         // cachorro claro
     if(k==92)alb=vec3(.36,.30,.42);                         // calça/sapato escuro
+    if(k==93)alb=vec3(.52,.30,.17);                         // cachorro: orelha e mancha marrom
+    if(k==94)alb=vec3(.84,.20,.22);                         // coleira vermelha
+    if(k==95)alb=vec3(1.,.80,.30);                          // plaquinha dourada
+    if(k==90||k==91||k==93)alb*=.93+.12*strokes(P.xz+P.y*.7,2.2); // pelo pincelado
     if(chr){
         vec3 Vd=normalize(eye-P);
         vec3 Lc=normalize(light-2.*min(0.,dot(light,Vd))*Vd);   // chave do desenho sempre do lado da câmera
         float l=smoothstep(-.02,soft,dot(n,Lc))*sh;
         col=alb*mix(shadowTint()*1.15,vec3(1.10,1.0,.90),.06+.94*l);
-        if(k==88||k==86)col+=.06;
+        if(k==88||k==86||k==95)col+=.06;
+        if(k==95||k==88)col+=.25*pow(sat(dot(R,Lc)),24.);
         return;
     }
     // ---- cenário
@@ -166,6 +171,10 @@ void paint0(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
     if(k==134)alb=vec3(.97,.94,.86);                        // cabine branca
     if(k==135)alb=vec3(.40,.65,.32);                        // confete verde (pontual)
     col=cel(alb,nl,sh,soft);
+    if(k==122||k==123||k==132||k==133||k==134||k==107){   // pintura automotiva: brilho de verniz + reflexo do céu
+        float fr=pow(1.-sat(dot(n,normalize(eye-P))),3.);
+        col+=(.45*glossy*sh+.12*fr)*vec3(1.,.93,.85);
+    }
     if(stationOn>0.&&pool.z>0.){                            // luz da cobertura acesa: poça quente no pátio e no forro
         vec2 d=abs(P.xz-pool.xy)-pool.zw;
         float f=1.-smoothstep(-1.2,2.4,max(d.x,d.y));

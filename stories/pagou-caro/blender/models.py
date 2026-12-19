@@ -540,25 +540,161 @@ def roller():
     export("roller_drum")
 
 
+def tapered(name, bot, top, z0, z1, loc, bevel, k, shift=0.0):
+    """Caixa afunilada (bot/top = (largura, comprimento)); shift desloca o topo em Y (para-brisa inclinado)."""
+    bx, by = bot[0] / 2, bot[1] / 2
+    tx, ty = top[0] / 2, top[1] / 2
+    v = [(-bx, -by, z0), (bx, -by, z0), (bx, by, z0), (-bx, by, z0),
+         (-tx, -ty + shift, z1), (tx, -ty + shift, z1), (tx, ty + shift, z1), (-tx, ty + shift, z1)]
+    f = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(v, [], f)
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    o.location = loc
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    bm = o.modifiers.new("bevel", "BEVEL")
+    bm.width, bm.segments, bm.limit_method = bevel, 4, "NONE"
+    set_mat(o, k)
+    return o
+
+
 def truck():
-    """Caminhão-baú (sem rodas; as rodas giram na engine). 123 = cor da cabine, trocada por instância."""
+    """Caminhão-baú de miniatura (rodas giram na engine). 123 = cor da cabine, trocada por instância.
+    Frente em -Y. Eixos: dianteiro y=-2.6, traseiros y=1.8 e 2.9 (rodas duplas na engine), raio 0,48."""
     reset()
-    rounded_box("chassi", (1.9, 6.4, 0.35), (0, 0.2, 0.75), 0.05, 2, 109)
-    rounded_box("cabine", (2.0, 1.8, 1.8), (0, -2.1, 1.75), 0.2, 4, 123)
-    rounded_box("capo", (1.9, 0.6, 0.9), (0, -3.15, 1.25), 0.15, 3, 123)
-    rounded_box("parabrisa", (1.7, 0.1, 0.75), (0, -3.0, 2.15), 0.05, 2, 110)
-    rounded_box("janela_l", (2.02, 0.8, 0.55), (0, -2.0, 2.2), 0.04, 2, 110)
-    rounded_box("grade", (1.5, 0.08, 0.45), (0, -3.46, 1.15), 0.03, 2, 109)
-    for x in (-0.75, 0.75):
-        cylinder(f"farol{x}", 0.13, 0.06, (x, -3.47, 1.35), rot=(math.pi / 2, 0, 0), k=111, verts=14)
-    rounded_box("bau", (2.2, 4.3, 2.4), (0, 1.25, 2.15), 0.08, 3, 108)
-    rounded_box("faixa_bau", (2.22, 4.32, 0.35), (0, 1.25, 1.35), 0.03, 2, 123)
-    rounded_box("parachoque", (2.0, 0.2, 0.25), (0, -3.5, 0.75), 0.05, 2, 109)
+    for x in (-0.55, 0.55):  # longarinas
+        rounded_box(f"longarina{x}", (0.18, 6.8, 0.3), (x, 0.2, 0.78), 0.03, 2, 109)
+    rounded_box("parachoque", (2.35, 0.32, 0.42), (0, -3.62, 0.72), 0.1, 3, 109)
+    rounded_box("placa", (0.52, 0.03, 0.15), (0, -3.79, 0.7), 0.01, 1, 125)
+    for x in (-0.85, 0.85):
+        cylinder(f"neblina{x}", 0.09, 0.05, (x, -3.79, 0.72), rot=(math.pi / 2, 0, 0), k=111, verts=14)
+    # cabine com capô curto, cantos bem arredondados
+    tapered("cabine", (2.32, 1.9), (2.18, 1.55), 1.0, 3.05, (0, -2.45, 0), 0.22, 123, shift=0.18)
+    rounded_box("capo", (2.2, 0.75, 0.95), (0, -3.25, 1.35), 0.22, 4, 123)
+    tapered("defletor", (2.1, 1.3), (1.9, 0.5), 3.0, 3.6, (0, -2.25, 0), 0.12, 123, shift=0.35)
+    rounded_box("viseira", (2.15, 0.28, 0.1), (0, -3.32, 2.98), 0.04, 2, 109)
+    turned("parabrisa", (2.0, 0.06, 0.95), (0, -3.28, 2.45), 0.05, 2, 110, (-0.12, 0, 0))
+    rounded_box("coluna_meio", (0.07, 0.08, 0.95), (0, -3.32, 2.45), 0.02, 1, 109)
+    for sx in (-1, 1):
+        x = sx * 1.165
+        rounded_box(f"janela{sx}", (0.04, 0.95, 0.7), (x, -2.4, 2.45), 0.04, 2, 110)
+        rounded_box(f"porta_frisoA{sx}", (0.03, 0.03, 1.5), (x, -1.85, 1.9), 0.01, 1, 109)
+        rounded_box(f"porta_frisoB{sx}", (0.03, 0.03, 1.5), (x, -3.0, 1.9), 0.01, 1, 109)
+        rounded_box(f"macaneta{sx}", (0.05, 0.22, 0.06), (x + sx * 0.02, -2.05, 1.95), 0.02, 1, 108)
+        for i, z in enumerate((0.55, 0.9)):  # degraus
+            rounded_box(f"degrau{sx}{i}", (0.28, 0.5, 0.06), (sx * 1.05, -2.35, z), 0.02, 1, 108)
+        rounded_box(f"suporte_degrau{sx}", (0.06, 0.5, 0.45), (sx * 1.17, -2.35, 0.72), 0.02, 1, 109)
+        # retrovisor: braço + espelho
+        rounded_box(f"braco_esp{sx}", (0.42, 0.05, 0.05), (sx * 1.35, -3.05, 2.65), 0.02, 1, 109)
+        rounded_box(f"espelho{sx}", (0.1, 0.16, 0.5), (sx * 1.58, -3.02, 2.5), 0.04, 2, 109)
+        rounded_box(f"espelho_vidro{sx}", (0.02, 0.12, 0.42), (sx * 1.58, -3.11, 2.5), 0.01, 1, 110)
+        # para-lama dianteiro (arco) e traseiros
+        cylinder(f"paralama{sx}", 0.62, 0.42, (sx * 1.0, -2.6, 0.5), rot=(0, math.pi / 2, 0), k=109, verts=24)
+        o = bpy.context.object
+        cylinder(f"corte{sx}", 0.54, 0.6, (sx * 1.0, -2.6, 0.5), rot=(0, math.pi / 2, 0), k=109, verts=24)
+        boolean(o, bpy.context.object)
+        rounded_box(f"corte_baixo{sx}", (0.7, 1.6, 0.6), (sx * 1.0, -2.6, 0.25), 0.0, 1, 109)
+        boolean(o, bpy.context.object)
+        rounded_box(f"paralama_tras{sx}", (0.55, 2.4, 0.08), (sx * 0.98, 2.35, 1.08), 0.03, 2, 109)
+        for y in (3.55,):
+            rounded_box(f"aba{sx}", (0.5, 0.04, 0.55), (sx * 0.98, y, 0.75), 0.02, 1, 109)
+        # tanque de diesel e caixa de bateria
+        cylinder(f"tanque{sx}", 0.3, 1.1, (sx * 0.95, -0.9, 0.85), rot=(math.pi / 2, 0, 0), k=108, verts=20, bevel=0.03)
+        for y in (-1.25, -0.55):
+            cylinder(f"cinta{sx}{y}", 0.315, 0.05, (sx * 0.95, y, 0.85), rot=(math.pi / 2, 0, 0), k=109, verts=20)
+        # lanternas da frente
+        rounded_box(f"farol{sx}", (0.42, 0.05, 0.2), (sx * 0.78, -3.63, 1.25), 0.03, 2, 111)
+        rounded_box(f"seta{sx}", (0.16, 0.05, 0.2), (sx * 1.07, -3.62, 1.25), 0.03, 2, 119)
+    for i in range(5):  # grade com frisos
+        rounded_box(f"grade{i}", (1.0, 0.05, 0.06), (0, -3.63, 1.05 + 0.1 * i), 0.02, 1, 108)
+    rounded_box("grade_fundo", (1.1, 0.03, 0.55), (0, -3.6, 1.25), 0.02, 1, 109)
+    cylinder("emblema", 0.08, 0.03, (0, -3.64, 1.62), rot=(math.pi / 2, 0, 0), k=124, verts=16)
+    cylinder("escape", 0.08, 1.9, (1.0, -1.5, 2.3), k=108, verts=14, bevel=0.02)
+    cylinder("escape_ponta", 0.1, 0.25, (1.0, -1.5, 3.3), k=109, verts=14)
+    # baú com nervuras, trilhos, portas traseiras
+    rounded_box("bau", (2.4, 4.6, 2.6), (0, 1.35, 2.35), 0.06, 3, 108)
+    for i in range(12):
+        y = -0.8 + 0.39 * i
+        for sx in (-1, 1):
+            rounded_box(f"nervura{i}{sx}", (0.04, 0.06, 2.5), (sx * 1.215, y, 2.35), 0.01, 1, 108)
+    for z in (1.08, 3.62):
+        rounded_box(f"trilho{z}", (2.46, 4.66, 0.1), (0, 1.35, z), 0.03, 2, 109)
+    rounded_box("faixa_bau", (2.44, 4.62, 0.3), (0, 1.35, 1.45), 0.02, 2, 123)
+    for sx in (-1, 1):
+        text("CARGA", 0.55, (sx * 1.262, 1.35, 2.55), 123, depth=0.02, face="+X" if sx > 0 else "-X")
+        for z in (1.6, 2.4, 3.2):
+            rounded_box(f"refletor{sx}{z}", (0.03, 0.12, 0.06), (sx * 1.22, 3.5, z), 0.01, 1, 119)
+    rounded_box("porta_tras", (2.3, 0.04, 2.45), (0, 3.66, 2.35), 0.03, 2, 108)
+    rounded_box("vao", (0.03, 0.05, 2.45), (0, 3.69, 2.35), 0.01, 1, 109)
+    for x in (-0.45, 0.45):
+        rounded_box(f"trava{x}", (0.05, 0.05, 2.4), (x, 3.7, 2.35), 0.02, 1, 109)
+    for sx in (-1, 1):
+        rounded_box(f"lanterna{sx}", (0.3, 0.05, 0.14), (sx * 0.9, 3.7, 0.95), 0.02, 1, 107)
+    rounded_box("parachoque_tras", (2.2, 0.12, 0.14), (0, 3.62, 0.62), 0.03, 2, 109)
     export("truck")
     reset()
-    cylinder("pneu", 0.48, 0.35, (0, 0, 0), rot=(0, math.pi / 2, 0), k=109, verts=24, bevel=0.08)
-    cylinder("aro", 0.25, 0.37, (0, 0, 0), rot=(0, math.pi / 2, 0), k=108, verts=16)
+    wheel_model("wheel", 0.48, 0.34)
     export("wheel")
+
+
+def wheel_model(name, r, w):
+    """Pneu com banda de rodagem, aro estampado, cubo e porcas (eixo em X)."""
+    cylinder("pneu", r, w, (0, 0, 0), rot=(0, math.pi / 2, 0), k=109, verts=32, bevel=0.06 * r / 0.48)
+    for i in range(22):  # garras da banda
+        a = 2 * math.pi * i / 22
+        turned(f"garra{i}", (w * 0.8, 0.09 * r / 0.48, 0.05 * r / 0.48), (0, r * math.cos(a), r * math.sin(a)),
+               0.01, 1, 109, (-a, 0, 0))
+    for sx in (-1, 1):
+        cylinder(f"aro{sx}", r * 0.6, 0.03, (sx * w / 2, 0, 0), rot=(0, math.pi / 2, 0), k=108, verts=24)
+        cylinder(f"cubo{sx}", r * 0.24, 0.06, (sx * (w / 2 + 0.02), 0, 0), rot=(0, math.pi / 2, 0), k=109, verts=16)
+        for i in range(8):
+            a = 2 * math.pi * i / 8
+            cylinder(f"porca{sx}{i}", r * 0.035, 0.05, (sx * (w / 2 + 0.03), r * 0.36 * math.cos(a), r * 0.36 * math.sin(a)),
+                     rot=(0, math.pi / 2, 0), k=111, verts=6)
+
+
+def car():
+    """Carro de passeio de miniatura (sedã compacto), 4,2 m. 123 = cor da lataria, trocada por instância.
+    Frente em -Y. Rodas na engine: x ±0.8, y -1.3 e 1.35, raio 0,33."""
+    reset()
+    tapered("lataria", (1.78, 4.2), (1.72, 4.0), 0.3, 0.86, (0, 0, 0), 0.2, 123)
+    tapered("capo", (1.66, 1.1), (1.6, 0.95), 0.8, 0.92, (0, -1.45, 0), 0.08, 123, shift=0.05)
+    tapered("tampa", (1.66, 0.8), (1.6, 0.7), 0.8, 0.94, (0, 1.65, 0), 0.08, 123)
+    # estufa de vidro com teto e colunas na cor da lataria
+    tapered("vidros", (1.6, 2.25), (1.3, 1.3), 0.84, 1.4, (0, 0.2, 0), 0.07, 110, shift=0.12)
+    tapered("teto", (1.36, 1.4), (1.28, 1.28), 1.36, 1.47, (0, 0.33, 0), 0.06, 123)
+    for sx in (-1, 1):
+        for y, top_y, k in ((-0.92, -0.32, 123), (0.25, 0.3, 109), (1.32, 0.95, 123)):
+            a0 = Vector((sx * 0.79 * (1 if y != 0.25 else 0.93), y, 0.86))
+            a1 = Vector((sx * 0.64, top_y, 1.38))
+            d = a1 - a0
+            o = rounded_box(f"coluna{sx}{y}", (0.07, 0.09, d.length), (0, 0, 0), 0.02, 1, k)
+            o.rotation_mode = "QUATERNION"
+            o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d)
+            o.location = (a0 + a1) / 2
+    for sx in (-1, 1):
+        x = sx * 0.9
+        rounded_box(f"friso_porta{sx}", (0.02, 0.025, 0.6), (x, 0.4, 0.68), 0.01, 1, 109)
+        rounded_box(f"friso_porta2{sx}", (0.02, 0.025, 0.6), (x, -0.55, 0.68), 0.01, 1, 109)
+        rounded_box(f"saia{sx}", (0.04, 2.1, 0.12), (x, 0.0, 0.38), 0.02, 1, 109)
+        for y in (-0.35, 0.6):
+            rounded_box(f"macaneta{sx}{y}", (0.04, 0.16, 0.04), (x + 0.01 * sx, y, 0.82), 0.015, 1, 108)
+        rounded_box(f"espelho{sx}", (0.18, 0.12, 0.12), (sx * 0.95, -0.75, 1.0), 0.04, 2, 123)
+        for y in (-1.3, 1.35):  # caixas de roda escuras
+            cylinder(f"caixa{sx}{y}", 0.38, 0.1, (sx * 0.86, y, 0.36), rot=(0, math.pi / 2, 0), k=109, verts=24)
+        rounded_box(f"farol{sx}", (0.42, 0.06, 0.16), (sx * 0.58, -2.08, 0.8), 0.04, 2, 111)
+        rounded_box(f"lanterna{sx}", (0.42, 0.06, 0.16), (sx * 0.58, 2.08, 0.82), 0.04, 2, 107)
+    rounded_box("grade", (0.7, 0.04, 0.16), (0, -2.09, 0.62), 0.03, 2, 109)
+    rounded_box("parachoque", (1.8, 0.16, 0.18), (0, -2.08, 0.42), 0.06, 2, 109)
+    rounded_box("parachoque_tras", (1.8, 0.16, 0.18), (0, 2.08, 0.42), 0.06, 2, 109)
+    rounded_box("placa", (0.42, 0.02, 0.12), (0, -2.17, 0.45), 0.01, 1, 125)
+    rounded_box("placa_tras", (0.42, 0.02, 0.12), (0, 2.17, 0.62), 0.01, 1, 125)
+    export("car")
+    reset()
+    wheel_model("pneu", 0.33, 0.22)
+    export("car_wheel")
 
 
 def arch():
@@ -670,26 +806,9 @@ def medicine():
     export("medicine")
 
 
-table()
-contract()
-blueprint()
-envelope()
-excavator()
-roller()
-truck()
-arch()
-tree()
-rock_cut()
-bridge()
-house()
-sofa()
-bowl()
-medicine()
-
-road_module()
-km_sign()
-speed_sign()
-toll_ahead_sign()
-station_ahead_sign()
-toll()
-station()
+import sys
+ONLY = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+for fn in (table, contract, blueprint, envelope, excavator, roller, truck, car, arch, tree, rock_cut, bridge, house, sofa,
+           bowl, medicine, road_module, km_sign, speed_sign, toll_ahead_sign, station_ahead_sign, toll, station):
+    if not ONLY or fn.__name__ in ONLY:
+        fn()

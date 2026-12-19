@@ -154,39 +154,69 @@ def ink_part(m, pos, size, k, R=np.eye(3), w=0.06, n=18, mm=12):
 
 
 def dog(m, t, o, yaw, s=1.0, guilty=0.0, happy=1.0):
-    """Cachorro gigante sentado (~4,6 m), traço dos bonecos: corpo, cabeça, focinho, orelhas, rabo abanando."""
+    """Cachorro gigante sentado (~4,8 m), traço dos bonecos: cabeção, bochechas, olhos com brilho, sobrancelhas,
+    orelhas caídas marrons, mancha no olho, coleira com plaquinha, patas com dedinhos, rabo abanando."""
     R = rot(yaw)
 
     def at(x, y, z):
         return o + R @ (V(x, y, z) * s)
 
-    br = 0.03 * sin(2 * pi * t / 1.6)
-    ink_part(m, at(0, 1.5 + br, 0.2), np.array([1.25, 1.55, 1.35]) * s, 90, R)              # corpo
-    ink_part(m, at(0, 1.6 + br, 0.95), np.array([0.8, 1.0, 0.6]) * s, 91, R)                  # peito claro
-    for x in (-0.75, 0.75):
-        ink_part(m, at(x, 0.45, 1.0), np.array([0.32, 0.45, 0.5]) * s, 91, R)                 # patas da frente
-        ink_part(m, at(x * 1.25, 0.5, -0.4), np.array([0.55, 0.5, 0.75]) * s, 90, R)          # coxas
-    hy = 3.55 + br - 0.35 * guilty
-    nod = 0.12 * sin(2 * pi * t / 2.2) * happy - 0.45 * guilty
-    H = R @ tilt(nod)
+    br = 0.035 * sin(2 * pi * t / 1.6)
+    # corpo em pera, barriga clara, ancas e patas traseiras com sola
+    ink_part(m, at(0, 1.45 + br, 0.0), np.array([1.2, 1.45, 1.2]) * s, 90, R)
+    ink_part(m, at(0, 2.35 + br, 0.35), np.array([0.85, 0.75, 0.75]) * s, 90, R)              # ombros
+    ink_part(m, at(0, 1.55 + br, 0.72), np.array([0.72, 1.0, 0.55]) * s, 91, R, w=0.0)        # barriga
+    for sx in (-1, 1):
+        ink_part(m, at(sx * 1.0, 0.62, -0.2), np.array([0.62, 0.6, 0.85]) * s, 90, R)          # ancas
+        ink_part(m, at(sx * 1.2, 0.16, 0.55), np.array([0.34, 0.17, 0.55]) * s, 91, R, w=0.04)  # pé traseiro
+        # pata da frente: braço comprido + mão redonda com três dedinhos
+        top, low = at(sx * 0.55, 2.2 + br, 0.75), at(sx * 0.62, 0.35, 1.05)
+        m.rod(top, low, 0.3 * s, 90, 0, 16)
+        m.rod(top + R @ V(0, 0, -0.05 * s), low + R @ V(0, 0, -0.05 * s), 0.34 * s, 3, 0, 16)
+        ink_part(m, at(sx * 0.64, 0.22, 1.2), np.array([0.38, 0.22, 0.42]) * s, 91, R, w=0.04)
+        for d in (-1, 0, 1):
+            p0 = at(sx * 0.64 + d * 0.12, 0.3, 1.55)
+            m.rod(p0, p0 + R @ V(0, 0.12 * s, -0.08 * s), 0.018 * s, 80, 0, 6)
+    hy = 3.75 + br - 0.4 * guilty
+    nod = 0.1 * sin(2 * pi * t / 2.2) * happy - 0.42 * guilty
+    tiltz = 0.12 * sin(2 * pi * t / 3.1) * happy
+    H = R @ tilt(nod) @ np.array([[cos(tiltz), -sin(tiltz), 0], [sin(tiltz), cos(tiltz), 0], [0, 0, 1]])
 
     def head(x, y, z):
-        return at(0, hy, 0.55) + H @ (V(x, y, z) * s)
+        return at(0, hy, 0.6) + H @ (V(x, y, z) * s)
 
-    ink_part(m, head(0, 0, 0), np.array([1.05, 0.95, 0.95]) * s, 90, H)                       # cabeça
-    ink_part(m, head(0, -0.25, 0.75), np.array([0.55, 0.42, 0.5]) * s, 91, H)                 # focinho
-    ink_part(m, head(0, -0.08, 1.2), np.array([0.2, 0.15, 0.14]) * s, 80, H, w=0.03)          # nariz
-    for x in (-1, 1):
-        ink_part(m, head(0.38 * x, 0.25, 0.78), np.array([0.13, 0.17, 0.08]) * s, 88, H, w=0.025)   # olhos
-        ink_part(m, head(0.38 * x, 0.23 - 0.03 * guilty, 0.84), np.array([0.07, 0.09, 0.05]) * s, 80, H, w=0.0)
-        ear = H @ rot(0.2 * x) @ tilt(-0.4 + 1.3 * guilty)
-        ink_part(m, head(0.95 * x, 0.15 - 0.4 * guilty, -0.05), np.array([0.28, 0.75, 0.16]) * s, 92, ear, w=0.04)  # orelhas
+    # coleira + plaquinha "TOTÓ" (dourada)
+    ink_part(m, at(0, 2.95 + br, 0.42), np.array([0.82, 0.16, 0.7]) * s, 94, R, w=0.04)
+    ink_part(m, at(0, 2.72 + br, 1.12), np.array([0.17, 0.17, 0.05]) * s, 95, R, w=0.03)
+    ink_part(m, head(0, 0, 0), np.array([1.15, 1.0, 0.98]) * s, 90, H)                        # cabeção
+    for sx in (-1, 1):
+        ink_part(m, head(0.55 * sx, -0.42, 0.55), np.array([0.5, 0.38, 0.45]) * s, 91, H)      # bochechas
+    ink_part(m, head(0, -0.3, 0.88), np.array([0.42, 0.32, 0.38]) * s, 91, H)                 # focinho
+    ink_part(m, head(0, -0.08, 1.24), np.array([0.24, 0.17, 0.15]) * s, 80, H, w=0.03)        # nariz
+    ink_part(m, head(0.07, -0.02, 1.36), np.array([0.06, 0.04, 0.03]) * s, 88, H, w=0.0)      # brilho do nariz
+    ink_part(m, head(-0.45, 0.32, 0.62), np.array([0.36, 0.34, 0.2]) * s, 93, H, w=0.0)       # mancha no olho
+    for sx in (-1, 1):
+        ex = 0.4 * sx
+        ink_part(m, head(ex, 0.3, 0.8), np.array([0.17, 0.21 - 0.06 * guilty, 0.08]) * s, 88, H, w=0.025)  # olho
+        ink_part(m, head(ex + 0.02 * sx * guilty, 0.27 - 0.04 * guilty, 0.87), np.array([0.1, 0.13, 0.05]) * s, 80, H, w=0.0)
+        ink_part(m, head(ex + 0.04, 0.33 - 0.04 * guilty, 0.91), np.array([0.035, 0.035, 0.02]) * s, 88, H, w=0.0)
+        # sobrancelha: sobe no meio quando culpado
+        b0 = head(ex - 0.13 * sx, 0.58 + 0.12 * guilty, 0.8)
+        b1 = head(ex + 0.13 * sx, 0.58 - 0.05 * guilty, 0.8)
+        m.rod(b0, b1, 0.035 * s, 80, 0, 8)
+        ear = H @ rot(0.15 * sx) @ tilt(-0.25 + 1.2 * guilty + 0.15 * sin(2 * pi * t * 1.3) * happy)
+        ink_part(m, head(1.0 * sx, 0.05 - 0.35 * guilty, -0.1), np.array([0.3, 0.85, 0.18]) * s, 93, ear, w=0.045)
     if happy > 0.2:
-        ink_part(m, head(0, -0.62, 0.9), np.array([0.2, 0.28, 0.1]) * s, 89, H, w=0.03)       # língua
-    wag = sin(2 * pi * t * 2.6) * (0.7 * happy + 0.1)
-    for i in range(5):
-        u = i / 4
-        ink_part(m, at(0.9 * u * sin(wag) * 0.6, 0.6 + 0.9 * u, -1.25 - 0.25 * u), V(0.18, 0.18, 0.18) * s, 90, R, w=0.04)
+        ink_part(m, head(0, -0.62, 1.0), np.array([0.22, 0.12, 0.22]) * s, 89, H, w=0.03)      # boca aberta
+        ink_part(m, head(0, -0.78, 1.1), np.array([0.16, 0.24, 0.07]) * s, 89, H, w=0.025)     # língua
+    else:
+        m.rod(head(-0.18, -0.58, 1.08), head(0.18, -0.6, 1.08), 0.025 * s, 80, 0, 8)
+    wag = sin(2 * pi * t * 2.6) * (0.75 * happy + 0.1)
+    prev = None
+    for i in range(7):
+        u = i / 6
+        p = at(0.95 * u * sin(wag), 0.4 + 1.1 * u ** 1.3, -1.15 - 0.35 * u)
+        ink_part(m, p, V(0.2, 0.2, 0.2) * s * (1.0 - 0.3 * u), 90 if i < 6 else 91, R, w=0.04)
 
 
 def coin(m, p, R=np.eye(3)):
@@ -201,13 +231,30 @@ def sheet(m, p, R, k=121, w=0.55, h=0.75):
     m.box(p + R @ V(0.12, -0.009, -0.25), (0.18, 0.004, 0.1), 107, 0, R)
 
 
+TRUCK_S, CAR_S = 1.35, 1.5   # escala dos veículos perto dos bonecos (~3,3 m)
+
+
 def truck(m, t, o, yaw, color=123, speed=0.0):
     R = rot(yaw)
-    hero(m, "truck", o, R, recolor={123: color})
-    spin = speed * t / 0.48
-    for x in (-0.95, 0.95):
-        for z in (-2.6, 1.8, 2.9):
-            hero(m, "wheel", o + R @ V(x, 0.48, z), R @ tilt(-spin))
+    S = TRUCK_S
+    hero(m, "truck", o, R, scale=S, recolor={123: color})
+    W = R @ tilt(-speed * t / (0.48 * S))
+    for sx in (-1, 1):
+        hero(m, "wheel", o + R @ V(sx * 1.0, 0.48, -2.6) * S, W, scale=S)
+        for z in (1.8, 2.9):
+            for x in (0.8, 1.15):
+                hero(m, "wheel", o + R @ V(sx * x, 0.48, z) * S, W, scale=S)
+
+
+def car(m, t, o, yaw, color=132, speed=0.0, bounce=0.0):
+    R = rot(yaw)
+    S = CAR_S
+    lift = V(0, 0.02 * sin(t * 13.0 + bounce) * (speed > 0), 0)
+    hero(m, "car", o + lift, R, scale=S, recolor={123: color})
+    W = R @ tilt(-speed * t / (0.33 * S))
+    for sx in (-1, 1):
+        for z in (-1.3, 1.35):
+            hero(m, "car_wheel", o + R @ V(sx * 0.8, 0.33, z) * S, W, scale=S)
 
 
 def roller(m, t, o, yaw, speed=0.0):
@@ -441,6 +488,10 @@ def animate(m, t):
                 if y > 0:
                     coin(m, box + V(0.02 * i, 0.25 + y, 0.0), rot(i) @ tilt(0.3 + 4 * t))
         m.box(TOLL + V(0.85, 1.75, -1.1), (0.7, 0.02, 0.35), 125)
+    elif s == "rodovia":
+        for i, (x, z0, v, yaw, c) in enumerate(((-1.75, -60.0, 16.0, pi, 107), (1.75, 8.0, -14.0, 0.0, 134),
+                                                (-1.75, -95.0, 16.0, pi, 132))):
+            car(m, t, V(x, crown(x), z0 + v * (t - 2.62)), yaw, c, speed=abs(v), bounce=i)
     elif s == "obra":
         excavator(m, t, V(-6.5, float(ground_y(-6.5, -50)), -50.0), -0.7)
         roller(m, t, V(1.8, crown(1.8), -64.0 - 1.2 * (t - 26.2)), 0.0, speed=1.2)
@@ -477,6 +528,9 @@ def animate(m, t):
             o = V(x, 0, z)
             pose(m, t, spec, o, (pi / 2 if x < 0 else -pi / 2) + 0.4 * np.sign(-x), id=f"pub{i}", expression="smile",
                  hands=[o + V(-0.12 * clap - 0.05, 2.0, 0.45), o + V(0.12 * clap + 0.05, 2.0, 0.45)])
+        for i, z0 in enumerate((-42.0, -50.0)):
+            z = z0 + 13.0 * max(0.0, t - 32.3)
+            car(m, t, V(1.75, crown(1.75), z), pi, (107, 122)[i], speed=13.0, bounce=i)
         o = V(-5.2, 0.0, 24.0)
         pose(m, t, rival, o, 2.4, id="rv_i", expression="smile", hands=[o + V(-0.5, 2.9, 0.2), o + V(0.5, 3.0, 0.2)])
     elif s in ("cachorro", "custos"):
@@ -554,7 +608,7 @@ def animate(m, t):
     elif s == "revelacao":
         on = ease(56.6, 57.2, t)
         uni["stationOn"] = on
-        for i, z in enumerate((-2.0, 9.0, 20.0)):
+        for i, z in enumerate((-6.0, -19.0, -32.0)):  # fila na pista (longe da câmera)
             truck(m, t, V(1.75, crown(1.75), z), 0.0, (132, 133, 123)[i])
         truck(m, t, STATION + V(2.0, 0.08, 0.2), 0.0, 134)
         o = STATION + V(-0.9, 0.08, -1.4)
