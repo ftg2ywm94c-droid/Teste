@@ -1,5 +1,5 @@
 llvmpipe (LLVM 20.1.2, 256 bits)
-Decoded video and audio | -14.5 LUFS-I | -2.4 dBTP
+Decoded video and audio | -14.0 LUFS-I | -1.4 dBTP
 head    gunner           PASS  565/542 = 1.0424, target 1.01-1.09
 head    mayor            PASS  565/542 = 1.0424, target 1.01-1.09
 head    owner            PASS  564/542 = 1.0406, target 1.01-1.09
@@ -7,15 +7,16 @@ head    guest            PASS  565/542 = 1.0424, target 1.01-1.09
 head    fur              PASS  564/542 = 1.0406, target 1.01-1.09
 head    skier            PASS  564/542 = 1.0406, target 1.01-1.09
 head    driver           PASS  565/542 = 1.0424, target 1.01-1.09
-rim     gunner           PASS  Y 0.862 vs 0.137, paired +523.9% (1762 px)
-rim     mayor            PASS  Y 0.852 vs 0.141, paired +506.4% (4484 px)
-rim     owner            PASS  Y 0.888 vs 0.148, paired +497.8% (1725 px)
-rim     guest            PASS  Y 0.873 vs 0.145, paired +491.7% (3508 px)
-rim     fur              PASS  Y 0.845 vs 0.143, paired +480.0% (2855 px)
-rim     skier            PASS  Y 0.868 vs 0.146, paired +503.2% (1586 px)
-rim     driver           PASS  Y 0.826 vs 0.134, paired +516.4% (2228 px)
+rim     gunner           PASS  Y 0.862 vs 0.137, paired +525.6% (1762 px)
+rim     mayor            PASS  Y 0.852 vs 0.142, paired +504.2% (3853 px)
+rim     owner            PASS  Y 0.886 vs 0.149, paired +495.6% (1725 px)
+rim     guest            PASS  Y 0.873 vs 0.145, paired +490.5% (3508 px)
+rim     fur              PASS  Y 0.847 vs 0.144, paired +479.2% (2855 px)
+rim     skier            PASS  Y 0.868 vs 0.144, paired +502.2% (1586 px)
+rim     driver           PASS  Y 0.814 vs 0.135, paired +508.5% (2416 px)
 camera  torre            PASS  v 0.98 a 1.31 jerk 2.48 rotation 0.005 deg/frame, isolated 0.044% / 0.0000 deg
-camera  projetil         PASS  v 50.81 a 108.17 jerk 566.48 rotation 3.254 deg/frame, isolated 4.540% / 0.0075 deg
+camera  projetil         PASS  v 39.81 a 95.28 jerk 519.04 rotation 0.882 deg/frame, isolated 1.330% / 0.0000 deg
+camera  encosta          PASS  v 3.18 a 5.68 jerk 18.33 rotation 0.027 deg/frame, isolated 0.032% / 0.0000 deg
 camera  abertura         PASS  v 29.42 a 38.58 jerk 124.04 rotation 2.768 deg/frame, isolated 0.048% / 0.0006 deg
 camera  bruno            PASS  v 2.93 a 3.77 jerk 12.09 rotation 0.622 deg/frame, isolated 0.543% / 0.0009 deg
 camera  prefeito         PASS  v 5.89 a 8.47 jerk 27.08 rotation 0.882 deg/frame, isolated 0.001% / 0.0005 deg
@@ -26,16 +27,16 @@ camera  portas           PASS  v 2.98 a 5.23 jerk 16.85 rotation 0.712 deg/frame
 camera  hotel            PASS  v 4.49 a 8.61 jerk 28.18 rotation 0.376 deg/frame, isolated 0.036% / 0.0011 deg
 camera  quieto           PASS  v 1.87 a 3.22 jerk 10.61 rotation 0.485 deg/frame, isolated 0.051% / 0.0002 deg
 camera  estrela          PASS  v 20.36 a 60.90 jerk 202.18 rotation 2.676 deg/frame, isolated 4.904% / 0.0128 deg
-camera  camadas          PASS  v 4.06 a 4.50 jerk 12.37 rotation 0.711 deg/frame, isolated 0.605% / 0.0000 deg
-camera  carro            PASS  v 10.45 a 24.16 jerk 103.15 rotation 2.160 deg/frame, isolated 2.775% / 0.0083 deg
+camera  camadas          PASS  v 4.73 a 6.27 jerk 36.29 rotation 0.526 deg/frame, isolated 2.006% / 0.0001 deg
+camera  carro            PASS  v 8.52 a 17.92 jerk 85.83 rotation 1.717 deg/frame, isolated 2.862% / 0.0048 deg
 camera  punhado          PASS  v 4.35 a 11.47 jerk 42.49 rotation 0.885 deg/frame, isolated 1.980% / 0.0012 deg
 camera  bloco            PASS  v 4.19 a 3.39 jerk 19.30 rotation 0.404 deg/frame, isolated 0.304% / 0.0000 deg
 camera  freio            PASS  v 5.15 a 10.89 jerk 45.62 rotation 0.216 deg/frame, isolated 0.647% / 0.0009 deg
-camera  parabrisa        PASS  v 18.26 a 48.69 jerk 191.04 rotation 5.703 deg/frame, isolated 1.714% / 0.0121 deg
+camera  parabrisa        PASS  v 18.26 a 48.69 jerk 191.04 rotation 5.645 deg/frame, isolated 1.714% / 0.0074 deg
 camera  escova           PASS  v 3.53 a 5.92 jerk 19.26 rotation 0.949 deg/frame, isolated 0.139% / 0.0008 deg
-camera  inverno          PASS  v 5.67 a 6.54 jerk 20.42 rotation 1.051 deg/frame, isolated 0.036% / 0.0005 deg
+camera  inverno          PASS  v 2.27 a 2.23 jerk 6.87 rotation 0.397 deg/frame, isolated 0.036% / 0.0001 deg
 camera  avalanche        PASS  v 29.48 a 95.12 jerk 586.31 rotation 4.349 deg/frame, isolated 4.221% / 0.0502 deg
 camera  culpado          PASS  v 3.10 a 5.04 jerk 16.58 rotation 0.737 deg/frame, isolated 0.024% / 0.0001 deg
-camera  maquete          PASS  v 5.47 a 7.74 jerk 25.81 rotation 0.576 deg/frame, isolated 0.906% / 0.0005 deg
+camera  maquete          PASS  v 8.88 a 16.91 jerk 57.77 rotation 1.102 deg/frame, isolated 1.387% / 0.0029 deg
 feet    1080x1920        PASS  2347 samples, 2280 held, max 0.001358 px
 PASS /home/user/Teste/stories/e-se-silencio/out/checks.json

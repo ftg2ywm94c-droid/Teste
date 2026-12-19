@@ -1,7 +1,7 @@
 {
   "audio": {
-    "lufs": -14.5,
-    "peak_dbtp": -2.4
+    "lufs": -14.0,
+    "peak_dbtp": -1.4
   },
   "head": {
     "gunner": {
@@ -77,52 +77,52 @@
   },
   "rim": {
     "gunner": {
-      "rim_y": 0.8621518683615697,
-      "cheek_y": 0.13729753034683528,
-      "gain_pct": 523.9326183321974,
+      "rim_y": 0.862131614765201,
+      "cheek_y": 0.13732303035671573,
+      "gain_pct": 525.6236875788478,
       "samples": 1762,
       "passed": true
     },
     "mayor": {
-      "rim_y": 0.8515275833878422,
-      "cheek_y": 0.1411790430915533,
-      "gain_pct": 506.4050317142053,
-      "samples": 4484,
+      "rim_y": 0.8517003205023195,
+      "cheek_y": 0.14215512231768265,
+      "gain_pct": 504.197379524612,
+      "samples": 3853,
       "passed": true
     },
     "owner": {
-      "rim_y": 0.8884256105944618,
-      "cheek_y": 0.14816254110434285,
-      "gain_pct": 497.7597821192072,
+      "rim_y": 0.8864284601591844,
+      "cheek_y": 0.14899099127266172,
+      "gain_pct": 495.61752952319927,
       "samples": 1725,
       "passed": true
     },
     "guest": {
-      "rim_y": 0.8726023077636552,
+      "rim_y": 0.8733848234168884,
       "cheek_y": 0.14535118471797442,
-      "gain_pct": 491.715057961057,
+      "gain_pct": 490.52438902233837,
       "samples": 3508,
       "passed": true
     },
     "fur": {
-      "rim_y": 0.8448635888681061,
-      "cheek_y": 0.1426698693746625,
-      "gain_pct": 479.98256946666044,
+      "rim_y": 0.8474671547446669,
+      "cheek_y": 0.14411784202100533,
+      "gain_pct": 479.17978613699165,
       "samples": 2855,
       "passed": true
     },
     "skier": {
-      "rim_y": 0.8675243965849305,
-      "cheek_y": 0.14622224586058344,
-      "gain_pct": 503.15868563329485,
+      "rim_y": 0.867634403050317,
+      "cheek_y": 0.14388470692507216,
+      "gain_pct": 502.1579730582581,
       "samples": 1586,
       "passed": true
     },
     "driver": {
-      "rim_y": 0.8257163680233864,
-      "cheek_y": 0.1342128008817289,
-      "gain_pct": 516.373926120024,
-      "samples": 2228,
+      "rim_y": 0.8136890285552539,
+      "cheek_y": 0.13473115394045607,
+      "gain_pct": 508.5262852211117,
+      "samples": 2416,
       "passed": true
     }
   },
@@ -138,13 +138,23 @@
       "passed": true
     },
     "projetil": {
-      "distance_H": 100.72034494855059,
-      "speed": 50.811774450515294,
-      "acceleration": 108.16811801313901,
-      "jerk": 566.4774674929631,
-      "rotation_step_degrees": 3.2535905748552945,
-      "isolated_rotation_deg": 0.0075093110254353945,
-      "isolated_jerk_pct": 4.539877783619356,
+      "distance_H": 84.3129758013406,
+      "speed": 39.81204174532387,
+      "acceleration": 95.28005506619317,
+      "jerk": 519.0436581058821,
+      "rotation_step_degrees": 0.8816872351664382,
+      "isolated_rotation_deg": 1.7573468696907568e-05,
+      "isolated_jerk_pct": 1.3295642951049125,
+      "passed": true
+    },
+    "encosta": {
+      "distance_H": 3.2455147634609447,
+      "speed": 3.1774042981869695,
+      "acceleration": 5.6794441526680535,
+      "jerk": 18.325333870666345,
+      "rotation_step_degrees": 0.026832594853294946,
+      "isolated_rotation_deg": 4.05467616763841e-05,
+      "isolated_jerk_pct": 0.03153717132539153,
       "passed": true
     },
     "abertura": {
@@ -248,23 +258,23 @@
       "passed": true
     },
     "camadas": {
-      "distance_H": 9.297854038108932,
-      "speed": 4.055785053936461,
-      "acceleration": 4.503488514325827,
-      "jerk": 12.367860023033442,
-      "rotation_step_degrees": 0.7105157160784433,
-      "isolated_rotation_deg": 1.4585554480528451e-05,
-      "isolated_jerk_pct": 0.6049772579991202,
+      "distance_H": 9.917654746870236,
+      "speed": 4.7267209453021515,
+      "acceleration": 6.270275181376323,
+      "jerk": 36.29058908109225,
+      "rotation_step_degrees": 0.5259289217757006,
+      "isolated_rotation_deg": 0.00013411322314704766,
+      "isolated_jerk_pct": 2.005592596776639,
       "passed": true
     },
     "carro": {
-      "distance_H": 16.551796284820952,
-      "speed": 10.450504233775833,
-      "acceleration": 24.155601059289882,
-      "jerk": 103.1473222365337,
-      "rotation_step_degrees": 2.1598655724088354,
-      "isolated_rotation_deg": 0.008282658879611215,
-      "isolated_jerk_pct": 2.774649793769867,
+      "distance_H": 14.742032390456302,
+      "speed": 8.522670653985218,
+      "acceleration": 17.92038957231624,
+      "jerk": 85.82577496955946,
+      "rotation_step_degrees": 1.71748064887648,
+      "isolated_rotation_deg": 0.004838219136483968,
+      "isolated_jerk_pct": 2.8620364604671003,
       "passed": true
     },
     "punhado": {
@@ -302,29 +312,29 @@
       "speed": 18.262957101140323,
       "acceleration": 48.69126293206711,
       "jerk": 191.0426620981881,
-      "rotation_step_degrees": 5.702940664363167,
-      "isolated_rotation_deg": 0.012109252948857119,
+      "rotation_step_degrees": 5.644563678660011,
+      "isolated_rotation_deg": 0.007443192445606428,
       "isolated_jerk_pct": 1.7136851446495325,
       "passed": true
     },
     "escova": {
-      "distance_H": 4.524426042799082,
-      "speed": 3.5252062974417813,
-      "acceleration": 5.920968389749539,
-      "jerk": 19.257249356341024,
+      "distance_H": 4.524426042799053,
+      "speed": 3.5252062974655844,
+      "acceleration": 5.920968423979249,
+      "jerk": 19.257170598065763,
       "rotation_step_degrees": 0.948883131088706,
       "isolated_rotation_deg": 0.0007806562344838675,
-      "isolated_jerk_pct": 0.13884149852367653,
+      "isolated_jerk_pct": 0.13886912967579904,
       "passed": true
     },
     "inverno": {
-      "distance_H": 10.409296786163164,
-      "speed": 5.674220222181574,
-      "acceleration": 6.537840075694671,
-      "jerk": 20.423189353901677,
-      "rotation_step_degrees": 1.0508851389756517,
-      "isolated_rotation_deg": 0.0005498803453467538,
-      "isolated_jerk_pct": 0.03574489241629139,
+      "distance_H": 4.5890383025389285,
+      "speed": 2.267161594185212,
+      "acceleration": 2.226570794037355,
+      "jerk": 6.870051725113513,
+      "rotation_step_degrees": 0.396750088186078,
+      "isolated_rotation_deg": 7.713651651819475e-05,
+      "isolated_jerk_pct": 0.03571370505089488,
       "passed": true
     },
     "avalanche": {
@@ -348,13 +358,13 @@
       "passed": true
     },
     "maquete": {
-      "distance_H": 8.467758150651473,
-      "speed": 5.47379365741189,
-      "acceleration": 7.740592083133439,
-      "jerk": 25.81443792532554,
-      "rotation_step_degrees": 0.5760541599454048,
-      "isolated_rotation_deg": 0.0005013828264082143,
-      "isolated_jerk_pct": 0.9058574585324162,
+      "distance_H": 8.602718146951087,
+      "speed": 8.879042599649035,
+      "acceleration": 16.91295179981957,
+      "jerk": 57.77099594426766,
+      "rotation_step_degrees": 1.102174130625237,
+      "isolated_rotation_deg": 0.0028528139957721965,
+      "isolated_jerk_pct": 1.3867437244772265,
       "passed": true
     }
   },
