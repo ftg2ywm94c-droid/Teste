@@ -1,0 +1,56 @@
+{
+  "audio": {
+    "lufs": -14.1,
+    "peak_dbtp": -2.3
+  },
+  "head": {
+    "Dew": {
+      "width": 581,
+      "height": 542,
+      "ratio": 1.0719557195571956,
+      "band": [
+        1.04,
+        1.12
+      ],
+      "passed": true
+    }
+  },
+  "rim": {
+    "Dew": {
+      "rim_y": 0.8575603787898203,
+      "cheek_y": 0.15497937163138364,
+      "gain_pct": 448.34242997701745,
+      "samples": 9644,
+      "passed": true
+    }
+  },
+  "camera": {
+    "clearing": {
+      "distance_H": 5.11195716042196,
+      "speed": 1.5572532976942561,
+      "acceleration": 1.4740885495338512,
+      "jerk": 3.552660566213563,
+      "rotation_step_degrees": 0.15692506787890506,
+      "isolated_rotation_deg": 3.116554130222493e-05,
+      "isolated_jerk_pct": 0.7465673109922566,
+      "passed": true
+    },
+    "snowcap": {
+      "distance_H": 0.845337257461112,
+      "speed": 0.7000750703924066,
+      "acceleration": 1.1241124994987763,
+      "jerk": 4.061980193424818,
+      "rotation_step_degrees": 0.17719994399894648,
+      "isolated_rotation_deg": 7.706867158460695e-05,
+      "isolated_jerk_pct": 2.6197137925870284,
+      "passed": true
+    }
+  },
+  "feet": {
+    "max_px": 2.6907870599826193e-05,
+    "samples": 103,
+    "held": 94,
+    "passed": true
+  },
+  "passed": true
+}
