@@ -14,3 +14,12 @@
 - Render em etapas: rascunho 540x960 completo para pente fino; prévia 1080x1920 só após aprovação; final só com aprovação.
 - Legendas palavra a palavra na faixa inferior, nunca sobre rosto/corpo.
 - Calibração privada: NÃO POSTAR nada.
+
+## BLENDER OFICIAL: 5.2.6 LTS
+- Versão oficial do projeto: Blender 5.2.6 LTS (aprovada pelo Bruno em 19/12/2026). Não usar a 4.2 (fora de suporte desde jul/2026) nem a 5.3 (não é LTS).
+- Nunca voltar para a 4.2 sem ok do Bruno. Se um script quebrar numa troca de versão, avisar antes de reescrever.
+- Sessão nova: o contêiner não guarda o Blender. Reinstalar de blender.org e conferir o SHA-256 oficial:
+  `https://download.blender.org/release/Blender5.2/blender-5.2.6-linux-x64.tar.xz` (checksum em `blender-5.2.6.sha256`),
+  extrair em /opt e ligar `blender` em /usr/local/bin. Confirmar com `blender --version` → `Blender 5.2.6 LTS`.
+- Modelos-herói (carroceria, placa de neve, carreta do canhão): `cd stories/e-se-silencio/blender && blender -b --factory-startup --python models.py`
+  grava `../assets/*.npz`. Os .npz atuais foram gerados no 5.2.6.

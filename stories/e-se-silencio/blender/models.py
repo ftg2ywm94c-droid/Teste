@@ -1,10 +1,10 @@
-"""Objetos-herói modelados no Blender (bpy 4.2) e exportados para a engine como malhas .npz.
+"""Objetos-herói modelados no Blender (Blender 5.2.6 LTS, versão oficial do projeto) e exportados para a engine como malhas .npz.
 
 Convenção: modela-se em Blender com X = lado do motorista, Y = frente do carro (Z da engine), Z = cima (Y da engine).
 Cada face leva o número do material da engine (8 escuro, 13 branco, 24 neve, 31 creme, 32 vermelho, 35 marinho,
 44 madeira, 46 luz quente, 48 latão). Saída: ../assets/<nome>.npz com pos, normal, tri, mat (engine: x, y=cima, z=frente).
 
-Uso: bpyenv/bin/python models.py
+Uso: blender -b --factory-startup --python models.py
 """
 
 import math
