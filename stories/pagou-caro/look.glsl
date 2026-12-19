@@ -1,0 +1,140 @@
+// Ele pagou caro pra perder: visual pintado à mão.
+// Sol dourado contra sombras roxo-azuladas (nunca preto puro). Materiais próprios: 80-99 personagens 2D, 100+ cenário.
+uniform vec3 feet[16];
+uniform int nfeet;
+uniform float crack, stationOn, rainy;
+float shadow2(sampler2DShadow s,vec4 u,float spread,float bias){
+    vec3 p=.5+.5*u.xyz;p.z-=bias;
+    if(any(greaterThan(abs(p.xy-.5),vec2(.498))))return 1.;
+    float c=0.;
+    for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)
+        c+=texture(s,p+vec3(vec2(i,j)*spread,0.));
+    return mix(c/9.,1.,smoothstep(.425,.497,max(abs(p.x-.5),abs(p.y-.5))));
+}
+
+void deform(inout vec3 p,inout vec3 n){}
+
+float sunShadow(vec3 P,bool dyn){
+    float s=shadow2(shade,solar*vec4(P,1.),.00041,.00063);
+    if(dyn)s=min(s,shadow2(actor,localSun*vec4(P,1.),.00156,.00086));
+    return s;
+}
+// sombra de contato macia sob os pés (pares calcanhar-ponta)
+float contact(vec3 P){
+    float occ=0.;
+    for(int i=0;i<nfeet;i++){
+        vec3 a=feet[2*i],d=feet[2*i+1]-a;
+        vec3 q=P-a;
+        if(dot(q,q)>4.)continue;
+        q-=d*sat(dot(q,d)/max(.0001,dot(d,d)));
+        float r=dot(q.xz,q.xz)+2.*sq(q.y);
+        occ=max(occ,.75*exp(-r*90.)+.35*exp(-r*14.));
+    }
+    return occ;
+}
+vec3 shadowTint(){return mix(vec3(.40,.39,.74),vec3(.34,.37,.70),rainy);}
+vec3 cel(vec3 alb,float nl,float sh,float soft){
+    float l=smoothstep(-.02,soft,nl)*sh;
+    vec3 sunTint=mix(vec3(1.30,1.08,.82),vec3(.80,.84,.98),rainy);
+    return alb*mix(shadowTint(),sunTint,.06+.94*l);
+}
+// pinceladas: variação de tom em manchas alongadas
+float strokes(vec2 p,float s){
+    return noise(vec2(p.x*s,p.y*s*.35))*.6+noise(p*s*2.3)*.4;
+}
+vec3 asphaltCol(vec3 P,float grit){
+    vec3 c=vec3(.30,.29,.35);
+    c*=.86+.28*strokes(P.xz,.9);
+    c+=.05*(hash(floor(P.xz*90.))-.5);          // brita
+    c=mix(c,vec3(.22,.21,.27),.55*smoothstep(.62,.72,noise(P.xz*.17)));   // remendos
+    return c;
+}
+void paint0(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
+    bool chr=k<100;
+    float sh=sunShadow(P,!chr);
+    if(k==80){col=vec3(.105,.075,.14);return;}             // contorno: tinta escura arroxeada
+    vec3 alb=vec3(1.,0.,1.);
+    float soft=.18;
+    // ---- personagens
+    if(k==81)alb=vec3(.88,.58,.44);                         // pele Rafael
+    if(k==82)alb=vec3(.78,.85,.95);                         // camisa clara
+    if(k==83)alb=vec3(.27,.17,.13);                         // cabelo Rafael
+    if(k==84)alb=vec3(.95,.68,.58);                         // pele rival
+    if(k==85)alb=vec3(.58,.16,.52);                         // terno chamativo (ameixa)
+    if(k==86)alb=vec3(1.,.74,.16);                          // gravata/relógio dourado
+    if(k==87)alb=vec3(.12,.11,.22);                         // cabelo lambido
+    if(k==88)alb=vec3(1.,.98,.94);                          // branco (olho, dente, gola)
+    if(k==89)alb=vec3(.70,.18,.24);                         // boca
+    if(k==90)alb=vec3(.88,.62,.30);                         // cachorro
+    if(k==91)alb=vec3(.97,.90,.78);                         // cachorro claro
+    if(k==92)alb=vec3(.36,.30,.42);                         // calça/sapato escuro
+    if(chr){
+        vec3 Vd=normalize(eye-P);
+        vec3 Lc=normalize(light-2.*min(0.,dot(light,Vd))*Vd);   // chave do desenho sempre do lado da câmera
+        float l=smoothstep(-.02,soft,dot(n,Lc))*sh;
+        col=alb*mix(shadowTint()*1.15,vec3(1.10,1.0,.90),.06+.94*l);
+        if(k==88||k==86)col+=.06;
+        return;
+    }
+    // ---- cenário
+    if(k==100){                                             // capim seco dourado (o verde não domina)
+        float s=strokes(P.xz,.55);
+        alb=mix(vec3(.62,.55,.27),vec3(.46,.50,.27),smoothstep(.35,.7,s));
+        alb=mix(alb,vec3(.74,.62,.34),.35*smoothstep(.6,.8,noise(P.xz*.09)));
+        alb*=.9+.2*noise(P.xz*3.1);
+        soft=.5;
+    }
+    if(k==101){alb=vec3(.66,.53,.40)*(.85+.3*strokes(P.xz,1.4));alb+=.04*(hash(floor(P.xz*60.))-.5);soft=.5;}  // acostamento de terra/cascalho
+    if(k==102){
+        alb=asphaltCol(P,grit);
+        if(crack>0.){
+            vec2 p=P.xz;
+            float e=abs(noise(p*.23)-.5)*2.+abs(noise(p*.61+7.)-.5)*.9;
+            float w=crack*.05*(.6+.8*noise(p*1.7));
+            float m=1.-smoothstep(w*.4,w,e);
+            alb=mix(alb,vec3(.10,.08,.15),m*smoothstep(.0,.2,crack));
+        }
+        if(rainy>0.)alb=mix(alb,alb*.7+vec3(.05,.06,.12),rainy);
+        soft=.45;
+    }
+    if(k==103||k==104){                                     // faixa pintada gasta
+        vec3 paintc=k==103?vec3(.95,.93,.86):vec3(.98,.76,.20);
+        float wear=smoothstep(.45,.75,noise(P.xz*vec2(2.6,.7))+.25*(hash(floor(P.xz*70.))-.5));
+        alb=mix(paintc,asphaltCol(P,grit),.75*wear);
+        soft=.45;
+    }
+    if(k==105){alb=vec3(.80,.77,.72)*(.9+.16*strokes(P.xz+P.y,1.2));soft=.4;}      // concreto
+    if(k==106)alb=vec3(.14,.42,.33);                        // placa verde da rodovia (só detalhe)
+    if(k==107)alb=vec3(.86,.20,.17);                        // vermelho do posto
+    if(k==108)alb=vec3(.94,.91,.84)*(.95+.08*noise(P.xy*2.+P.zy));                 // metal pintado claro
+    if(k==109)alb=vec3(.20,.19,.25);                        // borracha/metal escuro
+    if(k==110){alb=vec3(.22,.30,.48);col=cel(alb,nl,sh,.3)+.25*pow(sat(dot(reflect(-normalize(eye-P),n),light)),12.);return;}
+    if(k==111){                                             // lâmpada: apagada ou acesa
+        col=mix(vec3(.42,.40,.50),vec3(2.4,1.8,.9),stationOn);return;
+    }
+    if(k==112)alb=mix(vec3(.45,.25,.15),vec3(.70,.45,.26),.5+.5*sin(P.y*40.+noise(P.xz*3.)*6.));
+    if(k==113)alb=vec3(.98,.70,.12);                        // amarelo das máquinas
+    if(k==114){alb=vec3(.56,.50,.52)*(.8+.35*strokes(P.xz+P.y*.7,.8));soft=.5;}   // pedra
+    if(k==115){alb=mix(vec3(.20,.40,.62),vec3(.42,.70,.86),noise(P.xz*.6+tm*.1));col=cel(alb,nl,sh,.6)+.3*pow(sat(dot(reflect(-normalize(eye-P),n),light)),20.);return;}
+    if(k==116){alb=mix(vec3(.30,.40,.22),vec3(.52,.55,.26),noise(P.xy*.9+P.zx*.5));soft=.45;}  // copa de árvore
+    if(k==117)alb=vec3(.40,.27,.22);
+    if(k==118){                                             // fundo 2D distante (morros pintados)
+        alb=mix(vec3(.42,.36,.60),vec3(.66,.50,.56),sat(P.y*.03+.1));
+        col=alb*(.9+.15*noise(P.xy*.02));return;
+    }
+    if(k==119)alb=vec3(.98,.47,.14);                        // laranja
+    if(k==120)alb=vec3(1.,.80,.30);                         // moeda
+    if(k==121)alb=vec3(.97,.94,.86);                        // papel
+    if(k==122)alb=vec3(.20,.38,.62);                        // azul (caminhão)
+    if(k==123)alb=vec3(.92,.50,.20);                        // laranja caminhão
+    col=cel(alb,nl,sh,soft);
+    if(n.y>.5)col*=1.-vec3(.70,.66,.38)*contact(P);
+    col+=.035*grit;
+}
+
+void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
+    if(k<80)return;
+    paint0(col,k,P,n,nl,a,grit);
+    // a engine aplica depois uma gradação de amanhecer pelo ângulo do sol real: desfaz aqui (a luz é nossa)
+    col/=mix(vec3(1.),mix(vec3(.76,.727,.911),vec3(1.16,.914,.724),smoothstep(-.17,.48,nl)),dawn);
+}

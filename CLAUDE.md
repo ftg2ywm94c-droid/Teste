@@ -18,8 +18,9 @@
 ## FERRAMENTAS OFICIAIS
 - animation-engine (skill) + Blender 5.2.6 LTS são as ferramentas oficiais do projeto (decisão do Bruno, 19/12/2026).
 - cartoon-shorts-kit está fora do projeto: não procurar, não instalar, não usar.
-- Personagem 2D chapado (vídeo "Ele pagou caro pra perder"): plano 2D com rig simples dentro do cenário 3D, recebendo luz e
-  projetando sombra real; proporções cabeça 45 % / corpo 25 % / pernas palito 30 %. Construído à parte da engine.
+- Personagens de "Ele pagou caro pra perder": iguais aos do vídeo da vila do silêncio (bonecos da engine, `engine.characters`),
+  decisão do Bruno de 19/12/2026 que substitui o personagem 2D chapado do brief. Rafael = figurino "waiter" (camisa clara,
+  colete, óculos); rival = "swept" com terno ameixa e detalhes dourados.
 
 ## BLENDER OFICIAL: 5.2.6 LTS
 - Versão oficial do projeto: Blender 5.2.6 LTS (aprovada pelo Bruno em 19/12/2026). Não usar a 4.2 (fora de suporte desde jul/2026) nem a 5.3 (não é LTS).
