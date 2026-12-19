@@ -5,6 +5,9 @@
 > conferir com `git status`: `engine/renderer/__init__.py` e `model.frag.glsl` modificados). Sem ele, cenas com
 > `scene.glass` (Freou sozinho e todo veículo novo) saem sem vidro. Detalhes em `tools/engine-patches/README.md`.
 
+> **REGRAS TRAVADAS:** todas as regras e melhorias deste arquivo (e o registro em `docs/registro-melhorias.md`)
+> só mudam com o ok do Bruno. Não alterar, remover nem flexibilizar sem pedir antes; pedido novo entra no registro.
+
 ## VOZ FIXA DO E SE?
 - Nome: Luciano - Animado e Dinâmico (ElevenLabs, voz profissional da biblioteca, pt-BR)
 - voice_id: FOhTvAmqIK234DPck9zT
@@ -38,6 +41,11 @@
   aproximação); tomada parada só quando o beat pedir, e curta.
 - Movimento suave (checks de câmera da engine PASS: sem tranco isolado; chaves extras além dos cortes); a câmera
   nunca atravessa geometria durante a viagem (`tools/check_contact.py` + `tools/check_clipping.py`).
+
+## CENÁRIO DO E SE? (regra permanente, Bruno, 19/12/2026)
+- Caprichar nas texturas: mar, água, areia, sol, nuvem, montanha, todo o cenário. Relevo, pedras e vegetação
+  modelados no Blender 5.2.6; céu, água e superfícies pintados no `look.glsl` com detalhe (sem cor chapada, sem
+  ruído serrilhado). Referência: `stories/perdeu-a-perna` (domo do céu, `unfog`, mar e areia).
 
 ## PERSONAGENS FIXOS DO E SE? (regra permanente, Bruno, 19/12/2026)
 - Todo vídeo do E se? usa SEMPRE os bonecos da animation-engine no estilo da vila do silêncio e da rodovia
