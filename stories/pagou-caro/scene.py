@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from engine.camera import Shot  # noqa: E402
-from engine.core import V  # noqa: E402
+from engine.core import V, rot  # noqa: E402
 from engine.lighting import SUNS  # noqa: E402
 from engine.scene import Scene  # noqa: E402
 
@@ -29,7 +29,32 @@ rival = CharacterSpec("Rival", "swept", "#ffe0cc", "#8e2a7e", "#ffc23a", hair="#
 SUNS["golden"] = ((-0.60, 0.42, -0.68), 1.0, 0.0)
 
 ROAD_W = 7.0
-TOP = 0.06
+ASSETS = HERE / "assets"
+_HERO = {}
+
+
+def crown(x):
+    return 0.10 + 0.045 * (1 - (2 * x / ROAD_W) ** 2)
+
+
+def hero(m, name, o, P=np.eye(3), scale=1.0):
+    """Malha modelada no Blender 5.2.6 (blender/models.py)."""
+    if name not in _HERO:
+        d = np.load(ASSETS / f"{name}.npz")
+        _HERO[name] = (d["pos"].astype(float), d["normal"].astype(float), d["tri"], d["mat"].astype("f4"))
+    pos, nrm, tri, mat = _HERO[name]
+    a = np.empty((len(pos), 11), "f4")
+    a[:, :3] = (pos * scale) @ np.asarray(P).T + o
+    a[:, 3:6] = nrm @ np.asarray(P).T
+    a[:, 6:9] = pos * scale
+    a[:, 9] = mat
+    a[:, 10] = 0
+    m.v.append(a)
+    m.i.append(tri.ravel() + m.count)
+    m.count += len(pos)
+
+
+STATION = V(13.0, 0.0, -12.0)
 
 
 def world(m):
@@ -38,13 +63,14 @@ def world(m):
     X, Z = np.meshgrid(xs, zs)
     Y = -0.02 + 0.25 * np.maximum(np.abs(X) - 12, 0) ** 1.1 * 0.05
     m.add(np.stack([X, Y, Z], 2), 100)
-    # pista de teste (será substituída pelo módulo Blender)
-    m.box(V(0, TOP / 2 - 0.01, -40), (ROAD_W, TOP + 0.02, 160), 102)
-    for s in (-1, 1):
-        m.box(V(s * (ROAD_W / 2 + 0.6), 0.01, -40), (1.2, 0.04, 160), 101)
-        m.box(V(s * (ROAD_W / 2 - 0.25), TOP + 0.004, -40), (0.14, 0.01, 160), 103)
-    for i in range(40):
-        m.box(V(0, TOP + 0.004, 30 - i * 4.0), (0.13, 0.01, 2.0), 104)
+    for i in range(14):  # rodovia modular (Blender), módulos de 20 m
+        hero(m, "road_module", V(0, 0, 30 - 20 * i))
+    hero(m, "station", STATION, rot(np.pi / 2))
+    m.box(STATION + V(-3.63, 7.0, -5.6), (1.9, 1.0, 0.05), 50, R=rot(-np.pi / 2))  # letreiro POSTO no painel do totem
+    hero(m, "km_sign", V(-5.6, 0, -16.0))
+    m.box(V(-5.6, 2.35, -15.95), (1.5, 0.8, 0.05), 51)  # "km 2.314"
+    hero(m, "toll", V(0, crown(0), -36.0))
+    m.box(V(0, crown(0) + 3.05, -36.0 + 0.0), (2.2, 0.36, 0.05), 37)  # "PEDÁGIO" sobre a cabine
     # fundo 2D distante: morros pintados
     for i, (x, h, w) in enumerate([(-60, 30, 70), (-10, 22, 60), (40, 34, 80), (90, 26, 60)]):
         a = np.linspace(-1, 1, 30)
@@ -55,22 +81,32 @@ def world(m):
 
 
 def animate(m, t):
-    pose(m, t, rafael, V(-1.3, TOP, 0.2), 0.25, id="rf", expression="smile")
-    pose(m, t, rival, V(1.3, TOP, -0.1), -0.3, id="rv", expression="smile", hands=[None, V(2.3, 2.0, 0.5)])
+    pose(m, t, rafael, V(-1.3, crown(-1.3), 0.2), 0.25, id="rf", expression="smile")
+    pose(m, t, rival, V(1.3, crown(1.3), -0.1), -0.3, id="rv", expression="smile", hands=[None, V(2.3, 2.0, 0.5)])
     feet = np.zeros((16, 3), "f4")
     fp = [p for s in m.soles[:8] for p in s]
     if fp:
         feet[: len(fp)] = np.array(fp)
-    m.uniforms.update(feet=feet, nfeet=len(fp) // 2, crack=0.0, stationOn=0.0, rainy=0.0)
+    lit = 1.0 if 2.0 <= t < 3.0 else 0.0
+    cr = float(np.clip((t - 3.1) / 0.8, 0, 1)) if t >= 3.0 else 0.0
+    m.uniforms.update(feet=feet, nfeet=len(fp) // 2, crack=cr, stationOn=lit, rainy=0.0)
 
 
 teste = Shot(
     "teste",
     0,
-    [(0, (0.4, 1.7, 12.0), (0.0, 1.55, 0.0), 40), (3, (0.5, 1.7, 11.9), (0.0, 1.55, 0.0), 40)],
+    [(0, (0.4, 1.7, 12.0), (0.0, 1.55, 0.0), 40), (1, (0.45, 1.7, 11.95), (0.0, 1.55, 0.0), 40)],
     light="golden",
     shadow=((0, 0, 0), 20),
     sd=0.3,
 )
+# ângulo da revelação (beat 9): o posto à direita da pista, câmera baixa no acostamento (apagado 1-2 s, aceso 2-3 s)
+POSTO_KEYS = [(1.0, (3.2, 2.1, 8.0), (11.0, 2.7, -10.5), 44), (3.0, (3.25, 2.1, 7.95), (11.0, 2.7, -10.5), 44)]
+apagado = Shot("posto_apagado", 1.0, POSTO_KEYS, light="golden", shadow=(tuple(STATION), 22), sd=0.3)
+aceso = Shot("posto_aceso", 2.0, POSTO_KEYS, light="golden", shadow=(tuple(STATION), 22), sd=0.3)
+# rachaduras animadas (uniform crack 0 -> 1), placa de km e pedágio ao fundo
+rachas = Shot("rachaduras", 3.0, [(3.0, (-1.2, 2.0, -6.5), (-4.3, 1.0, -16.0), 44), (4.0, (-1.2, 2.0, -6.55), (-4.3, 1.0, -16.0), 44)],
+              light="golden", shadow=((-2, 0, -14), 18), sd=0.3)
 
-scene = Scene(3.0, [teste], world, animate, cast=(rafael, rival), shader=(HERE / "look.glsl").read_text(), music=0)
+scene = Scene(4.0, [teste, apagado, aceso, rachas], world, animate, cast=(rafael, rival), shader=(HERE / "look.glsl").read_text(), music=0,
+              signs=("PEDÁGIO", "POSTO", "km 2.314"))  # k37, k50, k51

@@ -49,6 +49,21 @@ vec3 asphaltCol(vec3 P,float grit){
     c=mix(c,vec3(.22,.21,.27),.55*smoothstep(.62,.72,noise(P.xz*.17)));   // remendos
     return c;
 }
+// rachaduras: bordas de células (Voronoi); cada aresta aparece quando crack passa do seu limiar -> crescem aos poucos
+float crackEdge(vec2 p){
+    vec2 c=floor(p),f=fract(p);
+    float d1=8.,d2=8.;vec2 i1,i2;
+    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+        vec2 g=vec2(i,j);
+        vec2 o=vec2(hash(c+g),hash(c+g+17.3));
+        vec2 r=g+o-f;float d=dot(r,r);
+        if(d<d1){d2=d1;i2=i1;d1=d;i1=c+g;}else if(d<d2){d2=d;i2=c+g;}
+    }
+    float edge=(sqrt(d2)-sqrt(d1))*.5;
+    float h=hash(i1+i2*1.37);                // limiar da aresta
+    float grow=smoothstep(h-.05,h+.05,crack*1.15-.05);
+    return edge/max(grow,.001);
+}
 void paint0(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
     bool chr=k<100;
     float sh=sunShadow(P,!chr);
@@ -88,11 +103,12 @@ void paint0(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
     if(k==102){
         alb=asphaltCol(P,grit);
         if(crack>0.){
-            vec2 p=P.xz;
-            float e=abs(noise(p*.23)-.5)*2.+abs(noise(p*.61+7.)-.5)*.9;
-            float w=crack*.05*(.6+.8*noise(p*1.7));
-            float m=1.-smoothstep(w*.4,w,e);
-            alb=mix(alb,vec3(.10,.08,.15),m*smoothstep(.0,.2,crack));
+            float e=crackEdge(P.xz*.55+.08*vec2(noise(P.xz*.9),noise(P.zx*.9+3.)));
+            float w=.035+.03*noise(P.xz*2.1);
+            float line=1.-smoothstep(w*.45,w,e);
+            float rim=1.-smoothstep(w,w*1.9,e);
+            alb=mix(alb,alb*1.25+.04,rim*.6);
+            alb=mix(alb,vec3(.10,.07,.15),line);
         }
         if(rainy>0.)alb=mix(alb,alb*.7+vec3(.05,.06,.12),rainy);
         soft=.45;
