@@ -1,0 +1,90 @@
+{
+  "audio": {
+    "lufs": -14.3,
+    "peak_dbtp": -1.9
+  },
+  "head": {
+    "skier": {
+      "width": 564,
+      "height": 542,
+      "ratio": 1.040590405904059,
+      "band": [
+        1.01,
+        1.09
+      ],
+      "passed": true
+    },
+    "guest": {
+      "width": 565,
+      "height": 542,
+      "ratio": 1.0424354243542435,
+      "band": [
+        1.01,
+        1.09
+      ],
+      "passed": true
+    },
+    "fur": {
+      "width": 564,
+      "height": 542,
+      "ratio": 1.040590405904059,
+      "band": [
+        1.01,
+        1.09
+      ],
+      "passed": true
+    }
+  },
+  "rim": {
+    "skier": {
+      "rim_y": 0.893136770477601,
+      "cheek_y": 0.14329319370959778,
+      "gain_pct": 525.6223809072717,
+      "samples": 8441,
+      "passed": true
+    },
+    "guest": {
+      "rim_y": 0.8559930121727402,
+      "cheek_y": 0.19390554533133053,
+      "gain_pct": 216.95746442948587,
+      "samples": 295,
+      "passed": true
+    },
+    "fur": {
+      "rim_y": 0.2568401504084984,
+      "cheek_y": 0.19172088894058933,
+      "gain_pct": 28.531056414708655,
+      "samples": 45,
+      "passed": true
+    }
+  },
+  "camera": {
+    "flight": {
+      "distance_H": 131.00971593792087,
+      "speed": 45.42235565646455,
+      "acceleration": 144.20704997203163,
+      "jerk": 1250.2364207626633,
+      "rotation_step_degrees": 6.9235907613813366,
+      "isolated_rotation_deg": 0.05968859664800341,
+      "isolated_jerk_pct": 1.462612719658654,
+      "passed": true
+    },
+    "freeze": {
+      "distance_H": 5.455884689587936,
+      "speed": 7.2600438798549005,
+      "acceleration": 23.553893183787903,
+      "jerk": 204.10359004434704,
+      "rotation_step_degrees": 2.051255726765029,
+      "isolated_rotation_deg": 0.002726427804324638,
+      "isolated_jerk_pct": 1.7729872908296083,
+      "passed": true
+    }
+  },
+  "feet": {
+    "max_px": 0.0014569085681865467,
+    "samples": 303,
+    "held": 299,
+    "passed": true
+  },
+  "passed": true
+}
