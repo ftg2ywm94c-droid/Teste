@@ -99,21 +99,21 @@
   "depois": 0,
   "cabeca_cortada": 0
  },
- "maquete": {
-  "zoom": false,
-  "f": 1.0,
-  "theta": 12.0,
-  "pan": 0.0,
-  "antes": 25,
-  "depois": 0,
-  "cabeca_cortada": 0
- },
  "parabrisa": {
   "zoom": false,
   "f": 1.0,
   "theta": 9.0,
   "pan": 7.0,
   "antes": 6,
+  "depois": 0,
+  "cabeca_cortada": 0
+ },
+ "maquete": {
+  "zoom": false,
+  "f": 1.0,
+  "theta": 0.0,
+  "pan": 0.0,
+  "antes": 12,
   "depois": 0,
   "cabeca_cortada": 0
  }

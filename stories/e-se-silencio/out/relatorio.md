@@ -56,7 +56,11 @@ silêncio 54,05 · sino abafado 57,27.
 ## Pontos para o pente fino
 - 40 s (freada): plano fechado do pé no pedal, escuro por natureza (como na referência).
 - 54 s: quadro quase todo branco (hotel engolido pela avalanche, só a chaminé) — intencional, antes do silêncio.
-- 58 s: prefeito inteiro à direita com a maquete; está pequeno no quadro. Se quiser mais perto, ajusto a câmera final.
+- 58 s (ajustado a pedido do Bruno): câmera final reposicionada. O prefeito aparece inteiro, olhando para a câmera, com cerca de 20 % da altura
+  do quadro (antes ~12–15 %), a vila da maquete à esquerda e os pés acima da faixa da legenda. Escolhida por busca numérica com
+  teste de oclusão contra o cenário: as opções mais próximas batiam em casas ou mostravam a copa de um pinheiro no rodapé.
+  Plano final renderizado de novo e emendado (quadros 1690–1757). Check da engine PASS (maquete: tranco isolado 1,40 %),
+  nenhuma legenda sobre corpo e nenhuma falha de clipping.
 
 ## Entregáveis
 `draft.mp4`, `ffprobe.txt`, `sheet.jpg` (segundo a segundo), `comparacao.jpg` (0, 1, 2, 4, 10, 20, 35, 45, 58 s),

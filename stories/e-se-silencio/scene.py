@@ -537,10 +537,10 @@ MAQ_HOLD = 57.75  # the camera settles here and holds the last image to the end
 
 def maquete_cam(T):
     u = ease(START["maquete"], MAQ_HOLD, T)
-    c = TABLE_O + V(lerp(0.3, -0.4, u), lerp(2.3, 3.4, u), lerp(3.9, 2.4, u))
-    a = lerp(-1.25, -1.38, u)  # ends high on the open west side: the mayor and the whole diorama village
-    r = lerp(6.0, 8.8, u ** 0.8)
-    return c + V(sin(a) * r, lerp(1.4, 8.0, u), cos(a) * r), c, lerp(46, 54, u)
+    c = TABLE_O + V(lerp(0.3, -2.0, u), lerp(0.1, 2.2, u), lerp(3.9, 3.0, u))  # low aim first: body above captions
+    a = lerp(-1.25, np.radians(-75.0), u)  # ends on the west side, high, clear of the houses: the whole mayor (~24 %
+    r = lerp(7.8, 8.4, u ** 0.8)  # of the frame, feet above the caption band), the diorama village on his left
+    return c + V(sin(a) * r, lerp(1.4, 10.0, u), cos(a) * r), c, lerp(46, 46, u)
 
 
 def k_maquete():
