@@ -1,0 +1,86 @@
+{
+  "audio": {
+    "lufs": -14.2,
+    "peak_dbtp": -2.4
+  },
+  "head": {
+    "driver": {
+      "width": 565,
+      "height": 542,
+      "ratio": 1.0424354243542435,
+      "band": [
+        1.01,
+        1.09
+      ],
+      "passed": true
+    }
+  },
+  "rim": {
+    "driver": {
+      "rim_y": 0.8102860122309997,
+      "cheek_y": 0.13364335506131128,
+      "gain_pct": 510.9731982771679,
+      "samples": 1571,
+      "passed": true
+    }
+  },
+  "camera": {
+    "carro": {
+      "distance_H": 16.307565002139306,
+      "speed": 7.515550905345024,
+      "acceleration": 12.391201475608785,
+      "jerk": 40.31023360880855,
+      "rotation_step_degrees": 1.731274524154914,
+      "isolated_rotation_deg": 0.0032903066859077956,
+      "isolated_jerk_pct": 2.370774097524375,
+      "passed": true
+    },
+    "punhado": {
+      "distance_H": 5.167836061075366,
+      "speed": 4.949897356618212,
+      "acceleration": 13.799643968179575,
+      "jerk": 55.91334957429403,
+      "rotation_step_degrees": 0.7424260342777979,
+      "isolated_rotation_deg": 0.0025468360785541044,
+      "isolated_jerk_pct": 1.9786737392798237,
+      "passed": true
+    },
+    "bloco": {
+      "distance_H": 5.06305304019054,
+      "speed": 3.6843802389333375,
+      "acceleration": 5.505615968757353,
+      "jerk": 17.388670252321273,
+      "rotation_step_degrees": 1.1054553152275828,
+      "isolated_rotation_deg": 0.00014559270176084382,
+      "isolated_jerk_pct": 0.6325546595417408,
+      "passed": true
+    },
+    "freio": {
+      "distance_H": 2.745597949131151,
+      "speed": 5.328102351455982,
+      "acceleration": 8.61633718665294,
+      "jerk": 27.795285763831927,
+      "rotation_step_degrees": 0.1844430795043201,
+      "isolated_rotation_deg": 0.00023515606192514582,
+      "isolated_jerk_pct": 0.8718500919844847,
+      "passed": true
+    },
+    "parabrisa": {
+      "distance_H": 14.190505421042062,
+      "speed": 22.351139193361412,
+      "acceleration": 60.352529198306726,
+      "jerk": 277.0192177309934,
+      "rotation_step_degrees": 6.703078216317112,
+      "isolated_rotation_deg": 0.04415729919693856,
+      "isolated_jerk_pct": 2.3905557368005796,
+      "passed": true
+    }
+  },
+  "feet": {
+    "max_px": 0.0008488764905021129,
+    "samples": 41,
+    "held": 39,
+    "passed": true
+  },
+  "passed": true
+}
