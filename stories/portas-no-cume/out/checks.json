@@ -27,37 +27,37 @@
   },
   "rim": {
     "guest": {
-      "rim_y": 0.5134461016784154,
-      "cheek_y": 0.18568290706315682,
-      "gain_pct": 114.59827142777459,
-      "samples": 68,
+      "rim_y": 0.5097743202950621,
+      "cheek_y": 0.1887177757028715,
+      "gain_pct": 149.33650176514394,
+      "samples": 69,
       "passed": true
     },
     "fur": {
-      "rim_y": 0.5119757201309921,
-      "cheek_y": 0.19356593049669002,
-      "gain_pct": 104.57427871346243,
-      "samples": 53,
+      "rim_y": 0.5897068212311916,
+      "cheek_y": 0.19159008997566931,
+      "gain_pct": 122.28334635055211,
+      "samples": 51,
       "passed": true
     }
   },
   "camera": {
     "queda": {
-      "distance_H": 222.6047886257614,
+      "distance_H": 213.15614690269382,
       "speed": 66.54473257049696,
-      "acceleration": 258.4584900913074,
-      "jerk": 2584.1277574974533,
+      "acceleration": 187.8088347526152,
+      "jerk": 1126.4714499322993,
       "rotation_step_degrees": 2.919169705535818,
-      "isolated_rotation_deg": 0.010325893172228096,
-      "isolated_jerk_pct": 5.00797757362855,
-      "passed": false
+      "isolated_rotation_deg": 0.011497012656429328,
+      "isolated_jerk_pct": 2.8182755570054763,
+      "passed": true
     }
   },
   "feet": {
-    "max_px": 0.00022303646191875324,
-    "samples": 519,
-    "held": 503,
+    "max_px": 0.00022962018560836544,
+    "samples": 525,
+    "held": 509,
     "passed": true
   },
-  "passed": false
+  "passed": true
 }
