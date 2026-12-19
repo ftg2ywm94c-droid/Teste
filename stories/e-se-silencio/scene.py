@@ -1,0 +1,691 @@
+"""E se? · A vila do silêncio. Calibração privada (NÃO POSTAR).
+
+Tempo da cena = tempo da narração (audio_start 0). Voz fixa Luciano, 57,99 s. Âncoras (words.json, travadas):
+ponte 2.90 · Bruno 5.75 · dispara 7.23 · desce 10.23 · prefeito 13.12 · estrondo 14.50 · proíbe 16.20 ·
+silêncio 20.00 · sinos 20.99 · portas 22.18 · hotel 23.78 · frear 28.76 · fracas 32.22 · carro 34.60 ·
+punhado 36.76 · freada 39.74 · para-brisa 41.28 · escova 43.27 · freou 48.40 · avalanche 49.65 ·
+hotel 53.94 · canhão 55.64 · pijama 57.27
+
+Mundo: examples/avalanche (vila, desfiladeiro, ponte, hotel, torre, padaria) + a estrada do teste do carro.
+Reaproveitado: o voo da avalanche da referência (retemporizado) e a sequência do carro já aprovada
+(stories/avalanche-pt, retemporizada). O resto é novo.
+"""
+
+import runpy
+from math import cos, pi, sin
+from pathlib import Path
+
+import numpy as np
+from scipy.interpolate import PchipInterpolator
+
+import examples.avalanche.scene as A
+from engine.animation import gesture, walk
+from engine.camera import Shot
+from engine.characters import pose
+from engine.characters.presets import driver, fur, guest, gunner, mayor, owner
+from engine.core import V, align, ease, lerp, rot, tilt, unit, up
+from engine.effects import slab
+from engine.environments import bell
+from engine.scene import Scene
+
+HERE = Path(__file__).parent
+CAR = runpy.run_path(str(HERE.parent / "avalanche-pt" / "scene.py"))
+B = A.base
+LENGTH = 58.6
+
+# ---------------------------------------------------------------- places
+TOWER = V(-82.0, B + 12.0, 94.0)  # top deck of the clock tower
+BRIDGE = V(-41.0, B + 0.24, 94.0)
+MUZZLE_O = TOWER + V(0.4, 0.55, -1.5)
+HIT = A.world(-78.0, 0.3, 22.0)  # the slope behind the tower village, far from the houses
+T_FIRE, T_HIT = 7.23, 9.55
+SQUARE = V(-12.0, B, 88.0)
+OWNER_O = V(-15.0, B, 89.6)
+BELL_O = V(-6.5, B, 94.5)
+DOOR_O = V(-8.0, B, 76.0)
+MAYOR_HOME = V(-11.8, B, 71.8)
+LAYERS_O = A.world(-70.0, 0.0, 38.0)
+TABLE_O = V(-9.0, B, 93.0)
+
+
+def warp(pairs):
+    """Monotone smooth map between two clocks (new narration time <-> old clip time)."""
+    a, b = np.array(pairs, float).T
+    f = PchipInterpolator(a, b)
+    s0 = (b[1] - b[0]) / (a[1] - a[0])
+    s1 = (b[-1] - b[-2]) / (a[-1] - a[-2])
+
+    def g(x):
+        if x < a[0]:
+            return float(b[0] + (x - a[0]) * s0)
+        if x > a[-1]:
+            return float(b[-1] + (x - a[-1]) * s1)
+        return float(f(x))
+
+    return g
+
+
+# ---------------------------------------------------------------- props
+def suitcase(m, hand, R, k=32):
+    m.box(hand + R @ V(0, -0.45, 0), V(0.64, 0.5, 0.24), k, 0, R)
+    m.box(hand + R @ V(0, -0.45, 0), V(0.66, 0.06, 0.25), 35, 0, R)
+    m.rod(hand + R @ V(-0.1, -0.18, 0), hand + R @ V(0.1, -0.18, 0), 0.03, 35, 0, 6)
+
+
+def tourist_walk(m, t, o, yaw, key, spec, k, cadence=2.1, stride=0.8, tiptoe=False):
+    """walk() with a suitcase in the right hand (hand position recomputed exactly as walk() does)."""
+    A_ = rot(yaw)
+    phase = t * cadence
+    pos = o + A_[:, 2] * phase * stride
+    swing = cos(phase * pi)
+    hand = pos + A_ @ V(0.476, 1.52 + 0.13 * swing**2, 0.12 + swing * 0.48)
+    walk(m, t, spec, o, yaw=yaw, stride=stride, cadence=cadence, id=key,
+         expression="squint" if tiptoe else "smile", nod=0.12 if tiptoe else 0)
+    suitcase(m, hand, A_, k)
+
+
+def cannon_dir():
+    return unit(HIT - MUZZLE_O + up * 40.0)
+
+
+def cannon(m, T, fire=T_FIRE, banned=False):
+    d = cannon_dir()
+    R = align(d)  # local Y along the barrel
+    kick = 0.3 * np.exp(-10 * max(T - fire, 0)) * (T > fire)
+    o = MUZZLE_O - d * (1.0 + kick)
+    m.shape(o, [0.36, 0.38, 0.31, 0.27, 0.31, 0.31, 0.01], [-0.3, -0.1, 0.2, 1.7, 1.75, 1.9, 1.9], 35, 0, R, 18)
+    m.ball(o - d * 0.3, 0.3, 48, n=12)
+    for s in (-1, 1):
+        w = TOWER + V(0.4 + 0.42 * s, 0.33, -1.25)
+        m.ball(w, (0.08, 0.33, 0.33), 44, n=14)
+    m.box(TOWER + V(0.4, 0.2, -1.2), (0.7, 0.35, 1.1), 44, 0.4)
+    if banned:  # red ring with a slash, hung on the barrel
+        c = MUZZLE_O - d * 0.2 + V(0, 0.15, 0)
+        Rr = align(unit(V(0, 0.15, -1)))
+        for j in range(24):
+            a0, a1 = 2 * pi * j / 24, 2 * pi * (j + 1) / 24
+            m.rod(c + Rr @ V(0.55 * cos(a0), 0, 0.55 * sin(a0)), c + Rr @ V(0.55 * cos(a1), 0, 0.55 * sin(a1)), 0.07, 32, 0, 6)
+        m.rod(c + Rr @ V(-0.39, 0, -0.39), c + Rr @ V(0.39, 0, 0.39), 0.07, 32, 0, 6)
+        m.ball(c, (0.5, 0.5, 0.5) * np.array([1, 0.02, 1]), 13, R=Rr, n=16)
+    return MUZZLE_O
+
+
+def shell_pos(T):
+    s = (T - T_FIRE) / (T_HIT - T_FIRE)
+    return lerp(MUZZLE_O, HIT, s) + up * 40.0 * s * (1 - s)
+
+
+def shell_vel(T):
+    e = 1e-3
+    return (shell_pos(T + e) - shell_pos(T - e)) / (2 * e)
+
+
+def shell(m, T):
+    p = shell_pos(T)
+    R = align(unit(shell_vel(T)))
+    m.ball(p, (0.42, 0.95, 0.42), 8, R=R, n=18)
+    m.ball(p + R @ V(0, 0.2, 0), (0.44, 0.13, 0.44), 14, R=R, n=18)
+    m.ball(p - R @ V(0, 0.85, 0), (0.3, 0.12, 0.3), 35, R=R, n=12)
+
+
+def mayor_pose(m, t, o, yaw, key, expression=None, hands=None, turn=0.0, bob=0.0, nod=0.0):
+    return pose(m, t, mayor, o, yaw, turn=turn, nod=nod, bob=bob, hands=hands, id=key, expression=expression)
+
+
+def padded_door(m, T):
+    o = DOOR_O
+    m.box(o + V(0, 2.6, -0.3), (5.2, 5.2, 0.5), 47, 0.6)  # wall
+    m.box(o + V(0, 1.7, 0.0), (2.0, 3.4, 0.18), 44, 0.3)  # frame
+    for i in range(3):
+        for j in range(5):
+            c = o + V(-0.58 + 0.58 * i, 0.45 + 0.6 * j, 0.18)
+            puff = 1 + 0.06 * sin(6 * T + i + 2 * j)
+            m.ball(c, V(0.32, 0.32, 0.14) * puff, 32, 0.2 * ((i + j) % 2), n=12)
+            m.ball(c + V(0.29, 0.3, 0.08), 0.04, 48, n=6)
+    m.ball(o + V(0.7, 1.6, 0.36), 0.08, 48, n=8)
+    m.box(o + V(0, 3.62, 0.05), (2.3, 0.22, 0.4), 32)
+
+
+def layer_block(m, T, o, n_layers, weak=0.0, grow=0.0):
+    """Snow cross-section: stacked layers, one weak (orange) layer revealed by `weak` 0..1."""
+    w, d = 9.0, 6.0
+    y = 0.0
+    tones = [0.1, 0.7, 0.35, 0.9, 0.2, 0.6, 0.45, 0.8, 0.3, 0.65, 0.15]
+    for i in range(n_layers + 1):
+        h = 0.55 + 0.12 * sin(i * 2.3)
+        if i == n_layers:
+            h *= grow
+            if h < 0.02:
+                break
+        if i == 2:  # the weak layer: thin and granular
+            hh = 0.32
+            m.box(o + V(0, y + hh / 2, 0), (w, hh, d), 24, 0.95)
+            if weak > 0:
+                m.box(o + V(0, y + hh / 2, d / 2 + 0.03), (w * weak, hh * 0.9, 0.06), 14, 0.5)
+                rng = np.random.default_rng(3)
+                for g in range(int(60 * weak)):
+                    gx = (rng.random() - 0.5) * w * weak
+                    m.ball(o + V(gx, y + rng.random() * hh, d / 2 + 0.08), 0.06, 11, 1, n=6, m=4)
+            y += hh
+            continue
+        m.box(o + V(0, y + h / 2, 0), (w, h, d), 24, tones[i % len(tones)])
+        m.box(o + V(0, y + h - 0.02, d / 2 + 0.01), (w, 0.04, 0.03), 35, 0.3)
+        y += h
+    # pillow cap
+    for x in np.linspace(-3.6, 3.6, 5):
+        m.ball(o + V(x, y, 0), V(1.05, 0.32, d * 0.48), 24, 0.2, n=12, m=6)
+    return y
+
+
+def arrow(m, tail, head, k=32):
+    d = unit(head - tail)
+    m.rod(tail, head - d * 0.45, 0.09, k, 0, 10)
+    m.shape(head - d * 0.5, [0.25, 0.01], [0, 0.5], k, 0, align(d), 14)
+
+
+def diorama(m, T):
+    o = TABLE_O
+    m.box(o + V(0, 2.3, 0), (9.5, 0.25, 7.0), 44, 0.2)  # table top
+    for x in (-4.4, 4.4):
+        for z in (-3.1, 3.1):
+            m.box(o + V(x, 1.1, z), (0.3, 2.2, 0.3), 44, 0.5)
+    top = o + V(0, 2.43, 0)
+    # layered block (scaled-down cross-section)
+    y = 0.0
+    for i, (h, k, c) in enumerate([(0.35, 24, 0.1), (0.3, 24, 0.7), (0.16, 14, 0.5), (0.3, 24, 0.35), (0.34, 24, 0.85)]):
+        m.box(top + V(0, y + h / 2, 0), (7.0, h, 5.0), k, c)
+        y += h
+    g = top + V(0, y, 0)
+    # mini village: houses, the tower, the hotel and the bridge
+    rng = np.random.default_rng(11)
+    for i in range(9):
+        x, z = rng.uniform(-3, 2.6), rng.uniform(-1.9, 1.9)
+        hw = rng.uniform(0.38, 0.55)
+        m.box(g + V(x, hw * 0.6, z), (hw * 1.4, hw * 1.2, hw * 1.2), 47, rng.random())
+        m.box(g + V(x, hw * 1.25, z), (hw * 1.5, hw * 0.25, hw * 1.3), 24, 0.2)
+        m.box(g + V(x + 0.15, hw * 0.65, z + hw * 0.61), (0.14, 0.18, 0.02), 34)
+    m.shape(g + V(-2.6, 0, -1.4), [0.32, 0.32, 0.38, 0.01], [0, 1.5, 1.55, 1.95], 44, 0, rot(0), 14)
+    m.box(g + V(2.7, 0.6, 0.5), (0.9, 1.2, 1.8), 31)
+    m.box(g + V(2.7, 1.25, 0.5), (1.0, 0.12, 1.9), 32)
+    for k in range(3):
+        m.box(g + V(2.25, 0.45 + 0.3 * k, 0.5), (0.02, 0.12, 1.5), 34)
+    for i in range(16):
+        m.ball(g + V(rng.uniform(-3.3, 3.3), 0.12, rng.uniform(-2.3, 2.3)), (0.12, 0.35, 0.12), 23, n=8)
+    for i in range(int(14 * ease(56.0, 57.0, T))):
+        a = i * 2.39
+        m.ball(g + V(3.2 * cos(a) * 0.9, 0.05, 2.2 * sin(a) * 0.9), 0.08, 24, n=6)
+
+
+# ---------------------------------------------------------------- reused clips
+# Avalanche flight of the reference (local 0..8.7), retimed to "até o dia em que o esquiador freou ... sobre o hotel"
+AV = warp([(47.0, 2.3), (48.40, 3.60), (49.65, 4.41), (53.94, 7.19), (54.6, 7.9)])
+AV_INV = warp([(2.3, 47.0), (3.60, 48.40), (4.41, 49.65), (7.19, 53.94), (7.9, 54.6)])
+# Skier carving (local 1.5..3.4) for "Nem o esquiador estrela pode frear"
+SK = warp([(27.2, 0.8), (28.76, 1.9), (29.62, 2.5)])
+SK_INV = warp([(0.8, 27.2), (1.9, 28.76), (2.5, 29.62)])
+# Car sequence (old narration clock of stories/avalanche-pt) -> new narration
+_car_old = [15.3, 15.5, 17.1, 18.0, 19.4, 20.5, 22.2, 23.1, 23.7, 24.75]
+_car_new = [33.15, 33.31, 34.60, 35.19, 36.76, 37.59, 39.74, 40.54, 41.28, 42.32]
+CAR_OLD = warp(list(zip(_car_new, _car_old)))
+CAR_NEW = warp(list(zip(_car_old, _car_new)))
+
+
+def clip_keys(keys, inv, t0, t1):
+    out = []
+    for k in sorted(keys, key=lambda k: k[0]):
+        nt = inv(k[0])
+        if t0 - 0.6 <= nt <= t1 + 0.6 and (not out or nt > out[-1][0] + 1e-4):
+            out.append((nt,) + tuple(k[1:]))
+    return out
+
+
+def run_reference(m, t_local):
+    real = m.shot
+    m.shot = "flight"
+    A.animate(m, t_local)
+    m.shot = real
+
+
+# ---------------------------------------------------------------- shot timing (narration seconds)
+CUTS = [
+    ("abertura", 0.0),
+    ("torre", 6.30),
+    ("projetil", 7.80),
+    ("prefeito", 12.62),
+    ("proibe", 15.05),
+    ("irmao", 17.25),
+    ("sinos", 20.85),
+    ("portas", 22.05),
+    ("hotel", 23.62),
+    ("quieto", 25.0),
+    ("estrela", 27.2),
+    ("camadas", 29.5),
+    ("carro", CAR_NEW(15.3)),
+    ("punhado", CAR_NEW(17.95)),
+    ("bloco", CAR_NEW(20.45)),
+    ("freio", CAR_NEW(22.1)),
+    ("parabrisa", CAR_NEW(23.0)),
+    ("escova", 42.32),
+    ("inverno", 44.25),
+    ("avalanche", 47.0),
+    ("culpado", 54.6),
+    ("maquete", 56.35),
+]
+CAR_SHOTS = {"carro", "punhado", "bloco", "freio", "parabrisa"}
+START = dict(CUTS)
+END = {n: (CUTS[i + 1][1] if i + 1 < len(CUTS) else LENGTH) for i, (n, _) in enumerate(CUTS)}
+
+
+def span(name, step=0.12):
+    return np.arange(START[name] - 0.4, END[name] + 0.45, step)
+
+
+# ---------------------------------------------------------------- camera keys
+def k_abertura():
+    keys = []
+    for T in span("abertura"):
+        u = ease(0.9, 3.1, T)
+        e0 = TOWER + V(2.3, 1.8, -3.6)
+        a0 = MUZZLE_O + V(-0.3, -0.2, 0)
+        walker = BRIDGE + V(-9.0 + 2.1 * 0.8 * T, 1.0, 0)
+        e1 = walker + V(-3.0 + 0.5 * T, 1.4, -7.2 + 0.3 * T)
+        mid = lerp(e0, e1, u) + up * 6.0 * sin(pi * u)
+        keys.append((T, tuple(mid), tuple(lerp(a0, walker, ease(0.8, 2.7, T))), lerp(42, 50, u)))
+    return keys
+
+
+def k_torre():
+    keys = []
+    for T in span("torre"):
+        u = ease(START["torre"], END["torre"], T)
+        a = lerp(-0.9, -0.4, u)
+        c = TOWER + V(0.9, 2.0, -0.9)
+        eye = c + V(sin(a) * 4.6, lerp(0.4, 0.9, u), -cos(a) * 4.6)
+        keys.append((T, tuple(eye), tuple(c + V(0, -0.2, 0)), 50))
+    return keys
+
+
+def k_projetil():
+    keys = []
+    for T in span("projetil", 0.08):
+        Tc = min(max(T, T_FIRE + 0.15), T_HIT - 0.35)
+        p = shell_pos(Tc)
+        v = unit(shell_vel(Tc))
+        side = unit(np.cross(v, up))
+        u = ease(T_HIT - 0.55, 11.2, T)
+        follow_eye = p - v * 3.1 + side * 1.9 + up * 0.6
+        wide_eye = HIT + V(-14.0, 9.0, 26.0)
+        eye = lerp(follow_eye, wide_eye, u)
+        slide_c = HIT + V(0, -2.5, 10.0 * ease(10.0, 12.6, T))
+        aim = lerp(p + side * 0.1, slide_c, u)
+        keys.append((T, tuple(eye), tuple(aim), lerp(46, 52, u)))
+    return keys
+
+
+def k_prefeito():
+    keys = []
+    for T in span("prefeito"):
+        u = ease(START["prefeito"], END["prefeito"], T)
+        c = MAYOR_HOME + V(0, 2.6, 0)
+        a = lerp(-0.5, 0.25, u)
+        r = lerp(7.5, 4.2, u)
+        shake = 0.0
+        eye = c + V(sin(a) * r + shake, lerp(1.6, 0.4, u), cos(a) * r)
+        keys.append((T, tuple(eye), tuple(c), 48))
+    return keys
+
+
+def k_proibe():
+    keys = []
+    for T in span("proibe"):
+        u = ease(START["proibe"], END["proibe"], T)
+        a = lerp(-0.35, 0.25, u)
+        c = TOWER + V(0.0, 2.0, -0.6)
+        eye = c + V(sin(a) * 6.2, lerp(1.6, 0.7, u), -cos(a) * 6.2)
+        keys.append((T, tuple(eye), tuple(c), 50))
+    return keys
+
+
+def k_irmao():
+    keys = []
+    for T in span("irmao"):
+        u = ease(START["irmao"], 20.4, T)
+        c = OWNER_O + V(lerp(0.4, 1.3, ease(19.4, 20.3, T)), lerp(2.4, 3.3, ease(19.4, 20.3, T)), 0)
+        eye = OWNER_O + V(lerp(3.5, 1.2, u), lerp(2.2, 2.7, u), lerp(8.6, 6.0, u))
+        keys.append((T, tuple(eye), tuple(c), 50))
+    return keys
+
+
+def k_sinos():
+    keys = []
+    for T in span("sinos"):
+        u = ease(START["sinos"], END["sinos"], T)
+        a = lerp(-0.7, 0.6, u)
+        c = BELL_O + V(0, 2.4, 0)
+        eye = c + V(sin(a) * 3.4, lerp(0.6, 0.2, u), cos(a) * 3.4)
+        keys.append((T, tuple(eye), tuple(c), 46))
+    return keys
+
+
+def k_portas():
+    keys = []
+    for T in span("portas"):
+        u = ease(START["portas"], END["portas"], T)
+        c = DOOR_O + V(lerp(-0.6, 0.4, u), 1.8, 0.2)
+        eye = DOOR_O + V(lerp(-3.4, 2.6, u), lerp(2.6, 2.0, u), lerp(4.6, 5.0, u))
+        keys.append((T, tuple(eye), tuple(c), 48))
+    return keys
+
+
+HOTEL_SIGN = V(2.9, B + 7.4, 58.6)
+
+
+def k_hotel():
+    keys = []
+    for T in span("hotel"):
+        u = ease(START["hotel"], END["hotel"], T)
+        eye = HOTEL_SIGN + V(lerp(-6.5, -4.4, u), lerp(-3.4, -1.0, u), lerp(-9.5, -6.6, u))
+        aim = lerp(HOTEL_SIGN + V(1.5, 1.0, 4.0), HOTEL_SIGN + V(0.3, 0, 0), u)
+        keys.append((T, tuple(eye), tuple(aim), 50))
+    return keys
+
+
+def k_quieto():
+    keys = []
+    for T in span("quieto"):
+        lead = BRIDGE + V(-6.0 + 0.45 * 1.3 * (T - 25.0), 1.3, 0)
+        u = ease(START["quieto"], END["quieto"], T)
+        eye = lead + V(lerp(4.5, 2.4, u), lerp(0.2, 0.9, u), lerp(3.8, 4.6, u))
+        keys.append((T, tuple(eye), tuple(lead + V(-0.6, 0.4, 0)), 48))
+    return keys
+
+
+def k_camadas():
+    keys = []
+    for T in span("camadas"):
+        u = ease(START["camadas"], END["camadas"], T)
+        c = LAYERS_O + V(0, lerp(4.8, 1.4, ease(29.5, 32.1, T)), 3.0)
+        eye = LAYERS_O + V(lerp(-6.0, -3.0, u), lerp(9.0, 3.4, ease(29.4, 32.0, T)), lerp(6.5, 12.5, u))
+        keys.append((T, tuple(eye), tuple(c), lerp(52, 44, u)))
+    return keys
+
+
+def k_escova():
+    keys = []
+    for T in span("escova"):
+        u = ease(START["escova"], END["escova"], T)
+        c = MUZZLE_O + V(0, -0.2, 0)
+        a = lerp(-1.4, -0.75, u)
+        eye = c + V(sin(a) * lerp(6.5, 3.4, u), lerp(1.8, 0.7, u), -cos(a) * lerp(6.5, 3.4, u))
+        keys.append((T, tuple(eye), tuple(c), 48))
+    return keys
+
+
+def k_inverno():
+    keys = []
+    for T in span("inverno"):
+        u = ease(START["inverno"], END["inverno"], T)
+        c = LAYERS_O + V(0, lerp(2.0, 5.0, u), 2.0)
+        eye = LAYERS_O + V(lerp(5.5, -3.0, u), lerp(3.0, 9.0, u), lerp(10.0, 11.5, u))
+        keys.append((T, tuple(eye), tuple(c), 50))
+    return keys
+
+
+CROWD = MAYOR_HOME + V(0, 0, 5.0)
+
+
+def k_culpado():
+    keys = []
+    for T in span("culpado"):
+        u = ease(START["culpado"], END["culpado"], T)
+        c = CROWD + V(0, 2.6, 0)
+        eye = CROWD + V(lerp(-2.0, 0.6, u), lerp(3.4, 2.9, u), lerp(6.8, 4.2, u))
+        keys.append((T, tuple(eye), tuple(c), 48))
+    return keys
+
+
+def k_maquete():
+    keys = []
+    for T in span("maquete"):
+        u = ease(START["maquete"], LENGTH, T)
+        c = TABLE_O + V(0.4, lerp(2.3, 2.6, u), lerp(3.9, 2.6, u))
+        a = lerp(-1.25, -1.55, u)
+        r = lerp(6.0, 11.0, u ** 0.8)
+        eye = c + V(sin(a) * r, lerp(1.4, 7.0, u), cos(a) * r)
+        keys.append((T, tuple(eye), tuple(c), lerp(46, 50, u)))
+    return keys
+
+
+# ---------------------------------------------------------------- animation
+def animate(m, T):
+    fx = m.air
+    shot = m.shot
+
+    if shot in CAR_SHOTS:
+        CAR["animate"](m, CAR_OLD(T) - CAR["OFF"])
+        return
+    if shot == "avalanche":
+        run_reference(m, AV(T))
+        return
+    if shot == "estrela":
+        run_reference(m, SK(T))
+        return
+
+    A.background(m, fx, T)
+    m.uniforms.update(front=A.front(0))
+    night = shot in ("escova", "inverno")
+    fx.snow(m.eye, T, count=900 if night else 260, span=16 if night else 14)
+
+    if shot in ("abertura", "torre", "projetil", "proibe", "escova"):
+        cannon(m, T, banned=shot == "escova" or (shot == "proibe" and T > 16.2))
+
+    if shot == "abertura":
+        pose(m, T, gunner, TOWER + V(1.55, 0, -0.2), -2.4, turn=0.3, id="bruno0", expression="smile")
+        for i, (dz, spec, k) in enumerate([(-0.7, guest, 32), (0.75, fur, 35), (0.0, guest, 48)]):
+            o = BRIDGE + V(-9.0 - 2.6 * i, 0, dz)
+            tourist_walk(m, T, o, pi / 2, f"tur{i}", spec, k)
+        return
+
+    if shot == "torre":
+        fire = ease(T_FIRE - 0.35, T_FIRE - 0.05, T)
+        hand = TOWER + V(0.9, 1.2 + 0.3 * fire, -0.4)
+        pose(m, T, gunner, TOWER + V(1.45, 0, -0.25), -2.3, turn=-0.2 * fire, hands=(hand + V(0, 0.9, 0), hand),
+             id="bruno1", expression="determined" if T < T_FIRE else "smile")
+        if T > T_FIRE:
+            age = (T - T_FIRE) / 1.2
+            fx.powder(MUZZLE_O + cannon_dir() * 1.2, min(age, 0.99), 2.2)
+            fx.smoke(MUZZLE_O + cannon_dir() * 0.8, T - T_FIRE, 0.9)
+            m.uniforms.update(flash=max(0.0, 1 - (T - T_FIRE) * 6), burst=tuple(MUZZLE_O))
+            if T < T_FIRE + 0.6:
+                shell(m, T)
+        return
+
+    if shot == "projetil":
+        if T < T_HIT:
+            shell(m, T)
+            for j in range(6):  # contrail
+                q = shell_pos(T - 0.04 * (j + 1))
+                fx.emit(q, 0.18 + 0.05 * j, 0.5 - 0.07 * j, 2, j * 0.1)
+        else:
+            age = (T - T_HIT) / 1.8
+            if age < 1:
+                fx.powder(HIT, age, 6.0)
+            # the small controlled slide: a powder river running down, far from the houses
+            for j in range(10):
+                s = (T - T_HIT - 0.08 * j) / 3.2
+                if 0 < s < 1:
+                    q = HIT + V(2.0 * sin(j * 1.7), 0, 0) + V(0, -6.0 * s, 16.0 * s)
+                    q[1] = float(A.height(q[2])) + 0.6
+                    fx.powder(q, min(0.98, 0.35 + 0.5 * s), 2.6)
+            for i in range(8):
+                s = (T - T_HIT) / 3.0
+                if 0 < s < 1:
+                    q = HIT + V(1.6 * sin(i * 2.1), 0, 15.0 * s * (0.7 + 0.06 * i))
+                    q[1] = float(A.height(q[2])) + 0.35
+                    slab(m, i * 13 % 129, q, V(0.5, 0.35, 0.45), rot(i + 3 * s) @ tilt(4 * s))
+        return
+
+    if shot == "prefeito":
+        boom = ease(14.45, 14.62, T)
+        jump = 0.45 * sin(pi * min(1, max(0, (T - 14.5) / 0.35)))
+        ears = None
+        o = MAYOR_HOME
+        if T > 14.55:
+            ears = (o + V(-0.55, 2.9, 0.25), o + V(0.55, 2.9, 0.25))
+        mayor_pose(m, T, o, 0.0, "pref1", expression="surprised" if boom > 0.5 else "sad",
+                   hands=ears, bob=jump, turn=0.15 * sin(3 * T))
+        for j in range(3):  # the boom rattles the village: flakes shaken off the roof
+            age = (T - 14.5 - 0.1 * j) / 1.2
+            if 0 <= age < 1:
+                fx.powder(o + V(-3.0 + 3.0 * j, 6.5, -2.5), age, 1.6)
+        return
+
+    if shot == "proibe":
+        slap = ease(16.0, 16.25, T)
+        hand = lerp(TOWER + V(-1.0, 2.0, -0.8), MUZZLE_O + V(-0.35, 0.2, 0.1), slap)
+        mayor_pose(m, T, TOWER + V(-1.5, 0, -0.9), 1.9, "pref2", expression="determined",
+                   hands=(TOWER + V(-1.9, 1.5, -0.4), hand))
+        pose(m, T, gunner, TOWER + V(1.6, 0, 0.3), -2.0, turn=-0.3, id="bruno2",
+             expression="sad" if T > 16.3 else "surprised")
+        return
+
+    if shot == "irmao":
+        rub = 0.12 * sin(14 * T)
+        hands = (OWNER_O + V(-0.2 + rub, 1.7, 0.55), OWNER_O + V(0.2 - rub, 1.75, 0.55))
+        pose(m, T, owner, OWNER_O, 0.0, nod=0.05, hands=hands, id="irmao1", expression="smile")
+        return
+
+    if shot == "sinos":
+        o = BELL_O
+        for s in (-1, 1):
+            m.rod(o + V(1.3 * s, 0, 0), o + V(1.3 * s, 3.9, 0), 0.12, 44, 0, 10)
+        m.rod(o + V(-1.5, 3.9, 0), o + V(1.5, 3.9, 0), 0.14, 44, 0, 10)
+        bell(m, o + V(0, 3.9 - 1.61, 0), wool=True)
+        pose(m, T, owner, o + V(1.9, 0, 1.4), -2.4, turn=0.3, nod=0.1,
+             hands=(o + V(1.0, 2.6, 0.9), o + V(1.4, 2.3, 1.2)), id="irmao2", expression="smile")
+        return
+
+    if shot == "portas":
+        padded_door(m, T)
+        pat = gesture(T, 22.5, 23.3)
+        pose(m, T, owner, DOOR_O + V(1.9, 0, 1.6), -2.1, turn=0.25,
+             hands=(DOOR_O + V(1.1, 2.0, 1.0), lerp(DOOR_O + V(1.3, 1.6, 1.3), DOOR_O + V(0.55, 1.9, 0.45), pat)),
+             id="irmao3", expression="smile")
+        return
+
+    if shot == "hotel":
+        m.box(HOTEL_SIGN, (2.9, 0.85, 0.14), 50, 0, rot(pi))
+        m.box(HOTEL_SIGN + V(0, 0, 0.03), (3.05, 1.0, 0.1), 35)
+        for s in (-1, 1):
+            m.rod(V(4.4, HOTEL_SIGN[1] + 0.9, HOTEL_SIGN[2]), HOTEL_SIGN + V(1.1 * s, 0.42, 0), 0.03, 48, 0, 6)
+        m.rod(V(4.4, HOTEL_SIGN[1] + 0.9, HOTEL_SIGN[2]), HOTEL_SIGN + V(-1.6, 0.9, 0), 0.06, 48, 0, 8)
+        for i, z in enumerate([58.5, 62.5, 66.5]):
+            A.tourist(m, 0.0, z, 6.289, 1 + i % 2)
+        return
+
+    if shot == "quieto":
+        for i, (dz, spec, k) in enumerate([(-0.6, guest, 32), (0.6, fur, 48)]):
+            o = BRIDGE + V(-6.0 - 1.6 * i, 0, dz)
+            tourist_walk(m, T - 25.0, o, pi / 2, f"tip{i}", spec, k, cadence=1.3, stride=0.45, tiptoe=True)
+        return
+
+    if shot == "camadas":
+        weak = ease(32.05, 32.5, T)
+        top = layer_block(m, T, LAYERS_O, 7, weak=weak)
+        if weak > 0:
+            y = LAYERS_O[1] + 1.35
+            for s in (-1, 1):
+                tip = LAYERS_O + V(5.0 * s, 1.27, 3.2)
+                tail = tip + V(2.6 * s, 0.6, 1.2)
+                arrow(m, lerp(tip, tail, 1.0), lerp(tail, tip, weak))
+        return
+
+    if shot == "escova":
+        pose(m, T, gunner, TOWER + V(1.5, 0, 0.1), -2.2, turn=-0.2, nod=0.25, id="bruno3", expression="sad")
+        return
+
+    if shot == "inverno":
+        u = ease(44.3, 46.9, T)
+        n = 4 + int(6 * u)
+        grow = (4 + 6 * u) % 1
+        layer_block(m, T, LAYERS_O, n, weak=1.0, grow=grow)
+        return
+
+    if shot == "culpado":
+        mayor_pose(m, T, CROWD, 0.0, "pref3", expression="squint" if T < 55.6 else "smile",
+                   turn=0.25 * sin(2 * T), nod=-0.05)
+        pose(m, T, gunner, CROWD + V(-3.0, 0, 1.4), 1.1, id="bruno4", expression="squint")
+        pose(m, T, owner, CROWD + V(3.0, 0, 1.2), -1.1, id="irmao4", expression="squint")
+        return
+
+    if shot == "maquete":
+        diorama(m, T)
+        mayor_pose(m, T, TABLE_O + V(0.6, 0, 4.4), -pi / 2, "pref4", expression="smile",
+                   hands=(TABLE_O + V(0.2, 2.55, 3.45), TABLE_O + V(1.1, 2.55, 3.45)), turn=-0.25)
+        return
+
+
+def world(m):
+    CAR["world"](m)
+
+
+def build_shots():
+    shots = []
+    keyfn = {
+        "abertura": k_abertura, "torre": k_torre, "projetil": k_projetil, "prefeito": k_prefeito,
+        "proibe": k_proibe, "irmao": k_irmao, "sinos": k_sinos, "portas": k_portas, "hotel": k_hotel,
+        "quieto": k_quieto, "camadas": k_camadas, "escova": k_escova, "inverno": k_inverno,
+        "culpado": k_culpado, "maquete": k_maquete,
+    }
+    light = {"abertura": "dusk", "torre": "dusk", "projetil": "dusk", "prefeito": "dawn", "proibe": "dawn",
+             "escova": "night", "inverno": "night"}
+    carshots = {s.name: s for s in CAR["shots"]}
+    flight_keys = A.flight()
+    for name, start in CUTS:
+        if name in CAR_SHOTS:
+            old = carshots[name]
+            drop = {"carro": 0.9, "punhado": 0.5, "bloco": 1.3, "parabrisa": 1.6}.get(name, 0.0)
+            keys = [(CAR_NEW(k[0] + CAR["OFF"]), k[1], tuple(np.asarray(k[2]) - up * drop)) + tuple(k[3:])
+                    for k in old.keys]
+            fast = tuple((CAR_NEW(a + CAR["OFF"]), CAR_NEW(b + CAR["OFF"])) for a, b in old.fast)
+            shots.append(Shot(name, start, keys, light="alpine", shadow=old.shadow, sd=old.sd, fast=fast))
+        elif name == "avalanche":
+            keys = clip_keys(flight_keys, AV_INV, start, END[name])
+            shots.append(Shot(name, start, keys, light="alpine", shadow=((0, -8, 36), 62), sd=0.126,
+                              fast=((AV_INV(2.13), AV_INV(3.44)), (AV_INV(4.92), AV_INV(7.35))),
+                              rush=((AV_INV(170 / 30), AV_INV(213 / 30)),)))
+        elif name == "estrela":
+            keys = clip_keys(flight_keys, SK_INV, start, END[name])
+            shots.append(Shot(name, start, keys, light="alpine", shadow=((0, -8, 36), 62), sd=0.126,
+                              fast=((SK_INV(2.13), SK_INV(2.5)),)))
+        else:
+            sh = {"abertura": ((-62, B, 94), 40), "torre": (tuple(TOWER), 10), "projetil": ((-80, B, 55), 60),
+                  "prefeito": (tuple(MAYOR_HOME), 12), "proibe": (tuple(TOWER), 10), "irmao": (tuple(OWNER_O), 12),
+                  "sinos": (tuple(BELL_O), 8), "portas": (tuple(DOOR_O), 8), "hotel": ((5, B, 62), 18),
+                  "quieto": (tuple(BRIDGE), 14), "camadas": (tuple(LAYERS_O), 14), "escova": (tuple(TOWER), 10),
+                  "inverno": (tuple(LAYERS_O), 16), "culpado": (tuple(CROWD), 10), "maquete": (tuple(TABLE_O), 14)}
+            shots.append(Shot(name, start, keyfn[name](), light=light.get(name, "alpine"), shadow=sh[name],
+                              sd=0.14, fast=((T_FIRE, T_HIT),) if name == "projetil" else ()))
+    return shots
+
+
+scene = Scene(
+    length=LENGTH,
+    fps=30,
+    shots=build_shots(),
+    audio_start=0.0,
+    world=world,
+    animate=animate,
+    cast=(gunner, mayor, owner, guest, fur, A.rider, driver),
+    signs=("•   G R A N D E   H O T E L   •", "SILÊNCIO", "PADARIA"),
+    shader=Path(A.__file__).with_name("slope.glsl").read_text(encoding="utf-8"),
+    cues=[
+        (0.1, "wind"), (0.6, "chime"), (2.9, "step"), (3.6, "step"), (T_FIRE, "thump"), (T_FIRE + 0.02, "crack"),
+        (8.0, "pass"), (T_HIT, "thump"), (10.2, "rumble"), (14.5, "thump"), (16.2, "click"), (20.0, "chime"),
+        (21.0, "chime"), (22.6, "click"), (27.6, "ski"), (28.3, "pass"), (32.22, "click"),
+        (CAR_NEW(15.35), "pass"), (35.2, "ski"), (36.76, "click"), (CAR_NEW(21.0), "pass"), (39.74, "click"),
+        (40.54, "rumble"), (41.28, "thump"), (41.4, "thump"), (42.4, "wind"), (44.3, "wind"),
+        (48.2, "ski"), (AV_INV(3.724), "crack"), (AV_INV(3.724), "thump"), (49.65, "rumble"), (AV_INV(4.81), "thump"),
+        (AV_INV(7.193), "thump"), (55.64, "chime"), (57.27, "chime"),
+    ],
+)

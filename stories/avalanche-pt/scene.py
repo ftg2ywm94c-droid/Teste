@@ -189,8 +189,8 @@ def bloco_keys():
     for T in np.arange(CUT_BLOCO - 0.3, CUT_FREIO + 0.35, 0.15):
         z = block_z(T)
         u = ease(CUT_BLOCO - 0.3, CUT_FREIO + 0.35, T)
-        a = lerp(0.55, 1.45, u)
-        r = lerp(6.0, 8.2, u)
+        a = lerp(0.45, 0.9, u)
+        r = lerp(6.0, 7.6, u)
         c = V(ROAD_X, B + 2.2, z + 0.4)
         eye = c + V(sin(a) * r, lerp(1.2, 2.4, u), cos(a) * r)
         keys.append((T - OFF, tuple(eye), tuple(c + V(0, 0.2, 0)), 48))
