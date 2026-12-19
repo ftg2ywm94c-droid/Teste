@@ -4,8 +4,8 @@
   "frames_tested": 602,
   "camera_min_clearance": 0.131,
   "camera_min_at": [
-   50.9,
-   "contas"
+   55.4,
+   "devolver"
   ],
   "head_min_clearance": "> 0.6 (nenhuma superfície fixa a menos de 0,6)",
   "head_min_at": null,
