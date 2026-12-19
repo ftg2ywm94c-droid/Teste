@@ -1,9 +1,39 @@
 {
   "audio": {
-    "lufs": -14.0,
-    "peak_dbtp": -2.5
+    "lufs": -14.2,
+    "peak_dbtp": -2.4
   },
   "head": {
+    "mayor": {
+      "width": 565,
+      "height": 542,
+      "ratio": 1.0424354243542435,
+      "band": [
+        1.01,
+        1.09
+      ],
+      "passed": true
+    },
+    "gunner": {
+      "width": 565,
+      "height": 542,
+      "ratio": 1.0424354243542435,
+      "band": [
+        1.01,
+        1.09
+      ],
+      "passed": true
+    },
+    "owner": {
+      "width": 564,
+      "height": 542,
+      "ratio": 1.040590405904059,
+      "band": [
+        1.01,
+        1.09
+      ],
+      "passed": true
+    },
     "guest": {
       "width": 565,
       "height": 542,
@@ -26,37 +56,218 @@
     }
   },
   "rim": {
+    "mayor": {
+      "rim_y": 0.912999922803724,
+      "cheek_y": 0.15455081703718646,
+      "gain_pct": 495.66685243837156,
+      "samples": 4824,
+      "passed": true
+    },
+    "gunner": {
+      "rim_y": 0.8735441919612992,
+      "cheek_y": 0.11904108326868505,
+      "gain_pct": 632.8884783770319,
+      "samples": 7384,
+      "passed": true
+    },
+    "owner": {
+      "rim_y": 0.9092449225138858,
+      "cheek_y": 0.1565743242807528,
+      "gain_pct": 477.78934296828356,
+      "samples": 1332,
+      "passed": true
+    },
     "guest": {
-      "rim_y": 0.5097743202950621,
-      "cheek_y": 0.1887177757028715,
-      "gain_pct": 149.33650176514394,
-      "samples": 69,
+      "rim_y": 0.8963229040773597,
+      "cheek_y": 0.15596059293583936,
+      "gain_pct": 464.7888308779205,
+      "samples": 3838,
       "passed": true
     },
     "fur": {
-      "rim_y": 0.5897068212311916,
-      "cheek_y": 0.19159008997566931,
-      "gain_pct": 122.28334635055211,
-      "samples": 51,
+      "rim_y": 0.912999922803724,
+      "cheek_y": 0.1565743242807528,
+      "gain_pct": 481.1254636884914,
+      "samples": 2914,
       "passed": true
     }
   },
   "camera": {
+    "abertura": {
+      "distance_H": 9.813168145711222,
+      "speed": 4.4057386997294525,
+      "acceleration": 3.4189840905209268,
+      "jerk": 10.85856374644754,
+      "rotation_step_degrees": 0.21510826553255455,
+      "isolated_rotation_deg": 1.303554040416044e-05,
+      "isolated_jerk_pct": 0.86342918612849,
+      "passed": true
+    },
+    "canhao": {
+      "distance_H": 5.5410778032325645,
+      "speed": 2.6991365314742968,
+      "acceleration": 2.7964070542985042,
+      "jerk": 6.401195415769434,
+      "rotation_step_degrees": 0.6560403145105742,
+      "isolated_rotation_deg": 0.0004116118979322625,
+      "isolated_jerk_pct": 2.176925579283495,
+      "passed": true
+    },
+    "vento": {
+      "distance_H": 3.6933244402263496,
+      "speed": 1.937240167600958,
+      "acceleration": 1.1713450831849799,
+      "jerk": 7.945528120434892,
+      "rotation_step_degrees": 0.09481632502003659,
+      "isolated_rotation_deg": 3.268416628973703e-05,
+      "isolated_jerk_pct": 0.001157568560780952,
+      "passed": true
+    },
+    "turistas": {
+      "distance_H": 1.4079579752508402,
+      "speed": 0.5905858882494022,
+      "acceleration": 0.26418331007636026,
+      "jerk": 0.8733562635557234,
+      "rotation_step_degrees": 0.05436263129496221,
+      "isolated_rotation_deg": 9.392788904910576e-06,
+      "isolated_jerk_pct": 0.25519195961202107,
+      "passed": true
+    },
+    "artilheiro": {
+      "distance_H": 0.7755605044621635,
+      "speed": 0.28276894688070986,
+      "acceleration": 0.11504137484196046,
+      "jerk": 0.4337203513285553,
+      "rotation_step_degrees": 0.04272674386185082,
+      "isolated_rotation_deg": 8.332708493971608e-06,
+      "isolated_jerk_pct": 0.026537623871118944,
+      "passed": true
+    },
+    "crava": {
+      "distance_H": 0.9659718399275669,
+      "speed": 0.6906951864373136,
+      "acceleration": 0.7305605005677883,
+      "jerk": 1.7028185652224876,
+      "rotation_step_degrees": 0.12140648774344619,
+      "isolated_rotation_deg": 1.631766735740725e-05,
+      "isolated_jerk_pct": 0.010157409990184725,
+      "passed": true
+    },
+    "muro": {
+      "distance_H": 11.414135936967327,
+      "speed": 6.937098865458204,
+      "acceleration": 9.90168328052315,
+      "jerk": 24.97742631678064,
+      "rotation_step_degrees": 0.3945619273992839,
+      "isolated_rotation_deg": 0.000283396542825165,
+      "isolated_jerk_pct": 2.4029077938839425,
+      "passed": true
+    },
+    "ponte": {
+      "distance_H": 1.5276835552339865,
+      "speed": 0.5862974849773902,
+      "acceleration": 0.33914264219233897,
+      "jerk": 0.7421486203059143,
+      "rotation_step_degrees": 0.014750040172349614,
+      "isolated_rotation_deg": 0.0,
+      "isolated_jerk_pct": 0.0019307350702106227,
+      "passed": true
+    },
+    "portas": {
+      "distance_H": 3.05145155352663,
+      "speed": 0.7944189652567214,
+      "acceleration": 0.3763547443532852,
+      "jerk": 2.082326029583453,
+      "rotation_step_degrees": 0.03879501987971372,
+      "isolated_rotation_deg": 2.0201003466530087e-07,
+      "isolated_jerk_pct": 0.00384733762719945,
+      "passed": true
+    },
+    "cresce": {
+      "distance_H": 3.2265303451686846,
+      "speed": 1.021113206831865,
+      "acceleration": 1.3085161007664656,
+      "jerk": 4.693229908965089,
+      "rotation_step_degrees": 0.005899496965849544,
+      "isolated_rotation_deg": 1.3416686105161002e-07,
+      "isolated_jerk_pct": 3.5127734959961825,
+      "passed": true
+    },
     "queda": {
-      "distance_H": 213.15614690269382,
-      "speed": 66.54473257049696,
-      "acceleration": 187.8088347526152,
-      "jerk": 1126.4714499322993,
-      "rotation_step_degrees": 2.919169705535818,
-      "isolated_rotation_deg": 0.011497012656429328,
-      "isolated_jerk_pct": 2.8182755570054763,
+      "distance_H": 213.15614690269922,
+      "speed": 66.54473257043654,
+      "acceleration": 187.80883468906816,
+      "jerk": 1126.4715165007578,
+      "rotation_step_degrees": 2.919169705536384,
+      "isolated_rotation_deg": 0.011497012656519923,
+      "isolated_jerk_pct": 3.1894232715497313,
+      "passed": true
+    },
+    "espera": {
+      "distance_H": 1.75979788104415,
+      "speed": 1.5682858541038849,
+      "acceleration": 2.03773159771629,
+      "jerk": 4.262333197391307,
+      "rotation_step_degrees": 0.031199802511146454,
+      "isolated_rotation_deg": 3.354210390402873e-05,
+      "isolated_jerk_pct": 0.006783356560046585,
+      "passed": true
+    },
+    "folhas": {
+      "distance_H": 1.7809585264913692,
+      "speed": 0.5346250394472043,
+      "acceleration": 0.31088876560467993,
+      "jerk": 0.7235067363782085,
+      "rotation_step_degrees": 0.04003518983791658,
+      "isolated_rotation_deg": 2.2170990748235364e-06,
+      "isolated_jerk_pct": 0.009432249552355783,
+      "passed": true
+    },
+    "cornija": {
+      "distance_H": 2.919588689139528,
+      "speed": 1.6249505189694973,
+      "acceleration": 1.3490710228083314,
+      "jerk": 1.8347458090543622,
+      "rotation_step_degrees": 0.013986160431961667,
+      "isolated_rotation_deg": 8.59328890839145e-06,
+      "isolated_jerk_pct": 0.003698540043795091,
+      "passed": true
+    },
+    "toldo": {
+      "distance_H": 2.2829306712529807,
+      "speed": 0.7963907577721722,
+      "acceleration": 0.5220505630964382,
+      "jerk": 1.3803379364270196,
+      "rotation_step_degrees": 0.018918329582048907,
+      "isolated_rotation_deg": 5.413380928902256e-06,
+      "isolated_jerk_pct": 0.9575409837872919,
+      "passed": true
+    },
+    "final": {
+      "distance_H": 17.983944267076765,
+      "speed": 5.911640286026269,
+      "acceleration": 3.3843955307373585,
+      "jerk": 2.7959660541494156,
+      "rotation_step_degrees": 0.026461545940709163,
+      "isolated_rotation_deg": 3.2160502900016597e-07,
+      "isolated_jerk_pct": 0.100716540438409,
+      "passed": true
+    },
+    "ultima": {
+      "distance_H": 1.38050023740647,
+      "speed": 0.7221325970340855,
+      "acceleration": 0.6028331334203659,
+      "jerk": 1.2800768706772316,
+      "rotation_step_degrees": 0.02263696251962703,
+      "isolated_rotation_deg": 0.0,
+      "isolated_jerk_pct": 0.003504963197363618,
       "passed": true
     }
   },
   "feet": {
-    "max_px": 0.00022962018560836544,
-    "samples": 525,
-    "held": 509,
+    "max_px": 0.002431699483360531,
+    "samples": 4203,
+    "held": 4118,
     "passed": true
   },
   "passed": true
