@@ -55,22 +55,6 @@
   "depois": 0,
   "cabeca_cortada": 0
  },
- "carro": {
-  "f": 1.1,
-  "theta": 0.0,
-  "pan": 3.5,
-  "antes": 6,
-  "depois": 0,
-  "cabeca_cortada": 0
- },
- "maquete": {
-  "f": 1.0,
-  "theta": 13.5,
-  "pan": 0.0,
-  "antes": 27,
-  "depois": 0,
-  "cabeca_cortada": 0
- },
  "avalanche": {
   "f": 1.2,
   "theta": 4.5,
@@ -112,6 +96,24 @@
   "theta": 21.0,
   "pan": 0.0,
   "antes": 26,
+  "depois": 0,
+  "cabeca_cortada": 0
+ },
+ "maquete": {
+  "zoom": false,
+  "f": 1.0,
+  "theta": 12.0,
+  "pan": 0.0,
+  "antes": 25,
+  "depois": 0,
+  "cabeca_cortada": 0
+ },
+ "parabrisa": {
+  "zoom": false,
+  "f": 1.0,
+  "theta": 9.0,
+  "pan": 7.0,
+  "antes": 6,
   "depois": 0,
   "cabeca_cortada": 0
  }

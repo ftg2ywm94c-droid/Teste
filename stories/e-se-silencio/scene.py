@@ -38,8 +38,8 @@ LENGTH = 58.6
 # ---------------------------------------------------------------- places
 TOWER = V(-82.0, B + 12.0, 94.0)  # top deck of the clock tower
 BRIDGE = V(-41.0, B + 0.24, 94.0)
-HIT = A.world(-8.0, 0.3, 24.0)  # across the gorge: the slope above the hotel, far from the houses
-T_FIRE, T_HIT = 0.83, 3.15  # hook: the cannon opens the film ("dispara" 0.83, "desce" 3.83)
+HIT = A.world(-8.0, 0.3, 8.0)  # across the gorge: the slope above the hotel, far from the houses
+T_FIRE, T_HIT = 0.83, 3.7  # hook: "dispara" 0.83; the impact lands with "desce" (3.83), far above the houses
 SQUARE = V(-12.0, B, 88.0)
 OWNER_O = V(-15.0, B, 89.6)
 BELL_O = V(-6.5, B, 94.5)
@@ -113,18 +113,7 @@ def cannon(m, T, fire=T_FIRE, banned=False):
     for y in (0.3, 0.95, 1.65):
         m.shape(o - d * 0.55 * k + d * y * k, [k * (0.34 - 0.04 * y)] * 2, [0.0, 0.07 * k], 48, 0, R, 20)
     m.ball(o - d * 0.62 * k, 0.13 * k, 48, n=10)  # cascabel knob
-    for sgn in (-1, 1):
-        cheek = o + (side * 0.36 * sgn - up * 0.22 - flat * 0.25) * k
-        m.box(cheek, (0.12 * k, 0.42 * k, 1.25 * k), 44, 0.35, F)
-        w = o + (side * 0.52 * sgn - up * 0.2) * k
-        m.ball(w, (0.07 * k, 0.42 * k, 0.42 * k), 44, 0.6, n=18, R=F @ rot(pi / 2))
-        m.ball(w + side * 0.05 * sgn * k, 0.09 * k, 48, n=10)
-        for j in range(6):
-            a = j * pi / 3 + 0.4 * kick
-            m.rod(w, w + (up * 0.36 * cos(a) + flat * 0.36 * sin(a)) * k, 0.025 * k, 44, 0, 6)
-        m.ball(w, (0.05 * k, 0.43 * k, 0.43 * k), 35, n=18, R=F @ rot(pi / 2))
-    m.rod(o + (-side * 0.6 - up * 0.2) * k, o + (side * 0.6 - up * 0.2) * k, 0.05 * k, 35, 0, 8)
-    m.box(o + (-flat * 0.95 - up * 0.48) * k, (0.5 * k, 0.12 * k, 0.6 * k), 44, 0.5, F)  # trail
+    CAR["hero"](m, "cannon_carriage", o, F, scale=k)  # stepped cheeks, spoked wheels, trail: modelled in Blender
     if banned:  # red ring with a slash, hung on the barrel
         c = muzzle() - d * 0.3 + V(0, 0.12, 0)
         Rr = align(unit(d * 0.3 + V(0, 0.15, 0) - flat))
@@ -170,35 +159,56 @@ def padded_door(m, T):
     m.box(o + V(0, 3.62, 0.05), (2.3, 0.22, 0.4), 32)
 
 
-def layer_block(m, T, o, n_layers, weak=0.0, grow=0.0):
-    """Snow cross-section: stacked layers, one weak (orange) layer revealed by `weak` 0..1."""
-    w, d = 9.0, 6.0
-    y = 0.0
-    tones = [0.1, 0.7, 0.35, 0.9, 0.2, 0.6, 0.45, 0.8, 0.3, 0.65, 0.15]
+CUT_Z = np.linspace(-7.0, 7.0, 57)  # along the cut face (local z)
+FACE_N = np.broadcast_to(np.array([-1.0, 0.0, 0.0]), (2, len(CUT_Z), 3))  # the cut faces -x, toward the alpine sun
+
+
+def stratum_y(i, z):
+    """Height of the top of layer i along the cut: strata follow the slope (down toward +z) with a soft wave."""
+    base = 0.62 * i + 0.1 * np.sin(i * 2.3)
+    return base - 0.16 * z + 0.11 * np.sin(0.85 * z + i * 1.7) + 0.05 * np.sin(2.1 * z + i)
+
+
+def strata(m, o, n_layers, crack=0.0, grow=0.0, weak_i=2):
+    """Mountain cut seen from the side: wavy layers (white / blue snow), the weak one orange and granular.
+    crack 0..1 runs a dark zigzag along the weak layer; grow 0..1 builds the next layer on top."""
+    o = np.asarray(o, float)
+    lo = stratum_y(0, CUT_Z) - 1.6
+    top = None
     for i in range(n_layers + 1):
-        h = 0.55 + 0.12 * sin(i * 2.3)
+        hi = stratum_y(i + 1, CUT_Z) - (0.3 if i == weak_i else 0.0)
+        if i == weak_i:
+            hi = lo + 0.34
         if i == n_layers:
-            h *= grow
-            if h < 0.02:
+            if grow < 0.02:
                 break
-        if i == 2:  # the weak layer: thin and granular
-            hh = 0.32
-            m.box(o + V(0, y + hh / 2, 0), (w, hh, d), 24, 0.95)
-            if weak > 0:
-                m.box(o + V(0, y + hh / 2, d / 2 + 0.03), (w * weak, hh * 0.9, 0.06), 14, 0.5)
-                rng = np.random.default_rng(3)
-                for g in range(int(60 * weak)):
-                    gx = (rng.random() - 0.5) * w * weak
-                    m.ball(o + V(gx, y + rng.random() * hh, d / 2 + 0.08), 0.06, 11, 1, n=6, m=4)
-            y += hh
-            continue
-        m.box(o + V(0, y + h / 2, 0), (w, h, d), 24, tones[i % len(tones)])
-        m.box(o + V(0, y + h - 0.02, d / 2 + 0.01), (w, 0.04, 0.03), 35, 0.3)
-        y += h
-    # pillow cap
-    for x in np.linspace(-3.6, 3.6, 5):
-        m.ball(o + V(x, y, 0), V(1.05, 0.32, d * 0.48), 24, 0.2, n=12, m=6)
-    return y
+            hi = lo + (hi - lo) * grow
+        p = np.stack([np.stack([np.zeros_like(CUT_Z), lo, CUT_Z], 1), np.stack([np.zeros_like(CUT_Z), hi, CUT_Z], 1)])
+        k, c = (14, 0.5) if i == weak_i else ((13, 0.0) if i % 2 else (24, 0.25 + 0.5 * (i % 3) / 2))
+        m.add(p + o, k, c, n=FACE_N.copy())
+        m.add(np.stack([p[1], p[1] + [0.0, -0.035, 0.0]]) + o + [-0.01, 0, 0], 35, 0.3, n=FACE_N.copy())  # thin seam
+        if i == weak_i:  # grains in the weak layer
+            rng = np.random.default_rng(3)
+            for g in range(70):
+                z = rng.uniform(-6.5, 6.5)
+                y = np.interp(z, CUT_Z, lo) + rng.uniform(0.06, 0.28)
+                m.ball(o + V(-0.04, y, z), (0.03, 0.055, 0.055), 31 if g % 3 else 44, 0.3, n=6, m=4)
+            weak_mid = (lo + hi) / 2
+        lo, top = hi, hi
+    # snow surface on top of the cut, receding into the mountain (+x)
+    xs = np.linspace(0.0, 9.0, 6)
+    surf = np.stack([np.stack([np.full_like(CUT_Z, x), top + 0.02 + 0.25 * np.sin(0.5 * x + CUT_Z * 0.3) * x / 9, CUT_Z], 1)
+                     for x in xs])
+    m.add(surf + o, 24, 0.15)
+    for z in np.linspace(-6, 6, 7):  # soft pillow lip along the edge
+        m.ball(o + V(0.2, np.interp(z, CUT_Z, top) + 0.05, z), (0.35, 0.18, 1.2), 24, 0.15, n=10, m=6)
+    if crack > 0:  # zigzag crack along the weak layer, opening from the left
+        zz = np.linspace(-3.2, -3.2 + 6.8 * crack, max(2, int(26 * crack)))  # runs across the framed part of the cut
+        ys = np.interp(zz, CUT_Z, weak_mid) + 0.11 * np.where(np.arange(len(zz)) % 2, 1, -1)
+        for j in range(len(zz) - 1):
+            m.rod(o + V(-0.06, ys[j], zz[j]), o + V(-0.06, ys[j + 1], zz[j + 1]), 0.045, 35, 0, 6)
+        return o + V(-0.1, ys[-1], zz[-1]), top
+    return None, top
 
 
 def arrow(m, tail, head, k=32):
@@ -290,6 +300,7 @@ def run_reference(m, t_local):
 CUTS = [
     ("torre", 0.0),
     ("projetil", 1.05),
+    ("encosta", 4.85),
     ("abertura", 6.38),
     ("bruno", 11.9),
     ("prefeito", 12.62),
@@ -363,20 +374,36 @@ def k_bruno():
 
 
 def k_projetil():
+    """Behind the ball, then brakes (soft minimum) ~23 m before the impact and rises: the ball always stays ahead of
+    the camera and flies away from it into the slope, the impact reads whole, far from the houses."""
     keys = []
+    span_m = float(np.linalg.norm(HIT - muzzle()))
+    lead, stop, k = 4.4 / span_m, 1.0 - 23.0 / span_m, 0.035
     for T in span("projetil", 0.08):
-        Tc = min(max(T, T_FIRE + 0.15), T_HIT - 0.35)
-        p = shell_pos(Tc)
-        v = unit(shell_vel(Tc))
+        sb = (max(T, T_FIRE + 0.15) - T_FIRE) / (T_HIT - T_FIRE)
+        a_, b_ = sb - lead, stop
+        sc = -k * np.log(np.exp(-a_ / k) + np.exp(-b_ / k))
+        path = lerp(muzzle(), HIT, sc) + up * 40.0 * sc * (1 - sc)
+        v = unit(shell_vel(T_FIRE + 0.15 + sc * (T_HIT - T_FIRE - 0.15)))
         side = -unit(np.cross(v, up))
-        u = ease(T_HIT - 1.0, T_HIT + 1.2, T)
-        follow_eye = p - v * 4.4 + side * 0.5 + up * 1.25
-        wide_eye = HIT + V(-10.0, 12.0, -14.0)
-        eye = lerp(follow_eye, wide_eye, u) + up * 7.0 * sin(pi * u)
-        slide_c = HIT + V(0, -2.5, 10.0 * ease(T_HIT + 0.45, T_HIT + 3.0, T))
-        aim = lerp(p + v * 4.0 - up * 0.1, HIT + V(0, 0.5, 10.0 * ease(T_HIT + 0.5, T_HIT + 3.0, T)),
-                   ease(T_HIT - 0.55, T_HIT + 0.05, T))
-        keys.append((T, tuple(eye), tuple(aim), lerp(46, 52, u)))
+        rise = ease(T_HIT - 1.3, T_HIT + 0.2, T)
+        eye = path + side * lerp(0.5, 3.0, rise) + up * lerp(1.25, 9.0, rise)
+        p = shell_pos(min(T, T_HIT))
+        aim = lerp(p + v * 4.0 - up * 0.1, HIT + V(0, 0.6, 0), ease(T_HIT - 1.4, T_HIT - 0.2, T))
+        aim = aim + V(0, -1.2, -4.0) * ease(T_HIT + 0.3, T_HIT + 2.6, T)  # follow the loose snow down
+        keys.append((T, tuple(eye), tuple(aim), lerp(46, 50, rise)))
+    return keys
+
+
+def k_encosta():
+    """'longe das casas': from up the slope, beyond the impact, looking down the slide to the hotel and the
+    village far below; the loose snow runs in the foreground and stops well short of the houses."""
+    keys = []
+    for T in span("encosta"):
+        u = ease(START["encosta"], END["encosta"], T)
+        eye = HIT + lerp(V(-8.0, 15.0, -15.0), V(-7.0, 13.0, -12.5), u)
+        aim = HIT + lerp(V(3.0, -7.0, 24.0), V(4.0, -8.5, 27.0), u)
+        keys.append((T, tuple(eye), tuple(aim), 50))
     return keys
 
 
@@ -459,12 +486,14 @@ def k_quieto():
 
 
 def k_camadas():
+    """29.5-33.15: from above the slope down to the cut face; the crack runs along the weak layer."""
     keys = []
     for T in span("camadas"):
-        u = ease(START["camadas"], END["camadas"], T)
-        c = LAYERS_O + V(0, lerp(4.8, 1.4, ease(29.5, 32.1, T)), 3.0)
-        eye = LAYERS_O + V(lerp(-6.0, -3.0, u), lerp(9.0, 3.4, ease(29.4, 32.0, T)), lerp(6.5, 12.5, u))
-        keys.append((T, tuple(eye), tuple(c), lerp(52, 44, u)))
+        u = ease(START["camadas"], 31.8, T)
+        v = ease(31.8, END["camadas"], T)
+        aim = LAYERS_O + lerp(lerp(V(2.0, 3.0, 0.5), V(0.0, 1.8, 0.0), u), V(0.0, 1.35, 1.2), v)
+        eye = LAYERS_O + lerp(lerp(V(-9.5, 9.0, -7.0), V(-9.0, 3.2, -2.5), u), V(-7.4, 2.2, -0.6), v)
+        keys.append((T, tuple(eye), tuple(aim), lerp(52, 46, u)))
     return keys
 
 
@@ -480,12 +509,13 @@ def k_escova():
 
 
 def k_inverno():
+    """44.25-47.0: the same cut, new layers piling up night after night; the camera rises with the pile."""
     keys = []
     for T in span("inverno"):
-        u = ease(START["inverno"], END["inverno"], T)
-        c = LAYERS_O + V(0, lerp(2.0, 5.0, u), 2.0)
-        eye = LAYERS_O + V(lerp(5.5, -3.0, u), lerp(3.0, 9.0, u), lerp(10.0, 11.5, u))
-        keys.append((T, tuple(eye), tuple(c), 50))
+        u = ease(START["inverno"], END["inverno"] + 0.6, T)
+        aim = LAYERS_O + V(0.0, lerp(2.4, 4.6, u), lerp(0.8, 0.0, u))
+        eye = LAYERS_O + V(lerp(-10.0, -11.0, u), lerp(3.4, 6.4, u), lerp(-2.5, 1.5, u))
+        keys.append((T, tuple(eye), tuple(aim), 52))
     return keys
 
 
@@ -502,16 +532,19 @@ def k_culpado():
     return keys
 
 
+MAQ_HOLD = 57.75  # the camera settles here and holds the last image to the end
+
+
+def maquete_cam(T):
+    u = ease(START["maquete"], MAQ_HOLD, T)
+    c = TABLE_O + V(lerp(0.3, -0.4, u), lerp(2.3, 3.4, u), lerp(3.9, 2.4, u))
+    a = lerp(-1.25, -1.38, u)  # ends high on the open west side: the mayor and the whole diorama village
+    r = lerp(6.0, 8.8, u ** 0.8)
+    return c + V(sin(a) * r, lerp(1.4, 8.0, u), cos(a) * r), c, lerp(46, 54, u)
+
+
 def k_maquete():
-    keys = []
-    for T in span("maquete"):
-        u = ease(START["maquete"], LENGTH, T)
-        c = TABLE_O + V(0.4, lerp(2.3, 2.6, u), lerp(3.9, 2.6, u))
-        a = lerp(-1.25, -1.55, u)
-        r = lerp(6.0, 11.0, u ** 0.8)
-        eye = c + V(sin(a) * r, lerp(1.4, 7.0, u), cos(a) * r)
-        keys.append((T, tuple(eye), tuple(c), lerp(46, 50, u)))
-    return keys
+    return [(T,) + tuple(tuple(x) if np.ndim(x) else x for x in maquete_cam(T)) for T in span("maquete")]
 
 
 # ---------------------------------------------------------------- animation
@@ -532,7 +565,7 @@ def animate(m, T):
     A.background(m, fx, T)
     m.uniforms.update(front=A.front(0))
     night = shot in ("escova", "inverno")
-    fx.snow(m.eye, T, count=900 if night else 260, span=16 if night else 14)
+    fx.snow(m.eye, T, count=520 if night else 260, span=15 if night else 14)
 
     if shot in ("torre", "projetil", "bruno", "proibe", "escova"):
         cannon(m, T, banned=shot == "escova" or (shot == "proibe" and T > 16.2))
@@ -564,7 +597,7 @@ def animate(m, T):
                 shell(m, T)
         return
 
-    if shot == "projetil":
+    if shot in ("projetil", "encosta"):
         if T < T_HIT:
             shell(m, T)
             for j in range(14):  # trail of snow and smoke behind the ball
@@ -578,13 +611,13 @@ def animate(m, T):
             for j in range(10):
                 s = (T - T_HIT - 0.08 * j) / 3.2
                 if 0 < s < 1:
-                    q = HIT + V(2.0 * sin(j * 1.7), 0, 0) + V(0, -6.0 * s, 16.0 * s)
+                    q = HIT + V(2.0 * sin(j * 1.7), 0, 0) + V(0, -4.0 * s, 10.0 * s)
                     q[1] = float(A.height(q[2])) + 0.6
                     fx.powder(q, min(0.98, 0.35 + 0.5 * s), 3.6)
             for i in range(8):
                 s = (T - T_HIT) / 3.0
                 if 0 < s < 1:
-                    q = HIT + V(1.6 * sin(i * 2.1), 0, 15.0 * s * (0.7 + 0.06 * i))
+                    q = HIT + V(1.6 * sin(i * 2.1), 0, 9.0 * s * (0.7 + 0.06 * i))
                     q[1] = float(A.height(q[2])) + 0.35
                     slab(m, i * 13 % 129, q, V(0.5, 0.35, 0.45), rot(i + 3 * s) @ tilt(4 * s))
         return
@@ -654,14 +687,18 @@ def animate(m, T):
         return
 
     if shot == "camadas":
-        weak = ease(32.05, 32.5, T)
-        top = layer_block(m, T, LAYERS_O, 7, weak=weak)
-        if weak > 0:
-            y = LAYERS_O[1] + 1.35
-            for s in (-1, 1):
-                tip = LAYERS_O + V(5.0 * s, 1.27, 3.2)
-                tail = tip + V(2.6 * s, 0.6, 1.2)
-                arrow(m, lerp(tip, tail, 1.0), lerp(tail, tip, weak))
+        crack = ease(32.15, 33.6, T)  # "algumas fracas": the weak layer starts to crack
+        tip, top = strata(m, LAYERS_O, 7, crack=crack)
+        if tip is not None and crack < 1:
+            age = (T * 2.2) % 1
+            fx.powder(tip + V(-0.2, 0.1 * age, 0.3 * age), age, 0.45)  # dust puffing out of the crack tip
+        point = ease(31.9, 32.3, T)
+        if point > 0:  # arrows close in on the weak layer
+            for sz in (-1, 1):
+                zt = 1.2 + 1.3 * sz
+                tip_a = LAYERS_O + V(-0.4, float(np.interp(zt, CUT_Z, stratum_y(2, CUT_Z))) - 0.05, zt)
+                tail = tip_a + V(-0.3, 1.4, 0.5 * sz)
+                arrow(m, tail, lerp(tail, tip_a, point))
         return
 
     if shot == "escova":
@@ -669,10 +706,14 @@ def animate(m, T):
         return
 
     if shot == "inverno":
-        u = ease(44.3, 46.9, T)
-        n = 4 + int(6 * u)
-        grow = (4 + 6 * u) % 1
-        layer_block(m, T, LAYERS_O, n, weak=1.0, grow=grow)
+        nights = ease(44.4, 47.9, T) * 5  # five nights, a new layer each one, over the cracked weak layer
+        n = 7 + int(nights)
+        grow = nights % 1 if nights < 5 else 1.0
+        _, top = strata(m, LAYERS_O, n, crack=1.0, grow=ease(0.0, 0.8, grow))
+        for j in range(4):  # fresh snow settling on the growing layer
+            z = -4.5 + 3.0 * j
+            age = ((T * 1.6 + j / 4) % 1)
+            fx.powder(LAYERS_O + V(1.0, float(np.interp(z, CUT_Z, top)) + 0.6 - 0.5 * age, z), age, 0.5)
         return
 
     if shot == "culpado":
@@ -686,13 +727,13 @@ def animate(m, T):
         diorama(m, T)
         o = TABLE_O + V(0.6, 0, 4.4)
         look = ease(57.0, 57.7, T)  # on "pijama" he turns to face the camera
-        to_cam = np.arctan2(m.eye[0] - o[0], m.eye[2] - o[2])
-        yaw = -pi / 2  # body stays put (feet planted); only the head turns to the camera
-        face = float(np.clip((to_cam - yaw + pi) % (2 * pi) - pi, -0.7, 0.7))
+        final_eye = maquete_cam(LENGTH)[0]
+        yaw = float(np.arctan2(final_eye[0] - o[0], final_eye[2] - o[2]))  # body faces the last camera (feet planted)
+        face = 0.0
         grip = (TABLE_O + V(0.2, 2.55, 3.45), TABLE_O + V(1.1, 2.55, 3.45))
         rest = (o + rot(yaw) @ V(-0.75, 1.15, 0.25), o + rot(yaw) @ V(0.75, 1.15, 0.25))
         hands = tuple(lerp(np.asarray(g), np.asarray(r), look) for g, r in zip(grip, rest))
-        mayor_pose(m, T, o, yaw, "pref4", expression="smile", hands=hands, turn=lerp(-0.25, face, look), nod=-0.35 * look)
+        mayor_pose(m, T, o, yaw, "pref4", expression="smile", hands=hands, turn=lerp(-0.9, face, look), nod=-0.35 * look)  # looks at the diorama, then at us
         return
 
 
@@ -736,19 +777,19 @@ def reframe(name, keys):
 def build_shots():
     shots = []
     keyfn = {
-        "abertura": k_abertura, "torre": k_torre, "bruno": k_bruno, "projetil": k_projetil, "prefeito": k_prefeito,
+        "abertura": k_abertura, "torre": k_torre, "bruno": k_bruno, "projetil": k_projetil, "encosta": k_encosta, "prefeito": k_prefeito,
         "proibe": k_proibe, "irmao": k_irmao, "sinos": k_sinos, "portas": k_portas, "hotel": k_hotel,
         "quieto": k_quieto, "camadas": k_camadas, "escova": k_escova, "inverno": k_inverno,
         "culpado": k_culpado, "maquete": k_maquete,
     }
-    light = {"abertura": "dusk", "torre": "dusk", "projetil": "dusk", "bruno": "dusk", "prefeito": "dawn", "proibe": "dawn",
-             "escova": "night", "inverno": "night"}
+    light = {"abertura": "dusk", "torre": "dusk", "projetil": "dusk", "encosta": "dusk", "bruno": "dusk", "prefeito": "dawn", "proibe": "dawn",
+             "escova": "dusk", "inverno": "dawn"}
     carshots = {s.name: s for s in CAR["shots"]}
     flight_keys = A.flight()
     for name, start in CUTS:
         if name in CAR_SHOTS:
             old = carshots[name]
-            drop = {"carro": 0.9, "punhado": 0.5, "bloco": 1.3, "parabrisa": 1.6}.get(name, 0.0)
+            drop = {"carro": 0.9, "punhado": 0.5, "bloco": 1.3, "parabrisa": 0.5}.get(name, 0.0)
             keys = [(CAR_NEW(k[0] + CAR["OFF"]), k[1], tuple(np.asarray(k[2]) - up * drop)) + tuple(k[3:])
                     for k in old.keys]
             fast = tuple((CAR_NEW(a + CAR["OFF"]), CAR_NEW(b + CAR["OFF"])) for a, b in old.fast)
@@ -764,7 +805,7 @@ def build_shots():
             shots.append(Shot(name, start, keys, light="alpine", shadow=((0, -8, 36), 62), sd=0.126,
                               fast=((SK_INV(2.13), SK_INV(2.5)),)))
         else:
-            sh = {"abertura": ((-62, B, 94), 40), "torre": (tuple(TOWER), 10), "bruno": (tuple(TOWER), 10), "projetil": ((-45, B, 55), 70),
+            sh = {"abertura": ((-62, B, 94), 40), "torre": (tuple(TOWER), 10), "bruno": (tuple(TOWER), 10), "projetil": ((-45, B, 55), 70), "encosta": ((-4, B, 40), 40),
                   "prefeito": (tuple(MAYOR_HOME), 12), "proibe": (tuple(TOWER), 10), "irmao": (tuple(OWNER_O), 12),
                   "sinos": (tuple(BELL_O), 8), "portas": (tuple(DOOR_O), 8), "hotel": ((5, B, 62), 18),
                   "quieto": (tuple(BRIDGE), 14), "camadas": (tuple(LAYERS_O), 14), "escova": (tuple(TOWER), 10),

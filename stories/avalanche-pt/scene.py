@@ -29,6 +29,7 @@ ROAD_X = -22.5
 # ---------------------------------------------------------------- narration times (seconds)
 T_PENSA, T_CARRO, T_TIRANDO, T_PUNHADO = 15.5, 17.1, 18.0, 19.4
 T_DEIXANDO, T_FREADA, T_CAI, T_PARABRISA = 20.5, 22.2, 23.1, 23.7
+WIPE_T = T_PARABRISA + 0.45  # wiper strokes (old timeline)
 CUT_PUNHADO, CUT_BLOCO, CUT_FREIO, CUT_PARABRISA = 17.95, 20.45, 22.1, 23.0
 
 # ---------------------------------------------------------------- car kinematics
@@ -62,12 +63,34 @@ def block_v(T):
     return float(np.interp(T, _grid, _v))
 
 
+# ---------------------------------------------------------------- Blender hero meshes (stories/e-se-silencio/assets)
+ASSETS = Path(__file__).resolve().parent.parent / "e-se-silencio" / "assets"
+_HERO = {}
+
+
+def hero(m, name, o, P, scale=1.0, recolor=None):
+    """Adds a mesh modelled in Blender (e-se-silencio/blender/models.py) at origin o with rotation P."""
+    if name not in _HERO:
+        d = np.load(ASSETS / f"{name}.npz")
+        _HERO[name] = (d["pos"].astype(float), d["normal"].astype(float), d["tri"], d["mat"].astype("f4"))
+    pos, nrm, tri, mat = _HERO[name]
+    a = np.empty((len(pos), 11), "f4")
+    a[:, :3] = (pos * scale) @ np.asarray(P).T + o
+    a[:, 3:6] = nrm @ np.asarray(P).T
+    a[:, 6:9] = pos * scale
+    a[:, 9] = mat if recolor is None else np.vectorize(lambda k: recolor.get(int(k), k))(mat)
+    a[:, 10] = 0
+    m.v.append(a)
+    m.i.append(tri.ravel() + m.count)
+    m.count += len(pos)
+
+
 # ---------------------------------------------------------------- car model (local: +Z forward, +X = driver side)
 SILL, ROOF = 1.25, 2.45
 WS_LO, WS_HI = 0.85, 0.42  # windshield: z at the sill and at the roof (it leans back)
 
 
-def car(m, o, R, pitch=0.0, wheel_turn=0.0, roof_snow=0.0, cabin=True):
+def car(m, o, R, pitch=0.0, wheel_turn=0.0, roof_snow=0.0, cabin=True, wipe=0.0):
     """Closed miniature car: body, cabin with roof, pillars, framed windshield and side windows, wipers,
     mirrors, lights, bumpers and wheels. Glass is suggested by white glints so the driver stays visible."""
     P = R @ tilt(pitch)
@@ -81,36 +104,14 @@ def car(m, o, R, pitch=0.0, wheel_turn=0.0, roof_snow=0.0, cabin=True):
     def bar(a, b, r, k, c=0):
         m.rod(at(*a), at(*b), r, k, c, 10)
 
-    # body
-    box(0, 0.8, 0.0, 2.3, 0.95, 4.4, 32)
-    box(0, 0.64, 2.3, 2.2, 0.62, 0.28, 32)
-    box(0, 0.64, -2.3, 2.2, 0.62, 0.28, 32)
-    box(0, SILL + 0.02, 1.62, 2.22, 0.06, 1.5, 32, 0.4)  # hood
-    box(0, SILL + 0.02, -1.75, 2.22, 0.06, 1.2, 32, 0.4)  # trunk lid
-    box(0, 0.98, 0, 2.34, 0.1, 4.42, 31)  # cream stripe
-    for z in (2.52, -2.52):
-        box(0, 0.42, z, 2.4, 0.24, 0.2, 31)  # bumpers
-    for side in (-1, 1):  # door seams and handles
-        box(1.155 * side, 0.85, 0.2, 0.02, 0.8, 0.04, 35)
-        box(1.155 * side, 0.85, -1.15, 0.02, 0.8, 0.04, 35)
-        box(1.17 * side, 1.08, -0.15, 0.04, 0.06, 0.28, 48)
-    # fenders + wheels
-    for x in (-1, 1):
+    # lower body, hood, trunk, fenders, wheels, lights, grille, bumpers: modelled in Blender
+    hero(m, "car_body", o, P)
+    for x in (-1, 1):  # spinning spokes over the Blender hubs show the wheels turning
         for z in (1.45, -1.45):
-            m.ball(at(1.02 * x, 0.64, z), (0.3, 0.55, 0.75), 32, n=14, R=P)
-            m.ball(at(1.08 * x, 0.46, z), (0.24, 0.46, 0.46), 8, n=16, R=P)
-            m.ball(at(1.27 * x, 0.46, z), (0.06, 0.22, 0.22), 48, n=10, R=P)
-            for j in range(4):
-                a = wheel_turn + j * pi / 2
-                bar((1.3 * x, 0.46, z), (1.3 * x, 0.46 + 0.2 * cos(a), z + 0.2 * sin(a)), 0.025, 31)
-    # lights and grille
-    for x in (-0.72, 0.72):
-        m.ball(at(x, 0.88, 2.45), (0.25, 0.22, 0.08), 46, n=12, R=P)
-        m.ball(at(x, 0.88, 2.47), (0.29, 0.26, 0.05), 48, n=12, R=P)
-        m.ball(at(x, 0.86, -2.45), (0.2, 0.14, 0.06), 34, n=10, R=P)
-    box(0, 0.74, 2.46, 0.86, 0.32, 0.05, 48)
-    for i in range(5):
-        box(-0.32 + 0.16 * i, 0.74, 2.49, 0.04, 0.28, 0.03, 35)
+            for j in range(3):
+                a = wheel_turn + j * pi / 3
+                bar((1.23 * x, 0.46 + 0.17 * cos(a), z + 0.17 * sin(a)), (1.23 * x, 0.46 - 0.17 * cos(a), z - 0.17 * sin(a)),
+                    0.022, 35)
     if not cabin:
         return at
     # cabin: thick pillars, roof, windshield frame, side window frames, rear window
@@ -125,7 +126,7 @@ def car(m, o, R, pitch=0.0, wheel_turn=0.0, roof_snow=0.0, cabin=True):
     box(0, ROOF + 0.07, -0.31, 2.06, 0.14, 1.6, 32)  # roof
     bar((-0.98, ROOF - 0.02, WS_HI), (0.98, ROOF - 0.02, WS_HI), 0.07, 32)  # windshield header
     bar((-0.99, SILL + 0.06, WS_LO), (0.99, SILL + 0.06, WS_LO), 0.06, 31)  # windshield base
-    for x, a in ((-0.35, 0.5), (0.45, 0.42)):  # wipers resting at the base
+    for x, a in ((-0.35, 0.5 + 1.6 * wipe), (0.45, 0.42 + 1.6 * wipe)):  # wipers (wipe 0 = resting at the base)
         bar((x, SILL + 0.1, WS_LO + 0.02), (x - 0.6 * cos(a), SILL + 0.1 + 0.55 * sin(a), WS_LO - 0.2 * sin(a)), 0.02, 35)
     for gx, gy in ((-0.55, 0.0), (-0.38, 0.15), (0.62, 0.55)):  # glass glints on the windshield
         q0 = V(gx, SILL + 0.35 + gy, lerp(WS_LO, WS_HI, (0.35 + gy) / (ROOF - SILL)))
@@ -134,7 +135,9 @@ def car(m, o, R, pitch=0.0, wheel_turn=0.0, roof_snow=0.0, cabin=True):
             m.rod(at(*q0), at(*q1), 0.022, 13, 0, 6)
     for x in (-1.0, 1.0):  # side-window glints
         m.rod(at(x * 1.0, SILL + 0.3, 0.3), at(x * 0.98, SILL + 0.7, 0.05), 0.02, 13, 0, 6)
-    box(0, (SILL + ROOF) / 2, -1.14, 1.9, ROOF - SILL - 0.05, 0.08, 35, 0.4)  # rear window (dark glass)
+    bar((-0.98, ROOF - 0.04, -1.08), (0.98, ROOF - 0.04, -1.08), 0.07, 32)  # rear window: open frame, so the
+    bar((-0.99, SILL + 0.06, -1.2), (0.99, SILL + 0.06, -1.2), 0.06, 31)  # driver's head reads from behind too
+    m.rod(at(-0.5, SILL + 0.35, -1.17), at(-0.28, SILL + 0.7, -1.12), 0.02, 13, 0, 6)  # rear glass glint
     box(0, SILL + 0.14, 0.7, 2.0, 0.3, 0.34, 35)  # dashboard
     bar((0.5, SILL + 0.2, 0.55), (0.5, SILL + 0.4, 0.34), 0.04, 8)
     m.ball(at(0.5, SILL + 0.43, 0.32), (0.25, 0.25, 0.06), 8, n=14, R=P @ tilt(-0.7))
@@ -153,36 +156,27 @@ def seated_driver(m, t, at, P, look=0.0, expression=None, key="dr"):
     return pose(m, t, driver, o, yaw=yaw, turn=look, feet=feet, hands=hands, id=key, expression=expression)
 
 
-PLATES = [  # (z on the roof, final centre, final pitch, final depth): front -> hood, middle -> windshield, back -> roof edge
-    (0.27, (0.0, SILL + 0.27, 1.72), 0.10, 0.72),
-    (-0.31, (0.0, 1.93, 0.86), 1.22, 1.15),
-    (-0.89, (0.0, ROOF + 0.36, WS_HI + 0.05), 0.45, 0.62),
-]
-PLATE_T = 0.42  # thickness of the snow layer
+PLATE_H = 0.78  # the week of snow: one Blender plate, roof-sized, this thick
+PLATE_SCALE = (1.0, PLATE_H / 0.5, 1.0)
+PLATE_ROOF = V(0.0, ROOF + 0.14 + 0.21 * PLATE_SCALE[1], -0.31)  # base sits on the roof
+_GLASS_UP = V(0.0, 0.94, -0.34)  # up the windshield
+_GLASS_N = V(0.0, 0.34, 0.94)  # out of the windshield
+PLATE_GLASS = V(0.0, SILL, WS_LO) + _GLASS_UP * 0.81 + _GLASS_N * (0.21 * PLATE_SCALE[1] + 0.03)
+PLATE_PITCH = 1.22  # lies on the glass
 
 
-def snow_plate(m, c, R, w=2.0, h=PLATE_T, d=0.58):
-    """A flat white plate of packed snow (local y = thickness, z = along the car) with a pillowy top."""
-    m.box(c, V(w * 0.96, h * 0.8, d * 0.92), 24, 0.15, R)
-    n = max(2, int(round(d / 0.3)))
-    for x in (-0.66, 0.0, 0.66):
-        for j in range(n):
-            z = (j + 0.5) / n * d - d / 2
-            m.ball(c + R @ V(x, h * 0.3, z), V(0.4, h * 0.42, d / n * 0.62), 13, n=12, m=6, R=R)
+def plate_state(T):
+    """Single plate: rests on the roof, slides forward on the brake and lands on the windshield."""
+    s = ease(T_CAI - 0.05, T_PARABRISA, T)
+    slide = ease(0.0, 0.45, s)  # first along the roof
+    tip = ease(0.3, 1.0, s)  # then it tips over the header onto the glass
+    edge = PLATE_ROOF + V(0, 0.05, 1.0)
+    c = lerp(lerp(PLATE_ROOF, edge, slide), PLATE_GLASS, tip) + V(0, 0.12 * sin(pi * tip), 0)
+    return c, PLATE_PITCH * tip, s
 
 
-def plate_state(k, T):
-    z0, end, pend, dend = PLATES[k]
-    s = ease(T_CAI - 0.08 + 0.09 * k, T_PARABRISA + 0.02 + 0.07 * k, T)
-    start = V(0.0, ROOF + 0.14 + PLATE_T / 2, z0)
-    c = lerp(start, V(*end), s) + V(0, 0.3 * sin(pi * s), 0)
-    return c, pend * s, lerp(0.58, dend, s)
-
-
-def snow_block(m, c, R, s=1.0):
-    """The week of snow on the roof: three white plates side by side (centre c is the roof middle)."""
-    for z0, _, _, _ in PLATES:
-        snow_plate(m, c + R @ V(0, 0, z0 + 0.25), R)
+def snow_plate(m, c, R, scale=PLATE_SCALE):
+    hero(m, "snow_plate", c, R, scale=np.array(scale))
 
 
 # ---------------------------------------------------------------- the road
@@ -192,8 +186,8 @@ def road(m):
         m.box(V(ROAD_X + x, B + 0.055, 76), (0.42, 0.02, 32), 24, 0.6)
     for i, z in enumerate(np.arange(62, 92, 3.1)):
         for side in (-1, 1):
-            c = V(ROAD_X + side * 2.75, B + 0.25, z + 0.7 * sin(i * 2.3))
-            m.ball(c, (0.55, 0.32 + 0.08 * sin(i), 0.75), 24, n=10, m=6)
+            c = V(ROAD_X + side * (2.95 + 0.1 * sin(i * 1.3)), B + 0.02, z + 0.4 * sin(i * 2.3))
+            m.ball(c, (0.75, 0.2 + 0.04 * sin(i), 2.1), 24, n=22, m=12)  # one low smooth berm, not boulders
 
 
 def world(m):
@@ -207,7 +201,7 @@ def chase_keys():
     for T in np.arange(OFF - 0.3, CUT_PUNHADO + 0.35, 0.15):
         z = drive_z(T)
         u = ease(16.2, 17.6, T)
-        side = lerp(V(-6.8, 1.6, -2.6), V(-2.8, 6.4, -4.6), u)
+        side = lerp(V(-6.8, 1.6, -2.6), V(-3.2, 4.3, -5.2), u)  # low enough to see the driver through the glass
         eye = V(ROAD_X, B, z) + side
         aim = V(ROAD_X + lerp(-0.2, 0, u), B + lerp(1.6, 2.2, u), z + lerp(0.9, 0.9, u))
         keys.append((T - OFF, tuple(eye), tuple(aim), lerp(48, 44, u)))
@@ -300,7 +294,8 @@ def animate(m, t):
 
     if shot == "carro":
         z = drive_z(T)
-        at = car(m, V(ROAD_X, B, z), rot(0), wheel_turn=-z / 0.46, roof_snow=0.12)
+        at = car(m, V(ROAD_X, B, z), rot(0), wheel_turn=-z / 0.46)
+        snow_plate(m, at(0, ROOF + 0.14 + 0.21 * 0.55, -0.31), rot(0), (1.0, 0.55, 1.0))  # the daily layer
         seated_driver(m, t, at, rot(0), look=0.15, key="dr1")
         for k in range(3):  # spray from the rear wheels
             age = ((T * 3.1 + k / 3) % 1)
@@ -314,8 +309,11 @@ def animate(m, t):
             length = 1.65 * (1 - sweep)
             m.box(P_PARK + V(0, ROOF + 0.18, -1.1 + length / 2 + 1.65 * sweep * 0.0), (2.0, 0.1, length), 24, 0.3)
         hand = brush_hand(T)
-        ball = 0.08 + 0.2 * ease(T_TIRANDO, 19.05, T)
-        m.ball(hand + V(0, 0.05, 0.12), (ball, ball * 0.9, ball), 24, n=12, m=8)
+        ball = 0.05 + 0.08 * ease(T_TIRANDO, 19.05, T)  # a fistful, never bigger than the hand
+        m.ball(hand + V(0, 0.06, 0.1), (ball * 1.15, ball * 0.85, ball), 13, n=12, m=8)
+        if T_TIRANDO < T < 19.4:  # loose snow sprinkling off the fist
+            age = (T * 2.7) % 1
+            fx.powder(hand + V(0, -0.1 - 0.6 * age, 0.12), age, 0.35)
         o = P_PARK + V(2.15, 0, 0.15)
         look = lerp(0.0, 0.8, ease(19.0, 19.5, T))
         other = o + V(-0.35, 1.55, 0.3)
@@ -358,7 +356,10 @@ def animate(m, t):
         return
 
     R = rot(0)
-    at = car(m, o, R, pitch=pitch, wheel_turn=-(z - 63) / 0.46)
+    wipe = 0.0
+    if shot == "parabrisa" and T > WIPE_T:  # the driver tries the wipers under the snow: two strokes
+        wipe = 0.5 - 0.5 * cos(2 * pi * min(2.0, (T - WIPE_T) / 0.28))
+    at = car(m, o, R, pitch=pitch, wheel_turn=-(z - 63) / 0.46, wipe=wipe)
     look = 0.0
     expr = None
     if shot == "parabrisa":
@@ -367,9 +368,12 @@ def animate(m, t):
     seated_driver(m, t, at, R @ tilt(pitch), look=look, expression=expr, key="dr3" if shot == "bloco" else "dr4")
 
     P = R @ tilt(pitch)
-    for k in range(3):
-        cl, pk, dk = plate_state(k, T)
-        snow_plate(m, at(*cl), P @ tilt(pk), d=dk)
+    cl, pk, sk = plate_state(T)
+    snow_plate(m, at(*cl), P @ tilt(pk))
+    if 0.02 < sk < 1.0:  # powder trail off the leading edge while it slides
+        for j in range(3):
+            age = ((T * 3.4 + j / 3) % 1)
+            fx.powder(at(*(cl + V((j - 1) * 0.8, -0.2, 0.7))) + V(0, 0.3 * age, -0.6 * age), age, 0.5)
     c = at(0, ROOF + 0.7, -0.4)
     if shot == "bloco" and v > 0.5:
         for k in range(3):
@@ -381,18 +385,14 @@ def animate(m, t):
     if shot == "parabrisa":
         impact = T - (T_PARABRISA - 0.02)
         if 0 <= impact < 1.0:
-            fx.powder(at(0, 1.6, 2.2), impact, 2.6)
-            fx.powder(at(-1.0, 1.2, 1.4), min(0.99, impact * 1.2), 1.8)
-            fx.powder(at(1.0, 1.2, 1.4), min(0.99, impact * 1.1), 1.8)
-            rng = np.random.default_rng(7)
-            for i in range(18):  # white snow clumps thrown off the hood (no grey rock)
-                d = rng.uniform(-1, 1, 3)
-                p = at(d[0] * 1.1, 1.5, 2.0 + 0.4 * d[2]) + V(d[0] * 1.8, 2.4 - 4.8 * impact, 1.4 + d[2]) * impact
-                if p[1] > B + 0.1:
-                    r = (0.12 + 0.08 * abs(d[1])) * (1 - 0.3 * impact)
-                    m.ball(p, V(r * 1.3, r, r * 1.1), 13 if i % 2 else 24, n=10, m=6, R=rot(i + 4 * impact))
+            fx.powder(at(0, 2.1, 2.2), min(0.99, 0.2 + impact * 1.3), 1.0)
+            fx.powder(at(-1.3, 1.9, 1.2), min(0.99, 0.2 + impact * 1.4), 0.6)  # side puffs high on the plate edges,
+            fx.powder(at(1.3, 1.9, 1.2), min(0.99, 0.2 + impact * 1.3), 0.6)  # not a haze over the red hood
+            for j in range(6):  # spray of powder thrown off the glass and hood (no balls, no rock)
+                age = min(0.99, 0.2 + impact * (1.4 + 0.1 * j))
+                fx.powder(at((j - 2.5) * 0.45, 1.3 + 0.2 * (j % 2), 2.6) + V(0, 0.8 * age, 1.2 * age), age, 0.6)
         if T > T_CAI - 0.1:  # small crumbs leaving the roof while it slides
-            age = (T * 2.3) % 1
+            age = 0.2 + 0.79 * ((T * 2.3) % 1)
             fx.powder(c + V(0, -0.5, -1.0), age, 0.9)
 
 
