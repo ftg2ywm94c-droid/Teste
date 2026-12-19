@@ -26,9 +26,11 @@ def reset():
 def mat_slot(obj, k):
     name = f"k{k}"
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
-    if name not in [s.name for s in obj.data.materials]:
+    names = [s.name if s else None for s in obj.data.materials]  # 5.2: a boolean can leave an empty slot
+    if name not in names:
         obj.data.materials.append(m)
-    return [s.name for s in obj.data.materials].index(name)
+        names.append(name)
+    return names.index(name)
 
 
 def set_mat(obj, k):
