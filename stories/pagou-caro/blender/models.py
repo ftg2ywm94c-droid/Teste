@@ -173,24 +173,155 @@ def road_module():
     export("road_module", 35)
 
 
-# ------------------------------------------------------------------ placa de km (texto colocado na engine)
+# ------------------------------------------------------------------ letras modeladas (texto em 3D, não textura)
+FONT = None
+
+
+def font():
+    global FONT
+    try:
+        FONT.name  # reset() apaga os dados: recarrega a fonte quando preciso
+    except (AttributeError, ReferenceError):
+        FONT = None
+    if FONT is None:
+        for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                  str(Path(bpy.utils.resource_path("LOCAL")) / "datafiles" / "fonts" / "Inter.woff2")):
+            if Path(p).exists():
+                FONT = bpy.data.fonts.load(p)
+                break
+    return FONT
+
+
+def text(body, size, loc, k, depth=0.012, face="-Y", align="CENTER", spacing=1.0):
+    """Texto extrudado e convertido em malha. face: lado para onde as letras olham (-Y = frente dos modelos)."""
+    bpy.ops.object.text_add(location=loc)
+    o = bpy.context.object
+    o.data.body = body
+    if font():
+        o.data.font = FONT
+    o.data.size, o.data.extrude = size, depth
+    o.data.align_x, o.data.align_y = align, "CENTER"
+    o.data.space_character = spacing
+    o.rotation_euler = {"-Y": (math.pi / 2, 0, 0), "+Y": (math.pi / 2, 0, math.pi),
+                        "-X": (math.pi / 2, 0, -math.pi / 2), "+X": (math.pi / 2, 0, math.pi / 2),
+                        "+Z": (0, 0, 0)}[face]
+    o.scale.x = -1  # a troca de eixos Blender->engine é um espelho: espelha as letras para lerem certo na engine
+    bpy.ops.object.convert(target="MESH")
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    set_mat(bpy.context.object, k)
+    return bpy.context.object
+
+
+def turned(name, size, loc, bevel, segs, k, rot):
+    """Caixa arredondada girada em torno do PRÓPRIO centro (rounded_box aplica a posição na malha)."""
+    o = rounded_box(name, size, (0, 0, 0), bevel, segs, k)
+    o.rotation_euler = rot
+    o.location = loc
+    return o
+
+
+def plate(name, w, h, loc, k_face, k_border=125, r=0.06, t=0.03, border=0.05, shape="rect"):
+    """Chapa de placa: fundo metálico escuro atrás, borda refletiva e face colorida (frente para -Y)."""
+    x, y, z = loc
+    if shape == "circle":
+        cylinder(name + "_tras", w / 2, t, (x, y + t, z), rot=(math.pi / 2, 0, 0), k=109, verts=48, bevel=0.008)
+        cylinder(name + "_borda", w / 2, t, (x, y, z), rot=(math.pi / 2, 0, 0), k=k_border, verts=48, bevel=0.006)
+        cylinder(name + "_face", w / 2 - border, t, (x, y - 0.006, z), rot=(math.pi / 2, 0, 0), k=k_face, verts=48)
+        return
+    if shape == "diamond":
+        q = (0, math.pi / 4, 0)
+        turned(name + "_tras", (w * 0.7, t, w * 0.7), (x, y + t, z), r, 3, 109, q)
+        turned(name + "_borda", (w * 0.7, t, w * 0.7), (x, y, z), r, 3, k_border, q)
+        turned(name + "_face", (w * 0.7 - border * 1.6, t, w * 0.7 - border * 1.6), (x, y - 0.006, z), r * 0.7, 3, k_face, q)
+        return
+    rounded_box(name + "_tras", (w, t, h), (x, y + t, z), r, 3, 109)
+    rounded_box(name + "_borda", (w, t, h), (x, y, z), r, 3, k_border)
+    rounded_box(name + "_face", (w - 2 * border, t, h - 2 * border), (x, y - 0.006, z), r * 0.7, 3, k_face)
+
+
+def post(name, x, z_top, y=0.0, r=0.055):
+    cylinder(name, r, z_top, (x, y + 0.08, z_top / 2), k=108, verts=14, bevel=0.01)
+    cylinder(name + "_tampa", r * 1.15, 0.05, (x, y + 0.08, z_top), k=109, verts=14, bevel=0.01)
+    cylinder(name + "_base", r * 2.2, 0.12, (x, y + 0.08, 0.06), k=105, verts=16, bevel=0.02)
+
+
+def clamp(x, z, y=0.0):
+    rounded_box("abracadeira", (0.16, 0.08, 0.05), (x, y + 0.06, z), 0.015, 2, 109)
+
+
+# ------------------------------------------------------------------ placas de trânsito (cada uma olha para -Y)
 def km_sign():
+    """Marco quilométrico: placa verde de rodovia com borda branca, 'km' pequeno e o número grande."""
     reset()
-    for x in (-0.55, 0.55):
-        cylinder(f"poste{x}", 0.05, 2.6, (x, 0, 1.3), k=108, verts=12)
-    rounded_box("moldura", (1.6, 0.08, 0.9), (0, 0, 2.35), 0.03, 2, 109)
+    post("poste_e", -0.6, 2.9)
+    post("poste_d", 0.6, 2.9)
+    plate("km", 1.7, 1.0, (0, 0, 2.45), 106)
+    for x in (-0.6, 0.6):
+        for z in (2.2, 2.7):
+            clamp(x, z)
+    text("km", 0.26, (0.52, -0.04, 2.62), 125, align="CENTER")  # x positivo aparece à esquerda na engine
+    text("2.314", 0.5, (-0.12, -0.04, 2.36), 125, spacing=0.95)
     export("km_sign")
+
+
+def speed_sign():
+    """Velocidade máxima 80: círculo branco com anel vermelho."""
+    reset()
+    post("poste", 0, 2.5)
+    plate("vel", 0.95, 0.95, (0, 0, 2.35), 125, k_border=107, border=0.13, shape="circle")
+    clamp(0, 2.15)
+    clamp(0, 2.55)
+    text("80", 0.42, (0, -0.045, 2.33), 109, spacing=0.9)
+    export("speed_sign")
+
+
+def toll_ahead_sign():
+    """Aviso de pedágio: painel verde 'PEDÁGIO 500 m' com moeda desenhada."""
+    reset()
+    post("poste_e", -0.85, 3.1)
+    post("poste_d", 0.85, 3.1)
+    plate("ped", 2.3, 1.15, (0, 0, 2.6), 106)
+    for x in (-0.85, 0.85):
+        clamp(x, 2.3)
+        clamp(x, 2.9)
+    text("PEDÁGIO", 0.3, (-0.15, -0.04, 2.78), 125)
+    text("500 m", 0.26, (-0.15, -0.04, 2.38), 125)
+    cylinder("moeda", 0.2, 0.03, (0.8, -0.04, 2.6), rot=(math.pi / 2, 0, 0), k=120, verts=32, bevel=0.01)
+    text("$", 0.24, (0.8, -0.06, 2.6), 109)
+    export("toll_ahead_sign")
+
+
+def station_ahead_sign():
+    """Aviso amarelo de serviço (losango) + plaqueta 'POSTO 2 km'."""
+    reset()
+    post("poste", 0, 2.9)
+    plate("serv", 1.0, 1.0, (0, 0, 2.55), 124, k_border=109, border=0.06, shape="diamond")
+    # bomba estilizada no losango
+    rounded_box("pict", (0.2, 0.02, 0.3), (0.04, -0.05, 2.5), 0.03, 2, 109)          # corpo da bomba
+    rounded_box("pict_visor", (0.12, 0.025, 0.07), (0.04, -0.056, 2.58), 0.01, 1, 124)
+    rounded_box("pict_base", (0.26, 0.02, 0.04), (0.04, -0.05, 2.34), 0.01, 1, 109)
+    rounded_box("pict_mang", (0.03, 0.02, 0.2), (-0.11, -0.05, 2.5), 0.01, 1, 109)    # mangueira
+    rounded_box("pict_mang2", (0.08, 0.02, 0.03), (-0.08, -0.05, 2.61), 0.01, 1, 109)
+    plate("posto2", 1.1, 0.34, (0, 0, 1.7), 124, k_border=109, border=0.03, r=0.03)
+    text("POSTO 2 km", 0.16, (0, -0.04, 1.7), 109)
+    clamp(0, 1.7)
+    clamp(0, 2.45)
+    export("station_ahead_sign")
 
 
 # ------------------------------------------------------------------ pedágio pequeno
 def toll():
     reset()
     rounded_box("ilha", (1.4, 3.2, 0.25), (0, 0, 0.12), 0.06, 3, 105)
+    for i in range(6):  # nariz zebrado da ilha
+        rounded_box(f"zebra{i}", (1.42, 0.1, 0.26), (0, -1.6 + 0.05 + i * 0.2, 0.13), 0.01, 1, 124 if i % 2 == 0 else 109)
     rounded_box("cabine", (1.2, 1.4, 2.2), (0, 0, 1.35), 0.08, 3, 108)
     rounded_box("faixa", (1.24, 1.44, 0.22), (0, 0, 1.0), 0.04, 2, 107)
     rounded_box("janela", (1.25, 0.9, 0.8), (0, 0.05, 1.75), 0.05, 2, 110)
     rounded_box("teto", (1.7, 1.9, 0.18), (0, 0, 2.55), 0.06, 3, 107)
-    cylinder("lampada", 0.12, 0.08, (0, 0, 2.66), k=111, verts=16)
+    rounded_box("letreiro", (1.9, 0.12, 0.42), (0, -0.2, 2.92), 0.04, 2, 106)
+    text("PEDÁGIO", 0.26, (0, -0.27, 2.92), 125)
+    cylinder("lampada", 0.12, 0.08, (0, 0.5, 2.66), k=111, verts=16)
     rounded_box("caixa", (0.5, 0.4, 0.9), (0.85, -1.1, 0.7), 0.05, 2, 109)
     cylinder("pivo", 0.12, 0.3, (0.85, 1.2, 1.05), k=109, verts=16)
     for i in range(8):  # cancela listrada
@@ -198,52 +329,117 @@ def toll():
     export("toll")
 
 
-# ------------------------------------------------------------------ posto solitário
+# ------------------------------------------------------------------ posto solitário (frente para -Y, a pista)
+def pump(x):
+    rounded_box(f"bomba_base{x}", (0.85, 0.62, 0.18), (x, 0, 0.39), 0.03, 2, 109)
+    rounded_box(f"bomba{x}", (0.78, 0.55, 1.75), (x, 0, 1.33), 0.12, 4, 107)
+    rounded_box(f"bomba_lado{x}", (0.8, 0.5, 1.2), (x, 0, 1.15), 0.08, 3, 108)
+    rounded_box(f"topo{x}", (0.86, 0.62, 0.32), (x, 0, 2.32), 0.08, 4, 107)
+    rounded_box(f"visor_moldura{x}", (0.56, 0.06, 0.42), (x, -0.27, 1.82), 0.03, 2, 109)
+    rounded_box(f"visor{x}", (0.48, 0.05, 0.16), (x, -0.30, 1.9), 0.01, 1, 126)
+    rounded_box(f"visor2{x}", (0.48, 0.05, 0.1), (x, -0.30, 1.72), 0.01, 1, 126)
+    text("5,89", 0.09, (x, -0.33, 1.9), 109, depth=0.004)
+    rounded_box(f"teclado{x}", (0.22, 0.05, 0.18), (x - 0.12, -0.28, 1.45), 0.02, 2, 109)
+    for s in (-1, 1):  # suportes e bicos dos dois lados
+        rounded_box(f"suporte{x}{s}", (0.12, 0.2, 0.22), (x + s * 0.45, -0.05, 1.45), 0.03, 2, 109)
+        cylinder(f"bico{x}{s}", 0.045, 0.3, (x + s * 0.5, -0.12, 1.42), rot=(0.4, 0, 0), k=109, verts=12, bevel=0.01)
+        bpy.ops.curve.primitive_bezier_curve_add(location=(0, 0, 0))
+        c = bpy.context.object
+        c.data.bevel_depth, c.data.bevel_resolution = 0.025, 3
+        p = c.data.splines[0].bezier_points
+        p[0].co, p[0].handle_left, p[0].handle_right = (x + s * 0.3, -0.1, 2.15), (x + s * 0.3, -0.1, 2.3), (x + s * 0.75, -0.25, 2.0)
+        p[1].co, p[1].handle_left, p[1].handle_right = (x + s * 0.5, -0.12, 1.55), (x + s * 0.85, -0.3, 1.2), (x + s * 0.45, -0.1, 1.7)
+        bpy.ops.object.convert(target="MESH")
+        set_mat(bpy.context.object, 109)
+    text("GASOLINA", 0.07, (x, -0.29, 2.32), 125, depth=0.006)
+
+
 def station():
     reset()
     rounded_box("patio", (14.0, 10.0, 0.16), (0, 0, 0.0), 0.05, 2, 105)
-    for x in (-3.6, 3.6):  # pilares e cobertura
+    # cobertura: pilares quadrados arredondados com saia vermelha e frade amarelo-preto
+    for x in (-3.6, 3.6):
         for y in (-2.0, 2.0):
-            cylinder(f"pilar{x}{y}", 0.2, 5.0, (x, y, 2.5), k=108, verts=20)
-    rounded_box("cobertura", (9.0, 6.0, 0.45), (0, 0, 5.15), 0.08, 3, 108)
-    rounded_box("faixa_verm", (9.08, 6.08, 0.32), (0, 0, 5.05), 0.04, 2, 107)
-    for x in (-2.4, 0.0, 2.4):
-        for y in (-1.3, 1.3):
-            cylinder(f"luz{x}{y}", 0.32, 0.05, (x, y, 4.9), k=111, verts=20)
-    rounded_box("ilha", (2.8, 1.0, 0.22), (0, 0, 0.19), 0.06, 3, 105)
-    for x in (-0.7, 0.7):  # bombas
-        rounded_box(f"bomba{x}", (0.75, 0.55, 1.8), (x, 0, 1.2), 0.1, 4, 107)
-        rounded_box(f"topo{x}", (0.8, 0.6, 0.25), (x, 0, 2.2), 0.06, 3, 108)
-        rounded_box(f"visor{x}", (0.5, 0.6, 0.35), (x, 0, 1.65), 0.04, 2, 110)
-        cylinder(f"bico{x}", 0.06, 0.35, (x + 0.42, 0.05, 1.25), k=109, verts=12)
-        bpy.ops.curve.primitive_bezier_curve_add(location=(0, 0, 0))
-        c = bpy.context.object
-        c.data.bevel_depth, c.data.bevel_resolution = 0.025, 2
-        p = c.data.splines[0].bezier_points
-        p[0].co, p[0].handle_left, p[0].handle_right = (x + 0.38, 0.0, 1.9), (x + 0.38, 0, 2.0), (x + 0.75, 0, 1.6)
-        p[1].co, p[1].handle_left, p[1].handle_right = (x + 0.42, 0.05, 1.42), (x + 0.75, 0, 1.0), (x + 0.4, 0, 1.6)
-        bpy.ops.object.convert(target="MESH")
-        set_mat(bpy.context.object, 109)
-    # lojinha com caixa registradora visível pela vitrine
-    rounded_box("loja", (4.2, 3.4, 3.2), (0, 4.6, 1.68), 0.06, 2, 108)
-    rounded_box("loja_faixa", (4.26, 3.46, 0.5), (0, 4.6, 3.05), 0.03, 2, 107)
-    vit = rounded_box("vitrine_corte", (2.6, 1.0, 1.4), (-0.4, 2.9, 1.6), 0.02, 1, 108)
+            rounded_box(f"pilar{x}{y}", (0.4, 0.4, 5.0), (x, y, 2.58), 0.08, 3, 108)
+            rounded_box(f"saia{x}{y}", (0.46, 0.46, 0.9), (x, y, 0.53), 0.06, 3, 107)
+            for i in range(3):
+                cylinder(f"frade{x}{y}{i}", 0.09, 0.18, (x - 0.45 * (1 if x > 0 else -1), y, 0.17 + i * 0.18),
+                         k=124 if i % 2 == 0 else 109, verts=14)
+    rounded_box("cobertura", (9.2, 6.2, 0.75), (0, 0, 5.38), 0.14, 4, 108)
+    rounded_box("faixa_verm", (9.3, 6.3, 0.42), (0, 0, 5.3), 0.06, 3, 107)
+    rounded_box("filete", (9.34, 6.34, 0.06), (0, 0, 5.56), 0.02, 2, 108)
+    rounded_box("forro", (8.6, 5.6, 0.08), (0, 0, 4.98), 0.02, 2, 105)
+    for x in (-2.8, -0.95, 0.95, 2.8):
+        for y in (-1.4, 1.4):
+            rounded_box(f"luz{x}{y}", (0.9, 0.5, 0.06), (x, y, 4.93), 0.02, 2, 111)
+    text("POSTO", 0.36, (-1.6, -3.17, 5.3), 126, depth=0.03)  # letreiro na faixa vermelha, de frente para a pista
+    cylinder("logo", 0.3, 0.04, (1.7, -3.17, 5.3), rot=(math.pi / 2, 0, 0), k=124, verts=32, bevel=0.01)
+    text("P", 0.34, (1.7, -3.21, 5.3), 107, depth=0.02)
+    # ilha das bombas com nariz zebrado
+    rounded_box("ilha", (3.2, 1.1, 0.24), (0, 0, 0.2), 0.08, 3, 105)
+    for s in (-1, 1):
+        for i in range(4):
+            rounded_box(f"zebra{s}{i}", (0.1, 1.12, 0.25), (s * (1.62 - 0.05 - i * 0.2), 0, 0.2), 0.01, 1, 124 if i % 2 == 0 else 109)
+    pump(-0.75)
+    pump(0.75)
+    # extras do pátio: calibrador, lixeira, extintor, óleo
+    rounded_box("calib_base", (0.35, 0.35, 0.1), (-4.6, -1.2, 0.13), 0.03, 2, 105)
+    rounded_box("calib", (0.25, 0.22, 1.3), (-4.6, -1.2, 0.8), 0.05, 3, 124)
+    rounded_box("calib_visor", (0.18, 0.04, 0.2), (-4.6, -1.32, 1.25), 0.02, 2, 109)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.13, minor_radius=0.02, location=(-4.6, -1.34, 0.85), rotation=(math.pi / 2, 0, 0))
+    set_mat(bpy.context.object, 109)
+    cylinder("lixeira", 0.2, 0.7, (3.0, -0.75, 0.43), k=124, verts=20, bevel=0.02)
+    cylinder("lixeira_tampa", 0.22, 0.06, (3.0, -0.75, 0.8), k=109, verts=20, bevel=0.02)
+    cylinder("extintor", 0.09, 0.45, (-3.6, -2.3, 1.25), k=107, verts=14, bevel=0.03)
+    rounded_box("oleo", (0.6, 0.3, 0.9), (-2.4, 0.2, 0.75), 0.03, 2, 109)
+    for i in range(3):
+        for j in range(2):
+            rounded_box(f"frasco{i}{j}", (0.12, 0.1, 0.18), (-2.6 + i * 0.2, 0.05, 0.6 + j * 0.3), 0.02, 2, 124 if (i + j) % 2 else 107)
+    # lojinha: platibanda, toldo, vitrine com caixilhos, porta de vidro, ar-condicionado
+    rounded_box("loja", (4.4, 3.4, 3.2), (0, 4.6, 1.68), 0.06, 2, 108)
+    rounded_box("platibanda", (4.6, 3.6, 0.55), (0, 4.6, 3.45), 0.05, 2, 107)
+    text("LOJA", 0.3, (0, 2.77, 3.45), 126, depth=0.02)
+    vit = rounded_box("vitrine_corte", (2.6, 1.0, 1.4), (-0.6, 2.9, 1.65), 0.02, 1, 108)
     boolean(bpy.data.objects["loja"], vit)
-    rounded_box("vidro", (2.6, 0.05, 1.4), (-0.4, 3.12, 1.6), 0.01, 1, 110)
-    rounded_box("porta", (0.9, 0.08, 2.2), (1.45, 2.88, 1.18), 0.03, 2, 109)
-    rounded_box("balcao", (2.2, 0.7, 1.0), (-0.4, 3.75, 0.58), 0.05, 2, 112)
-    rounded_box("caixa_reg", (0.55, 0.45, 0.35), (-0.4, 3.7, 1.25), 0.05, 2, 109)
-    rounded_box("visor_reg", (0.4, 0.05, 0.14), (-0.4, 3.46, 1.36), 0.01, 1, 111)
-    cylinder("luz_loja", 0.25, 0.05, (-0.4, 4.4, 3.2), k=111, verts=16)
-    # totem com painel (letreiro colocado na engine)
-    cylinder("totem", 0.18, 7.5, (5.6, -3.4, 3.75), k=108, verts=16)
-    rounded_box("painel", (2.4, 0.4, 2.0), (5.6, -3.4, 7.0), 0.1, 3, 107)
-    for z in (6.1, 7.9):
-        rounded_box(f"neon{z}", (2.3, 0.44, 0.08), (5.6, -3.4, z), 0.02, 1, 111)
+    rounded_box("vidro", (2.6, 0.05, 1.4), (-0.6, 3.12, 1.65), 0.01, 1, 127)
+    for x in (-1.9, -0.6, 0.7):
+        rounded_box(f"caixilho{x}", (0.07, 0.08, 1.46), (x, 2.92, 1.65), 0.01, 1, 109)
+    for z in (0.95, 2.35):
+        rounded_box(f"caixilho_h{z}", (2.68, 0.08, 0.07), (-0.6, 2.92, z), 0.01, 1, 109)
+    rounded_box("porta", (0.95, 0.08, 2.2), (1.45, 2.88, 1.18), 0.03, 2, 109)
+    rounded_box("porta_vidro", (0.75, 0.05, 1.7), (1.45, 2.83, 1.3), 0.02, 1, 127)
+    rounded_box("macaneta", (0.04, 0.06, 0.3), (1.15, 2.8, 1.15), 0.01, 1, 108)
+    for i in range(7):  # toldo listrado
+        turned(f"toldo{i}", (0.4, 0.9, 0.05), (-1.8 + i * 0.4, 2.65, 2.62), 0.01, 1, 107 if i % 2 == 0 else 108, (-0.35, 0, 0))
+    rounded_box("ar", (0.9, 0.6, 0.5), (-1.3, 5.2, 3.95), 0.05, 3, 108)
+    rounded_box("grade_ar", (0.7, 0.05, 0.35), (-1.3, 4.88, 3.95), 0.02, 2, 109)
+    cylinder("luz_porta", 0.12, 0.12, (1.45, 2.75, 2.5), rot=(math.pi / 2, 0, 0), k=111, verts=14)
+    rounded_box("balcao", (2.2, 0.7, 1.0), (-0.6, 3.75, 0.58), 0.05, 2, 112)
+    rounded_box("caixa_reg", (0.55, 0.45, 0.35), (-0.6, 3.7, 1.25), 0.05, 2, 109)
+    rounded_box("visor_reg", (0.4, 0.05, 0.14), (-0.6, 3.46, 1.36), 0.01, 1, 126)
+    for i in range(3):
+        rounded_box(f"prateleira{i}", (1.6, 0.4, 0.06), (0.2, 5.9, 0.8 + i * 0.6), 0.01, 1, 112)
+    cylinder("luz_loja", 0.25, 0.05, (-0.6, 4.4, 3.2), k=111, verts=16)
+    # totem: base, painel com logo e preços em letras
+    rounded_box("totem_base", (1.0, 0.7, 1.0), (5.6, -3.4, 0.5), 0.06, 3, 105)
+    rounded_box("totem", (0.4, 0.4, 6.0), (5.6, -3.4, 3.8), 0.06, 3, 108)
+    rounded_box("painel", (2.4, 0.45, 2.2), (5.6, -3.4, 7.3), 0.12, 4, 107)
+    cylinder("painel_logo", 0.55, 0.06, (5.6, -3.65, 7.75), rot=(math.pi / 2, 0, 0), k=124, verts=40, bevel=0.01)
+    text("P", 0.62, (5.6, -3.7, 7.75), 107, depth=0.03)
+    rounded_box("precos", (2.2, 0.47, 1.2), (5.6, -3.4, 5.85), 0.06, 3, 108)
+    for z, label, price in ((6.18, "GASOLINA", "5,89"), (5.6, "DIESEL", "6,19")):
+        text(label, 0.17, (5.05, -3.66, z), 109, depth=0.012)
+        rounded_box(f"led{z}", (0.75, 0.04, 0.36), (6.15, -3.64, z), 0.02, 2, 109)
+        text(price, 0.24, (6.15, -3.68, z), 126, depth=0.012)
+    for z in (6.42, 8.38):
+        rounded_box(f"neon{z}", (2.3, 0.5, 0.08), (5.6, -3.4, z), 0.02, 1, 111)
     export("station")
 
 
 road_module()
 km_sign()
+speed_sign()
+toll_ahead_sign()
+station_ahead_sign()
 toll()
 station()

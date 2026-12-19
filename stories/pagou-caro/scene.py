@@ -65,12 +65,13 @@ def world(m):
     m.add(np.stack([X, Y, Z], 2), 100)
     for i in range(14):  # rodovia modular (Blender), módulos de 20 m
         hero(m, "road_module", V(0, 0, 30 - 20 * i))
-    hero(m, "station", STATION, rot(np.pi / 2))
-    m.box(STATION + V(-3.63, 7.0, -5.6), (1.9, 1.0, 0.05), 50, R=rot(-np.pi / 2))  # letreiro POSTO no painel do totem
-    hero(m, "km_sign", V(-5.6, 0, -16.0))
-    m.box(V(-5.6, 2.35, -15.95), (1.5, 0.8, 0.05), 51)  # "km 2.314"
+    hero(m, "station", STATION, rot(np.pi / 2))  # frente (-Y no Blender) voltada para a pista
+    B = rot(np.pi)  # placas: frente para +z (quem vem pela pista)
+    hero(m, "speed_sign", V(-5.3, 0, -8.0), B)
+    hero(m, "km_sign", V(-5.6, 0, -16.0), B)
+    hero(m, "toll_ahead_sign", V(5.9, 0, -24.0), B)
+    hero(m, "station_ahead_sign", V(5.4, 0, 22.0), B)
     hero(m, "toll", V(0, crown(0), -36.0))
-    m.box(V(0, crown(0) + 3.05, -36.0 + 0.0), (2.2, 0.36, 0.05), 37)  # "PEDÁGIO" sobre a cabine
     # fundo 2D distante: morros pintados
     for i, (x, h, w) in enumerate([(-60, 30, 70), (-10, 22, 60), (40, 34, 80), (90, 26, 60)]):
         a = np.linspace(-1, 1, 30)
@@ -81,32 +82,29 @@ def world(m):
 
 
 def animate(m, t):
-    pose(m, t, rafael, V(-1.3, crown(-1.3), 0.2), 0.25, id="rf", expression="smile")
-    pose(m, t, rival, V(1.3, crown(1.3), -0.1), -0.3, id="rv", expression="smile", hands=[None, V(2.3, 2.0, 0.5)])
+    if t >= 9.0:  # personagens aprovados: ficam fora destes quadros de teste
+        pose(m, t, rafael, V(-1.3, crown(-1.3), 0.2), 0.25, id="rf", expression="smile")
+        pose(m, t, rival, V(1.3, crown(1.3), -0.1), -0.3, id="rv", expression="smile", hands=[None, V(2.3, 2.0, 0.5)])
     feet = np.zeros((16, 3), "f4")
     fp = [p for s in m.soles[:8] for p in s]
     if fp:
         feet[: len(fp)] = np.array(fp)
-    lit = 1.0 if 2.0 <= t < 3.0 else 0.0
-    cr = float(np.clip((t - 3.1) / 0.8, 0, 1)) if t >= 3.0 else 0.0
-    m.uniforms.update(feet=feet, nfeet=len(fp) // 2, crack=cr, stationOn=lit, rainy=0.0)
+    lit = 1.0 if 1.0 <= t < 2.0 else 0.0
+    m.uniforms.update(feet=feet, nfeet=len(fp) // 2, crack=0.0, stationOn=lit, rainy=0.0,
+                      pool=np.array([STATION[0], STATION[2], 3.1, 4.6], "f4"))
 
 
-teste = Shot(
-    "teste",
-    0,
-    [(0, (0.4, 1.7, 12.0), (0.0, 1.55, 0.0), 40), (1, (0.45, 1.7, 11.95), (0.0, 1.55, 0.0), 40)],
-    light="golden",
-    shadow=((0, 0, 0), 20),
-    sd=0.3,
-)
-# ângulo da revelação (beat 9): o posto à direita da pista, câmera baixa no acostamento (apagado 1-2 s, aceso 2-3 s)
-POSTO_KEYS = [(1.0, (3.2, 2.1, 8.0), (11.0, 2.7, -10.5), 44), (3.0, (3.25, 2.1, 7.95), (11.0, 2.7, -10.5), 44)]
-apagado = Shot("posto_apagado", 1.0, POSTO_KEYS, light="golden", shadow=(tuple(STATION), 22), sd=0.3)
-aceso = Shot("posto_aceso", 2.0, POSTO_KEYS, light="golden", shadow=(tuple(STATION), 22), sd=0.3)
-# rachaduras animadas (uniform crack 0 -> 1), placa de km e pedágio ao fundo
-rachas = Shot("rachaduras", 3.0, [(3.0, (-1.2, 2.0, -6.5), (-4.3, 1.0, -16.0), 44), (4.0, (-1.2, 2.0, -6.55), (-4.3, 1.0, -16.0), 44)],
-              light="golden", shadow=((-2, 0, -14), 18), sd=0.3)
+# ângulo da revelação (beat 9): o posto à direita da pista, câmera baixa no acostamento
+POSTO_KEYS = [(0.0, (3.2, 2.1, 8.0), (11.0, 2.9, -10.5), 44), (2.0, (3.25, 2.1, 7.95), (11.0, 2.9, -10.5), 44)]
+apagado = Shot("posto_apagado", 0.0, POSTO_KEYS, light="golden", shadow=(tuple(STATION), 22), sd=0.3)
+aceso = Shot("posto_aceso", 1.0, POSTO_KEYS, light="golden", shadow=(tuple(STATION), 22), sd=0.3)
+bombas = Shot("bombas", 2.0, [(2.0, (8.2, 2.3, -8.4), (13.0, 1.7, -12.6), 42), (3.0, (8.25, 2.3, -8.45), (13.0, 1.7, -12.6), 42)],
+              light="golden", shadow=(tuple(STATION), 22), sd=0.3)
+placas_esq = Shot("placas_esq", 3.0, [(3.0, (0.2, 2.0, 2.5), (-4.4, 2.1, -11.0), 44), (3.5, (0.2, 2.0, 2.45), (-4.4, 2.1, -11.0), 44)],
+                  light="golden", shadow=((-5, 0, -10), 16), sd=0.3)
+placas_dir = Shot("placas_dir", 3.5, [(3.5, (2.6, 2.0, 27.0), (5.4, 2.1, 20.0), 40), (4.0, (2.6, 2.0, 26.95), (5.4, 2.1, 20.0), 40)],
+                  light="golden", shadow=((5, 0, 18), 16), sd=0.3)
+pedagio = Shot("pedagio", 4.0, [(4.0, (2.0, 2.1, -15.0), (6.6, 2.3, -26.0), 42), (4.5, (2.0, 2.1, -15.05), (6.6, 2.3, -26.0), 42)],
+               light="golden", shadow=((3, 0, -26), 18), sd=0.3)
 
-scene = Scene(4.0, [teste, apagado, aceso, rachas], world, animate, cast=(rafael, rival), shader=(HERE / "look.glsl").read_text(), music=0,
-              signs=("PEDÁGIO", "POSTO", "km 2.314"))  # k37, k50, k51
+scene = Scene(4.5, [apagado, aceso, bombas, placas_esq, placas_dir, pedagio], world, animate, cast=(rafael, rival), shader=(HERE / "look.glsl").read_text(), music=0)

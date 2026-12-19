@@ -3,6 +3,7 @@
 uniform vec3 feet[16];
 uniform int nfeet;
 uniform float crack, stationOn, rainy;
+uniform vec4 pool;   // poça de luz da cobertura: centro xz, meia-largura xz
 float shadow2(sampler2DShadow s,vec4 u,float spread,float bias){
     vec3 p=.5+.5*u.xyz;p.z-=bias;
     if(any(greaterThan(abs(p.xy-.5),vec2(.498))))return 1.;
@@ -52,7 +53,7 @@ vec3 asphaltCol(vec3 P,float grit){
 // rachaduras: bordas de células (Voronoi); cada aresta aparece quando crack passa do seu limiar -> crescem aos poucos
 float crackEdge(vec2 p){
     vec2 c=floor(p),f=fract(p);
-    float d1=8.,d2=8.;vec2 i1,i2;
+    float d1=8.,d2=8.;vec2 i1=c,i2=c;
     for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
         vec2 g=vec2(i,j);
         vec2 o=vec2(hash(c+g),hash(c+g+17.3));
@@ -70,6 +71,8 @@ void paint0(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
     if(k==80){col=vec3(.105,.075,.14);return;}             // contorno: tinta escura arroxeada
     vec3 alb=vec3(1.,0.,1.);
     float soft=.18;
+    vec3 R=reflect(-normalize(eye-P),n);
+    float glossy=pow(sat(dot(R,light)),18.);
     // ---- personagens
     if(k==81)alb=vec3(.88,.58,.44);                         // pele Rafael
     if(k==82)alb=vec3(.78,.85,.95);                         // camisa clara
@@ -120,9 +123,19 @@ void paint0(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         soft=.45;
     }
     if(k==105){alb=vec3(.80,.77,.72)*(.9+.16*strokes(P.xz+P.y,1.2));soft=.4;}      // concreto
-    if(k==106)alb=vec3(.14,.42,.33);                        // placa verde da rodovia (só detalhe)
-    if(k==107)alb=vec3(.86,.20,.17);                        // vermelho do posto
-    if(k==108)alb=vec3(.94,.91,.84)*(.95+.08*noise(P.xy*2.+P.zy));                 // metal pintado claro
+    if(k==106){alb=vec3(.10,.40,.29);col=cel(alb,nl,sh,.3)+.18*glossy;return;}   // placa verde da rodovia (só detalhe)
+    float grime=mix(.78,1.,smoothstep(.05,.9,P.y))*(.94+.1*noise(P.xy*1.7+P.zy*1.3));   // sujeira pintada perto do chão
+    if(k==107)alb=vec3(.86,.20,.17)*grime;                  // vermelho do posto
+    if(k==108)alb=vec3(.94,.91,.84)*grime;                  // metal pintado claro
+    if(k==124)alb=vec3(1.,.78,.10)*grime;                   // amarelo de placa
+    if(k==125){alb=vec3(.97,.97,.95);col=cel(alb,nl,sh,.3)+.35*glossy;return;}          // branco refletivo
+    if(k==126){                                             // letras/visores: apagados ou acesos
+        col=mix(cel(vec3(.86,.83,.76),nl,sh,.3),vec3(2.3,2.0,1.35),stationOn);return;
+    }
+    if(k==127){                                             // vitrine da loja: reflexo azul ou interior quente
+        vec3 off=cel(vec3(.20,.27,.44),nl,sh,.3)+.3*pow(sat(dot(R,light)),10.);
+        col=mix(off,vec3(1.75,1.2,.62)*(.85+.15*noise(P.xy*3.)),stationOn);return;
+    }
     if(k==109)alb=vec3(.20,.19,.25);                        // borracha/metal escuro
     if(k==110){alb=vec3(.22,.30,.48);col=cel(alb,nl,sh,.3)+.25*pow(sat(dot(reflect(-normalize(eye-P),n),light)),12.);return;}
     if(k==111){                                             // lâmpada: apagada ou acesa
@@ -144,6 +157,12 @@ void paint0(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
     if(k==122)alb=vec3(.20,.38,.62);                        // azul (caminhão)
     if(k==123)alb=vec3(.92,.50,.20);                        // laranja caminhão
     col=cel(alb,nl,sh,soft);
+    if(stationOn>0.&&pool.z>0.){                            // luz da cobertura acesa: poça quente no pátio e no forro
+        vec2 d=abs(P.xz-pool.xy)-pool.zw;
+        float f=1.-smoothstep(-1.2,2.4,max(d.x,d.y));
+        float floorOrCeiling=smoothstep(.5,.8,abs(n.y));
+        col+=alb*vec3(1.2,.84,.44)*stationOn*f*mix(.18,.85,floorOrCeiling);
+    }
     if(n.y>.5)col*=1.-vec3(.70,.66,.38)*contact(P);
     col+=.035*grit;
 }
