@@ -95,7 +95,8 @@ ROCK_Z = -70.0
 
 
 def ground_y(x, z):
-    y = -0.02 + 0.05 * np.maximum(np.abs(x) - 12, 0) ** 1.1 * 0.25
+    flat = np.exp(-((((x - YARD[0]) ** 2 + (z - YARD[2]) ** 2) / 16.0 ** 2) ** 2))  # quintal plano (pés e móveis em y=0)
+    y = -0.02 + 0.05 * np.maximum(np.abs(x) - 12, 0) ** 1.1 * 0.25 * (1 - flat)
     river = np.exp(-(((z - RIVER_Z) / 7.0) ** 2))
     return y - 3.2 * river * (np.abs(x) > 4.8)
 
@@ -360,9 +361,9 @@ shot("close", 17.5, [(17.5, tb + V(0.85, 1.2, 3.6), tb + V(0.95, 2.19, -1.0), 34
                      (18.68, tb + V(0.9, 1.2, 3.3), tb + V(0.95, 2.19, -1.0), 33),
                      (19.78, tb + V(0.92, 1.2, 3.1), tb + V(0.95, 2.19, -1.0), 32)], shadow=(T(tb), 12))
 # 8 Rafael guarda a caneta (20.38) e sorri (21.36)
-shot("caneta", 19.7, [(19.7, tb + V(-2.6, 0.72, 11.4), tb + V(-1.5, 0.92, 0), 36),
-                      (20.38, tb + V(-2.5, 0.72, 10.8), tb + V(-1.5, 0.92, 0), 36),
-                      (22.3, tb + V(-2.4, 0.72, 10.4), tb + V(-1.5, 0.92, 0), 35)], shadow=(T(tb), 16))
+shot("caneta", 19.7, [(19.7, tb + V(-2.6, 0.72, 11.4), tb + V(-1.5, 0.85, 0), 36),
+                      (20.38, tb + V(-2.5, 0.72, 10.8), tb + V(-1.5, 0.82, 0), 36),
+                      (22.3, tb + V(-2.4, 0.72, 10.4), tb + V(-1.5, 0.74, 0), 35)], shadow=(T(tb), 16))
 # 9 assinatura com flashes (22.78) e o beijo na planta (24.04)
 shot("assina", 22.2, [(22.2, tb + V(1.6, 0.72, 12.6), tb + V(1.4, 0.92, 0), 40),
                       (22.78, tb + V(1.7, 0.72, 12.0), tb + V(1.5, 0.92, 0), 40),
@@ -395,17 +396,17 @@ shot("custos", 44.1, [(44.1, yd + V(5.5, 0.8, 11.5), yd + V(1.8, 0.85, 0), 44),
                       (46.67, yd + V(7.3, 0.85, 12.0), yd + V(7.5, 0.9, 1.1), 44),
                       (48.7, yd + V(7.3, 0.85, 11.6), yd + V(7.5, 0.9, 1.1), 44)], shadow=(T(yd), 16))
 # 16 chuva (49.02) e rachaduras (49.60) sob a mesa
-shot("rachaduras", 48.6, [(48.6, tb + V(-1.5, 1.0, 9.0), tb + V(0.6, 1.0, 1.0), 42),
-                          (49.6, tb + V(-1.3, 1.1, 8.0), tb + V(0.8, 0.9, 1.0), 42),
-                          (50.8, tb + V(-1.1, 1.1, 7.4), tb + V(0.9, 1.2, 0.5), 42)], light="chuva", shadow=(T(tb), 16))
+shot("rachaduras", 48.6, [(48.6, tb + V(-1.5, 1.0, 9.0), tb + V(0.6, 0.8, 1.0), 42),
+                          (49.6, tb + V(-1.3, 1.1, 8.0), tb + V(0.8, 0.75, 1.0), 42),
+                          (50.8, tb + V(-1.1, 1.1, 7.4), tb + V(0.9, 0.8, 0.5), 42)], light="chuva", shadow=(T(tb), 16))
 # 17 close grande da virada: contas cobrem a mesa (52.13) e o rival (52.66)
 shot("contas", 50.7, [(50.7, tb + V(0.85, 1.2, 3.7), tb + V(0.95, 2.19, -1.0), 34),
                       (52.13, tb + V(0.9, 1.2, 3.3), tb + V(0.95, 2.19, -1.0), 33),
                       (53.5, tb + V(0.92, 1.2, 3.1), tb + V(0.95, 2.19, -1.0), 32)], light="chuva", shadow=(T(tb), 12))
 # 18 tenta devolver (53.98); ninguém aceita (55.74)
-shot("devolver", 53.4, [(53.4, tb + V(0.6, 0.9, 10.0), tb + V(0.6, 1.9, 0), 42),
-                        (53.98, tb + V(0.7, 0.9, 9.6), tb + V(0.7, 1.9, 0), 42),
-                        (56.6, tb + V(0.9, 0.9, 9.0), tb + V(0.6, 2.0, 0), 42)], light="chuva", shadow=(T(tb), 16))
+shot("devolver", 53.4, [(53.4, tb + V(0.0, 0.9, 11.0), tb + V(0.0, 0.85, 0), 44),
+                        (53.98, tb + V(0.05, 0.9, 10.6), tb + V(0.05, 0.85, 0), 44),
+                        (56.6, tb + V(0.1, 0.9, 10.1), tb + V(0.0, 0.85, 0), 44)], light="chuva", shadow=(T(tb), 16))
 # 19 revelação: ÂNGULO DO BEAT 9, posto aceso, fila de caminhões, Rafael na bomba; sino em "Rafael" (59.30)
 shot("revelacao", 56.5, posto_keys(56.5, 60.2), shadow=(T(STATION), 24))
 
