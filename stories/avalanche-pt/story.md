@@ -21,16 +21,21 @@ Comédia de ficção; não é orientação de segurança.
 > O prefeito.
 > Ainda de pijama.
 
-## Batidas e planos
+## Batidas e planos (seguindo o vídeo completo de referência, 44,9-67,6 s)
+
+A referência corta a cada 1-2 s, mas a câmera nunca para: cada plano tem um movimento (avanço, órbita, subida). É esse o ritmo.
 
 | Batida | Fala | Plano (câmera) |
 |---|---|---|
-| 6 · O desastre (da referência) | "Quando o tempo abre… uma chaminé na neve." | **voo**: o plano da referência, sem corte. Começa aberto no cume, desce até os óculos do esquiador, segue a curva, passa para a neve que desce e chega à frente dela olhando o hotel. Os tempos da câmera são reajustados às palavras novas ("curva", "hotel", "chaminé"). |
-| 7a · "Espera, o quê?" (da referência) | "Espera, um esquiador só?" | **reação**: o close do esquiador parado da referência. |
-| 7b · O mecanismo | "A neve se empilha em camadas, e algumas são fracas." | **camadas**: a câmera mergulha na borda onde a placa de neve quebrou e desce pela parede de neve, que mostra as camadas empilhadas, com uma camada fraca e granulada no meio. |
-| 7c · O objeto do dia a dia | "Pensa na neve no teto do seu carro… cai tudo no para-brisa." | **carro**: dois carros na praça da vila. A câmera dá uma volta contínua: o da esquerda com só um punhado de neve no teto (limpo todo dia), o da direita com uma pilha de uma semana. Em "freada" o da direita dá um tranco e a pilha escorrega toda para o para-brisa. |
-| 7d · De volta à história | "O canhão dele varria o teto toda manhã. O lado silencioso guardou um inverno inteiro, e aquele esquiador foi a freada." | **travessia**: plano longo do canhão na torre do sino, atravessando o vale por cima da ponte até a chaminé do hotel enterrado, onde está o esquiador. |
-| 8 · A última fala volta ao começo | "No inverno seguinte… O prefeito. Ainda de pijama." | **final**: a câmera sobe em espiral pela torre do sino (turistas de volta, malas na ponte) até o canhão. Em "O prefeito." aparece quem puxa a corda. Em "Ainda de pijama." o close no prefeito de pijama listrado e gorro de dormir. Bum. |
+| 6 · O desastre (da referência) | "Quando o tempo abre… uma chaminé na neve." | **voo** e chaminé: os planos da referência, reajustados às palavras novas ("curva", "hotel", "chaminé"). |
+| 7a · "Espera, o quê?" | "Espera, um esquiador só?" | **reação**: o close do esquiador 77 da referência. |
+| 7b · O mecanismo | "A neve se empilha em camadas, e algumas são fracas." | **camadas**: corte da neve em camadas, iluminado por baixo em azul. A câmera desce pela parede. Em "fracas" aparece a camada laranja, granulada, com duas setas apontando. |
+| 7c · O objeto do dia a dia | "Pensa na neve no teto do seu carro. Tirando todo dia, é um punhado." | **carro**: o carro vermelho e o motorista (preset `driver`). A câmera orbita do farol até o teto. Em "punhado" o motorista mostra uma bola de neve na mão. |
+| | "Deixando a semana inteira, na primeira freada, cai tudo no para-brisa." | Um bloco gigante de neve no teto. Close no pé pisando no freio em "freada". O bloco escorrega todo para o para-brisa em "para-brisa". |
+| 7d · De volta à história | "O canhão dele varria o teto toda manhã." | **maquete**: um bloco de neve recortado como maquete, com a torre do sino no topo. A cada manhã escorre um pouquinho. A câmera gira em volta. |
+| | "O lado silencioso guardou um inverno inteiro, e aquele esquiador foi a freada." | A maquete do outro lado: o hotel e a neve subindo em camadas, inverno inteiro. Em "esquiador" o esquiador 77 desce na maquete. |
+| 8 · A última fala volta ao começo | "No inverno seguinte, os turistas voltam, e tem um cara novo puxando a corda." | **ponte**: turistas com malas atravessando a ponte de volta. A câmera sobe pela torre do relógio. |
+| | "O prefeito. Ainda de pijama." | **torre**: o prefeito de pijama listrado puxa a corda do canhão e sorri para a câmera. |
 
 ## Elenco (os mesmos da referência e do motor)
 
@@ -40,6 +45,7 @@ Comédia de ficção; não é orientação de segurança.
 | Hóspedes do hotel | O lado silencioso | Gorro laranja e jaqueta verde-azulada; o de pelo, de chapéu (os da referência). |
 | Prefeito | Fecho da piada | Pijama azul e branco listrado, gorro de dormir com pompom (preset `mayor` do motor). |
 | Turistas | Voltam no inverno seguinte | Os hóspedes, agora com malas vermelhas. |
+| Motorista | A analogia do carro | Uniforme vermelho com botões (preset `driver` do motor), carro vermelho. |
 
 ## Mundo
 O vale da referência: duas vilas frente a frente, a torre do sino e a padaria de um lado, o Grand Hotel do outro, ligados por uma ponte.
