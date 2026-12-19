@@ -7,8 +7,11 @@ Calibração privada: NÃO POSTAR sem o ok do Bruno. Nenhum render final sem apr
 Ferramentas: animation-engine + Blender 5.2.6 LTS. Personagens: bonecos fixos do E se? (`docs/personagens-e-se.md`).
 Regras permanentes: física de contato (CLAUDE.md) e `tools/check_contact.py` no filme inteiro.
 
-## Narração (169 palavras, ~59,5 s a 2,84 palavras/s, voz Luciano, velocidade normal)
-Texto do brief, sem mudanças: ver `script.txt`. Voz ainda NÃO gerada (só depois da aprovação do texto).
+## Narração (voz Luciano, velocidade normal 1,0, eleven_multilingual_v2)
+- v1: texto do brief (169 palavras, `script-original-169.txt`) gerou 68,2 s (2,48 palavras/s): longo demais (`v1/`).
+- v2 (atual, cortes aprovados pelo Bruno para chegar em 60 s): 147 palavras, **59,2 s**, `script.txt` + `voice.mp3`
+  + `words.json`. Cortes só de redundância; os fatos (19 anos, perna direita acima do joelho, 9 anos, artéria,
+  7 títulos nacionais de surfe adaptado) ficaram iguais.
 
 ## Elenco (só o elenco fixo, reaproveitando os bonecos existentes)
 - Rafael (waiter): herói calmo. **Perna direita curta, terminando acima do joelho** — adaptação do boneco aprovado
