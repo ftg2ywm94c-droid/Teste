@@ -15,6 +15,12 @@
 - Legendas palavra a palavra na faixa inferior, nunca sobre rosto/corpo.
 - Calibração privada: NÃO POSTAR nada.
 
+## FERRAMENTAS OFICIAIS
+- animation-engine (skill) + Blender 5.2.6 LTS são as ferramentas oficiais do projeto (decisão do Bruno, 19/12/2026).
+- cartoon-shorts-kit está fora do projeto: não procurar, não instalar, não usar.
+- Personagem 2D chapado (vídeo "Ele pagou caro pra perder"): plano 2D com rig simples dentro do cenário 3D, recebendo luz e
+  projetando sombra real; proporções cabeça 45 % / corpo 25 % / pernas palito 30 %. Construído à parte da engine.
+
 ## BLENDER OFICIAL: 5.2.6 LTS
 - Versão oficial do projeto: Blender 5.2.6 LTS (aprovada pelo Bruno em 19/12/2026). Não usar a 4.2 (fora de suporte desde jul/2026) nem a 5.3 (não é LTS).
 - Nunca voltar para a 4.2 sem ok do Bruno. Se um script quebrar numa troca de versão, avisar antes de reescrever.
