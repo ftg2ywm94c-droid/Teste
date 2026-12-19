@@ -91,11 +91,14 @@ plaque("cartaz_meta.png", ["META DO MÊS:", "ZERO BATIDAS"], 512, 384, "#ffffff"
 plaque("protesto1.png", ["TIRA O ESPINHO!"], 512, 256, "#ffffff", "#c4161c", None, 70)
 plaque("protesto2.png", ["LOUCO!"], 512, 256, "#f6e27a", "#1c1c20", None, 110)
 plaque("imprensa.png", ["TV BATIDÓPOLIS"], 512, 128, "#2d6fb0", "#ffffff", None, 62)
-# tela do celular: mensagens chegando (3 estados)
-for k, msgs in enumerate([[], ["Mãe: cadê você?"], ["Mãe: cadê você?", "Chefe: responde!", "Grupo: 47 mensagens"]]):
-    im = Image.new("RGB", (360, 720), "#101418"); d = ImageDraw.Draw(im); centered(d, (180, 90), "08:30", F(80), "#ffffff")
-    for i, m in enumerate(msgs):
-        d.rounded_rectangle((20, 200 + i * 130, 340, 310 + i * 130), 22, fill="#2a3440"); centered(d, (180, 255 + i * 130), m, F(30), "#ffffff", 300)
+# tela do celular: mensagens chegando (4 estados; rodada 2: balões grandes, nome em cor, faixa de notificação)
+MSGS = [("Mãe", "cadê você??", "#ffb347"), ("Chefe", "RESPONDE!", "#ff6b6b"), ("Grupo", "47 mensagens", "#7ee081")]
+for k in range(4):
+    im = Image.new("RGB", (360, 720), "#0e1520"); d = ImageDraw.Draw(im); centered(d, (180, 70), "08:30", F(72), "#ffffff")
+    if k: d.rounded_rectangle((14, 128, 346, 168), 14, fill="#2f6fd6"); centered(d, (180, 148), ["", "1 nova mensagem", "2 novas mensagens", "47 novas mensagens"][k], F(24), "#ffffff", 320)
+    for i, (who, txt, col) in enumerate(MSGS[:min(k, 3)]):
+        y = 190 + i * 168; d.rounded_rectangle((14, y, 346, y + 150), 26, fill="#22303f", outline=col, width=5)
+        centered(d, (180, y + 42), who, F(34), col, 320); centered(d, (180, y + 102), txt, F(38), "#ffffff", 320)
     save(im, "celular_%d.png" % k)
 # velocímetro (ponteiro no 30) e mostrador de painel
 im = Image.new("RGB", (512, 512), "#0c0e12"); d = ImageDraw.Draw(im); d.ellipse((16, 16, 496, 496), outline="#3a4048", width=10)

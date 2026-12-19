@@ -6,13 +6,14 @@ import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { buildCharacter, disposeCharacter, type Env } from "../../kit/character/build";
+import { solvePose, DIM } from "../../kit/character/skeleton";
 import { mountWorld } from "./world";
 import { castAt } from "./acting";
 import { AGENTE } from "./cast";
 import { makeQuepe } from "./cap";
 import { DAY, NIGHT } from "./lights";
 import { mug } from "../../kit/character/props3";
-import { viewAt, dissolveAt, SHOTS, WIDTH, HEIGHT, WORDS } from "./layout";
+import { viewAt, dissolveAt, SHOTS, WIDTH, HEIGHT, CHUNKS, CAPTION, carToWorld } from "./layout";
 
 /** acessórios no espaço da cabeça (origem no centro, +z o rosto, unidade D): óculos escuros que descem e gota de suor */
 const glassesMesh = (k: number) => { const g = new THREE.Group(), ink = new THREE.MeshBasicMaterial({ color: "#14151c", side: THREE.DoubleSide }), lens = new THREE.MeshBasicMaterial({ color: "#2a3046", side: THREE.DoubleSide });
@@ -24,6 +25,19 @@ const sweatMesh = (F: number) => { const s = new THREE.Shape(); s.moveTo(0, 0.09
   const g = new THREE.Group(), a = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: "#7cc8ff", side: THREE.DoubleSide })), t = (F % 40) / 40;
   const b = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: "#1a1a2a", side: THREE.DoubleSide })); b.scale.setScalar(1.25); b.position.z = -0.002;
   g.add(b, a); g.position.set(0.4, 0.28 - 0.18 * t, 0.42); return g; };
+
+/** cinto de segurança (rodada 2): faixa cinza-escura com contorno, do ombro do lado da porta até o quadril do lado do console, e a faixa do colo;
+ * fica sobre o tronco, do lado da câmera (unidade D, no grupo do ator) */
+const beltMesh = (j: ReturnType<typeof solvePose>, toCam: THREE.Vector3) => { const g = new THREE.Group(), off = toCam.clone().setY(0).normalize().multiplyScalar(DIM.rmax + 0.06);
+  const strap = (a: THREE.Vector3, b: THREE.Vector3, w: number) => { const pa = a.clone().add(off), pb = b.clone().add(off), mid = pa.clone().lerp(pb, 0.5), len = pa.distanceTo(pb);
+    const dir = pb.clone().sub(pa).normalize(), side = new THREE.Vector3().crossVectors(dir, toCam).normalize(), nrm = new THREE.Vector3().crossVectors(side, dir).normalize();
+    const m = new THREE.Matrix4().makeBasis(side, dir, nrm);
+    for (const [ww, col, dz] of [[w * 1.5, "#141418", -0.004], [w, "#4a4d58", 0]] as [number, string, number][]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(ww, len + (ww - w)), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+      q.quaternion.setFromRotationMatrix(m); q.position.copy(mid).addScaledVector(nrm, dz); g.add(q); } };
+  const sh = j.shoulderR.x < j.shoulderL.x ? j.shoulderR : j.shoulderL, hipA = j.hipR.x < j.hipL.x ? j.hipR : j.hipL, hipB = j.hipR.x < j.hipL.x ? j.hipL : j.hipR;
+  strap(sh.clone().add(new THREE.Vector3(0, 0.08, 0)), hipB.clone().add(new THREE.Vector3(0, 0.12, 0)), 0.15); strap(hipA.clone().add(new THREE.Vector3(0, 0.12, 0)), hipB.clone().add(new THREE.Vector3(0, 0.12, 0)), 0.15);
+  const buckle = new THREE.Mesh(new THREE.CircleGeometry(0.07, 16), new THREE.MeshBasicMaterial({ color: "#d9dde4", side: THREE.DoubleSide })); buckle.position.copy(hipB).add(off).add(new THREE.Vector3(0, 0.12, 0)).addScaledVector(toCam, 0.01);
+  buckle.lookAt(buckle.position.clone().add(toCam)); g.add(buckle); return g; };
 
 const Inner: React.FC<{ layer: 0 | 1 }> = ({ layer }) => {
   const F = useCurrentFrame();
@@ -56,6 +70,7 @@ const Inner: React.FC<{ layer: 0 | 1 }> = ({ layer }) => {
       if (head && a.quepe) head.add(makeQuepe(env.light));
       if (head && a.glasses !== undefined) head.add(glassesMesh(a.glasses));
       if (head && a.sweat) head.add(sweatMesh(F));
+      if (a.belt) { const h = a.pose.hips, tc = new THREE.Vector3(camL.x - h[0], camL.y - h[1] - 1.5, camL.z - h[2]).normalize(); g.add(beltMesh(solvePose(a.pose, tc), tc)); }
       if (a.mug) { const m = mug(env.light); m.position.set(...a.pose.handR); m.rotation.y = a.pose.turn + Math.PI / 2; g.add(m); }
       if (a.mic && W.M.microfone) { const h = root.localToWorld(new THREE.Vector3(...a.pose.handR)); W.M.microfone.visible = true; W.M.microfone.position.copy(h).add(new THREE.Vector3(0, -0.12, 0)); W.M.microfone.rotation.set(0.5, -0.6, 0); }
       groups.push(root);
@@ -73,20 +88,15 @@ const FADES = SHOTS.filter((s) => s.fade).map((s) => ({ f: s.f0, color: s.fade =
 const Fade: React.FC = () => { const F = useCurrentFrame(); for (const d of FADES) { const k = F < d.f ? 1 - (d.f - F) / 5 : 1 - (F - d.f) / 9;
   if (k > 0 && F > d.f - 5 && F < d.f + 9) return <AbsoluteFill style={{ backgroundColor: d.color, opacity: Math.min(1, k), pointerEvents: "none" }} />; } return null; };
 
-/** legenda de 1-2 palavras por vez, na faixa segura de baixo (regra do canal) */
-const CHUNKS = (() => { const out: { t: string; f0: number; f1: number }[] = []; let i = 0;
-  while (i < WORDS.length) { const a = WORDS[i], b = WORDS[i + 1];
-    const pair = b && a.t.length + b.t.length <= 11 && !/[.,?!:]$/.test(a.t) && b.f0 - a.f1 < 6;
-    out.push(pair ? { t: `${a.t} ${b.t}`, f0: a.f0, f1: b.f1 } : { ...a }); i += pair ? 2 : 1; }
-  return out.map((c, k) => ({ ...c, f1: Math.max(c.f1, (out[k + 1]?.f0 ?? c.f1 + 8) - 1) })); })();
+/** legenda de 1-2 palavras por vez, menor, fixa na faixa segura de baixo (regra do canal; REGRA 15: nunca sobre rosto ou corpo) */
 export const Captions: React.FC = () => {
   const F = useCurrentFrame(), c = CHUNKS.find((w) => F >= w.f0 && F <= w.f1);
   if (!c) return null;
   const pop = Math.min(1, (F - c.f0) / 3);
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 250, pointerEvents: "none" }}>
-      <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: 92, fontWeight: 900, color: "#ffffff", WebkitTextStroke: "12px #1a1010", paintOrder: "stroke",
-        textTransform: "uppercase", transform: `scale(${0.9 + 0.1 * pop})`, textAlign: "center", maxWidth: 960 }}>{c.t.replace(/[.,:]$/, "")}</div>
+    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: CAPTION.bottom, pointerEvents: "none" }}>
+      <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: CAPTION.font, lineHeight: `${CAPTION.line}px`, fontWeight: 900, color: "#ffffff", WebkitTextStroke: `${CAPTION.stroke}px #1a1010`, paintOrder: "stroke",
+        textTransform: "uppercase", transform: `scale(${0.94 + 0.06 * pop})`, textAlign: "center", whiteSpace: "nowrap" }}>{c.t}</div>
     </AbsoluteFill>
   );
 };

@@ -529,11 +529,11 @@ def interior_completo(zf, zr, L, T):
     """interior visto de perto (cenas do volante): painel com mostradores acesos, volante com o ESPINHO no centro, airbag escondido,
     celular no suporte, copo no console, bancos com costura, cinto, retrovisor e para-sol. Nomes de material lidos pelo three.js:
     "espinho"/"espinho_base" (aparece depois da instalação), "airbag" (escala), "celular_tela" (textura trocada)."""
-    macio = mat("painel_macio", hexc("#2c2e34"), rough=0.75, nor="painted_plaster_wall_nor_1k.jpg", nor_k=0.4, uv=0.4)
+    macio = mat("painel_macio", hexc("#626672"), rough=0.75, nor="painted_plaster_wall_nor_1k.jpg", nor_k=0.4, uv=0.4)
     preto = mat("painel_brilho", hexc("#121316"), rough=0.15, metal=0.2, coat=1.0)
     crom = mat("cromado", hexc("#d0d3d8"), rough=0.1, metal=1.0)
     costura = mat("costura", hexc("#c9c2b4"), rough=0.6)
-    couro = mat("couro_banco", hexc("#2b2c31"), rough=0.7)
+    couro = mat("couro_banco", hexc("#7a5a44"), rough=0.7)
     # painel: base, tampo curvo, capuz do quadro de instrumentos, saídas de ar, tela central acesa
     zd = zf - 0.62
     box(macio, 1.66, 0.34, 0.5, (0, 0.82, zd), bev=0.08); box(macio, 1.6, 0.1, 0.62, (0, 1.0, zd - 0.05), (0.12, 0, 0), bev=0.05)
@@ -574,6 +574,13 @@ def interior_completo(zf, zr, L, T):
         box(mat("para_sol", hexc("#bdb6a8"), rough=0.8), 0.36, 0.02, 0.18, (sx * 0.38, 1.38, zf - 0.38), (-0.2, 0, 0), bev=0.01)
     box(PRETO, 0.22, 0.06, 0.02, (0, 1.36, zf - 0.42), bev=0.01); box(mat("espelho", hexc("#c8d0da"), rough=0.02, metal=1.0), 0.2, 0.05, 0.005, (0, 1.36, zf - 0.408))
     box(macio, 1.5, 0.02, 1.4, (0, 1.47, zf + 0.25))   # forro do teto
+    # cabine aberta: forro das portas, assoalho com carpete, soleira que fecha a fresta entre a lataria e o vidro, tampa atrás do banco
+    forro = mat("forro_porta", hexc("#8a8f9a"), rough=0.8); carp = mat("carpete", hexc("#3c3f46"), rough=0.95)
+    z0, z1 = -L / 2 + L * 0.27, -L / 2 + L * 0.75
+    for sx in (-1, 1):
+        box(forro, 0.04, 0.62, z1 - z0, (sx * 0.82, 0.64, (z0 + z1) / 2)); box(forro, 0.14, 0.05, z1 - z0, (sx * 0.82, 0.955, (z0 + z1) / 2), bev=0.01)
+        box(crom, 0.02, 0.02, 0.5, (sx * 0.795, 0.9, zf + 0.1))
+    box(carp, 1.62, 0.02, z1 - z0, (0, 0.29, (z0 + z1) / 2)); box(forro, 1.62, 0.03, 0.2, (0, 0.98, z1 + 0.02))
 
 # ================= CARRO (sedã esportivo de superfície lisa) =================
 def smoothkeys(keys, u):
@@ -607,8 +614,11 @@ def carro(px, pz, yaw, cor, nome, taxi=False, tipo="esporte", full=False):
             for i in range(NU + 1):
                 u = 0.5 - 0.5 * math.cos(math.pi * i / NU)
                 rows.append([t.verts.new(surf(u, 2 * math.pi * k / NSEC)) for k in range(NSEC)])
-            for a, b in zip(rows, rows[1:]):
-                for k in range(NSEC): t.faces.new((a[k], a[(k + 1) % NSEC], b[(k + 1) % NSEC], b[k]))
+            for i, (a, b) in enumerate(zip(rows, rows[1:])):
+                um = 0.5 - 0.5 * math.cos(math.pi * (i + 0.5) / NU)
+                for k in range(NSEC):
+                    if full and 0.27 < um < 0.75 and 4 <= k <= 12: continue   # cabine aberta por cima (o vidro e o teto cobrem)
+                    t.faces.new((a[k], a[(k + 1) % NSEC], b[(k + 1) % NSEC], b[k]))
             for r_, flip in ((rows[0], True), (rows[-1], False)):
                 c = t.verts.new((0, sum(v.co.y for v in r_) / NSEC, r_[0].co.z))
                 for k in range(NSEC): t.faces.new((c, r_[(k + 1) % NSEC], r_[k]) if flip else (c, r_[k], r_[(k + 1) % NSEC]))
@@ -658,13 +668,13 @@ def carro(px, pz, yaw, cor, nome, taxi=False, tipo="esporte", full=False):
             bmesh.ops.delete(t, geom=[v for v in t.verts if not v.link_faces], context="VERTS"); bmesh.ops.recalc_face_normals(t, faces=t.faces)
         _put(glass, lambda t: cab(t, False), lambda f: True); _put(paint, lambda t: cab(t, True), lambda f: True)
         # INTERIOR visto pelo vidro: bancos com encosto e apoio de cabeça, painel, volante, console
-        couro = mat("couro_banco", hexc("#2b2c31"), rough=0.7); painel = mat("painel", hexc("#1c1d21"), rough=0.5)
+        couro = mat("couro_banco", hexc("#7a5a44" if full else "#2b2c31"), rough=0.7); painel = mat("painel", hexc("#3a3d45" if full else "#1c1d21"), rough=0.5)
         zf_, zr_ = -L / 2 + L * (T["cab"][0] + 0.17), -L / 2 + L * (T["cab"][0] + 0.33)
         for sx in (-1, 1):
             box(couro, 0.5, 0.14, 0.5, (sx * 0.38, 0.55, zf_ + 0.35), bev=0.05); box(couro, 0.48, 0.58, 0.13, (sx * 0.38, 0.88, zf_ + 0.62), (-0.18, 0, 0), bev=0.05)
             box(couro, 0.26, 0.17, 0.1, (sx * 0.38, 1.23, zf_ + 0.7), bev=0.04)
         if tipo == "seda": box(couro, 1.3, 0.5, 0.15, (0, 0.82, zr_ + 0.75), (-0.15, 0, 0), bev=0.05); box(couro, 1.3, 0.14, 0.5, (0, 0.55, zr_ + 0.45), bev=0.05)
-        box(painel, 1.6, 0.25, 0.42, (0, 0.88, zf_ - 0.45), bev=0.06); box(painel, 0.22, 0.3, 0.9, (0, 0.6, zf_ + 0.1), bev=0.04)
+        if not full: box(painel, 1.6, 0.25, 0.42, (0, 0.88, zf_ - 0.45), bev=0.06); box(painel, 0.22, 0.3, 0.9, (0, 0.6, zf_ + 0.1), bev=0.04)   # rodada 2: no interior completo esta caixa enterrava o celular
         if not full:
             with at((-0.38, 1.0, zf_ - 0.12), (0.45, 0, 0)):
                 for k in range(16):
@@ -736,6 +746,17 @@ elif ID == "lojas":   # fileiras de lojas e placa de 30 (só nos planos da cidad
     fileira(9.5, -18, 30, 1, ["#b5533c", "#e8d6b0", "#9c4a3a", "#d9c7a8"], ["padaria", "farmacia", "autopecas", None])
     fileira(-11.5, ROAD_A[1] + 4, 30, -1, ["#a8483a", "#e2cfa6", "#c26a48"], ["autopecas", None, "padaria"])
     limite30(5.3, -12, -math.pi / 2 + 0.3)
+elif ID == "furadeira":   # broca na origem apontando para -z; corpo amarelo e preto, cabo para baixo, bateria
+    amar = mat("furadeira_corpo", hexc("#f2b705"), rough=0.35); pre = mat("furadeira_preto", hexc("#1d1e22"), rough=0.5)
+    cyl(mat("broca", hexc("#d8dce2"), rough=0.15, metal=1.0), 0.004, 0.05, (0, 0, 0.025), (math.pi / 2, 0, 0), n=8)
+    cyl(pre, 0.016, 0.04, (0, 0, 0.07), (math.pi / 2, 0, 0), n=16, r2=0.02); cyl(amar, 0.03, 0.13, (0, 0, 0.155), (math.pi / 2, 0, 0), n=24)
+    cyl(pre, 0.031, 0.02, (0, 0, 0.225), (math.pi / 2, 0, 0), n=24)
+    box(pre, 0.034, 0.11, 0.04, (0, -0.07, 0.19), (-0.2, 0, 0), bev=0.008); box(amar, 0.03, 0.025, 0.012, (0, -0.035, 0.165), bev=0.004)
+    box(amar, 0.06, 0.04, 0.08, (0, -0.135, 0.2), bev=0.01)
+elif ID == "estacionados":   # carros parados junto ao meio-fio (densidade da avenida; mesmas posições de layout.ts PARKED)
+    for k, (x, z, cor, tp) in enumerate([(-3.75, 26.0, "prata", "seda"), (-3.75, 19.5, "vermelho", "esporte"), (-3.75, 13.0, "branco", "seda"), (-3.75, 7.0, "verde", "seda"),
+            (-3.75, -11.0, "laranja", "esporte"), (3.75, 26.5, "azul", "seda"), (3.75, 20.5, "prata", "esporte"), (3.75, -9.8, "verde", "seda")]):
+        carro(x, z, 0 if x > 0 else math.pi, CORES[cor], "est%d" % k, tipo=tp)
 elif ID == "carrinho":
     carrinho()
 elif ID == "microfone":
@@ -754,7 +775,7 @@ else:
     torres()
     if ID == "cidade":
         escritorio()
-    for (x, z, s), sd in zip([(5.6, -21, 1), (5.6, -27.5, 0.9), (26 + OFF_X, -41.5 + OFF_Z, 1.1), (-12, -43 + OFF_Z, 1.0), (-16, -43.5 + OFF_Z, 1.15), (-9, -40 + OFF_Z, 0.9)], range(6)): arvore(x, z, s, sd + 1)
+    for (x, z, s), sd in zip([(5.6, -21, 1), (5.6, -27.5, 0.9), (36.5 + OFF_X, -40.7 + OFF_Z, 1.1), (-12, -43 + OFF_Z, 1.0), (-16, -43.5 + OFF_Z, 1.15), (-9, -40 + OFF_Z, 0.9)], range(6)): arvore(x, z, s, sd + 1)
     poste_luz(5.4, -24.5, -1); poste_luz(-6.2, -30 + OFF_Z, 1)
     if ID == "cidade":
         for z in (12, -2): poste_luz(5.4, z, -1)
