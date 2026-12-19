@@ -142,7 +142,7 @@ void paint0(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         col=mix(off,vec3(1.75,1.2,.62)*(.85+.15*noise(P.xy*3.)),stationOn);return;
     }
     if(k==109)alb=vec3(.20,.19,.25);                        // borracha/metal escuro
-    if(k==110){                                             // vidro: tinta azulada + reflexo do céu quente (fresnel)
+    if(k==110){                                             // vidro (retrovisores); a estufa do hatch não tem vidro: só frisos de reflexo
         vec3 Vd=normalize(eye-P);float fr=pow(1.-sat(abs(dot(n,Vd))),2.);
         alb=vec3(.30,.40,.58);col=cel(alb,nl,sh,.3)+mix(vec3(.10,.10,.18),vec3(1.,.72,.55),fr)*.55
             +.35*pow(sat(dot(reflect(-Vd,n),light)),12.);return;}

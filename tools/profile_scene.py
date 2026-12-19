@@ -41,6 +41,6 @@ for R in radii:
             tris.append(ST["tris"])
         out["planos"][key][sh.name] = {"ms_por_quadro": round(1000 * float(np.median(dt)), 1),
                                        "triangulos_dinamicos": int(np.median(tris)),
-                                       "carros": ST["cars"], "motoristas_2D": ST["drivers"]}
+                                       "carros": ST["cars"], "motoristas": ST["drivers"]}
 print(json.dumps(out, indent=1, ensure_ascii=False))
 (story / "out" / "perfil-cena.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))

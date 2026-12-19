@@ -37,15 +37,32 @@ def hatch():
     reset()
     tapered("lataria", (1.72, 3.85), (1.62, 3.7), 0.3, 0.86, (0, 0, 0), 0.28, 123)
     tapered("capo", (1.56, 0.8), (1.46, 0.6), 0.8, 0.95, (0, -1.42, 0), 0.12, 123, shift=0.08)
-    # estufa: vidros e teto; frente inclinada (para-brisa amplo), traseira quase reta
-    tapered("vidros", (1.56, 2.55), (1.3, 1.45), 0.84, 1.42, (0, 0.32, 0), 0.09, 110, shift=0.42)
+    # estufa SEM vidro (como o carro da vila): o motorista aparece de todo ângulo; o vidro é sugerido por frisos
+    # brancos de reflexo no para-brisa, na vigia e nas janelas. Teto apoiado nas colunas A, B e C.
     tapered("teto", (1.4, 1.58), (1.32, 1.46), 1.38, 1.49, (0, 0.74, 0), 0.06, 123)
-    # janela aberta do motorista: tira o vidro lateral esquerdo da frente
-    o = bpy.data.objects["vidros"]
-    bpy.context.view_layer.objects.active = o
-    bpy.ops.object.modifier_apply(modifier="bevel")
-    rounded_box("corte_janela", (0.5, 0.82, 0.46), (-0.86, 0.05, 1.13), 0.0, 1, 110)
-    boolean(o, bpy.data.objects["corte_janela"])
+
+    def glint(name, a0, a1, w=0.035):
+        a0, a1 = Vector(a0), Vector(a1)
+        d = a1 - a0
+        ob = rounded_box(name, (w, 0.012, d.length), (0, 0, 0), 0.006, 1, 125)
+        ob.rotation_mode = "QUATERNION"
+        ob.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d)
+        ob.location = (a0 + a1) / 2
+
+    def ws(x, u):  # ponto no plano do para-brisa (u=0 base, 1 topo)
+        return (x, -0.955 + u * 0.97, 0.86 + u * 0.56)
+
+    def rw(x, u):  # ponto no plano da vigia traseira
+        return (x, 1.6 - u * 0.13, 0.86 + u * 0.56)
+
+    glint("reflexo_pb1", ws(-0.42, 0.18), ws(-0.12, 0.8))
+    glint("reflexo_pb2", ws(-0.24, 0.15), ws(-0.06, 0.5), 0.022)
+    glint("reflexo_pb3", ws(0.3, 0.25), ws(0.48, 0.62), 0.022)
+    glint("reflexo_vigia1", rw(0.15, 0.2), rw(0.42, 0.75))
+    glint("reflexo_vigia2", rw(0.32, 0.18), rw(0.48, 0.45), 0.022)
+    for sx in (-1, 1):  # um friso em cada janela lateral traseira
+        glint(f"reflexo_lat{sx}", (sx * 0.74, 0.75, 0.95), (sx * 0.7, 1.15, 1.3), 0.03)
+    rounded_box("moldura_pb", (1.5, 0.05, 0.05), (0, -0.955, 0.87), 0.02, 1, 109)
     for sx in (-1, 1):  # colunas A, B e C
         for y0, y1, z1x in ((-0.75, -0.08, 0.68), (0.5, 0.52, 0.66), (1.58, 1.42, 0.66)):
             a0 = Vector((sx * (0.78 if y0 < 1 else 0.77), y0, 0.86))
@@ -67,15 +84,15 @@ def hatch():
         rounded_box(f"seta{sx}", (0.12, 0.07, 0.12), (sx * 0.8, -1.9, 0.8), 0.03, 2, 119)
         rounded_box(f"freio{sx}", (0.2, 0.07, 0.36), (sx * 0.7, 1.93, 0.92), 0.05, 2, 140)
         rounded_box(f"re{sx}", (0.2, 0.072, 0.08), (sx * 0.7, 1.935, 0.7), 0.02, 1, 125)
-    rounded_box("freio_alto", (0.5, 0.05, 0.06), (0, 1.72, 1.44), 0.02, 1, 140)
+    rounded_box("freio_alto", (0.5, 0.05, 0.06), (0, 1.47, 1.43), 0.02, 1, 140)
     rounded_box("grade", (0.8, 0.05, 0.14), (0, -1.94, 0.62), 0.04, 2, 109)
     rounded_box("parachoque", (1.72, 0.18, 0.2), (0, -1.94, 0.42), 0.07, 2, 109)
     rounded_box("parachoque_tras", (1.72, 0.18, 0.2), (0, 1.94, 0.45), 0.07, 2, 109)
     rounded_box("placa", (0.42, 0.02, 0.12), (0, -2.04, 0.44), 0.01, 1, 125)
     rounded_box("placa_tras", (0.42, 0.02, 0.12), (0, 1.95, 0.62), 0.01, 1, 125)
     rounded_box("banco", (0.5, 0.5, 0.55), (-0.38, 0.42, 0.75), 0.1, 3, 109)  # banco visto pela janela aberta
-    rounded_box("volante_coluna", (0.06, 0.4, 0.06), (-0.38, -0.25, 0.95), 0.02, 1, 109)
-    cylinder("volante", 0.17, 0.04, (-0.38, -0.42, 1.03), rot=(math.pi / 2 - 0.4, 0, 0), k=109, verts=20)
+    rounded_box("volante_coluna", (0.06, 0.4, 0.06), (-0.38, -0.32, 0.76), 0.02, 1, 109)
+    cylinder("volante", 0.14, 0.04, (-0.38, -0.5, 0.82), rot=(math.pi / 2 - 0.4, 0, 0), k=109, verts=20)
     export("hatch")
     for ob in list(bpy.context.scene.objects):  # carroceria leve para longe: mesma forma, ~1/4 dos triângulos
         if ob.type == "MESH" and ob.name not in ("banco", "volante", "volante_coluna"):

@@ -1,10 +1,12 @@
 """Ele freou sozinho e passou primeiro. Ficção. Calibração privada (NÃO POSTAR).
 
-CENA DE TESTE (antes dos trechos e antes da voz): hatch-herói, personagens 2D chapados e a avenida modular inteira
-com os 47 carros parados à frente do Rafa, mais os de trás. Ferramentas: animation-engine + Blender 5.2.6 LTS
-(blender/models.py -> assets/*.npz). Personagem 2D chapado construído à parte (flat2d.py, o mesmo recorte da rodovia).
+CENA DE TESTE (antes dos trechos e antes da voz): hatch-herói, personagens e a avenida modular inteira com os
+47 carros parados à frente do Rafa, mais os de trás. Ferramentas: animation-engine + Blender 5.2.6 LTS
+(blender/models.py -> assets/*.npz). Personagens: os bonecos fixos do E se? (regra do Bruno, docs/personagens-e-se.md):
+Rafa = Rafael (waiter), zombador = Rival (swept, terno ameixa). Motoristas sentados como no carro da vila: o boneco
+fica com a cabeça na altura da janela e o vidro do hatch é translúcido (só reflexos), então ele aparece de todo ângulo.
 
-Faixas (sentido -z): Rafa na esquerda (x=-3.5), zombador no meio (x=0), terceira faixa à direita (x=3.5).
+Faixas (sentido -z): Rafa na esquerda, zombador no meio, terceira faixa à direita (avenida alargada 1,25x).
 LOD: rodas detalhadas e motoristas só perto da câmera; longe, roda leve e cabine vazia (o gargalo é a malha por quadro).
 """
 
@@ -17,18 +19,19 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import flat2d  # noqa: E402
 from engine.camera import Shot  # noqa: E402
-from engine.characters.presets import guest  # noqa: E402
-from engine.core import V, rot, tilt  # noqa: E402
+from engine.characters import pose  # noqa: E402
+from engine.characters.presets import CharacterSpec, driver, fur, guest, owner  # noqa: E402
+from engine.core import V, rot, tilt, unit  # noqa: E402
 from engine.lighting import SUNS  # noqa: E402
 from engine.scene import Scene  # noqa: E402
 
 SUNS["golden"] = ((-0.60, 0.42, -0.68), 1.0, 0.0)
 ASSETS = HERE / "assets"
 _HERO = {}
-CAR_S = 1.3            # hatch na escala dos personagens 2D (cabeção de 45 %)
-LANES = (-3.5, 0.0, 3.5)
+CAR_S = 1.65           # hatch na escala dos bonecos (~3,3 m; teto ~2,46 como o carro da vila)
+AVE_SX = 1.25         # avenida alargada para os carros maiores
+LANES = (-4.4, 0.0, 4.4)
 RAFA_Z = 0.0
 DETAIL_R = 26.0        # raio de detalhe (rodas detalhadas, motoristas)
 
@@ -59,22 +62,25 @@ STATS = {"tris": 0, "cars": 0, "drivers": 0}
 rng = np.random.default_rng(47)
 PALETTE = (107, 122, 132, 134, 143, 144, 146, 123, 145)
 QUEUE = []  # (x, z, cor, aro, quem)
-for lane, (z0, step, n) in zip(LANES, ((-24.0, 6.7, 15), (-7.4, 6.0, 16), (-4.5, 6.7, 16))):
+for lane, (z0, step, n) in zip(LANES, ((-28.0, 8.4, 15), (-14.0, 7.4, 16), (-6.0, 8.3, 16))):
     for j in range(n):
         QUEUE.append((lane, z0 - step * j + rng.uniform(-0.3, 0.3), int(rng.choice(PALETTE)), 108, "fila"))
 assert len(QUEUE) == 47
-BEHIND = [(lane, z, int(rng.choice(PALETTE)), 108, "atras") for lane in LANES for z in (7.5, 14.3, 21.0, 27.8)]
+BEHIND = [(lane, z, int(rng.choice(PALETTE)), 108, "atras") for lane in LANES for z in (9.0, 17.4, 25.8, 34.2)]
 RAFA = (LANES[0], RAFA_Z, 142, 108, "rafa")
 ZOMB = (LANES[1], -1.4, 133, 147, "zombador")
 ALL_CARS = QUEUE + BEHIND + [RAFA, ZOMB]
-LOOKS = [flat2d.Look(81, 82, 83, "rafael"), flat2d.Look(84, 92, 87, "rafael"), flat2d.Look(81, 85, 87, "rafael"),
-         flat2d.Look(84, 82, 83, "rafael")]
+rafael = CharacterSpec("Rafael", "waiter", expression="smile")
+rival = CharacterSpec("Rival", "swept", "#ffe0cc", "#8e2a7e", "#ffc23a", hair="#1e1830",
+                      expression="smile", ratio=1.05, band=(1.01, 1.09))
+LOOKS = (guest, fur, owner, driver)
+CAST = (rafael, rival, guest, fur, owner, driver)
 
 
 def brake_on(t, z, lane):
     """Onda de freios: pulsos que andam para trás pela fila (de -z para +z), ~9 m/s; na faixa do Rafa a onda
     morre dentro do vão (não passa do carro da frente dele)."""
-    if lane == LANES[0] and z > -20:
+    if lane == LANES[0] and z > -26:
         return False
     ph = (t * 9.0 + z) / 38.0 + 0.13 * lane
     return (ph % 1.0) < 0.42
@@ -92,27 +98,30 @@ def car(m, t, x, z, color, rim, who, eye, speed=0.0):
             p = o + V(sx * 0.74, 0.34, wz) * CAR_S
             hero(m, "hatch_wheel" if near else "hatch_wheel_lo", p, W, scale=CAR_S, recolor={108: rim})
     STATS["cars"] += 1
-    if near:  # motorista 2D no banco esquerdo, voltado para a câmera
-        seat = o + V(-0.5, 0.62, 0.06) * CAR_S  # recorte dentro da cabine, atrás da janela aberta
-        d = eye - seat
-        d = V(d[0], 0, d[2]) / (np.hypot(d[0], d[2]) + 1e-6)
-        d = 0.6 * V(-1, 0, 0) + 0.4 * d  # voltado para a janela, puxado para a câmera: de trás some atrás da lataria
-        look = flat2d.RAFAEL if who == "rafa" else flat2d.RIVAL if who == "zombador" else LOOKS[int(abs(z) * 7) % 4]
-        mood = "laugh" if who == "zombador" else "calm"
-        flat2d.draw(m, t, look, seat, d, H=1.4, seed=int(abs(z) * 3) % 9 + 1, seated=True, contacts=False,
-                    mood=mood, shake=1.0 if who == "zombador" else 0.0)
+    if near:  # motorista sentado (boneco da engine): cabeça ~1,8 m, abaixo do teto; pernas somem dentro da lataria
+        seat = o + V(-0.4, 0.0, 0.05) * CAR_S
+        po = seat + V(0, -1.05, 0)
+        spec = rafael if who == "rafa" else rival if who == "zombador" else LOOKS[int(abs(z) * 7) % 4]
+        laugh = who == "zombador"
+        hands = (seat + V(-0.3, 1.35, -0.75), seat + V(0.3, 1.35, -0.75))
+        if laugh:
+            hands = (seat + V(-0.45, 1.25 + 0.12 * abs(sin(9 * t)), -0.6), seat + V(-1.0, 2.0, -0.2))
+        pose(m, t, spec, po, pi, turn=-0.5 if laugh else 0.0, id=f"m{who}{int(z * 10)}",
+             feet=((po + V(-0.2, 0, -0.4), None), (po + V(0.2, 0, -0.4), None)), hands=hands,
+             expression="squint" if laugh else ("smile" if who == "rafa" else "neutral"),
+             nod=-0.2 * abs(sin(8 * t)) if laugh else 0.0)
         STATS["drivers"] += 1
 
 
 def world(m):
     STATS["tris"] = 0
     for i in range(18):
-        hero(m, "avenue", V(0, 0, 80 - 20 * i))
+        hero(m, "avenue", V(0, 0, 80 - 20 * i), np.diag([AVE_SX, 1.0, 1.0]))
     cols = (152, 153, 154, 155, 156)
     for side in (-1, 1):
         for i in range(44):
             z = 82 - 8 * i
-            hero(m, "facade", V(side * 9.0, 0.17, z), rot(side * pi / 2), recolor={152: cols[(i * 3 + side) % 5]})
+            hero(m, "facade", V(side * 9.0 * AVE_SX, 0.17, z), rot(side * pi / 2), recolor={152: cols[(i * 3 + side) % 5]})
     # chão além das fachadas e fundo 2D distante (silhueta de cidade, desfocada pela lente)
     X, Z = np.meshgrid(np.linspace(-120, 120, 9), np.linspace(-400, 160, 15))
     m.add(np.stack([X, np.full_like(X, -0.05), Z], 2), 101)
@@ -127,9 +136,10 @@ def world(m):
 
 def standing(m, t):
     """Personagens de corpo inteiro na calçada (teste de pé plantado, sombra de contato e proporções)."""
-    flat2d.draw(m, t, flat2d.RAFAEL, V(-7.9, 0.19, -10.0), V(0.3, 0, 1), H=1.7, seed=2, foot_ids=("ra", "rb"))
-    flat2d.draw(m, t, flat2d.RIVAL, V(-6.6, 0.19, -10.3), V(-0.2, 0, 1), H=1.7, seed=5, foot_ids=("za", "zb"),
-                mood="laugh", shake=1.0, arms={"R": (0.3, 0.62)})
+    a, b = V(-9.9, 0.19, -10.0), V(-8.1, 0.19, -10.3)
+    pose(m, t, rafael, a, 0.25, id="rafa_pe", expression="smile")
+    pose(m, t, rival, b, -0.25, id="zomb_pe", expression="squint", hands=[b + V(-0.6, 1.8, 0.3), b + V(-1.4, 2.5, 0.8)],
+         nod=-0.2 * abs(sin(8 * t)))
 
 
 def animate(m, t):
@@ -159,11 +169,11 @@ def shot(name, t0, eye, aim, fov, shadow, drift=(0, 0, 0)):
 
 R = V(LANES[0], 0, RAFA_Z)
 SHOTS = [
-    shot("hatch", 0.0, R + V(-1.0, 1.25, -7.8), R + V(0.0, 1.25, 0.0), 36, (T(R), 12), (0.2, 0, 0.1)),
-    shot("traseira", 1.0, R + V(-3.2, 1.0, 8.6), R + V(0.6, 1.0, 0.0), 38, (T(R), 12)),
-    shot("zombador", 2.0, V(-1.8, 1.85, -3.6), V(-0.75, 1.7, -1.35), 36, ((0, 0, -1.4), 10)),
-    shot("personagens", 3.0, V(-7.2, 1.15, -4.6), V(-7.25, 1.0, -10.2), 40, ((-7.2, 0, -10), 8)),
-    shot("avenida", 4.0, V(-2.3, 1.75, -9.0), V(0.3, 1.0, -90.0), 44, ((0, 0, -50), 70), (0.3, 0, -1.0)),
-    shot("contagem", 5.0, V(17.0, 30.0, 26.0), V(-1.0, 0.0, -55.0), 48, ((0, 0, -50), 80)),
+    shot("hatch", 0.0, R + V(-2.2, 1.9, -11.5), R + V(0.0, 1.55, 0.0), 38, (T(R), 14), (0.2, 0, 0.1)),
+    shot("traseira", 1.0, R + V(-4.6, 1.6, 12.5), R + V(0.6, 1.4, 0.0), 38, (T(R), 14)),
+    shot("zombador", 2.0, V(-1.7, 2.3, -9.6), V(-0.66, 1.95, -1.3), 26, ((0, 0, -1.4), 12)),
+    shot("personagens", 3.0, V(-9.0, 1.6, -0.5), V(-9.0, 1.7, -10.2), 40, ((-9, 0, -10), 10)),
+    shot("avenida", 4.0, V(-2.6, 2.2, -12.0), V(0.3, 1.4, -110.0), 44, ((0, 0, -60), 80), (0.3, 0, -1.0)),
+    shot("contagem", 5.0, V(22.0, 36.0, 30.0), V(0.0, 0.0, -65.0), 50, ((0, 0, -60), 95)),
 ]
-scene = Scene(6.0, SHOTS, world, animate, shader=(HERE / "look.glsl").read_text(), music=0, cast=(guest,))
+scene = Scene(6.0, SHOTS, world, animate, shader=(HERE / "look.glsl").read_text(), music=0, cast=CAST)

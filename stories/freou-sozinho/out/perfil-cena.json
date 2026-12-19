@@ -6,40 +6,40 @@
  "planos": {
   "raio_detalhe_26.0": {
    "hatch": {
-    "ms_por_quadro": 118.5,
-    "triangulos_dinamicos": 392804,
+    "ms_por_quadro": 79.5,
+    "triangulos_dinamicos": 318204,
     "carros": 61,
-    "motoristas_2D": 20
+    "motoristas": 15
    },
    "traseira": {
-    "ms_por_quadro": 106.4,
-    "triangulos_dinamicos": 363064,
+    "ms_por_quadro": 78.4,
+    "triangulos_dinamicos": 318204,
     "carros": 61,
-    "motoristas_2D": 18
+    "motoristas": 15
    },
    "zombador": {
-    "ms_por_quadro": 113.8,
-    "triangulos_dinamicos": 392804,
+    "ms_por_quadro": 69.0,
+    "triangulos_dinamicos": 288416,
     "carros": 61,
-    "motoristas_2D": 20
+    "motoristas": 13
    },
    "personagens": {
-    "ms_por_quadro": 110.6,
-    "triangulos_dinamicos": 363064,
+    "ms_por_quadro": 71.1,
+    "triangulos_dinamicos": 288416,
     "carros": 61,
-    "motoristas_2D": 18
+    "motoristas": 13
    },
    "avenida": {
-    "ms_por_quadro": 105.9,
-    "triangulos_dinamicos": 333324,
+    "ms_por_quadro": 77.4,
+    "triangulos_dinamicos": 318204,
     "carros": 61,
-    "motoristas_2D": 16
+    "motoristas": 15
    },
    "contagem": {
-    "ms_por_quadro": 16.0,
-    "triangulos_dinamicos": 95404,
+    "ms_por_quadro": 15.2,
+    "triangulos_dinamicos": 94794,
     "carros": 61,
-    "motoristas_2D": 0
+    "motoristas": 0
    }
   }
  }
