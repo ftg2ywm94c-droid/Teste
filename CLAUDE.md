@@ -21,6 +21,9 @@
 - Personagens de "Ele pagou caro pra perder": iguais aos do vídeo da vila do silêncio (bonecos da engine, `engine.characters`),
   decisão do Bruno de 19/12/2026 que substitui o personagem 2D chapado do brief. Rafael = figurino "waiter" (camisa clara,
   colete, óculos); rival = "swept" com terno ameixa e detalhes dourados.
+- "Ele freou sozinho e passou primeiro" (stories/freou-sozinho): animation-engine + Blender 5.2.6 LTS (cartoon-shorts-kit
+  revogada pelo Bruno em 19/12/2026). Personagem 2D chapado construído à parte (`flat2d.py`, o mesmo recorte feito para a
+  rodovia, só com ajustes finos). Quadros de teste do hatch, do personagem e da avenida com os 47 carros antes dos trechos.
 
 ## BLENDER OFICIAL: 5.2.6 LTS
 - Versão oficial do projeto: Blender 5.2.6 LTS (aprovada pelo Bruno em 19/12/2026). Não usar a 4.2 (fora de suporte desde jul/2026) nem a 5.3 (não é LTS).
