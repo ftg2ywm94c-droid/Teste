@@ -56,7 +56,7 @@ def deposit(x, z, t):
     pz = np.clip((z - 40) / 9, 0, 1) * np.clip((94 - z) / 9, 0, 1)
     px, pz = px * px * (3 - 2 * px), pz * pz * (3 - 2 * pz)
     ripple = 0.35 * np.sin(0.31 * x + 0.17 * z) + 0.25 * np.sin(0.53 * z - 0.2 * x)
-    dome = ease(5.35, 5.85, t) * (15.55 + ripple) * px * pz
+    dome = ease(5.3, 5.7, t) * (15.55 + ripple) * px * pz
     return np.maximum(fill, dome)
 
 
@@ -284,10 +284,12 @@ def animate(m, t):
         cornice(m, t)
     falling(m, t)
     snowbed(m, t)
-    if t < 5.7:
-        for i, z in enumerate([58.5, 62.5, 66.5, 70.5, 74.5]):
+    # the guests stay on the balconies until the snow is over their heads
+    for i, z in enumerate([58.5, 62.5, 66.5, 70.5, 74.5]):
+        if deposit(5.58, z, t) < 6.289 + 3.0:
             tourist(m, t + 1.45, z, 6.289, 1 + i % 2)
-        for i, z in enumerate([62.5, 66.5, 70.5]):
+    for i, z in enumerate([62.5, 66.5, 70.5]):
+        if deposit(5.58, z, t) < 1.939 + 3.0:
             tourist(m, t + 1.45, z, 1.939, 2 - i % 2)
     crow(m, t)
     cloud(fx, t)
@@ -307,7 +309,8 @@ queda = Shot(
         (3.65, (30, B + 26, 26), (42, B + 17, 62), 54),
         (4.02, (14, B + 15, 16), (28, B + 14, 58), 58),
         (T_MURO, (4, B + 7, 20), (25, B + 12.5, 56), 60),
-        (T_HOTEL, (-7, B + 7, 47), (5.5, B + 7.6, 63), 50),
+        (4.95, (-7.5, B + 7, 46.5), (5.5, B + 7.6, 63), 50),
+        (5.35, (-6.6, B + 7.2, 47.4), (5.5, B + 7.7, 63.4), 49),
         (T_CHAMINE, (-30, B + 13, 52), (8, B + 12, 70), 60),
         (6.6, (-20, B + 20, 60), (9.6, B + 16.6, 74), 32),
         (7.2, (-19, B + 20.5, 61), (9.6, B + 16.8, 74), 28),

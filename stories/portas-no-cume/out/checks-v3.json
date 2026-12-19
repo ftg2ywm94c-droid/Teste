@@ -1,0 +1,63 @@
+{
+  "audio": {
+    "lufs": -14.0,
+    "peak_dbtp": -2.5
+  },
+  "head": {
+    "guest": {
+      "width": 565,
+      "height": 542,
+      "ratio": 1.0424354243542435,
+      "band": [
+        1.01,
+        1.09
+      ],
+      "passed": true
+    },
+    "fur": {
+      "width": 564,
+      "height": 542,
+      "ratio": 1.040590405904059,
+      "band": [
+        1.01,
+        1.09
+      ],
+      "passed": true
+    }
+  },
+  "rim": {
+    "guest": {
+      "rim_y": 0.385126519309537,
+      "cheek_y": 0.26282768903563036,
+      "gain_pct": 18.010062921486593,
+      "samples": 40,
+      "passed": false
+    },
+    "fur": {
+      "rim_y": 0.2974012493024516,
+      "cheek_y": 0.24099336852396328,
+      "gain_pct": 5.509091327752524,
+      "samples": 52,
+      "passed": false
+    }
+  },
+  "camera": {
+    "queda": {
+      "distance_H": 223.1622891384025,
+      "speed": 66.54473257049696,
+      "acceleration": 187.8088347526152,
+      "jerk": 1043.5784477123666,
+      "rotation_step_degrees": 2.919169705535818,
+      "isolated_rotation_deg": 0.011271394033246951,
+      "isolated_jerk_pct": 1.8230892740193656,
+      "passed": true
+    }
+  },
+  "feet": {
+    "max_px": 0.00021240562874020143,
+    "samples": 542,
+    "held": 526,
+    "passed": true
+  },
+  "passed": false
+}
