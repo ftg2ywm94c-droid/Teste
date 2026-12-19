@@ -37,8 +37,8 @@ LENGTH = 58.6
 TOWER = V(-82.0, B + 12.0, 94.0)  # top deck of the clock tower
 BRIDGE = V(-41.0, B + 0.24, 94.0)
 MUZZLE_O = TOWER + V(0.4, 0.55, -1.5)
-HIT = A.world(-78.0, 0.3, 22.0)  # the slope behind the tower village, far from the houses
-T_FIRE, T_HIT = 7.23, 9.55
+HIT = A.world(-8.0, 0.3, 24.0)  # across the gorge: the slope above the hotel, far from the houses
+T_FIRE, T_HIT = 0.83, 3.15  # hook: the cannon opens the film ("dispara" 0.83, "desce" 3.83)
 SQUARE = V(-12.0, B, 88.0)
 OWNER_O = V(-15.0, B, 89.6)
 BELL_O = V(-6.5, B, 94.5)
@@ -248,9 +248,10 @@ def run_reference(m, t_local):
 
 # ---------------------------------------------------------------- shot timing (narration seconds)
 CUTS = [
-    ("abertura", 0.0),
-    ("torre", 6.30),
-    ("projetil", 7.80),
+    ("torre", 0.0),
+    ("projetil", 1.05),
+    ("abertura", 6.38),
+    ("bruno", 11.9),
     ("prefeito", 12.62),
     ("proibe", 15.05),
     ("irmao", 17.25),
@@ -281,27 +282,43 @@ def span(name, step=0.12):
 
 
 # ---------------------------------------------------------------- camera keys
+def walker_at(T):
+    return BRIDGE + V(-14.0 + 2.1 * 0.8 * T, 1.0, 0)
+
+
 def k_abertura():
     keys = []
     for T in span("abertura"):
-        u = ease(0.9, 3.1, T)
-        e0 = TOWER + V(2.3, 1.8, -3.6)
-        a0 = MUZZLE_O + V(-0.3, -0.2, 0)
-        walker = BRIDGE + V(-9.0 + 2.1 * 0.8 * T, 1.0, 0)
-        e1 = walker + V(-3.0 + 0.5 * T, 1.4, -7.2 + 0.3 * T)
-        mid = lerp(e0, e1, u) + up * 6.0 * sin(pi * u)
-        keys.append((T, tuple(mid), tuple(lerp(a0, walker, ease(0.8, 2.7, T))), lerp(42, 50, u)))
+        u = ease(6.38, 9.0, T)
+        e0 = BRIDGE + V(-28.0, 21.0, -20.0)
+        a0 = BRIDGE + V(-6.0, 0.0, 4.0)
+        walker = walker_at(T)
+        e1 = walker + V(4.2 - 0.3 * (T - 6.38), 1.3, -5.8 + 0.2 * (T - 6.38))
+        mid = lerp(e0, e1, u) + up * 3.0 * sin(pi * u)
+        keys.append((T, tuple(mid), tuple(lerp(a0, walker, ease(6.6, 8.8, T))), lerp(52, 48, u)))
     return keys
 
 
 def k_torre():
+    """0.00-1.05: already at the cannon, Bruno beside it, sunset; slight push-in through the shot."""
     keys = []
     for T in span("torre"):
-        u = ease(START["torre"], END["torre"], T)
-        a = lerp(-0.9, -0.4, u)
-        c = TOWER + V(0.9, 2.0, -0.9)
-        eye = c + V(sin(a) * 4.6, lerp(0.4, 0.9, u), -cos(a) * 4.6)
-        keys.append((T, tuple(eye), tuple(c + V(0, -0.2, 0)), 50))
+        u = ease(-0.4, 1.4, T)
+        eye = TOWER + lerp(V(-2.2, 2.2, -4.0), V(-1.5, 2.0, -3.1), u)
+        aim = TOWER + lerp(V(0.9, 1.9, -0.9), V(1.2, 2.0, -1.4), u)
+        keys.append((T, tuple(eye), tuple(aim), 50))
+    return keys
+
+
+def k_bruno():
+    """11.9-12.62: back to the tower on "é o Bruno"."""
+    keys = []
+    for T in span("bruno"):
+        u = ease(START["bruno"] - 0.4, END["bruno"] + 0.45, T)
+        a = lerp(-0.95, -0.6, u)
+        c = TOWER + V(1.3, 2.4, -0.3)
+        eye = c + V(sin(a) * lerp(5.0, 3.8, u), lerp(0.6, 0.3, u), -cos(a) * lerp(5.0, 3.8, u))
+        keys.append((T, tuple(eye), tuple(c), 48))
     return keys
 
 
@@ -311,13 +328,14 @@ def k_projetil():
         Tc = min(max(T, T_FIRE + 0.15), T_HIT - 0.35)
         p = shell_pos(Tc)
         v = unit(shell_vel(Tc))
-        side = unit(np.cross(v, up))
-        u = ease(T_HIT - 0.55, 11.2, T)
-        follow_eye = p - v * 3.1 + side * 1.9 + up * 0.6
-        wide_eye = HIT + V(-14.0, 9.0, 26.0)
-        eye = lerp(follow_eye, wide_eye, u)
-        slide_c = HIT + V(0, -2.5, 10.0 * ease(10.0, 12.6, T))
-        aim = lerp(p + side * 0.1, slide_c, u)
+        side = -unit(np.cross(v, up))
+        u = ease(T_HIT - 1.0, T_HIT + 1.2, T)
+        follow_eye = p - v * 3.4 + side * 1.6 + up * 2.1
+        wide_eye = HIT + V(-10.0, 12.0, -14.0)
+        eye = lerp(follow_eye, wide_eye, u) + up * 7.0 * sin(pi * u)
+        slide_c = HIT + V(0, -2.5, 10.0 * ease(T_HIT + 0.45, T_HIT + 3.0, T))
+        aim = lerp(p - up * 0.55 + side * 0.1, HIT + V(0, 0.5, 10.0 * ease(T_HIT + 0.5, T_HIT + 3.0, T)),
+                   ease(T_HIT - 0.9, T_HIT - 0.1, T))
         keys.append((T, tuple(eye), tuple(aim), lerp(46, 52, u)))
     return keys
 
@@ -476,14 +494,20 @@ def animate(m, T):
     night = shot in ("escova", "inverno")
     fx.snow(m.eye, T, count=900 if night else 260, span=16 if night else 14)
 
-    if shot in ("abertura", "torre", "projetil", "proibe", "escova"):
+    if shot in ("torre", "projetil", "bruno", "proibe", "escova"):
         cannon(m, T, banned=shot == "escova" or (shot == "proibe" and T > 16.2))
 
     if shot == "abertura":
-        pose(m, T, gunner, TOWER + V(1.55, 0, -0.2), -2.4, turn=0.3, id="bruno0", expression="smile")
         for i, (dz, spec, k) in enumerate([(-0.7, guest, 32), (0.75, fur, 35), (0.0, guest, 48)]):
-            o = BRIDGE + V(-9.0 - 2.6 * i, 0, dz)
+            o = BRIDGE + V(-14.0 - 2.6 * i, 0, dz)
             tourist_walk(m, T, o, pi / 2, f"tur{i}", spec, k)
+        return
+
+    if shot == "bruno":
+        wave = gesture(T, 12.0, 12.6)
+        hand = TOWER + V(1.9, lerp(1.6, 2.9, wave), -0.2 + 0.25 * sin(14 * T) * wave)
+        pose(m, T, gunner, TOWER + V(1.45, 0, -0.25), -2.6, turn=0.2, hands=(TOWER + V(0.9, 1.5, -0.6), hand),
+             id="bruno5", expression="smile")
         return
 
     if shot == "torre":
@@ -516,7 +540,7 @@ def animate(m, T):
                 if 0 < s < 1:
                     q = HIT + V(2.0 * sin(j * 1.7), 0, 0) + V(0, -6.0 * s, 16.0 * s)
                     q[1] = float(A.height(q[2])) + 0.6
-                    fx.powder(q, min(0.98, 0.35 + 0.5 * s), 2.6)
+                    fx.powder(q, min(0.98, 0.35 + 0.5 * s), 3.6)
             for i in range(8):
                 s = (T - T_HIT) / 3.0
                 if 0 < s < 1:
@@ -632,12 +656,12 @@ def world(m):
 def build_shots():
     shots = []
     keyfn = {
-        "abertura": k_abertura, "torre": k_torre, "projetil": k_projetil, "prefeito": k_prefeito,
+        "abertura": k_abertura, "torre": k_torre, "bruno": k_bruno, "projetil": k_projetil, "prefeito": k_prefeito,
         "proibe": k_proibe, "irmao": k_irmao, "sinos": k_sinos, "portas": k_portas, "hotel": k_hotel,
         "quieto": k_quieto, "camadas": k_camadas, "escova": k_escova, "inverno": k_inverno,
         "culpado": k_culpado, "maquete": k_maquete,
     }
-    light = {"abertura": "dusk", "torre": "dusk", "projetil": "dusk", "prefeito": "dawn", "proibe": "dawn",
+    light = {"abertura": "dusk", "torre": "dusk", "projetil": "dusk", "bruno": "dusk", "prefeito": "dawn", "proibe": "dawn",
              "escova": "night", "inverno": "night"}
     carshots = {s.name: s for s in CAR["shots"]}
     flight_keys = A.flight()
@@ -659,7 +683,7 @@ def build_shots():
             shots.append(Shot(name, start, keys, light="alpine", shadow=((0, -8, 36), 62), sd=0.126,
                               fast=((SK_INV(2.13), SK_INV(2.5)),)))
         else:
-            sh = {"abertura": ((-62, B, 94), 40), "torre": (tuple(TOWER), 10), "projetil": ((-80, B, 55), 60),
+            sh = {"abertura": ((-62, B, 94), 40), "torre": (tuple(TOWER), 10), "bruno": (tuple(TOWER), 10), "projetil": ((-45, B, 55), 70),
                   "prefeito": (tuple(MAYOR_HOME), 12), "proibe": (tuple(TOWER), 10), "irmao": (tuple(OWNER_O), 12),
                   "sinos": (tuple(BELL_O), 8), "portas": (tuple(DOOR_O), 8), "hotel": ((5, B, 62), 18),
                   "quieto": (tuple(BRIDGE), 14), "camadas": (tuple(LAYERS_O), 14), "escova": (tuple(TOWER), 10),
@@ -680,8 +704,8 @@ scene = Scene(
     signs=("•   G R A N D E   H O T E L   •", "SILÊNCIO", "PADARIA"),
     shader=Path(A.__file__).with_name("slope.glsl").read_text(encoding="utf-8"),
     cues=[
-        (0.1, "wind"), (0.6, "chime"), (2.9, "step"), (3.6, "step"), (T_FIRE, "thump"), (T_FIRE + 0.02, "crack"),
-        (8.0, "pass"), (T_HIT, "thump"), (10.2, "rumble"), (14.5, "thump"), (16.2, "click"), (20.0, "chime"),
+        (0.05, "wind"), (T_FIRE, "thump"), (T_FIRE + 0.02, "crack"), (1.25, "pass"), (T_HIT, "thump"),
+        (3.83, "rumble"), (6.5, "chime"), (9.28, "step"), (9.73, "step"), (10.2, "step"), (12.1, "chime"), (14.5, "thump"), (16.2, "click"), (20.0, "chime"),
         (21.0, "chime"), (22.6, "click"), (27.6, "ski"), (28.3, "pass"), (32.22, "click"),
         (CAR_NEW(15.35), "pass"), (35.2, "ski"), (36.76, "click"), (CAR_NEW(21.0), "pass"), (39.74, "click"),
         (40.54, "rumble"), (41.28, "thump"), (41.4, "thump"), (42.4, "wind"), (44.3, "wind"),
