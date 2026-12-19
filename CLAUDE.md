@@ -1,5 +1,10 @@
 # Projeto E se? (animation-engine)
 
+> **SESSÃO NOVA: reaplicar o patch do vidro translúcido na engine antes de qualquer render**
+> (`cd /home/user/nocodehack/animation-engine && git apply /home/user/Teste/tools/engine-patches/vidro-translucido.patch`;
+> conferir com `git status`: `engine/renderer/__init__.py` e `model.frag.glsl` modificados). Sem ele, cenas com
+> `scene.glass` (Freou sozinho e todo veículo novo) saem sem vidro. Detalhes em `tools/engine-patches/README.md`.
+
 ## VOZ FIXA DO E SE?
 - Nome: Luciano - Animado e Dinâmico (ElevenLabs, voz profissional da biblioteca, pt-BR)
 - voice_id: FOhTvAmqIK234DPck9zT

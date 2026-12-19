@@ -277,7 +277,40 @@ def sign_pop(m, t, name, o, t0):
         hero(m, name, o, rot(np.pi), scale=s)
 
 
-def confetti(m, t, center, t0, n=90, span=7.0):
+_STATIC = {}
+
+
+def floor_at(x, z):
+    """Altura da superfície fixa mais alta sob (x, z): raio para baixo no mundo estático (cacheado)."""
+    key = (round(x, 2), round(z, 2))
+    if key in _STATIC:
+        return _STATIC[key]
+    if "T" not in _STATIC:
+        from engine.core import Mesh
+        mm = Mesh()
+        mm.eye = np.zeros(3)
+        world(mm)
+        v, i = mm.pack()
+        _STATIC["T"] = np.asarray(v[:, :3], float)[np.asarray(i).reshape(-1, 3)]
+    T3 = _STATIC["T"]
+    near_ = np.all((T3[:, :, [0, 2]].min(1) <= (x, z)) & (T3[:, :, [0, 2]].max(1) >= (x, z)), axis=1)
+    best = float(ground_y(x, z))
+    for a, b, c in T3[near_]:
+        e1, e2 = b - a, c - a
+        det = e1[0] * e2[2] - e2[0] * e1[2]
+        if abs(det) < 1e-12:
+            continue
+        u = ((x - a[0]) * e2[2] - e2[0] * (z - a[2])) / det
+        w = (e1[0] * (z - a[2]) - (x - a[0]) * e1[2]) / det
+        if u >= 0 and w >= 0 and u + w <= 1 and a[1] + u * e1[1] + w * e2[1] < 6:
+            best = max(best, a[1] + u * e1[1] + w * e2[1])
+    _STATIC[key] = best
+    return best
+
+
+def confetti(m, t, center, t0, n=90, span=7.0, avoid=()):
+    """Confete de papel: cai girando (o desfoque de movimento da engine faz o rastro), nunca passa por uma pessoa
+    (colunas `avoid` (x, z) com raio 0,8 ficam de fora da queda) e ASSENTA deitado no chão, sem sumir."""
     if t < t0:
         return
     rng = np.random.default_rng(21)
@@ -286,10 +319,18 @@ def confetti(m, t, center, t0, n=90, span=7.0):
         x0, z0 = rng.uniform(-span, span, 2)
         v = rng.uniform(0.9, 1.6)
         ph = rng.uniform(0, 6)
-        y = 7.5 + rng.uniform(0, 4) - v * (t - t0) * 1.6
-        if y < 0.2:
+        y0 = 7.5 + rng.uniform(0, 4)
+        y = y0 - v * (t - t0) * 1.6
+        px, pz = center[0] + x0, center[2] + z0
+        if any((px - ax) ** 2 + (pz - az) ** 2 < 0.8 ** 2 + 0.6 for ax, az in avoid):
             continue
-        p = center + V(x0 + 0.3 * sin(2.3 * t + ph), y, z0 + 0.3 * cos(1.9 * t + ph))
+        fl = floor_at(px, pz) + 0.008
+        if y <= fl + 0.3:  # pousou: para no lugar onde tocou o chão, deitado
+            tl = t0 + (y0 - fl - 0.3) / (v * 1.6)
+            p = V(px + 0.3 * sin(2.3 * tl + ph), fl, pz + 0.3 * cos(1.9 * tl + ph))
+            m.box(p, (0.16, 0.012, 0.1), ks[i % len(ks)], 0, rot(3 * tl + ph))
+            continue
+        p = V(px + 0.3 * sin(2.3 * t + ph), center[1] + y, pz + 0.3 * cos(1.9 * t + ph))
         m.box(p, (0.16, 0.012, 0.1), ks[i % len(ks)], 0, rot(3 * t + ph) @ tilt(2.1 * t + ph))
 
 
@@ -442,19 +483,30 @@ def animate(m, t):
         talk = env(t, 17.55, 17.7, 19.4, 19.7)
         hero(m, "contract", tbx + V(3.1, 0, -1.0), rot(-0.4))
         # caneta: sobre a mesa até "guardou" (20.38), depois no bolso do colete
-        pen_u = ease(20.1, 20.45, t)
+        pen_u = ease(20.18, 20.5, t)
         pen = lerp(tbx + V(-1.2, 1.64, 0.25), rf_o + V(0.18, 2.05, 0.38), pen_u)
         if s != "assina":
             m.rod(pen, pen + V(0.22 * (1 - pen_u), 0.18 * pen_u, 0), 0.025, 109, 0, 8)
-        rf_hand = lerp(rf_o + V(0.55, 1.75, 0.3), pen + V(0, -0.05, 0.05), env(t, 19.9, 20.15, 20.5, 20.9))
+        grip_pen = 0.083 + 0.025 - 0.02  # mão por cima da caneta, dedos encostados (sem entrar na mesa)
+        pd = V(0.22 * (1 - pen_u), 0.18 * pen_u, 0)
+        pdn = pd / np.linalg.norm(pd)
+        on_pen = pen + pd / 2 + V(-pdn[1], pdn[0], 0) * grip_pen  # mão no meio da caneta, do lado de fora dela
+        rf_hand = lerp(rf_o + V(0.55, 1.75, 0.3), on_pen, env(t, 19.9, 20.17, 20.5, 20.9))
         pose(m, t, rafael, rf_o, RFY, id="rf_m", expression="smile" if t > 21.2 or t < 19.0 else "neutral",
              hands=[None, rf_hand], nod=-0.05 + 0.1 * env(t, 21.2, 21.4, 21.9, 22.2))
         sign_u = env(t, 22.6, 22.78, 23.3, 23.6)
         kiss = env(t, 23.8, 24.04, 24.6, 24.9)
         trophy = ease(25.0, 25.4, t)
-        bp = rv_o + V(lerp(-0.45, -0.25, kiss), lerp(1.55, 2.7, max(kiss, trophy)), lerp(0.35, 0.55, kiss))
+        # planta: segurada pelas bordas, À FRENTE do corpo (nunca dentro dele); deitada acima da mesa, de pé no
+        # beijo (encosta no rosto) e erguida acima da cabeça no troféu
+        R_rv = rot(RVY)
+        fwd_rv, lat_rv = R_rv @ V(0, 0, 1), R_rv @ V(1, 0, 0)
+        up_ = max(kiss, trophy)
+        bp = (rv_o + fwd_rv * lerp(0.95, lerp(0.62, 0.5, trophy), up_)
+              + V(0, lerp(1.9, lerp(2.7, 3.85, trophy), up_), 0))
+        R_bp = R_rv @ tilt(-pi / 2 * up_)
         if s == "assina" and t > 23.6:
-            hero(m, "blueprint", bp, tilt(-pi / 2 * max(kiss, trophy * 0.8)) @ rot(pi / 2))
+            hero(m, "blueprint", bp, R_bp)
         hands = [rv_o + V(-0.7, 1.7 + 0.45 * laugh * abs(sin(9 * t)), 0.3), rv_o + V(0.6, 1.9 + 0.4 * laugh, 0.2)]
         if talk > 0:
             hands[0] = rv_o + V(-0.8, 2.1 + 0.15 * sin(7 * t), 0.5)
@@ -462,8 +514,9 @@ def animate(m, t):
             hands[1] = lerp(hands[1], tbx + V(2.85, 1.6 + 0.2 * sin(14 * t), -0.8), sign_u)
             pen2 = hands[1] + V(0, 0.1, 0)
             m.rod(pen2, pen2 + V(0.05, 0.25, 0.05), 0.025, 120, 0, 8)
-        if s == "assina" and t > 23.6:
-            hands = [bp + V(-0.35, -0.05, 0), bp + V(0.35, -0.05, 0)]
+        if s == "assina" and t > 23.6:  # pinça as laterais: esquerda na borda da folha, direita no rolo (r 0,05)
+            roll = bp + R_bp @ V(0.52, 0.04, 0.0)
+            hands = [bp - lat_rv * (0.5 + 0.083 - 0.02), roll + lat_rv * (0.05 + 0.083 - 0.02)]
         rvo, rvy, lean0 = (tbx + V(1.0, 0, -1.2), -0.15, 0.12) if s == "close" else (rv_o, RVY, 0.0)
         if s == "close":
             hands = [rvo + V(-0.7, 1.8, 0.9), rvo + V(0.55, 2.2 + 0.2 * sin(7 * t), 0.9)]
@@ -504,35 +557,36 @@ def animate(m, t):
         if s == "placas":
             roller(m, t, V(1.8, crown(1.8), 4.0 - 2.0 * (t - 30.1)), 0.0, speed=2.0)
             laugh = env(t, 31.2, 31.38, 32.2, 32.5)
-            o = V(8.7, 0.0, -9.2)
+            o = V(8.7, 0.08, -9.2)  # em cima da laje de concreto do posto
             pose(m, t, rival, o, 0.4, id="rv_p", expression="squint" if laugh > 0.3 else "smile",
                  hands=[o + V(-0.6, 1.8 + 0.6 * laugh, 0.3), o + V(0.6, 1.9 + 0.6 * laugh, 0.1)],
                  nod=-0.3 * laugh * abs(sin(9 * t)))
         else:
             shout = env(t, 35.9, 35.99, 37.6, 38.0)
-            o = V(8.7, 0.0, -9.2)
+            o = V(8.7, 0.08, -9.2)
             pose(m, t, rival, o, 0.4, id="rv_gr", expression="surprised" if shout > 0.3 else "smile",
                  hands=[o + V(-0.4, 2.9 * shout + 1.7 * (1 - shout), 0.4), o + V(0.6, 3.0 * shout + 1.8 * (1 - shout), 0.2)],
                  lean=-0.12 * shout, nod=0.2 * shout)
-            confetti(m, t, V(8.7, 0, -9.2), 35.3, n=70, span=5.0)
+            confetti(m, t, V(8.7, 0, -9.2), 35.3, n=70, span=5.0, avoid=((8.7, -9.2),))
             for i, z in enumerate((-12.0, -24.0)):
                 truck(m, t, V(1.75, crown(1.75), z + 1.5 * (t - 35.9)), np.pi, (132, 134)[i], speed=1.5)
     elif s == "inauguracao":
         hero(m, "arch", V(0, 0, ARCH_Z))
-        confetti(m, t, V(0, 0, ARCH_Z + 3), 32.8, n=110, span=6.0)
+        confetti(m, t, V(0, 0, ARCH_Z + 3), 32.8, n=110, span=6.0,
+                 avoid=((-6.2, 20.0), (-7.5, 17.0), (6.4, 19.0), (7.4, 22.0), (-5.65, 24.0)))
         for i, z0 in enumerate((-8.0, -20.0, -32.0)):
             z = z0 + 13.0 * max(0.0, t - 32.3)
             truck(m, t, V(1.75, crown(1.75), z), np.pi, (123, 132, 133)[i], speed=13.0)
         for i, (x, z) in enumerate(((-6.2, 20.0), (-7.5, 17.0), (6.4, 19.0), (7.4, 22.0))):
             spec = (guest, fur, clerk, guest)[i]
             clap = abs(sin(2 * pi * (t * 2.2 + 0.3 * i)))
-            o = V(x, 0, z)
+            o = V(x, float(ground_y(x, z)), z)
             pose(m, t, spec, o, (pi / 2 if x < 0 else -pi / 2) + 0.4 * np.sign(-x), id=f"pub{i}", expression="smile",
                  hands=[o + V(-0.12 * clap - 0.05, 2.0, 0.45), o + V(0.12 * clap + 0.05, 2.0, 0.45)])
         for i, z0 in enumerate((-42.0, -50.0)):
             z = z0 + 13.0 * max(0.0, t - 32.3)
             car(m, t, V(1.75, crown(1.75), z), pi, (107, 122)[i], speed=13.0, bounce=i)
-        o = V(-5.2, 0.0, 24.0)
+        o = V(-5.65, float(ground_y(-5.65, 24.0)), 24.0)  # fora da rampa do acostamento (x > -5,0)
         pose(m, t, rival, o, 2.4, id="rv_i", expression="smile", hands=[o + V(-0.5, 2.9, 0.2), o + V(0.5, 3.0, 0.2)])
     elif s in ("cachorro", "custos"):
         dsc = pop(t, 40.1, 0.45) if s == "cachorro" else 1.0
@@ -579,11 +633,12 @@ def animate(m, t):
             if t < t0:
                 continue
             fall = max(0.0, 1.0 - (t - t0) / 0.5)
+            # cada folha pousa por cima das anteriores (espaçamento maior que a inclinação: uma não entra na outra)
             if i < 30:  # pilha na mesa (cobre a faixa da legenda no close)
-                p = tbx + V(rng.uniform(-1.4, 1.4), 1.64 + 0.02 * i + 5.0 * fall, rng.uniform(-0.5, 0.5) + 0.2)
-            else:  # soterram o rival atrás da mesa
-                p = tbx + V(rng.uniform(0.55, 1.45), 1.7 + 0.06 * (i - 30) + 5.0 * fall, -0.8 + rng.uniform(-0.1, 0.1))
-            sheet(m, p, rot(rng.uniform(0, 6)) @ tilt(0.12 * rng.standard_normal() + 3 * fall), w=0.42, h=0.58)
+                p = tbx + V(rng.uniform(-1.3, 1.3), 1.625 + 0.02 * i + 5.0 * fall, rng.uniform(-0.4, 0.4) + 0.2)
+            else:  # montanha de contas NA MESA, à frente do rival (sobe até o peito dele, sem atravessá-lo)
+                p = tbx + V(rng.uniform(0.75, 1.25), 1.7 + 0.034 * (i - 30) + 5.0 * fall, -0.08 + rng.uniform(-0.06, 0.06))
+            sheet(m, p, rot(rng.uniform(0, 6)) @ tilt(0.025 * rng.standard_normal() + 3 * fall), w=0.42, h=0.58)
         offer = env(t, 53.7, 53.98, 55.9, 56.4)
         sad = t > 50.7
         hands = [rv_o + V(-0.6, 1.7, 0.4), rv_o + V(0.6, 1.8, 0.3)]
@@ -594,13 +649,16 @@ def animate(m, t):
             hero(m, "contract", rv_o + V(-1.3, 0.55 * offer, 0.5), rot(-pi / 2 + 0.2), scale=0.6)
         if s == "contas":
             rvo = tbx + V(1.0, 0, -1.2)
-            hands = [rvo + V(-0.6, 2.5 + 0.2 * sin(10 * t), 0.8), rvo + V(0.6, 2.6 + 0.2 * cos(10 * t), 0.8)]
-            pose(m, t, rival, rvo, -0.15, id="rv_rc", expression="sad", hands=hands, nod=0.15, lean=0.1)
+            hands = [rvo + V(-0.8, 2.9 + 0.2 * sin(10 * t), 0.25), rvo + V(0.8, 3.0 + 0.2 * cos(10 * t), 0.25)]
+            pose(m, t, rival, rvo, -0.15, id="rv_rc", expression="sad", hands=hands, nod=0.15, lean=-0.05)
         else:
             pose(m, t, rival, rv_o, RVY, id="rv_r", expression="sad" if sad else "surprised", hands=hands)
         no = env(t, 54.8, 55.2, 56.6, 57.0)
         if s != "contas":
+            rest = tbx + V(-1.42, 1.61 + 0.075, 0.42)  # palma em cima do tampo (topo 1,61)
+            free = rf_o + rot(RFY + 1.2 * no) @ V(-0.5, 1.5, 0.1)
             pose(m, t, rafael, rf_o, RFY + 1.2 * no, id="rf_r", expression="smile",
+                 hands=[None, lerp(rest, free, ease(54.6, 54.9, t))],
                  turn=0.35 * sin(9 * t) * env(t, 55.4, 55.6, 56.0, 56.3))
         if s == "devolver":
             o = tbx + V(-0.4, 0, -2.2)
