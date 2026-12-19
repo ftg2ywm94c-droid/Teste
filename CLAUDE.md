@@ -22,8 +22,16 @@
   decisão do Bruno de 19/12/2026 que substitui o personagem 2D chapado do brief. Rafael = figurino "waiter" (camisa clara,
   colete, óculos); rival = "swept" com terno ameixa e detalhes dourados.
 - "Ele freou sozinho e passou primeiro" (stories/freou-sozinho): animation-engine + Blender 5.2.6 LTS (cartoon-shorts-kit
-  revogada pelo Bruno em 19/12/2026). Personagem 2D chapado construído à parte (`flat2d.py`, o mesmo recorte feito para a
-  rodovia, só com ajustes finos). Quadros de teste do hatch, do personagem e da avenida com os 47 carros antes dos trechos.
+  revogada pelo Bruno em 19/12/2026). Personagens: os bonecos fixos do E se? (regra abaixo), não o recorte 2D.
+
+## PERSONAGENS FIXOS DO E SE? (regra permanente, Bruno, 19/12/2026)
+- Todo vídeo do E se? usa SEMPRE os bonecos da animation-engine no estilo da vila do silêncio e da rodovia
+  ("Ele pagou caro pra perder"): `pose()` de `engine.characters`, com os presets e o traço de tinta da engine.
+- Vale mesmo que o brief peça "personagem 2D chapado", "recorte", cartoon-shorts-kit ou outro estilo: usar os bonecos
+  e avisar o Bruno da troca. Personagem 2D chapado (`flat2d.py`) não entra mais.
+- Elenco e descrição oficial: `docs/personagens-e-se.md` + ficha visual `docs/elenco-e-se.jpg`. Personagem novo = mesmo
+  boneco com outro preset/cores, nunca outro estilo. Ajuste fino só no que já foi aprovado.
+- Escala: boneco ~3,3 m na engine; veículos e móveis escalados para conversar com ele (caminhão 1,35x, carro 1,5x).
 
 ## BLENDER OFICIAL: 5.2.6 LTS
 - Versão oficial do projeto: Blender 5.2.6 LTS (aprovada pelo Bruno em 19/12/2026). Não usar a 4.2 (fora de suporte desde jul/2026) nem a 5.3 (não é LTS).
