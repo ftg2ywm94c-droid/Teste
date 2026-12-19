@@ -46,6 +46,7 @@ _orig_pose = engine.characters.pose
 
 def _rec_pose(m, t, spec, o, *a, **k):
     rec = {"id": k.get("id") or spec.name, "legs": [], "torso": None, "v0": m.count}
+    had = {a: m.__dict__[a] for a in ("leg", "shape") if a in m.__dict__}  # wrappers da própria cena (ex.: perna curta)
     leg0, shape0 = m.leg, m.shape
     s0 = len(m.soles)
 
@@ -62,7 +63,11 @@ def _rec_pose(m, t, spec, o, *a, **k):
     try:
         out = _orig_pose(m, t, spec, o, *a, **k)
     finally:
-        del m.leg, m.shape
+        for a_ in ("leg", "shape"):
+            if a_ in had:
+                setattr(m, a_, had[a_])
+            else:
+                delattr(m, a_)
     rec["v1"] = m.count
     head = np.asarray(out[0], float)
     sph = [(head, 0.45, "cabeça")]

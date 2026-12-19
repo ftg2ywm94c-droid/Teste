@@ -18,11 +18,11 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from engine.animation import walk  # noqa: E402
+from engine.animation import steps  # noqa: E402
 from engine.camera import Shot  # noqa: E402
 from engine.characters import pose  # noqa: E402
 from engine.characters.presets import CharacterSpec, fur, guest  # noqa: E402
-from engine.core import V, rot, roll, tilt  # noqa: E402
+from engine.core import V, lerp, rot, roll, tilt  # noqa: E402
 from engine.lighting import SUNS  # noqa: E402
 from engine.scene import Scene  # noqa: E402
 
@@ -42,6 +42,24 @@ L_HIP = {"waiter": 1.48, "swept": 1.36, "guest": 1.36, "fur": 1.36}
 
 def sand_y(x, z):
     return SLOPE * z + 0.03 * sin(0.4 * x + 0.2 * z)
+
+
+def walk_sand(m, t, spec, origin, yaw=0.0, stride=0.85, cadence=2.3, **k):
+    """walk() da engine com cada pisada assentada na areia (relevo ondulado): passos, mãos e balanço iguais."""
+    phase = t * cadence
+    A = rot(yaw)
+
+    def at(j, d):
+        p = origin + A @ V(0.17 * d, 0, (j + 0.5) * stride)
+        return V(p[0], sand_y(p[0], p[2]), p[2])
+
+    feet = steps(phase, at)
+    o = origin + A[:, 2] * phase * stride
+    o = V(o[0], sand_y(o[0], o[2]), o[2])
+    swing = cos(phase * pi)
+    hands = [o + A @ V(0.476 * d, 1.52 + 0.13 * swing ** 2, 0.12 + d * swing * 0.48) for d in (-1, 1)]
+    return pose(m, t, spec, o, yaw, feet=feet, hands=hands, bob=0.07 * sin(phase * pi) ** 2, lean=0.043,
+                bank=0.054 * swing, **k)
 
 
 def hero(m, name, o, P=np.eye(3), scale=1.0, recolor=None, bend=None):
@@ -74,6 +92,7 @@ def pose_rafael(m, t, o, yaw=0.0, **k):
     """pose() da engine com a perna DIREITA do Rafael terminando acima do joelho. O lado direito do boneco é d=-1
     (x local negativo; o boneco olha para +z com yaw 0). A perna é o mesmo traço da engine, encurtada, com a ponta
     arredondada no mesmo material da calça; sem pé, sem sola, sem contato no chão desse lado."""
+    had = {a: m.__dict__[a] for a in ("leg", "rod", "ball") if a in m.__dict__}  # wrappers de quem chamou
     leg0, rod0, ball0 = m.leg, m.rod, m.ball
     state = {"skip": 0, "cut": False}
     soles0 = len(m.soles)
@@ -105,7 +124,11 @@ def pose_rafael(m, t, o, yaw=0.0, **k):
     try:
         out = pose(m, t, rafael, o, yaw, **k)
     finally:
-        del m.leg, m.rod, m.ball
+        for a in ("leg", "rod", "ball"):
+            if a in had:
+                setattr(m, a, had[a])
+            else:
+                delattr(m, a)
     # tira a sola e o contato do lado sem pé (o pé esquerdo é o único apoio)
     new = m.soles[soles0:]
     if len(new) == 2:
@@ -213,7 +236,7 @@ def animate(m, t):
         pose_rafael(m, t, o, pi, id="rafa_s", feet=((hip + V(0.2, 0.06, -0.8), None), (heel, None)),
                     hands=[hip + V(-0.5, 0.12, 0.05), hip + V(0.25, 0.3, -0.5)], expression="neutral")
     elif s == "andar":
-        walk(m, t - 3.5, biologa, V(-2.0, sand_y(-2, 6), 6.0), yaw=pi / 2, stride=0.8, cadence=2.2, id="bio_andar")
+        walk_sand(m, t - 3.5, biologa, V(-2.0, sand_y(-2, 6), 6.0), yaw=pi / 2, stride=0.8, cadence=2.2, id="bio_andar")
     elif s == "surfando":
         bz = -10.0
         hero(m, "board", V(0.0, 0.0, bz), rot(pi / 2 + 0.1), scale=BOARD_S)
