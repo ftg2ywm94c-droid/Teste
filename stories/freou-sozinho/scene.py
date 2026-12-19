@@ -93,8 +93,10 @@ def car(m, t, x, z, color, rim, who, eye, speed=0.0):
             hero(m, "hatch_wheel" if near else "hatch_wheel_lo", p, W, scale=CAR_S, recolor={108: rim})
     STATS["cars"] += 1
     if near:  # motorista 2D no banco esquerdo, voltado para a câmera
-        seat = o + V(-0.74, 0.62, 0.06) * CAR_S  # plano do recorte logo atrás da janela aberta
+        seat = o + V(-0.5, 0.62, 0.06) * CAR_S  # recorte dentro da cabine, atrás da janela aberta
         d = eye - seat
+        d = V(d[0], 0, d[2]) / (np.hypot(d[0], d[2]) + 1e-6)
+        d = 0.6 * V(-1, 0, 0) + 0.4 * d  # voltado para a janela, puxado para a câmera: de trás some atrás da lataria
         look = flat2d.RAFAEL if who == "rafa" else flat2d.RIVAL if who == "zombador" else LOOKS[int(abs(z) * 7) % 4]
         mood = "laugh" if who == "zombador" else "calm"
         flat2d.draw(m, t, look, seat, d, H=1.4, seed=int(abs(z) * 3) % 9 + 1, seated=True, contacts=False,
@@ -161,7 +163,7 @@ SHOTS = [
     shot("traseira", 1.0, R + V(-3.2, 1.0, 8.6), R + V(0.6, 1.0, 0.0), 38, (T(R), 12)),
     shot("zombador", 2.0, V(-1.8, 1.85, -3.6), V(-0.75, 1.7, -1.35), 36, ((0, 0, -1.4), 10)),
     shot("personagens", 3.0, V(-7.2, 1.15, -4.6), V(-7.25, 1.0, -10.2), 40, ((-7.2, 0, -10), 8)),
-    shot("avenida", 4.0, V(-5.6, 1.55, 15.0), V(-0.5, 1.2, -60.0), 44, ((0, 0, -40), 70), (0.4, 0, -0.6)),
+    shot("avenida", 4.0, V(-2.3, 1.75, -9.0), V(0.3, 1.0, -90.0), 44, ((0, 0, -50), 70), (0.3, 0, -1.0)),
     shot("contagem", 5.0, V(17.0, 30.0, 26.0), V(-1.0, 0.0, -55.0), 48, ((0, 0, -50), 80)),
 ]
 scene = Scene(6.0, SHOTS, world, animate, shader=(HERE / "look.glsl").read_text(), music=0, cast=(guest,))
