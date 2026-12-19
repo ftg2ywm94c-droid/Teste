@@ -227,8 +227,8 @@ def sheet(m, p, R, k=121, w=0.55, h=0.75):
     """Folha de conta: papel com linhas e carimbo vermelho."""
     m.box(p, (w, 0.012, h), k, 0, R)
     for i in range(3):
-        m.box(p + R @ V(0, -0.008, 0.2 - 0.14 * i), (w * 0.7, 0.004, 0.035), 109, 0, R)
-    m.box(p + R @ V(0.12, -0.009, -0.25), (0.18, 0.004, 0.1), 107, 0, R)
+        m.box(p + R @ V(0, 0.008, 0.2 - 0.14 * i), (w * 0.7, 0.004, 0.035), 109, 0, R)
+    m.box(p + R @ V(0.12, 0.009, -0.25), (0.18, 0.004, 0.1), 107, 0, R)
 
 
 TRUCK_S, CAR_S = 1.35, 1.5   # escala dos veículos perto dos bonecos (~3,3 m)
@@ -356,9 +356,9 @@ shot("riu", 15.7, [(15.7, tb + V(2.6, 0.72, 11.8), tb + V(1.5, 0.92, 0), 36),
                    (16.3, tb + V(2.5, 0.72, 11.0), tb + V(1.5, 0.92, 0), 36),
                    (17.5, tb + V(2.4, 0.72, 10.6), tb + V(1.5, 0.92, 0), 36)], shadow=(T(tb), 16))
 # 7 close grande do rival por cima da mesa: "Medo de asfalto, campeão?" (17.61). A borda da mesa cobre a faixa da legenda.
-shot("close", 17.5, [(17.5, tb + V(0.85, 1.66, 3.6), tb + V(0.95, 2.62, -1.0), 34),
-                     (18.68, tb + V(0.9, 1.66, 3.3), tb + V(0.95, 2.62, -1.0), 33),
-                     (19.78, tb + V(0.92, 1.66, 3.1), tb + V(0.95, 2.62, -1.0), 32)], shadow=(T(tb), 12))
+shot("close", 17.5, [(17.5, tb + V(0.85, 1.2, 3.6), tb + V(0.95, 2.19, -1.0), 34),
+                     (18.68, tb + V(0.9, 1.2, 3.3), tb + V(0.95, 2.19, -1.0), 33),
+                     (19.78, tb + V(0.92, 1.2, 3.1), tb + V(0.95, 2.19, -1.0), 32)], shadow=(T(tb), 12))
 # 8 Rafael guarda a caneta (20.38) e sorri (21.36)
 shot("caneta", 19.7, [(19.7, tb + V(-2.6, 0.72, 11.4), tb + V(-1.5, 0.92, 0), 36),
                       (20.38, tb + V(-2.5, 0.72, 10.8), tb + V(-1.5, 0.92, 0), 36),
@@ -399,9 +399,9 @@ shot("rachaduras", 48.6, [(48.6, tb + V(-1.5, 1.0, 9.0), tb + V(0.6, 1.0, 1.0), 
                           (49.6, tb + V(-1.3, 1.1, 8.0), tb + V(0.8, 0.9, 1.0), 42),
                           (50.8, tb + V(-1.1, 1.1, 7.4), tb + V(0.9, 1.2, 0.5), 42)], light="chuva", shadow=(T(tb), 16))
 # 17 close grande da virada: contas cobrem a mesa (52.13) e o rival (52.66)
-shot("contas", 50.7, [(50.7, tb + V(0.85, 1.66, 3.7), tb + V(0.95, 2.62, -1.0), 34),
-                      (52.13, tb + V(0.9, 1.66, 3.3), tb + V(0.95, 2.62, -1.0), 33),
-                      (53.5, tb + V(0.92, 1.66, 3.1), tb + V(0.95, 2.62, -1.0), 32)], light="chuva", shadow=(T(tb), 12))
+shot("contas", 50.7, [(50.7, tb + V(0.85, 1.2, 3.7), tb + V(0.95, 2.19, -1.0), 34),
+                      (52.13, tb + V(0.9, 1.2, 3.3), tb + V(0.95, 2.19, -1.0), 33),
+                      (53.5, tb + V(0.92, 1.2, 3.1), tb + V(0.95, 2.19, -1.0), 32)], light="chuva", shadow=(T(tb), 12))
 # 18 tenta devolver (53.98); ninguém aceita (55.74)
 shot("devolver", 53.4, [(53.4, tb + V(0.6, 0.9, 10.0), tb + V(0.6, 1.9, 0), 42),
                         (53.98, tb + V(0.7, 0.9, 9.6), tb + V(0.7, 1.9, 0), 42),
@@ -499,7 +499,7 @@ def animate(m, t):
         truck(m, t, V(1.8, crown(1.8), -100.0 - 3.0 * (t - 26.2)), 0.0, 133, speed=3.0)
     elif s in ("placas", "gritou"):
         sign_pop(m, t, "speed_sign", V(5.9, 0, -6.1), 30.55 if s == "placas" else -1)
-        sign_pop(m, t, "km_sign", V(4.7, 0, -1.2), 30.75 if s == "placas" else -1)
+        sign_pop(m, t, "km_sign", V(4.98, 0, -1.32), 30.75 if s == "placas" else -1)
         if s == "placas":
             roller(m, t, V(1.8, crown(1.8), 4.0 - 2.0 * (t - 30.1)), 0.0, speed=2.0)
             laugh = env(t, 31.2, 31.38, 32.2, 32.5)
@@ -582,7 +582,7 @@ def animate(m, t):
                 p = tbx + V(rng.uniform(-1.4, 1.4), 1.64 + 0.02 * i + 5.0 * fall, rng.uniform(-0.5, 0.5) + 0.2)
             else:  # soterram o rival atrás da mesa
                 p = tbx + V(rng.uniform(0.55, 1.45), 1.7 + 0.06 * (i - 30) + 5.0 * fall, -0.8 + rng.uniform(-0.1, 0.1))
-            sheet(m, p, rot(rng.uniform(0, 6)) @ tilt(pi / 2 + 0.25 * rng.standard_normal() + 3 * fall))
+            sheet(m, p, rot(rng.uniform(0, 6)) @ tilt(0.12 * rng.standard_normal() + 3 * fall), w=0.42, h=0.58)
         offer = env(t, 53.7, 53.98, 55.9, 56.4)
         sad = t > 50.7
         hands = [rv_o + V(-0.6, 1.7, 0.4), rv_o + V(0.6, 1.8, 0.3)]
