@@ -152,3 +152,11 @@ if "D" in which:
         print("PE", key, round(((tip - h).dot(nrm)) * 1000, 2) if h else None, "mm")
     tip = prob.matrix_world @ Vector((2.0, 0, -0.1)); h, _ = skin_hit(tip + nrm * 0.004, -nrm); print("TROMBA tip", round((tip - h).dot(nrm) * 1000, 2))
     print("CORPO alt", round((root.matrix_world.translation - hit).dot(nrm) * 1000, 2))
+SGN = float(os.environ.get("SGN", "1"))
+if "E" in which:   # gancho ~1,5 s no estilo abelha: macro rente à pele, o mosquito chegando para pousar, sala só desfocada
+    wing_blur(False); place_on_skin(-12.0); cheio(0.0); upd()
+    c = root.matrix_world.translation.copy()
+    mp = c + nrm * 0.0065 - fwd * 0.007
+    fly(mp, fwd - nrm * 0.25, 1.5); upd()
+    tg = (mp + c) * 0.5 + nrm * 0.001
+    look(tg + side * 0.038 + SGN * fwd * 0.024 + nrm * 0.006, tg, 50, mp, 22); shot("E")
