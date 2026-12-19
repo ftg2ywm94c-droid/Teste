@@ -56,7 +56,7 @@ def deposit(x, z, t):
     pz = np.clip((z - 40) / 9, 0, 1) * np.clip((94 - z) / 9, 0, 1)
     px, pz = px * px * (3 - 2 * px), pz * pz * (3 - 2 * pz)
     ripple = 0.35 * np.sin(0.31 * x + 0.17 * z) + 0.25 * np.sin(0.53 * z - 0.2 * x)
-    dome = ease(4.85, 5.75, t) * (15.55 + ripple) * px * pz
+    dome = ease(5.35, 5.85, t) * (15.55 + ripple) * px * pz
     return np.maximum(fill, dome)
 
 
@@ -165,7 +165,8 @@ def cloud(fx, t):
         a, b, c, d, e, g, h = PUFF[:, :260]
         age = (t * 0.7 + a) % 1
         pos = np.stack((52.5 - age * 9 + b, base + RIDGE_H + 0.4 + age * 2.2 * c, Z0 + (Z1 - Z0) * d), 1)
-        fx.emit(pos, 0.25 + 0.8 * age * e, 0.32 * np.sin(pi * age), 1, g)
+        near = np.exp(-(((pos[:, 2] - TIP[2]) / 7) ** 2)) * ease(1.4, 1.9, t)
+        fx.emit(pos, 0.25 + 0.8 * age * e, 0.16 * np.sin(pi * age) * (1 - 0.9 * near), 1, g)
         return
     a, b, c, d, e, g, h = PUFF
     born = T_QUEBRA + 2.0 * a
@@ -179,15 +180,16 @@ def cloud(fx, t):
     z = Z0 - 4 + (Z1 - Z0 + 8) * e
     r = (0.9 + 2.6 * g) * (0.6 + 0.35 * size / 4) * (1 + 0.6 * age)
     fade = np.clip(1.2 - age / 1.6, 0, 1) * ease(6.95, 6.2, t)
-    fx.emit(np.stack((x, y, z), 1)[alive], r[alive], (0.55 * fade * (0.5 + 0.5 * h))[alive], 1, h[alive])
+    hold = np.where(x < 20.5, ease(5.3, 5.6, t), 1.0)
+    fx.emit(np.stack((x, y, z), 1)[alive], r[alive], (0.55 * fade * hold * (0.5 + 0.5 * h))[alive], 1, h[alive])
     # the big burst that hides the hotel, then thins out so the buried hotel appears
-    if t > 5.05:
-        grow = ease(5.05, 5.6, t)
+    if t > 5.3:
+        grow = ease(5.3, 5.75, t)
         clear = ease(6.9, 5.75, t)
         k = 700
         a, b, c, d, e, g, h = PUFF[:, :k]
         pos = np.stack(
-            (12 + (a - 0.5) * 34 * grow, base + 2 + 19 * b * grow - (t - 5.6) * 1.5 * (t > 5.6), 67 + (c - 0.5) * 48), 1
+            (12 + (a - 0.5) * 34 * grow, base + 2 + 19 * b * grow - (t - 5.75) * 1.5 * (t > 5.75), 67 + (c - 0.5) * 48), 1
         )
         fx.emit(pos, (1.6 + 3.6 * d) * (0.4 + 0.6 * grow), 0.62 * grow * clear * (0.5 + 0.5 * e), 1, g)
         # fine flakes drifting down as it settles
@@ -282,7 +284,7 @@ def animate(m, t):
         cornice(m, t)
     falling(m, t)
     snowbed(m, t)
-    if t < 5.55:
+    if t < 5.7:
         for i, z in enumerate([58.5, 62.5, 66.5, 70.5, 74.5]):
             tourist(m, t + 1.45, z, 6.289, 1 + i % 2)
         for i, z in enumerate([62.5, 66.5, 70.5]):
@@ -303,7 +305,8 @@ queda = Shot(
         (2.7, (38, B + 31.2, 58), (51.5, B + 32.4, 67), 35),
         (T_QUEBRA, (37.5, B + 31, 58), (51.5, B + 31.5, 67), 38),
         (3.65, (30, B + 26, 26), (42, B + 17, 62), 54),
-        (T_MURO, (4, B + 7, 22), (25, B + 12.5, 56), 60),
+        (4.02, (14, B + 15, 16), (28, B + 14, 58), 58),
+        (T_MURO, (4, B + 7, 20), (25, B + 12.5, 56), 60),
         (T_HOTEL, (-16, B + 6.5, 58), (5, B + 7.5, 66), 54),
         (T_CHAMINE, (-30, B + 13, 52), (8, B + 12, 70), 60),
         (6.6, (-20, B + 20, 60), (9.6, B + 16.6, 74), 32),
