@@ -491,7 +491,16 @@ def animate(m, t):
         pd = V(0.22 * (1 - pen_u), 0.18 * pen_u, 0)
         pdn = pd / np.linalg.norm(pd)
         on_pen = pen + pd / 2 + V(-pdn[1], pdn[0], 0) * grip_pen  # mão no meio da caneta, do lado de fora dela
-        rf_hand = lerp(rf_o + V(0.55, 1.75, 0.3), on_pen, env(t, 19.9, 20.17, 20.5, 20.9))
+        rest_h = rf_o + V(0.55, 1.75, 0.3)
+        # solta a caneta no bolso: primeiro sobe reto acima da ponta dela, depois volta ao lado do corpo
+        lift = on_pen + V(0, 0.3 * ease(20.5, 20.66, t), 0)
+        side = V(rest_h[0], lift[1], rest_h[2])  # afasta na altura de cima, e só então desce ao lado do corpo
+        if t < 20.5:
+            rf_hand = lerp(rest_h, on_pen, ease(19.9, 20.17, t))
+        elif t < 20.8:
+            rf_hand = lerp(lift, side, ease(20.66, 20.8, t))
+        else:
+            rf_hand = lerp(side, rest_h, ease(20.8, 21.0, t))
         pose(m, t, rafael, rf_o, RFY, id="rf_m", expression="smile" if t > 21.2 or t < 19.0 else "neutral",
              hands=[None, rf_hand], nod=-0.05 + 0.1 * env(t, 21.2, 21.4, 21.9, 22.2))
         sign_u = env(t, 22.6, 22.78, 23.3, 23.6)
