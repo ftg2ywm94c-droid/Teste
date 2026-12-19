@@ -687,11 +687,12 @@ def animate(m, T):
         o = TABLE_O + V(0.6, 0, 4.4)
         look = ease(57.0, 57.7, T)  # on "pijama" he turns to face the camera
         to_cam = np.arctan2(m.eye[0] - o[0], m.eye[2] - o[2])
-        yaw = -pi / 2 + look * ((to_cam + pi / 2 + pi) % (2 * pi) - pi)
+        yaw = -pi / 2  # body stays put (feet planted); only the head turns to the camera
+        face = float(np.clip((to_cam - yaw + pi) % (2 * pi) - pi, -0.7, 0.7))
         grip = (TABLE_O + V(0.2, 2.55, 3.45), TABLE_O + V(1.1, 2.55, 3.45))
         rest = (o + rot(yaw) @ V(-0.75, 1.15, 0.25), o + rot(yaw) @ V(0.75, 1.15, 0.25))
         hands = tuple(lerp(np.asarray(g), np.asarray(r), look) for g, r in zip(grip, rest))
-        mayor_pose(m, T, o, yaw, "pref4", expression="smile", hands=hands, turn=-0.25 * (1 - look), nod=-0.35 * look)
+        mayor_pose(m, T, o, yaw, "pref4", expression="smile", hands=hands, turn=lerp(-0.25, face, look), nod=-0.35 * look)
         return
 
 

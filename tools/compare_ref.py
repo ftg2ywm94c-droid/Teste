@@ -1,5 +1,6 @@
 """Comparação lado a lado: referência (linha de cima) x nosso vídeo (linha de baixo) nos tempos pedidos.
 Uso: python compare_ref.py <referencia.mp4> <nosso.mp4> <saida.jpg> <t1> <t2> ...
+     um tempo "48.5:34.6" compara o 48,5 s da referência com o 34,6 s do nosso (planos equivalentes).
 """
 import sys
 
@@ -7,7 +8,7 @@ import cv2 as cv
 import numpy as np
 
 ref, ours, out = sys.argv[1:4]
-times = [float(x) for x in sys.argv[4:]]
+pairs = [tuple(float(y) for y in x.split(":")) if ":" in x else (float(x), float(x)) for x in sys.argv[4:]]
 H = 640
 
 
@@ -29,8 +30,8 @@ def label(im, text):
 
 
 rows = []
-for name, path in (("REFERENCIA", ref), ("E SE? rascunho", ours)):
-    rows.append(np.hstack([label(grab(path, t), f"{name} {t:g}s") for t in times]))
+for i, (name, path) in enumerate((("REFERENCIA", ref), ("E SE? rascunho", ours))):
+    rows.append(np.hstack([label(grab(path, p[i]), f"{name} {p[i]:g}s") for p in pairs]))
 img = np.vstack(rows)
 cv.putText(img, "NAO POSTAR - calibracao privada", (10, img.shape[0] - 14), cv.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2,
            cv.LINE_AA)
