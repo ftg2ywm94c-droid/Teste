@@ -4,46 +4,32 @@
  "sobreposicoes_visiveis": 9,
  "detalhe": [
   {
-   "t": 4.4,
-   "plano": "mar",
-   "quem": "rafa_19",
-   "parte": "corpo",
-   "palavra": "anos"
-  },
-  {
-   "t": 4.5,
-   "plano": "mar",
-   "quem": "rafa_19",
-   "parte": "corpo",
-   "palavra": "anos"
-  },
-  {
-   "t": 7.3,
+   "t": 3.7,
    "plano": "mar",
    "quem": "rafa_19",
    "parte": "rosto",
-   "palavra": "tubarão-branco"
+   "palavra": "tinha"
   },
   {
-   "t": 7.4,
+   "t": 3.8,
    "plano": "mar",
    "quem": "rafa_19",
    "parte": "rosto",
-   "palavra": "tubarão-branco"
+   "palavra": "tinha"
   },
   {
-   "t": 17.7,
+   "t": 3.9,
    "plano": "mar",
-   "quem": "rafa_sit",
+   "quem": "rafa_19",
    "parte": "corpo",
-   "palavra": "água."
+   "palavra": "19"
   },
   {
-   "t": 21.2,
+   "t": 4.0,
    "plano": "mar",
-   "quem": "rafa_cama",
+   "quem": "rafa_19",
    "parte": "corpo",
-   "palavra": "outra"
+   "palavra": "19"
   },
   {
    "t": 21.3,
@@ -53,18 +39,32 @@
    "palavra": "vez."
   },
   {
-   "t": 54.1,
-   "plano": "onda",
-   "quem": "rv_e",
+   "t": 21.4,
+   "plano": "mar",
+   "quem": "rafa_cama",
    "parte": "corpo",
-   "palavra": "rir."
+   "palavra": "vez."
   },
   {
-   "t": 54.2,
-   "plano": "onda",
-   "quem": "rv_e",
-   "parte": "rosto",
-   "palavra": "rir."
+   "t": 21.5,
+   "plano": "mar",
+   "quem": "rafa_cama",
+   "parte": "corpo",
+   "palavra": "vez."
+  },
+  {
+   "t": 21.6,
+   "plano": "mar",
+   "quem": "rafa_cama",
+   "parte": "corpo",
+   "palavra": "vez."
+  },
+  {
+   "t": 21.7,
+   "plano": "mar",
+   "quem": "rafa_cama",
+   "parte": "corpo",
+   "palavra": "vez."
   }
  ],
  "resultado": "FAIL"

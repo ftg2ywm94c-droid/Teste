@@ -1,7 +1,7 @@
 {
  "resumo": {
   "teste": "FÍSICA DE CONTATO (Claude) — complementa os checks da engine",
-  "quadros_testados": 5,
+  "quadros_testados": 8,
   "materiais_ignorados": [
    3,
    194,
@@ -66,14 +66,8 @@
    ]
   ],
   "pior_corpo_objeto": [
-   0.006,
-   {
-    "t": 43.4,
-    "shot": "explica",
-    "who": "bio_m",
-    "part": "pé",
-    "k": 190
-   }
+   0.0,
+   null
   ],
   "pior_corpo_corpo": [
    0.0,

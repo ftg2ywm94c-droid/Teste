@@ -59,14 +59,20 @@ if isinstance(scene, dict):
     scene = next(iter(scene.values()))
 
 
-def tris_of(m):
+def tris_of(m, support=False):
+    """Triângulos do mesh. support=True: só os animados que sustentam um pé, declarados em CONTACT_SUPPORT_K
+    (prancha, carro). Nunca o boneco: o próprio sapato esconderia um pé flutuando."""
     p = m.pack()
     if p is None:
         return np.zeros((0, 3, 3))
     v, i = p
-    return np.asarray(v[:, :3], float)[np.asarray(i).reshape(-1, 3)]
+    i = np.asarray(i).reshape(-1, 3)
+    if support:
+        i = i[np.isin(np.asarray(v[i[:, 0], 9]).round().astype(int), list(SUPPORT))]
+    return np.asarray(v[:, :3], float)[i]
 
 
+SUPPORT = set(g.get("CONTACT_SUPPORT_K", ()))  # apoios animados (prancha, carro)
 static = Mesh()
 static.eye = np.zeros(3)
 scene.world(static)
@@ -146,6 +152,7 @@ for f in list(scene.frames())[::step]:
     heads.clear()
     m = scene.geometry(t, eye, shot)
     D = tris_of(m)
+    DS = tris_of(m, support=True)
     cam_d = min(point_tri_dist(eye, near(S, S_lo, S_hi, eye, 1.0)),
                 point_tri_dist(eye, D[np.all((D.min(1) <= eye + 1.0) & (D.max(1) >= eye - 1.0), axis=1)]) if len(D) else np.inf)
     if cam_d < worst["camera"][0]:
@@ -166,7 +173,10 @@ for f in list(scene.frames())[::step]:
         who, side, plant, heel, toe = c
         heel = np.asarray(heel, float)
         box = near(S, S_lo, S_hi, heel, 1.0)
-        above = ray_hit(heel, np.array([0, 1.0, 0]), box, 1.0)
+        above = ray_hit(heel, np.array([0, 1.0, 0]), box, 1.0)  # "enterrado": só o cenário fixo (o próprio sapato é animado)
+        if len(DS):  # apoio animado também vale para "flutuando" (prancha, carro): pé sobre a prancha não flutua
+            dn = DS[np.all((DS.min(1) <= heel + 1.0) & (DS.max(1) >= heel - 1.0), axis=1)]
+            box = np.concatenate([box, dn]) if len(dn) else box
         toe = np.asarray(toe, float)
         below = min(ray_hit(q + np.array([dx, 0.02, dz]), np.array([0, -1.0, 0]), box, 1.0)
                     for q in (heel, toe, (heel + toe) / 2) for dx, dz in ((0, 0), (0.04, 0.03), (-0.04, -0.03)))

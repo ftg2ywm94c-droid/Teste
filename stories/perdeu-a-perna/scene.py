@@ -279,19 +279,19 @@ def animate(m, t):
     water(m, t)
     fx = m.air
     # ---------- mar: abertura (surfe adaptado + barbatana), surfe de corpo aos 19 anos e o ataque coberto pela espuma
-    if s == "mar" and t < 3.15:
+    if s in ("gancho", "mar") and t < 3.15:
         b = SURF + V(1.2 * t - 3.0, 0, 0)
         hero(m, "board", b, rot(pi / 2 + 0.1), scale=BOARD_S)
         top = 0.035 * BOARD_S + 0.01
         foot = b + V(0, top, 0)
         o = foot - V(0.17, 0, 0)
-        pose_rafael(m, t, o + V(0.17, 0, 0), pi / 2, id="rafa_hook", feet=((foot, None), (foot, 0)), bob=-0.35,
+        pose_rafael(m, t, o + V(0.17, 0, 0), pi / 2, id="rafa_hook", feet=((foot, None), (foot, 1000 + round(t * 30))), bob=-0.35,
                     hands=[o + V(-0.4, 2.2, 1.2), o + V(0.4, 2.2, -1.2)], lean=0.1, expression="determined")
         shark_circle(m, t, SURF + V(-2, 0, -12), 9.0, 0.35, 2.4)
-    if s == "mar" and 3.15 <= t < 11.0:
+    if s in ("gancho", "mar") and 3.15 <= t < 11.0:
         bb = BODY + V(0.25 * (t - 3.2), 0.04 * sin(2 * t), 0.35 * (t - 3.2))
         hero(m, "bodyboard", bb + V(0, 0.03, 0), rot(pi), scale=BOARD_S)
-        if t < 8.1:  # depois do "arrancou" ele some na espuma
+        if t < 7.8:  # antes do "arrancou" (7,89) ele já some dentro da espuma
             swimmer(m, t, rafael, bb + V(0, 0.66, 0.6), pi, rafa=False, id="rafa_19", expression="smile")
         # barbatana chega pelo fundo e afunda ANTES de chegar ao corpo (nunca encosta); a espuma cobre tudo
         u = ease(5.4, 7.9, t)
@@ -299,8 +299,12 @@ def animate(m, t):
         dive = ease(7.4, 7.9, t)
         if t < 8.0:
             shark(m, t, fin_p + V(0, -1.6 - 2.5 * dive, 0), 0.35, 1.6)
-        burst = env(t, 7.6, 7.95, 10.2, 10.9)
+        burst = env(t, 7.45, 7.75, 10.2, 10.9)
         if burst > 0:
+            for j in range(5):  # nuvem central densa sobre ele: cobre o corpo inteiro antes dele sumir
+                age = ((t - 7.45) * 0.7 + j / 5) % 1
+                fx.emit(bb + V(0.4 * cos(j * 1.3), 0.5 + 0.9 * age, 0.4 * sin(j * 1.3) + 0.3), (1.5 + 1.0 * age) * burst,
+                        0.95 * burst, 2, age)
             for j in range(9):
                 age = ((t - 7.6) * 0.55 + j / 9) % 1
                 q = bb + V(1.6 * cos(j * 2.1), 0.2, 1.6 * sin(j * 2.1) + 0.3)
@@ -310,14 +314,14 @@ def animate(m, t):
                 rr = (0.4 + 0.15 * j) * burst
                 fx.emit(bb + V(rr * cos(a_), 0.15, rr * sin(a_) + 0.3), 0.7 + 0.5 * burst, 0.85 * burst, 2, j / 26)
     # ---------- areia: zombador ri; Rafael sentado olha a água
-    if s == "mar" and 10.0 <= t < 17.95:
+    if s in ("gancho", "mar") and 10.0 <= t < 17.95:
         laugh = env(t, 12.2, 12.5, 13.0, 13.3)
         talk = env(t, 13.0, 13.2, 15.3, 15.6)
         stand(m, t, rival, R0, pi, id="rv_a", expression="squint" if laugh > 0.3 else "smile",
               hands=[R0 + V(0.6, 1.8 + 0.5 * laugh, -0.3), R0 + V(-0.7 - 0.3 * talk, 1.9 + 0.4 * talk + 0.2 * sin(8 * t) * talk, -0.4)],
               nod=-0.25 * laugh * abs(sin(9 * t)))
         stand(m, t, praia, ground(8.0, 12.5), pi + 0.5, id="fig_a", expression="smile")
-    if s == "mar" and 13.0 <= t < 18.5:
+    if s in ("gancho", "mar") and 13.0 <= t < 18.5:
         hip = RSIT + V(0, 0.02, 0)
         o = hip - V(0, L_HIP["waiter"], 0)
         heel = ground(RSIT[0] - 0.3, RSIT[2] - 1.15)
@@ -325,7 +329,7 @@ def animate(m, t):
                     hands=[hip + V(-0.55, 0.12, 0.25), ground(RSIT[0] + 0.6, RSIT[2] + 0.2) + V(0, 0.083, 0)],
                     expression="neutral", nod=0.12)
     # ---------- hospital: sentado na cama, pernas sob o cobertor, olhando a baía pela janela
-    if s == "mar" and t >= 17.5:
+    if s in ("gancho", "mar") and t >= 17.5:
         o = BED_HIP - V(0, L_HIP["waiter"], 0)
         knees = BED_HIP + V(0, 0.05, -1.3)
         pose_rafael(m, t, o, pi, id="rafa_cama", lean=-0.45,
@@ -333,7 +337,7 @@ def animate(m, t):
                     hands=[BED_HIP + V(-0.75, 0.25, -0.6), BED_HIP + V(0.75, 0.25, -0.6)], expression="neutral",
                     nod=-0.05)
     # ---------- braços cruzados / surfe adaptado
-    if s == "bracos":
+    if s in ("bracos", "surfa"):
         cross = ease(22.2, 22.7, t)
         h_rest = [R0 + V(0.6, 1.7, -0.2), R0 + V(-0.6, 1.7, -0.2)]
         h_cross = [R0 + V(-0.35, 2.15, -0.45), R0 + V(0.35, 2.1, -0.45)]
@@ -345,7 +349,7 @@ def animate(m, t):
             top = 0.035 * BOARD_S + 0.01
             foot = b + V(0, top, 0)
             o = foot - V(0.17, 0, 0)
-            pose_rafael(m, t, o + V(0.17, 0, 0), pi / 2, id="rafa_surf", feet=((foot, None), (foot, 0)), bob=-0.35,
+            pose_rafael(m, t, o + V(0.17, 0, 0), pi / 2, id="rafa_surf", feet=((foot, None), (foot, 1000 + round(t * 30))), bob=-0.35,
                         hands=[o + V(-0.4, 2.2 + 0.1 * sin(2 * t), 1.2), o + V(0.4, 2.2, -1.2)], lean=0.1,
                         expression="determined")
             fx.emit(b + V(-1.8, 0.3, 0.0), 0.6, 0.5, 2, 0.3)  # borrifo atrás da rabeta
@@ -406,10 +410,21 @@ def animate(m, t):
             stand_o = o
             sit_o = seat - V(0, L_HIP["swept"], 0)
             oo = lerp(stand_o, sit_o, fall)
-            f1 = lerp(foot_at(o, pi, -1, 0.05), ground(o[0] - 0.3, o[2] - 1.0), fall)
-            f2 = lerp(foot_at(o, pi, 1, -0.05), ground(o[0] + 0.3, o[2] - 1.0), fall)
+            # recua em dois passos de verdade (pé direito, depois o esquerdo), corpo acompanha o passo
+            oA, oB = ground(R2[0], R2[2]), ground(R2[0], R2[2] + 0.9)
+            ua, ub = ease(51.0, 51.3, t), ease(51.3, 51.6, t)
+            fa = lerp(foot_at(oA, pi, -1, 0.05), foot_at(oB, pi, -1, 0.05), ua) + V(0, 0.16 * sin(pi * ua), 0)
+            fb = lerp(foot_at(oA, pi, 1, -0.05), foot_at(oB, pi, 1, -0.05), ub) + V(0, 0.16 * sin(pi * ub), 0)
+            pa = 0 if ua == 0 else (1 if ua == 1 else None)
+            pb = 0 if ub == 0 else (1 if ub == 1 else None)
+            f1 = lerp(fa, ground(o[0] - 0.3, o[2] - 1.0), fall)
+            f2 = lerp(fb, ground(o[0] + 0.3, o[2] - 1.0), fall)
+            if 0 < fall < 1:
+                pa = pb = None
+            elif fall == 1:
+                pa = pb = 2
             pose(m, t, rival, oo, pi, id="rv_e", expression="surprised" if t > 51.4 else "squint",
-                 feet=((f1, 0 if fall in (0.0, 1.0) else None), (f2, 0 if fall in (0.0, 1.0) else None)),
+                 feet=((f1, pa), (f2, pb)),
                  hands=[lerp(o + V(0.7, 2.4, -0.3), seat + V(0.7, 0.083, 0.3), fall),
                         lerp(o + V(-0.7, 2.4, -0.3), seat + V(-0.7, 0.083, 0.3), fall)],
                  lean=-0.25 * back * (1 - fall))
@@ -450,8 +465,34 @@ def tilt_aim(e, a):
     return a - V(0, np.linalg.norm(a - e) * TILT, 0)
 
 
+def smoothstep(u):
+    return u * u * (3 - 2 * u)
+
+
+def split_turns(keys, max_deg=50.0):
+    """Viradas grandes entre duas chaves (praia -> mar) ganham chaves intermediárias com a direção girando pelo lado
+    (guinada uniforme), em vez de a mira passar pela vertical: sem pico de rotação."""
+    out = [keys[0]]
+    for k1 in keys[1:]:
+        k0 = out[-1]
+        d0, d1 = np.asarray(k0[2], float) - k0[1], np.asarray(k1[2], float) - k1[1]
+        a0, a1 = np.arctan2(d0[0], d0[2]), np.arctan2(d1[0], d1[2])
+        da = (a1 - a0 + pi) % (2 * pi) - pi
+        n = int(abs(np.degrees(da)) // max_deg)
+        for j in range(1, n + 1):
+            u = j / (n + 1)
+            e = lerp(np.asarray(k0[1], float), np.asarray(k1[1], float), u)
+            h = lerp(np.linalg.norm(d0[[0, 2]]), np.linalg.norm(d1[[0, 2]]), u)
+            ang = a0 + da * u
+            d = V(np.sin(ang) * h, max(lerp(d0[1], d1[1], u), -0.6 * h), np.cos(ang) * h)  # no máx ~31° p/ baixo
+            out.append((lerp(k0[0], k1[0], u), e, e + d, lerp(k0[3], k1[3], u)))
+        out.append(k1)
+    return out
+
+
 def shot(name, t0, keys, shadow, sd=0.35, **k):
-    return Shot(name, t0, [(tt, T(e), T(tilt_aim(e, a)), f) for tt, e, a, f in keys], light="golden", shadow=shadow,
+    keys = split_turns([(tt, np.asarray(e, float), tilt_aim(e, a), f) for tt, e, a, f in keys])
+    return Shot(name, t0, [(tt, T(e), T(a), f) for tt, e, a, f in keys], light="golden", shadow=shadow,
                 sd=sd, **k)
 
 
@@ -473,11 +514,16 @@ def at(t, k):
 SHOTS = [
     # 0-22,1 viagem contínua: mar (abertura, 19 anos, ataque na espuma) -> areia (zombador, Rafael sentado)
     #        -> sobe a encosta -> entra pela janela da clínica
-    shot("mar", 0.0, [
-        (-0.6, SURF + V(14, 9.5, 12), SURF + V(-2, 0.2, 0), 42),
+    # 0-3,15 gancho: surfista adaptado e a barbatana circulando (corte seco para a lembrança dos 19 anos)
+    shot("gancho", 0.0, [
+        at(-0.6, cam(SURF + V(-3.6, 0, 0), -0.4, 13.5, 4.6, 0.6)),  # 1º quadro já é a imagem do gancho
         at(1.4, cam(SURF + V(-1.0, 0, 0), -0.7, 13, 4.2, 0.6)),
-        (3.2, SURF + V(-4, 6.5, 12), BODY + V(3, 0, 0), 44),
-        (4.2, V(-18.5, 6.2, -10.5), BODY + V(0.4, 0.2, 0.6), 42),  # contorna pelo lado, sem passar por cima dele
+        at(3.6, cam(SURF + V(0.6, 0, 0), -0.95, 12.5, 4.2, 0.6)),
+    ], ((0, 0, 0), 40)),
+    shot("mar", 3.15, [
+        (2.6, BODY + V(-8.5, 7.0, 4.5), BODY + V(-0.1, -1.2, 0.4), 44),
+        (3.2, BODY + V(-9.5, 7.4, 3.0), BODY + V(0.05, -1.2, 0.6), 44),
+        (4.2, V(-19.0, 7.6, -10.5), BODY + V(0.25, -1.2, 0.95), 42),  # contorna pelo lado, sem passar por cima dele
         at(5.2, cam(BODY + V(0.4, 0, 1.2), -0.5, 11, 4.0, 0.2)),
         at(7.0, cam(BODY + V(0.9, 0, 2.0), -0.4, 10.5, 4.0, 0.2)),
         (7.9, V(-17.5, 7.5, -12.0), BODY + V(1.0, 0, 1.6), 44),
@@ -486,20 +532,23 @@ SHOTS = [
         at(12.3, cam(R0, 0.15, 12.0)),
         at(15.2, cam(R0, 0.05, 10.8)),
         at(16.4, cam(RSIT, 0.35, 9.0, 3.4, 0.4)),
-        at(17.6, cam(RSIT, 0.25, 8.4, 3.4, 0.4)),
+        at(17.6, cam(RSIT, 0.25, 9.2, 3.6, 0.1)),
         (18.8, RSIT + V(4, 9.5, 4), W, 46),                        # grua: sobe e mira a clínica
         (20.0, W + V(-2, 3.5, -22), W, 44),
-        (21.0, W + V(0, 0.2, -6), W + V(0.4, -0.6, 6), 42),
-        (21.6, W + V(0.1, 0.1, -0.2), W + V(0.6, -0.8, 6), 44),    # passa pelo vão da janela
+        (21.0, W + V(0, 0.2, -6), W + V(0.4, -1.3, 6), 42),
+        (21.6, W + V(0.1, 0.1, -0.2), W + V(0.6, -1.4, 6), 44),    # passa pelo vão da janela
         (22.4, W + V(-0.7, 1.5, 0.35), BED_HIP + V(-0.1, -1.5, 0.4), 62),
     ], ((0, 0, 0), 40)),
     # 22,1 corte: braços cruzados -> viaja até o surfe adaptado
     shot("bracos", 22.12, [
-        at(21.6, cam(R0, -0.2, 11.0)),
-        at(23.2, cam(R0, -0.12, 10.2)),
-        (24.6, R0 + V(2, 8, -14), SURF + V(-2, 0, 0), 44),
-        at(26.2, cam(SURF + V(1.0, 0, 0), -0.55, 12, 4.2, 0.6)),
-        at(28.4, cam(SURF + V(3.8, 0, 0), -0.3, 12, 4.2, 0.6)),
+        at(21.6, cam(R0, -0.2, 11.5)),
+        at(22.9, cam(R0, -0.1, 10.8)),
+        at(24.4, cam(R0, -0.02, 10.2)),
+    ], ((0, 0, -4), 26)),
+    # 23,9 corte seco no "Mas Rafael": o surfe adaptado, câmera orbitando e acompanhando
+    shot("surfa", 23.92, [
+        *[at(23.4 + 5.0 * j / 6, cam(SURF + V(-0.6 + 4.4 * smoothstep(j / 6), 0, 0), -0.75 + 0.45 * smoothstep(j / 6),
+                                     12.5 - 0.5 * smoothstep(j / 6), 4.4 - 0.2 * smoothstep(j / 6), 0.6)) for j in range(7)],
     ], ((0, 0, -4), 26)),
     # 28,0 corte: riu de novo -> sobrevoa o mar até o nado com tubarões
     shot("riu", 28.07, [
@@ -512,7 +561,7 @@ SHOTS = [
     # 34,3 corte: apontou -> viaja pela praia até a mesa da mangueira -> sobrevoa até as barbatanas
     shot("explica", 34.35, [
         (33.8, R0 + V(3.4, 6.6, 12.0), R0 + V(-2, -2.6, -12), 44),
-        (36.0, R0 + V(2.8, 6.4, 11.5), R0 + V(-3, -2.8, -14), 44),
+        (36.0, R0 + V(2.8, 6.4, 11.5), R0 + V(-3, -5.2, -14), 44),
         at(37.6, cam(TABLE + V(0, 0, 1.4), -0.7, 13, 4.0, 0.9)),
         at(39.0, cam(TABLE + V(0, 0, 1.4), -0.35, 11.5, 3.6, 0.9)),
         at(42.0, cam(TABLE + V(-0.2, 0, 1.4), -0.1, 10.5, 3.5, 0.9)),
@@ -537,3 +586,4 @@ CONTACT_IGNORE_K = {195, 194}  # céu e mar aberto: longe de tudo
 CONTACT_COVER = {("rafa_cama", 209): ("perna", "tronco")}  # pernas e quadril sob o cobertor (mãos testadas)
 _ALL = ("cabeça", "tronco", "braço", "mão", "perna", "pé")
 CONTACT_COVER.update({(w, 191): _ALL for w in ("rafa_19", "rafa_d1", "bio_d1", "rafa_d2")})  # nadando: água é fluido
+CONTACT_SUPPORT_K = {180, 181, 182, 183}  # prancha de surfe: apoio animado dos pés (check_clipping)
