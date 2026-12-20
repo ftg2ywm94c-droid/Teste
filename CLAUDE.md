@@ -59,6 +59,7 @@ Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprova
 ### Tema (fila de temas)
 - Só entram: **ferimento pequeno + corpo se conserta**, ou **bicho que entra na casa brasileira**.
 - Tema distante ou abstrato não entra na fila.
+- **Exceção aberta pelo Bruno (20/12/2026):** tubarão ("O que acontece se você for mordido por um tubarão e sobreviver?"). Exceção só para este tema; a fila continua a mesma.
 
 ## 4. Regras duras de roteiro
 
@@ -329,3 +330,43 @@ Tema distante ou abstrato não entra na fila.
 ### Regra de ouro do prazo
 - Todo vídeo novo tem que sair com `publicacao.md` pronto e agendado. Vídeo pronto sem agendamento não conta.
 - Nenhum render final começa sem aprovação do Bruno. Nenhum vídeo vai ao ar sem pente fino. Essas duas travas valem mais que velocidade — um vídeo com erro de fato ou com o personagem robótico de novo atrasa a monetização mais do que um dia a menos de postagem.
+
+
+## 14. Raio-X Curioso — melhoria gradativa obrigatória (seção permanente, Bruno 20/12/2026)
+
+> Vale para todo vídeo novo a partir do tubarão, sem o Bruno precisar repetir. Onde esta seção for mais exigente ou mais nova que uma regra acima, esta seção vence (ex.: legendas 1–2 palavras, voz em −14 LUFS).
+
+### Canal e formato (fixo)
+- Raio-X Curioso (@raioxcuriosobr): ciência em 3D, "o que acontece por dentro", inspirado no padrão Zack D. Films — na nossa base: mesmo tema/mecânica, narração e cenas próprias, nada copiado.
+- 1080x1920, 30 fps, 30–38 s. Gancho nos 3 primeiros segundos, virada ("Mas...") até os 5 s, uma ideia só, 4–5 passos visuais, sem CTA no vídeo.
+- Voz fixa: Mark (ElevenLabs, ID `AER0pA6w0SVtfnFMyfXG`) em todos os vídeos. Se a voz estiver indisponível, parar e avisar o Bruno — nunca trocar a voz. Narração corta texto, nunca acelera a voz.
+- Legendas: **1–2 palavras por vez**, branca bold com contorno escuro, faixa inferior segura, nunca sobre o objeto-herói nem sobre a parte do corpo em foco.
+- Som: voz na frente (−14 LUFS), efeito desenhado por passo sincronizado no quadro da ação, nenhum efeito repetido igual, música mínima bem abaixo da voz.
+
+### Ferramenta oficial
+- animation-engine + Blender 5.2.6 LTS (versão oficial; não voltar para 4.2 sem ok do Bruno).
+- O que a engine não fizer no padrão, modelar no Blender e importar mantendo escala, luz e câmera. Relatar na entrega o que veio de cada ferramenta.
+- Patch do vidro translúcido (`tools/engine-patches/`) reaplicado em sessão nova, antes de qualquer render.
+
+### Texturas e materiais no Blender (o coração do canal)
+- Todo objeto-herói e toda parte do corpo são modelados de verdade no Blender, com textura pintada/material próprio — caixa colorida, esfera lisa ou material genérico reprova.
+- Pele: tom natural com poros e variação sutil, nunca plástico liso. Corte transversal legível: epiderme, derme e gordura em camadas de cores distintas quando a cena mostrar o interior.
+- Interior do corpo: músculo vermelho com fibras, osso marfim com textura porosa, sangue vermelho vivo com brilho úmido, vasos com parede translúcida, nervos amarelados, órgãos com superfície úmida e reflexo suave. Nada fosco sem vida, nada brilhando como brinquedo.
+- Objetos (agulha, farpa, pinça, chiclete, dente, unha): material realista — metal com reflexo e fio, madeira com veios, esmalte do dente com translucidez. Escala coerente com o corpo: o objeto-herói é grande e legível no quadro, sem virar miniatura.
+- Luz: clara e limpa, fundo neutro que não compete com o objeto; sombra de contato macia embaixo de tudo que apoia. Sem cena escura, sem preto puro, legível com brilho de tela em 50%.
+
+### Física de contato — critério de reprovação (mesmas medidas do E se?)
+- NADA ATRAVESSA NADA: proxies de colisão em objeto-herói, corpo, pele, osso, órgão e cenário. Agulha, farpa, dente ou qualquer objeto nunca passa por dentro de tecido sem o caminho visual correto (entra, desloca, sai) — clipping em nenhum quadro, nem de raspão.
+- Penetração mostrada é física: a pele cede e afunda antes de furar, o tecido se abre em volta do objeto, o objeto sai com o que ele carrega (sangue, farpa, sujeira). Nada some dentro do corpo.
+- Líquidos e matéria em movimento: sangue, saliva, pus, água e fumaça com partícula, rastro e escorrimento com gravidade — nada sólido parecendo isopor, nada flutuando.
+- Apoio e gravidade: objeto apoiado toca a superfície com sombra de contato; o que cai, cai com gravidade e quique amortecido; o que é segurado acompanha a mão sem escorregar nem girar sozinho.
+- Câmera: caminho livre de geometria — nunca dentro nem atravessando pele, osso, objeto ou parede; o zoom para dentro do corpo segue um caminho aberto e legível, sem quadro escuro ou lavado de transição quebrada. Conferir o trajeto inteiro antes de renderizar.
+- Personagem, quando aparecer: mesmo padrão do elenco fixo do E se? (bonecos aprovados, 45/25/30, cara mínima) — nunca personagem novo estranho. Caminhada plantada sem patinar, nada atravessando objeto, pessoa ou parede. (O estilo da abelha da Seção 5 continua: só a parte do corpo envolvida, em macro.)
+
+### Verificação obrigatória na entrega
+- Quadros de teste do objeto-herói e da parte do corpo em foco ANTES de renderizar os trechos, conferindo textura e material de perto.
+- Rascunho 540x960 completo + ffprobe.
+- Contact sheet segundo a segundo, com zoom em cada ponto de contato (onde o objeto toca, entra e sai do corpo).
+- Teste de penetração objeto×corpo×cenário e de câmera dentro de geometria, com relatório e timestamps — usar `tools/check_contact.py` e estender para o Raio-X se precisar. Atravessamento, flutuação ou clipping = trecho refeito antes de mostrar ao Bruno.
+- Relatório de loudness e lista de efeitos com timestamp.
+- Nenhum render final 1080x1920 sem aprovação explícita do Bruno. NÃO POSTAR sem o ok dele.
