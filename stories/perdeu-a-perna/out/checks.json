@@ -43,17 +43,17 @@
   },
   "rim": {
     "Rafael": {
-      "rim_y": 0.8535914503018975,
-      "cheek_y": 0.15098977015824616,
-      "gain_pct": 450.17553803965296,
-      "samples": 8223,
+      "rim_y": 0.8533659777415655,
+      "cheek_y": 0.15060860444346594,
+      "gain_pct": 450.18133499770244,
+      "samples": 8204,
       "passed": true
     },
     "Rival": {
-      "rim_y": 0.8588816972881265,
-      "cheek_y": 0.14709967192071954,
-      "gain_pct": 480.7778446644898,
-      "samples": 4903,
+      "rim_y": 0.8584328581188512,
+      "cheek_y": 0.14819116381436737,
+      "gain_pct": 476.9081224713313,
+      "samples": 4585,
       "passed": true
     },
     "guest": {
@@ -73,14 +73,14 @@
   },
   "camera": {
     "gancho": {
-      "distance_H": 3.841395149587455,
-      "speed": 1.2914133508431005,
-      "acceleration": 0.5128262604724622,
-      "jerk": 1.9996380706679289,
-      "rotation_step_degrees": 0.2946357448766694,
-      "isolated_rotation_deg": 3.650109398400936e-06,
-      "isolated_jerk_pct": 17.558332068752364,
-      "passed": false
+      "distance_H": 4.642565218273155,
+      "speed": 1.8716744841523398,
+      "acceleration": 1.272998704608123,
+      "jerk": 1.5832597346243058,
+      "rotation_step_degrees": 0.36551507304414266,
+      "isolated_rotation_deg": 9.211964468458511e-07,
+      "isolated_jerk_pct": 1.183027236466827,
+      "passed": true
     },
     "mar": {
       "distance_H": 137.85746763374044,
@@ -133,21 +133,21 @@
       "passed": true
     },
     "onda": {
-      "distance_H": 31.072903073623586,
-      "speed": 15.925497272515653,
-      "acceleration": 18.486073872111948,
-      "jerk": 41.05270051982488,
-      "rotation_step_degrees": 1.0744000504834672,
-      "isolated_rotation_deg": 0.0012398139469436131,
-      "isolated_jerk_pct": 0.34832015327428384,
+      "distance_H": 36.395403548413256,
+      "speed": 11.12675661818966,
+      "acceleration": 15.603342131946514,
+      "jerk": 29.518225476356704,
+      "rotation_step_degrees": 1.938816223183262,
+      "isolated_rotation_deg": 0.00068747479870368,
+      "isolated_jerk_pct": 0.768044903640559,
       "passed": true
     }
   },
   "feet": {
     "max_px": 0.00012467063136020488,
-    "samples": 1872,
-    "held": 1640,
+    "samples": 1806,
+    "held": 1574,
     "passed": true
   },
-  "passed": false
+  "passed": true
 }
