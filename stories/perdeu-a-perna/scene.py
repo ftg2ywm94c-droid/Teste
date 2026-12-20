@@ -292,7 +292,7 @@ def animate(m, t):
         bb = BODY + V(0.25 * (t - 3.2), 0.04 * sin(2 * t), 0.35 * (t - 3.2))
         hero(m, "bodyboard", bb + V(0, 0.03, 0), rot(pi), scale=BOARD_S)
         if t < 8.1:  # depois do "arrancou" ele some na espuma
-            swimmer(m, t, rafael, bb + V(0, 0.55, 0.6), pi, rafa=False, id="rafa_19", expression="smile")
+            swimmer(m, t, rafael, bb + V(0, 0.66, 0.6), pi, rafa=False, id="rafa_19", expression="smile")
         # barbatana chega pelo fundo e afunda ANTES de chegar ao corpo (nunca encosta); a espuma cobre tudo
         u = ease(5.4, 7.9, t)
         fin_p = lerp(BODY + V(-6, 0, -16), bb + V(-1.5, 0, -4.2), u)
@@ -374,14 +374,15 @@ def animate(m, t):
             bo = TABLE + V(0, 0, 1.6)  # atrás da mesa (lado de terra), virada para o mar
             pinch = ease(43.3, 43.75, t)
             hl, hr = bo + V(1.2, 2.05, -1.05), bo + V(-0.55, 2.1, -1.05)
-            hole = lerp(hl, hr, 0.62) - V(0, 0.04, 0)
-            hr2 = lerp(hr, hole + V(0, 0.0, 0.0), pinch)
+            HG = V(0, -0.135, 0)  # mangueira logo abaixo da palma (raio da mão + raio da mangueira): sem atravessar
+            hole = lerp(hl, hr, 0.62) + HG + V(0, 0.06, 0)  # furo no topo da mangueira
+            hr2 = lerp(hr, hole + V(0, 0.075, 0), pinch)  # aperta o furo com a palma por cima
             stand(m, t, biologa, bo, pi, id="bio_m", expression="smile", hands=[hl, hr2])
             tap = TABLE + V(2.6, 1.45, 0.3)
-            rods(m, hose_path(tap, hl + V(0, -0.05, 0), 0.6), 0.06, 211)
-            rods(m, [hl + V(0, -0.05, 0), hr + V(0, -0.05, 0)], 0.06, 211)
-            rods(m, hose_path(hr + V(0, -0.05, 0), TABLE + V(-1.2, 1.51, 0.2), 0.3, 8), 0.06, 211)
-            jet = 1.0 - ease(43.5, 43.9, t)
+            rods(m, hose_path(tap, hl + HG, 0.6), 0.06, 211)
+            rods(m, [hl + HG, hr + HG], 0.06, 211)
+            rods(m, hose_path(hr + HG, TABLE + V(-1.2, 1.51, 0.2), 0.3, 8), 0.06, 211)
+            jet = 1.0 - ease(43.25, 43.6, t)  # o jato some enquanto a palma cobre o furo
             if t > 38.2 and jet > 0:  # jato saindo do furo: gotas em arco (rastro curto), param quando ela aperta
                 for j in range(36):
                     u = ((t * 1.8 + j / 36) % 1) * jet
@@ -441,8 +442,17 @@ def T(x):
     return tuple(float(v) for v in x)
 
 
+TILT = 0.07  # ~4°: inclina todo enquadramento para baixo, corpos sobem no quadro (pés acima da faixa da legenda)
+
+
+def tilt_aim(e, a):
+    e, a = np.asarray(e, float), np.asarray(a, float)
+    return a - V(0, np.linalg.norm(a - e) * TILT, 0)
+
+
 def shot(name, t0, keys, shadow, sd=0.35, **k):
-    return Shot(name, t0, [(tt, T(e), T(a), f) for tt, e, a, f in keys], light="golden", shadow=shadow, sd=sd, **k)
+    return Shot(name, t0, [(tt, T(e), T(tilt_aim(e, a)), f) for tt, e, a, f in keys], light="golden", shadow=shadow,
+                sd=sd, **k)
 
 
 W = WINDOW
@@ -467,8 +477,10 @@ SHOTS = [
         (-0.6, SURF + V(14, 9.5, 12), SURF + V(-2, 0.2, 0), 42),
         at(1.4, cam(SURF + V(-1.0, 0, 0), -0.7, 13, 4.2, 0.6)),
         (3.2, SURF + V(-4, 6.5, 12), BODY + V(3, 0, 0), 44),
+        (4.2, V(-18.5, 6.2, -10.5), BODY + V(0.4, 0.2, 0.6), 42),  # contorna pelo lado, sem passar por cima dele
         at(5.2, cam(BODY + V(0.4, 0, 1.2), -0.5, 11, 4.0, 0.2)),
         at(7.0, cam(BODY + V(0.9, 0, 2.0), -0.4, 10.5, 4.0, 0.2)),
+        (7.9, V(-17.5, 7.5, -12.0), BODY + V(1.0, 0, 1.6), 44),
         (8.6, BODY + V(8, 10.5, 15), BODY + V(1, -0.5, 1), 46),   # recua e sobe: a espuma cobre o ataque
         (10.6, V(3, 7.5, -8), R0 + V(-1, 0.6, -1), 46),
         at(12.3, cam(R0, 0.15, 12.0)),
@@ -499,8 +511,8 @@ SHOTS = [
     ], ((0, 0, -20), 30)),
     # 34,3 corte: apontou -> viaja pela praia até a mesa da mangueira -> sobrevoa até as barbatanas
     shot("explica", 34.35, [
-        (33.8, R0 + V(3.0, 5.6, 10.5), R0 + V(-2, -1.8, -12), 44),
-        (36.0, R0 + V(2.4, 5.4, 10.0), R0 + V(-3, -2.0, -14), 44),
+        (33.8, R0 + V(3.4, 6.6, 12.0), R0 + V(-2, -2.6, -12), 44),
+        (36.0, R0 + V(2.8, 6.4, 11.5), R0 + V(-3, -2.8, -14), 44),
         at(37.6, cam(TABLE + V(0, 0, 1.4), -0.7, 13, 4.0, 0.9)),
         at(39.0, cam(TABLE + V(0, 0, 1.4), -0.35, 11.5, 3.6, 0.9)),
         at(42.0, cam(TABLE + V(-0.2, 0, 1.4), -0.1, 10.5, 3.5, 0.9)),
@@ -511,15 +523,17 @@ SHOTS = [
     ], ((0, 0, 0), 40)),
     # 50,4 corte: a onda derruba o zombador -> viaja pela praia até os 7 títulos
     shot("onda", 50.41, [
-        at(49.9, cam(R2 + V(0, 0, 0.4), -0.3, 12.0, 3.6, 0.5)),
-        at(52.0, cam(R2 + V(0, 0, 0.6), -0.22, 11.0, 3.6, 0.4)),
-        at(53.6, cam(R2 + V(0, 0, 0.7), -0.18, 10.5, 3.6, 0.3)),
+        at(49.9, cam(R2 + V(0, 0, 0.4), -0.3, 13.5, 4.2, 0.5)),
+        at(52.0, cam(R2 + V(0, 0, 0.6), -0.22, 13.0, 4.2, 0.4)),
+        at(53.6, cam(R2 + V(0, 0, 0.7), -0.25, 15.0, 4.6, 0.3)),
         (55.4, FINAL + V(7, 7.0, -13), FINAL + V(-0.5, 0.6, 0.8), 44),
-        at(57.2, cam(FINAL + V(-0.2, 0, 0.8), 0.2, 12.5, 3.6, 0.9)),
-        at(60.8, cam(FINAL + V(-0.3, 0, 0.8), 0.08, 11.5, 3.6, 0.9)),
+        at(57.2, cam(FINAL + V(-0.2, 0, 0.8), 0.2, 13.0, 3.8, 0.9)),
+        at(60.8, cam(FINAL + V(-0.3, 0, 0.8), 0.08, 12.0, 3.8, 0.9)),
     ], ((0, 0, 14), 20)),
 ]
 scene = Scene(60.2, SHOTS, world, animate, shader=(HERE / "look.glsl").read_text(), music=0, cast=CAST)
 scene.glass = 191  # água translúcida (patch tools/engine-patches/vidro-translucido.patch)
 CONTACT_IGNORE_K = {195, 194}  # céu e mar aberto: longe de tudo
 CONTACT_COVER = {("rafa_cama", 209): ("perna", "tronco")}  # pernas e quadril sob o cobertor (mãos testadas)
+_ALL = ("cabeça", "tronco", "braço", "mão", "perna", "pé")
+CONTACT_COVER.update({(w, 191): _ALL for w in ("rafa_19", "rafa_d1", "bio_d1", "rafa_d2")})  # nadando: água é fluido

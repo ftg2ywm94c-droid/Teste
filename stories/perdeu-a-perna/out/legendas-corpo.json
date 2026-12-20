@@ -1,0 +1,71 @@
+{
+ "teste": "EXTRA (Claude) - não é check da engine",
+ "quadros_com_legenda_testados": 595,
+ "sobreposicoes_visiveis": 9,
+ "detalhe": [
+  {
+   "t": 4.4,
+   "plano": "mar",
+   "quem": "rafa_19",
+   "parte": "corpo",
+   "palavra": "anos"
+  },
+  {
+   "t": 4.5,
+   "plano": "mar",
+   "quem": "rafa_19",
+   "parte": "corpo",
+   "palavra": "anos"
+  },
+  {
+   "t": 7.3,
+   "plano": "mar",
+   "quem": "rafa_19",
+   "parte": "rosto",
+   "palavra": "tubarão-branco"
+  },
+  {
+   "t": 7.4,
+   "plano": "mar",
+   "quem": "rafa_19",
+   "parte": "rosto",
+   "palavra": "tubarão-branco"
+  },
+  {
+   "t": 17.7,
+   "plano": "mar",
+   "quem": "rafa_sit",
+   "parte": "corpo",
+   "palavra": "água."
+  },
+  {
+   "t": 21.2,
+   "plano": "mar",
+   "quem": "rafa_cama",
+   "parte": "corpo",
+   "palavra": "outra"
+  },
+  {
+   "t": 21.3,
+   "plano": "mar",
+   "quem": "rafa_cama",
+   "parte": "corpo",
+   "palavra": "vez."
+  },
+  {
+   "t": 54.1,
+   "plano": "onda",
+   "quem": "rv_e",
+   "parte": "corpo",
+   "palavra": "rir."
+  },
+  {
+   "t": 54.2,
+   "plano": "onda",
+   "quem": "rv_e",
+   "parte": "rosto",
+   "palavra": "rir."
+  }
+ ],
+ "resultado": "FAIL"
+}

@@ -1,7 +1,7 @@
 {
  "resumo": {
   "teste": "FÍSICA DE CONTATO (Claude) — complementa os checks da engine",
-  "quadros_testados": 4,
+  "quadros_testados": 5,
   "materiais_ignorados": [
    3,
    194,
@@ -15,16 +15,64 @@
      "perna",
      "tronco"
     ]
+   ],
+   [
+    "rafa_19",
+    191,
+    [
+     "braço",
+     "cabeça",
+     "mão",
+     "perna",
+     "pé",
+     "tronco"
+    ]
+   ],
+   [
+    "rafa_d1",
+    191,
+    [
+     "braço",
+     "cabeça",
+     "mão",
+     "perna",
+     "pé",
+     "tronco"
+    ]
+   ],
+   [
+    "bio_d1",
+    191,
+    [
+     "braço",
+     "cabeça",
+     "mão",
+     "perna",
+     "pé",
+     "tronco"
+    ]
+   ],
+   [
+    "rafa_d2",
+    191,
+    [
+     "braço",
+     "cabeça",
+     "mão",
+     "perna",
+     "pé",
+     "tronco"
+    ]
    ]
   ],
   "pior_corpo_objeto": [
-   0.025,
+   0.006,
    {
-    "t": 20.0,
-    "shot": "mar",
-    "who": "rafa_cama",
-    "part": "perna",
-    "k": 207
+    "t": 43.4,
+    "shot": "explica",
+    "who": "bio_m",
+    "part": "pé",
+    "k": 190
    }
   ],
   "pior_corpo_corpo": [
@@ -32,11 +80,8 @@
    null
   ],
   "camera_menor_folga": [
-   0.618,
-   {
-    "t": 22.1,
-    "shot": "mar"
-   }
+   "> 1 m",
+   null
   ],
   "falhas_corpo_objeto": 0,
   "falhas_corpo_corpo": 0,
