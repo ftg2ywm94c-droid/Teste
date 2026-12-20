@@ -6,6 +6,6 @@
 
 **Tags:** raio x, o que acontece quando, corpo humano, ciencia, animacao 3d, como funciona por dentro, shorts de ciencia, mordida de tubarao, ataque de tubarao, tubarao branco, dente de tubarao
 
-**Comentário fixado:** Se você visse uma barbatana no mar, sairia da água na hora ou ficaria olhando?
+**Comentário fixado:** Você já viu um tubarão de perto no mar? Onde foi?
 
 **Horário:** 13h ou 20h (Brasília), seg / qua / sex — só depois do pente fino e do ok do Bruno.
