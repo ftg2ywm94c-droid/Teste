@@ -44,30 +44,30 @@
   "rim": {
     "Rafael": {
       "rim_y": 0.8533659777415655,
-      "cheek_y": 0.1499699266748989,
-      "gain_pct": 451.4598699894705,
-      "samples": 8312,
+      "cheek_y": 0.15018073403059368,
+      "gain_pct": 450.4648681156398,
+      "samples": 8491,
       "passed": true
     },
     "Rival": {
       "rim_y": 0.8584328581188512,
-      "cheek_y": 0.1483813408947184,
-      "gain_pct": 476.67127334557,
-      "samples": 4582,
+      "cheek_y": 0.14836766413983535,
+      "gain_pct": 477.0097556262892,
+      "samples": 4753,
       "passed": true
     },
     "guest": {
-      "rim_y": 0.8538190323961107,
+      "rim_y": 0.8531426111326222,
       "cheek_y": 0.15612068192435524,
-      "gain_pct": 434.6583392311505,
-      "samples": 3615,
+      "gain_pct": 432.97247164208886,
+      "samples": 3763,
       "passed": true
     },
     "fur": {
-      "rim_y": 0.7860517569722955,
-      "cheek_y": 0.1481173218565761,
-      "gain_pct": 418.09752591725334,
-      "samples": 503,
+      "rim_y": 0.7874405302227435,
+      "cheek_y": 0.1470560609347402,
+      "gain_pct": 418.13924528664126,
+      "samples": 499,
       "passed": true
     }
   },
@@ -83,13 +83,13 @@
       "passed": true
     },
     "mar": {
-      "distance_H": 137.85746763374044,
+      "distance_H": 135.0111023280901,
       "speed": 29.37178332683357,
-      "acceleration": 36.6262516428317,
-      "jerk": 136.3029783101184,
-      "rotation_step_degrees": 5.0478168193745825,
-      "isolated_rotation_deg": 0.009924455719459324,
-      "isolated_jerk_pct": 0.3095053062881703,
+      "acceleration": 36.503557088005046,
+      "jerk": 135.73718438711748,
+      "rotation_step_degrees": 5.172368673237844,
+      "isolated_rotation_deg": 0.006652050784693664,
+      "isolated_jerk_pct": 0.2535252933783952,
       "passed": true
     },
     "bracos": {
@@ -113,40 +113,40 @@
       "passed": true
     },
     "riu": {
-      "distance_H": 31.020986572474747,
-      "speed": 17.938366823972707,
-      "acceleration": 22.059454617283638,
-      "jerk": 43.72789980145038,
-      "rotation_step_degrees": 3.709017249459447,
-      "isolated_rotation_deg": 0.005205498981190715,
-      "isolated_jerk_pct": 0.3922166213052696,
+      "distance_H": 30.924305406044553,
+      "speed": 22.68281167531723,
+      "acceleration": 31.061361951676936,
+      "jerk": 99.1697036127507,
+      "rotation_step_degrees": 5.096927599523199,
+      "isolated_rotation_deg": 0.018823356413214754,
+      "isolated_jerk_pct": 0.5999188840459933,
       "passed": true
     },
     "explica": {
-      "distance_H": 78.51986716699228,
-      "speed": 20.42211815885638,
-      "acceleration": 27.73163557574347,
-      "jerk": 51.476794148904226,
-      "rotation_step_degrees": 3.5983669796421123,
-      "isolated_rotation_deg": 0.00048408003490507667,
-      "isolated_jerk_pct": 0.6166082618787413,
+      "distance_H": 80.8654758624657,
+      "speed": 27.443522816656014,
+      "acceleration": 35.34132958817191,
+      "jerk": 88.69727371882593,
+      "rotation_step_degrees": 4.76420608097999,
+      "isolated_rotation_deg": 0.010947373936453175,
+      "isolated_jerk_pct": 0.37734470312968516,
       "passed": true
     },
     "onda": {
-      "distance_H": 36.395403548413256,
-      "speed": 11.12675661818966,
-      "acceleration": 15.603342131946514,
-      "jerk": 29.518225476356704,
-      "rotation_step_degrees": 1.938816223183262,
-      "isolated_rotation_deg": 0.00068747479870368,
-      "isolated_jerk_pct": 0.768044903640559,
+      "distance_H": 36.30809984525061,
+      "speed": 15.792641875960772,
+      "acceleration": 21.532207164436652,
+      "jerk": 53.12265459146449,
+      "rotation_step_degrees": 2.8184544535049163,
+      "isolated_rotation_deg": 0.004783305638776714,
+      "isolated_jerk_pct": 0.316155852876582,
       "passed": true
     }
   },
   "feet": {
-    "max_px": 0.00012467063136020488,
-    "samples": 1805,
-    "held": 1573,
+    "max_px": 0.00012642085698971636,
+    "samples": 1869,
+    "held": 1635,
     "passed": true
   },
   "passed": true
