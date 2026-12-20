@@ -293,7 +293,152 @@ def grass():
     export("grass", smooth_angle=80)
 
 
+def hospital():
+    """Clínica na encosta atrás da praia, na escala da engine (boneco ~3,3 m): prédio branco de um andar com o QUARTO
+    voltado para a baía. A janela do quarto é um VÃO aberto (4,4 × 2,8 m, peitoril a 1,4 m), por onde a câmera entra.
+    Quarto 9 × 8 × 5,5 m: piso de ladrilho (203), paredes verde-claro (204), rodapé e caixilho (206), cama hospitalar
+    com cabeceira levantada, lençol (208), cobertor (209) e travesseiro, suporte de soro, criado-mudo. Fora: paredes
+    brancas (205), platibanda, cruz vermelha (32 na engine? não: 207 metal + 214 vermelho), calçada (203).
+    Frente (janela) em -Y no Blender = -Z na engine. Origem: centro do piso do quarto."""
+    reset()
+    W, D, Hh, t = 9.0, 8.0, 5.5, 0.35
+    rounded_box("piso", (W + 2 * t, D + 2 * t, 0.3), (0, 0, -0.15), 0.02, 1, 203)
+    rounded_box("teto", (W + 2 * t + 0.6, D + 2 * t + 0.6, 0.4), (0, 0, Hh + 0.2), 0.03, 1, 205)
+    rounded_box("platibanda", (W + 2 * t + 0.8, 0.3, 0.7), (0, -(D / 2 + t + 0.3), Hh + 0.55), 0.03, 1, 206)
+    # paredes: fundo, laterais e a frente com o vão da janela
+    rounded_box("fundo", (W + 2 * t, t, Hh), (0, D / 2 + t / 2, Hh / 2), 0.01, 1, 204)
+    for sx in (-1, 1):
+        rounded_box(f"lado{sx}", (t, D, Hh), (sx * (W / 2 + t / 2), 0, Hh / 2), 0.01, 1, 204)
+    ww, wh, sill = 4.4, 2.8, 1.4
+    yf = -(D / 2 + t / 2)
+    side = (W - ww) / 2
+    for sx in (-1, 1):
+        rounded_box(f"frente{sx}", (side, t, Hh), (sx * (ww / 2 + side / 2), yf, Hh / 2), 0.01, 1, 204)
+    rounded_box("peitoril_parede", (ww, t, sill), (0, yf, sill / 2), 0.01, 1, 204)
+    rounded_box("verga", (ww, t, Hh - sill - wh), (0, yf, sill + wh + (Hh - sill - wh) / 2), 0.01, 1, 204)
+    # caixilho e peitoril saliente (sem vidro: vão aberto)
+    rounded_box("peitoril", (ww + 0.4, t + 0.3, 0.12), (0, yf - 0.05, sill - 0.04), 0.03, 2, 206)
+    for sx in (-1, 1):
+        rounded_box(f"batente{sx}", (0.14, t + 0.1, wh), (sx * (ww / 2 + 0.07), yf, sill + wh / 2), 0.02, 1, 206)
+    rounded_box("batente_alto", (ww + 0.28, t + 0.1, 0.14), (0, yf, sill + wh + 0.07), 0.02, 1, 206)
+    # revestimento externo branco (casca fina por fora das paredes internas)
+    o = 0.04
+    rounded_box("ext_fundo", (W + 2 * t + 2 * o, o, Hh), (0, D / 2 + t + o / 2, Hh / 2), 0.0, 1, 205)
+    for sx in (-1, 1):
+        rounded_box(f"ext_lado{sx}", (o, D + 2 * t, Hh), (sx * (W / 2 + t + o / 2), 0, Hh / 2), 0.0, 1, 205)
+        rounded_box(f"ext_frente{sx}", (side + t, o, Hh), (sx * (ww / 2 + (side + t) / 2), yf - t / 2 - o / 2, Hh / 2), 0.0, 1, 205)
+    rounded_box("ext_peit", (ww, o, sill - 0.1), (0, yf - t / 2 - o / 2, (sill - 0.1) / 2), 0.0, 1, 205)
+    rounded_box("ext_verga", (ww, o, Hh - sill - wh - 0.14), (0, yf - t / 2 - o / 2, Hh - (Hh - sill - wh - 0.14) / 2), 0.0, 1, 205)
+    # cruz vermelha na fachada (lado direito da janela)
+    for sz in ((1.4, 0.45), (0.45, 1.4)):
+        rounded_box(f"cruz{sz[0]}", (sz[0], 0.08, sz[1]), (W / 2 - 1.1, yf - t / 2 - 0.08, Hh - 1.4), 0.03, 2, 214)
+    rounded_box("calcada", (W + 6, 3.0, 0.25), (0, yf - 1.8, 0.125 - 0.3), 0.04, 1, 203)
+    # rodapé interno
+    rounded_box("rodape_f", (W, 0.06, 0.25), (0, D / 2 - 0.03, 0.125), 0.01, 1, 206)
+    # cama: estrado metálico, colchão, cabeceira levantada, lençol, cobertor sobre as pernas, travesseiro
+    bx, by = 1.0, 1.0           # centro da cama (cabeceira encostada no fundo, pés para a janela)
+    L, B = 4.2, 2.0
+    top = 1.15
+    for cx in (-1, 1):
+        for cy in (-1, 1):
+            cylinder(f"pe{cx}{cy}", 0.06, top - 0.35, (bx + cx * (B / 2 - 0.1), by + cy * (L / 2 - 0.15), (top - 0.35) / 2), k=207, verts=12)
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.09, location=(bx + cx * (B / 2 - 0.1), by + cy * (L / 2 - 0.15), 0.09), segments=12, ring_count=6)
+            set_mat(bpy.context.object, 186)
+    rounded_box("estrado", (B, L, 0.16), (bx, by, top - 0.33), 0.03, 2, 207)
+    rounded_box("colchao_pes", (B - 0.1, L * 0.55, 0.22), (bx, by - L * 0.2, top - 0.14), 0.08, 3, 208)
+    back = rounded_box("encosto", (B - 0.1, L * 0.45, 0.22), (0, 0, 0), 0.08, 3, 208)
+    ang = math.radians(52)
+    back.rotation_euler = (ang, 0, 0)
+    hinge_y = by + L * 0.075
+    back.location = (bx, hinge_y + math.cos(ang) * L * 0.225, top - 0.14 + math.sin(ang) * L * 0.225)
+    pil = rounded_box("travesseiro", (B * 0.7, 0.5, 0.9), (0, 0, 0), 0.2, 4, 208)
+    pil.rotation_euler = (ang, 0, 0)
+    pil.location = (bx, hinge_y + math.cos(ang) * L * 0.40 - 0.12, top - 0.14 + math.sin(ang) * L * 0.40 + 0.15)
+    rounded_box("grade_cab", (B + 0.1, 0.1, 1.5), (bx, by + L / 2, top + 0.2), 0.04, 2, 207)
+    rounded_box("grade_pes", (B + 0.1, 0.1, 0.9), (bx, by - L / 2, top - 0.1), 0.04, 2, 207)
+    # cobertor: cobre o colchão dos pés (pernas do Rafael por baixo), cai pelas laterais
+    rounded_box("cobertor", (B + 0.12, L * 0.52, 0.5), (bx, by - L * 0.21, top + 0.08), 0.18, 4, 209)
+    # suporte de soro e criado-mudo
+    cylinder("soro_haste", 0.035, 3.6, (bx - 1.7, by + 1.2, 1.8), k=207, verts=10)
+    rounded_box("soro_base", (0.7, 0.7, 0.06), (bx - 1.7, by + 1.2, 0.03), 0.02, 1, 207)
+    rounded_box("soro_bolsa", (0.32, 0.12, 0.5), (bx - 1.7, by + 1.2, 3.25), 0.05, 2, 215)
+    rounded_box("criado", (1.0, 0.9, 1.3), (bx + 1.9, by + 1.4, 0.65), 0.05, 2, 210)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.14, depth=0.4, location=(bx + 1.9, by + 1.4, 1.5), vertices=16)
+    set_mat(bpy.context.object, 215)
+    export("hospital")
+
+
+def bench():
+    """Banco de madeira dos troféus (escala da engine): 5,2 m, tampo a 1,2 m, ripas e pés robustos."""
+    reset()
+    for i in range(4):
+        rounded_box(f"ripa{i}", (5.2, 0.24, 0.1), (0, -0.39 + 0.26 * i, 1.15), 0.025, 2, 210)
+    for sx in (-1, 1):
+        for x0 in (2.2, 0.0) if sx > 0 else (2.2,):
+            rounded_box(f"pe{sx}{x0}", (0.2, 0.95, 1.1), (sx * x0, 0, 0.55), 0.03, 2, 210)
+    rounded_box("travessa", (4.6, 0.12, 0.16), (0, 0, 0.35), 0.03, 1, 210)
+    export("bench")
+
+
+def hose_table():
+    """Mesa de praia da bióloga (escala da engine): tampo 3,4 × 1,7 m a 1,45 m; torneira num poste com a mangueira
+    enrolada no gancho; balde azul ao lado. O trecho de mangueira que ela segura é feito na cena (segue as mãos)."""
+    reset()
+    rounded_box("tampo", (3.4, 1.7, 0.12), (0, 0, 1.39), 0.03, 2, 210)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cylinder(f"pe{sx}{sy}", 0.07, 1.33, (sx * 1.5, sy * 0.7, 0.665), k=210, verts=10)
+    # poste da torneira (à esquerda da mesa)
+    rounded_box("poste", (0.3, 0.3, 2.6), (-2.6, 0.2, 1.3), 0.03, 2, 205)
+    cylinder("cano", 0.06, 0.4, (-2.6, -0.05, 2.0), (math.pi / 2, 0, 0), k=207, verts=12)
+    cylinder("registro", 0.05, 0.18, (-2.6, -0.22, 2.12), k=214, verts=10)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.32, minor_radius=0.06, location=(-2.6, -0.3, 1.45),
+                                     rotation=(math.pi / 2, 0, 0), major_segments=24, minor_segments=8)
+    set_mat(bpy.context.object, 211)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.26, minor_radius=0.06, location=(-2.6, -0.42, 1.45),
+                                     rotation=(math.pi / 2, 0, 0), major_segments=24, minor_segments=8)
+    set_mat(bpy.context.object, 211)
+    # balde
+    bpy.ops.mesh.primitive_cone_add(radius1=0.36, radius2=0.46, depth=0.75, location=(2.5, -0.3, 0.375), vertices=24)
+    set_mat(bpy.context.object, 212)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.46, minor_radius=0.035, location=(2.5, -0.3, 0.75), major_segments=24, minor_segments=6)
+    set_mat(bpy.context.object, 212)
+    export("hose_table")
+
+
+def bodyboard():
+    """Bodyboard (prancha de surfe de corpo), escala do modelo como a prancha: 1,05 × 0,55 × 0,06 m."""
+    reset()
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.5, depth=0.06, location=(0, 0, 0), vertices=32)
+    o = bpy.context.object
+    o.scale = (0.55, 1.05, 1.0)
+    bpy.ops.object.transform_apply(scale=True)
+    for v in o.data.vertices:  # rabeta reta: achata a ponta de trás
+        if v.co.y > 0.42:
+            v.co.y = 0.42 + (v.co.y - 0.42) * 0.25
+    b = o.modifiers.new("bev", "BEVEL")
+    b.width, b.segments, b.limit_method = 0.025, 3, "NONE"
+    set_mat(o, 184)
+    rounded_box("faixa", (0.5, 0.06, 0.004), (0, -0.25, 0.031), 0.002, 1, 182)
+    export("bodyboard")
+
+
+def crutch():
+    """Muleta canadense (escala da engine, 2,3 m): haste de alumínio, empunhadura e braçadeira; ponteira de borracha."""
+    reset()
+    cylinder("haste", 0.045, 1.5, (0, 0, 0.75), k=207, verts=12)
+    cylinder("haste2", 0.04, 0.7, (0, 0.05, 1.85), (-0.15, 0, 0), k=207, verts=12)
+    cylinder("pega", 0.055, 0.34, (0, -0.15, 1.5), (math.pi / 2, 0, 0), k=186, verts=12)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.15, depth=0.16, location=(0, 0.1, 2.2), vertices=20, end_fill_type="NOTHING")
+    o = bpy.context.object
+    s = o.modifiers.new("esp", "SOLIDIFY")
+    s.thickness = 0.03
+    set_mat(o, 186)
+    cylinder("ponteira", 0.07, 0.12, (0, 0, 0.06), k=186, verts=12)
+    export("crutch")
+
+
 ONLY = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-for fn in (shark, board, trophy, headland, mountain_range, rocks, grass):
+for fn in (shark, board, trophy, headland, mountain_range, rocks, grass, hospital, bench, hose_table, bodyboard, crutch):
     if not ONLY or fn.__name__ in ONLY:
         fn()

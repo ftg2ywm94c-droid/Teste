@@ -19,6 +19,8 @@ Mede, por quadro:
   5. câmera: < 0,10 de qualquer superfície (fixa ou animada, personagens inclusos) ou "fechada" (6 raios < 12).
 Uma história pode declarar em scene.py:  CONTACT_IGNORE_K = {...}  (materiais sem corpo: partículas, luz, vidro de
 efeito) — cada material ignorado aparece no relatório.
+E também  CONTACT_COVER = {("id do corpo", k): ("perna", ...)}  — cobertura (cobertor sobre as pernas na cama): só essas
+partes daquele corpo podem ficar sob aquele material; mãos e o resto continuam testados. Também vai para o relatório.
 Escreve <história>/out/contato.json e sai com código 1 se algo falhar.
 """
 
@@ -105,6 +107,7 @@ scene = g["scene"]
 if isinstance(scene, dict):
     scene = next(iter(scene.values()))
 IGNORE = set(g.get("CONTACT_IGNORE_K", set())) | {3}
+COVER = {k: set(v) for k, v in g.get("CONTACT_COVER", {}).items()}
 
 
 def pack(m):
@@ -244,6 +247,8 @@ for f in frames:
         for c, r, part in b["spheres"]:
             T2, N2, K2 = crop(T, N, K, c - r - 0.6, c + r + 0.6)
             sd, k = signed(c, T2, N2, K2)
+            if part in COVER.get((b["id"], k), ()):
+                continue  # parte coberta (declarada em CONTACT_COVER)
             if sd < -0.6:  # longe demais "por dentro": face fina vista de trás, não é sólido
                 continue
             if sd < 0 and not inside(c, T, N, K):  # borda de tubo aberto (cinto, haste): o sinal da normal engana
@@ -359,6 +364,7 @@ report = {
 summary = {
     "teste": "FÍSICA DE CONTATO (Claude) — complementa os checks da engine",
     "quadros_testados": len(frames), "materiais_ignorados": sorted(IGNORE),
+    "coberturas": [[w, k, sorted(v)] for (w, k), v in COVER.items()],
     "pior_corpo_objeto": [round(worst["corpo_objeto"][0], 3), worst["corpo_objeto"][1]],
     "pior_corpo_corpo": [round(worst["corpo_corpo"][0], 3), worst["corpo_corpo"][1]],
     "camera_menor_folga": [round(worst["camera"][0], 3) if worst["camera"][0] < 1 else "> 1 m", worst["camera"][1]],

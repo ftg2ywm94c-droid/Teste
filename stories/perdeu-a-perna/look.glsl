@@ -282,6 +282,22 @@ void paint0(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
     if(k==183)alb=vec3(.20,.42,.62);                        // quilhas
     if(k==185){alb=vec3(1.,.74,.22);col=cel(alb,nl,sh,.4)+.55*glossy*vec3(1.,.85,.5);return;}   // ouro do troféu
     if(k==186)alb=vec3(.22,.18,.26);                        // base escura
+    if(k==184)alb=vec3(.16,.50,.82);                        // bodyboard azul
+    if(k==203){                                             // ladrilho do piso / calçada
+        vec2 q=fract(P.xz*.9);float j=min(min(q.x,1.-q.x),min(q.y,1.-q.y));
+        alb=vec3(.86,.84,.80)*(.92+.1*hash(floor(P.xz*.9)));alb=mix(vec3(.62,.62,.66),alb,smoothstep(.0,.04,j));soft=.4;}
+    if(k==204)alb=vec3(.74,.88,.82)*(.94+.08*fbm(P.xy*.5+P.zy*.5));   // parede verde-clara do quarto
+    if(k==205)alb=vec3(.97,.95,.92)*(.9+.1*fbm(P.xy*.3+P.zy*.3))*mix(.82,1.,smoothstep(0.,1.5,P.y-2.2));   // reboco branco
+    if(k==206)alb=vec3(.92,.90,.86);                        // caixilho/rodapé
+    if(k==207){alb=vec3(.72,.74,.80);col=cel(alb,nl,sh,.3)+.45*glossy;return;}   // metal escovado
+    if(k==208)alb=vec3(.95,.96,.98);                        // lençol
+    if(k==209)alb=vec3(.50,.70,.90)*(.92+.1*sin(P.x*6.+P.z*2.));   // cobertor azul com trama
+    if(k==210)alb=mix(vec3(.55,.36,.22),vec3(.72,.52,.32),.5+.5*sin(P.x*7.+3.*fbm(P.xz*2.)))*(.9+.15*hash(floor(P.xz*3.)));  // madeira
+    if(k==211)alb=vec3(.20,.62,.30);                        // mangueira verde
+    if(k==212)alb=vec3(.22,.48,.86);                        // balde azul
+    if(k==213){col=vec3(.80,.92,1.05)+.4*glossy;return;}    // gota/jato d'água
+    if(k==214)alb=vec3(.88,.16,.18);                        // vermelho (cruz, registro)
+    if(k==215)alb=vec3(.90,.94,.98);                        // bolsa de soro / copo
     if(k==195){col=unfog(skyC(normalize(P-eye)),length(P-eye));return;}         // céu pintado (domo)
     vec3 Vd=normalize(eye-P);
     float dist=length(P-eye);
