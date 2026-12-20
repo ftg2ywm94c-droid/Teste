@@ -44,30 +44,30 @@
   "rim": {
     "Rafael": {
       "rim_y": 0.8533659777415655,
-      "cheek_y": 0.15060860444346594,
-      "gain_pct": 450.18133499770244,
-      "samples": 8204,
+      "cheek_y": 0.1499699266748989,
+      "gain_pct": 451.4598699894705,
+      "samples": 8312,
       "passed": true
     },
     "Rival": {
       "rim_y": 0.8584328581188512,
-      "cheek_y": 0.14819116381436737,
-      "gain_pct": 476.9081224713313,
-      "samples": 4585,
+      "cheek_y": 0.1483813408947184,
+      "gain_pct": 476.67127334557,
+      "samples": 4582,
       "passed": true
     },
     "guest": {
-      "rim_y": 0.853611627385604,
+      "rim_y": 0.8538190323961107,
       "cheek_y": 0.15612068192435524,
-      "gain_pct": 434.4603579319167,
-      "samples": 3628,
+      "gain_pct": 434.6583392311505,
+      "samples": 3615,
       "passed": true
     },
     "fur": {
-      "rim_y": 0.7846723526080843,
-      "cheek_y": 0.14847800691297852,
-      "gain_pct": 418.2820010149236,
-      "samples": 499,
+      "rim_y": 0.7860517569722955,
+      "cheek_y": 0.1481173218565761,
+      "gain_pct": 418.09752591725334,
+      "samples": 503,
       "passed": true
     }
   },
@@ -113,13 +113,13 @@
       "passed": true
     },
     "riu": {
-      "distance_H": 31.679526675424896,
-      "speed": 11.086923845386321,
-      "acceleration": 13.224266925813156,
-      "jerk": 25.181849187769167,
-      "rotation_step_degrees": 3.5429254891144875,
-      "isolated_rotation_deg": 0.0007757895983373508,
-      "isolated_jerk_pct": 0.9067117304794281,
+      "distance_H": 31.020986572474747,
+      "speed": 17.938366823972707,
+      "acceleration": 22.059454617283638,
+      "jerk": 43.72789980145038,
+      "rotation_step_degrees": 3.709017249459447,
+      "isolated_rotation_deg": 0.005205498981190715,
+      "isolated_jerk_pct": 0.3922166213052696,
       "passed": true
     },
     "explica": {
@@ -145,8 +145,8 @@
   },
   "feet": {
     "max_px": 0.00012467063136020488,
-    "samples": 1806,
-    "held": 1574,
+    "samples": 1805,
+    "held": 1573,
     "passed": true
   },
   "passed": true
