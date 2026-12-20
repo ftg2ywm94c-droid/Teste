@@ -1,36 +1,8 @@
 {
  "teste": "EXTRA (Claude) - não é check da engine",
  "quadros_com_legenda_testados": 595,
- "sobreposicoes_visiveis": 9,
+ "sobreposicoes_visiveis": 5,
  "detalhe": [
-  {
-   "t": 3.7,
-   "plano": "mar",
-   "quem": "rafa_19",
-   "parte": "rosto",
-   "palavra": "tinha"
-  },
-  {
-   "t": 3.8,
-   "plano": "mar",
-   "quem": "rafa_19",
-   "parte": "rosto",
-   "palavra": "tinha"
-  },
-  {
-   "t": 3.9,
-   "plano": "mar",
-   "quem": "rafa_19",
-   "parte": "corpo",
-   "palavra": "19"
-  },
-  {
-   "t": 4.0,
-   "plano": "mar",
-   "quem": "rafa_19",
-   "parte": "corpo",
-   "palavra": "19"
-  },
   {
    "t": 21.3,
    "plano": "mar",

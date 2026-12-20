@@ -43,10 +43,10 @@
   },
   "rim": {
     "Rafael": {
-      "rim_y": 0.8531426111326222,
-      "cheek_y": 0.14872174527714685,
-      "gain_pct": 450.0328762557661,
-      "samples": 7663,
+      "rim_y": 0.8535914503018975,
+      "cheek_y": 0.15098977015824616,
+      "gain_pct": 450.17553803965296,
+      "samples": 8223,
       "passed": true
     },
     "Rival": {
@@ -72,14 +72,24 @@
     }
   },
   "camera": {
+    "gancho": {
+      "distance_H": 3.841395149587455,
+      "speed": 1.2914133508431005,
+      "acceleration": 0.5128262604724622,
+      "jerk": 1.9996380706679289,
+      "rotation_step_degrees": 0.2946357448766694,
+      "isolated_rotation_deg": 3.650109398400936e-06,
+      "isolated_jerk_pct": 17.558332068752364,
+      "passed": false
+    },
     "mar": {
-      "distance_H": 187.74916547878365,
+      "distance_H": 137.85746763374044,
       "speed": 29.37178332683357,
-      "acceleration": 36.626251638897664,
-      "jerk": 136.30295207422319,
-      "rotation_step_degrees": 5.047816810210617,
-      "isolated_rotation_deg": 0.009924451808510426,
-      "isolated_jerk_pct": 0.4384458858639999,
+      "acceleration": 36.6262516428317,
+      "jerk": 136.3029783101184,
+      "rotation_step_degrees": 5.0478168193745825,
+      "isolated_rotation_deg": 0.009924455719459324,
+      "isolated_jerk_pct": 0.3095053062881703,
       "passed": true
     },
     "bracos": {
@@ -93,14 +103,14 @@
       "passed": true
     },
     "surfa": {
-      "distance_H": 7.934579873119608,
-      "speed": 2.4894166887431237,
-      "acceleration": 1.5628944529872184,
-      "jerk": 5.680527059479131,
-      "rotation_step_degrees": 0.20749042037464366,
-      "isolated_rotation_deg": 4.6413695177216496e-05,
-      "isolated_jerk_pct": 6.297182927196483,
-      "passed": false
+      "distance_H": 8.951169181014931,
+      "speed": 2.858503443522623,
+      "acceleration": 1.5929812940279675,
+      "jerk": 1.5879854608847945,
+      "rotation_step_degrees": 0.2531829140536934,
+      "isolated_rotation_deg": 6.973847041513714e-07,
+      "isolated_jerk_pct": 2.704557637474081,
+      "passed": true
     },
     "riu": {
       "distance_H": 31.679526675424896,
@@ -135,7 +145,7 @@
   },
   "feet": {
     "max_px": 0.00012467063136020488,
-    "samples": 1794,
+    "samples": 1872,
     "held": 1640,
     "passed": true
   },

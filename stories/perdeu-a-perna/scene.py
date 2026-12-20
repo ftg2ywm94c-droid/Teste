@@ -222,10 +222,10 @@ def water(m, t):
     X, Z = np.meshgrid(np.linspace(-90, 90, 91), np.linspace(-90, 1.0, 46))
     Y = 0.06 * np.sin(0.5 * X + 1.3 * t) + 0.05 * np.sin(0.35 * Z - 1.1 * t)
     m.add(np.stack([X, Y, Z], 2), 191, n=up_normals(X, Z, 0.03 * np.cos(0.5 * X + 1.3 * t), 0.0175 * np.cos(0.35 * Z - 1.1 * t)))
-    for i in range(36):  # espuma pintada na beira da água
-        x = -52 + 3.0 * i
-        z = 0.3 + 0.4 * sin(0.7 * i + 1.5 * t)
-        m.box(V(x, sand_y(x, z) + 0.02, z), (2.6, 0.03, 0.5 + 0.2 * sin(i)), 192)
+    for i in range(90):  # espuma da beira: partículas com rastro (nunca sólido tipo isopor)
+        x = -52 + 1.2 * i
+        z = 0.25 + 0.35 * sin(0.7 * i + 1.5 * t) + 0.15 * sin(2.3 * i)
+        m.air.emit(V(x, sand_y(x, z) + 0.06, z), 0.55 + 0.15 * sin(1.7 * i), 0.38 + 0.12 * sin(i + t), 2, (i % 9) / 9)
 
 
 def env(t, a, b, c, d):
@@ -516,9 +516,9 @@ SHOTS = [
     #        -> sobe a encosta -> entra pela janela da clínica
     # 0-3,15 gancho: surfista adaptado e a barbatana circulando (corte seco para a lembrança dos 19 anos)
     shot("gancho", 0.0, [
-        at(-0.6, cam(SURF + V(-3.6, 0, 0), -0.4, 13.5, 4.6, 0.6)),  # 1º quadro já é a imagem do gancho
-        at(1.4, cam(SURF + V(-1.0, 0, 0), -0.7, 13, 4.2, 0.6)),
-        at(3.6, cam(SURF + V(0.6, 0, 0), -0.95, 12.5, 4.2, 0.6)),
+        # 1º quadro já é a imagem do gancho; órbita lenta com chaves suavizadas (sem tranco isolado)
+        *[at(-0.6 + 4.2 * j / 6, cam(SURF + V(-3.6 + 4.2 * smoothstep(j / 6), 0, 0), -0.4 - 0.55 * smoothstep(j / 6),
+                                     13.5 - 1.0 * smoothstep(j / 6), 4.6 - 0.4 * smoothstep(j / 6), 0.6)) for j in range(7)],
     ], ((0, 0, 0), 40)),
     shot("mar", 3.15, [
         (2.6, BODY + V(-8.5, 7.0, 4.5), BODY + V(-0.1, -1.2, 0.4), 44),
@@ -573,8 +573,8 @@ SHOTS = [
     # 50,4 corte: a onda derruba o zombador -> viaja pela praia até os 7 títulos
     shot("onda", 50.41, [
         at(49.9, cam(R2 + V(0, 0, 0.4), -0.3, 13.5, 4.2, 0.5)),
-        at(52.0, cam(R2 + V(0, 0, 0.6), -0.22, 13.0, 4.2, 0.4)),
-        at(53.6, cam(R2 + V(0, 0, 0.7), -0.25, 15.0, 4.6, 0.3)),
+        at(52.0, cam(R2 + V(0, 0, 0.6), -0.7, 13.0, 4.0, 0.4)),
+        at(53.6, cam(R2 + V(0, 0, 0.9), -1.25, 13.5, 3.8, 0.1)),
         (55.4, FINAL + V(7, 7.0, -13), FINAL + V(-0.5, 0.6, 0.8), 44),
         at(57.2, cam(FINAL + V(-0.2, 0, 0.8), 0.2, 13.0, 3.8, 0.9)),
         at(60.8, cam(FINAL + V(-0.3, 0, 0.8), 0.08, 12.0, 3.8, 0.9)),
