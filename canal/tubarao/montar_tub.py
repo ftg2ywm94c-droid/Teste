@@ -12,7 +12,9 @@ def lut(g): return [min(255, round(x + (255 * (x / 255) ** g - x) * max(0.0, min
 LUTS = {}
 def lut_t(t):                             # cenas 6-7 (nuvem de sangue): levanta mais as sombras, com rampa suave
     k = min(1.0, max(0.0, (t - 18.3) / 0.8)) * min(1.0, max(0.0, (27.1 - t) / 0.8))
-    g = round(0.88 - 0.20 * k, 2)
+    b = min(1.0, max(0.0, (t - 25.2) / 0.4)) * min(1.0, max(0.0, (26.4 - t) / 0.4))     # nuvem mais densa antes da luz de preenchimento
+    b2 = min(1.0, max(0.0, (t - 8.9) / 0.4)) * min(1.0, max(0.0, (10.1 - t) / 0.4))      # macro do dente: pelos escuros contra a gengiva
+    g = round(0.88 - 0.20 * k - 0.08 * b - 0.06 * b2, 2)
     if g not in LUTS: LUTS[g] = lut(g)
     return LUTS[g]
 def sm(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)

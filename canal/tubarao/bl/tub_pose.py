@@ -95,6 +95,7 @@ def fit_face_planes(zc):
     print("FACE PLANES", FP)
 
 # ---------------- deformação da perna
+FREEZE = [False]          # depois que a mandíbula solta, a profundidade máxima de cada canal fica fixa
 def tooth_state():
     out = []
     for td in TEETH:
@@ -105,7 +106,7 @@ def tooth_state():
             pen = tip.z - leg_surface_z(tip.x, tip.y, False)
         else:
             pen = leg_surface_z(tip.x, tip.y, True) - tip.z
-        td["maxpen"] = max(td.get("maxpen", -9.0), pen)
+        if not FREEZE[0]: td["maxpen"] = max(td.get("maxpen", -9.0), pen)
         out.append(dict(td=td, base=base, tip=tip, d=d, M=M, pen=pen))
     return out
 
@@ -153,7 +154,7 @@ def deform_leg(st, bleed=0.0, extra=None):
         ob.data.vertices.foreach_set("co", V.astype(np.float32).ravel()); ob.data.update()
         ob.data.attributes["wound"].data.foreach_set("value", W.astype(np.float32))
 
-RESID = 0.45
+RESID = 0.30
 ART_Y = None
 def deform_face(st, bleed=0.0, art_tear=0.0):
     """Face do corte: abre a fenda de cada dente (empurra o tecido para os lados), covinha antes de furar, arrasto depois."""
@@ -195,7 +196,7 @@ def deform_face(st, bleed=0.0, art_tear=0.0):
             drag = 0.035 * min(pen, 3.5) * np.exp(-(dd / 0.7) ** 2) * np.exp(-np.maximum(depth_in, 0) / 2.2)
             dimp = (0.18 + 0.3 * math.exp(-max(0.0, pen - PIERCE) * 2.5)) * np.exp(-(dd / 0.85) ** 2) * np.exp(-np.maximum(depth_in, 0) / 1.0)
             V[:, 2] += (-1 if not lower else 1) * (drag + dimp) * (0.35 if wd else 1.0)
-            W = np.maximum(W, bleed * np.exp(-(np.maximum(dd - hw, 0) / (0.08 if wd else 0.18)) ** 2) * (hcur > -0.6) * (depth_in > -0.1))
+            W = np.maximum(W, bleed * np.exp(-(np.maximum(dd - hw, 0) / (0.05 if wd else 0.18)) ** 2) * (hcur > -0.6) * (depth_in > -0.1))
     if art_tear > 0 and ART_Y is not None:
         # artéria rasgada pelo dente em ART_Y: sangue enche a luz do vaso e invade o canal do dente
         dyA = np.abs(V0[:, 1] - ART_Y)

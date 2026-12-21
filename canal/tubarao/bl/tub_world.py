@@ -130,7 +130,7 @@ def mat_eye():
 def mat_leg_skin():
     m, nt, out = node_mat("leg_skin"); co, rv = rest(nt)
     vp = voro(nt, co, 22.0); pm = ramp(nt, vp.outputs["Distance"], [(0.0, (0.70, 0.52, 0.44)), (0.06, (1, 1, 1))])
-    vc = voro(nt, co, 9.0, "DISTANCE_TO_EDGE", 0.9); crs = ramp(nt, vc.outputs["Distance"], [(0.0, (0.94, 0.88, 0.84)), (0.025, (1, 1, 1))])
+    vc = voro(nt, co, 9.0, "DISTANCE_TO_EDGE", 1.0); crs = ramp(nt, vc.outputs["Distance"], [(0.0, (0.975, 0.95, 0.93)), (0.014, (1, 1, 1))])
     tone = ramp(nt, noise(nt, co, 0.35, 5, 0.55).outputs["Fac"], [(0.0, (0.62, 0.46, 0.40)), (0.45, (0.72, 0.56, 0.49)), (0.7, (0.76, 0.55, 0.50)), (1.0, (0.78, 0.63, 0.55))])
     col = mixc(nt, 1.0, mixc(nt, 0.55, tone, pm, "MULTIPLY"), crs, "MULTIPLY")
     wound = attr(nt, "wound").outputs["Fac"]
@@ -138,7 +138,7 @@ def mat_leg_skin():
     b = P(nt, **{"Roughness": 0.55, "Subsurface Weight": 0.7, "Subsurface Radius": (1.0, 0.42, 0.25), "Subsurface Scale": 0.25, "Coat Weight": 0.06, "Coat Roughness": 0.4, "Sheen Weight": 0.2})
     bf = geo(nt).outputs["Backfacing"]
     rr = mixc(nt, wound, (0.55, 0.55, 0.55), (0.15, 0.15, 0.15)); nt.links.new(rr, b.inputs["Roughness"])
-    finish(nt, out, b, col, math_(nt, "ADD", vp.outputs["Distance"], math_(nt, "MULTIPLY", vc.outputs["Distance"], 2.0)), 0.12, 0.006)
+    finish(nt, out, b, col, math_(nt, "ADD", vp.outputs["Distance"], math_(nt, "MULTIPLY", vc.outputs["Distance"], 0.8)), 0.12, 0.006)
     cutsh(nt, out, b, bf, (0.55, 0.08, 0.08), 0.35)
 
 def mat_face():
