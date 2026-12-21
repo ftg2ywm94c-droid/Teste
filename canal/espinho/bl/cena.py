@@ -33,16 +33,19 @@ def thorn_mat():
     m, nt, out = node_mat('thorn')
     at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'u'           # 0 = ponta, 1 = base
     gv = nt.nodes.new('ShaderNodeAttribute'); gv.attribute_name = 'groove'      # 1 = fundo do sulco
-    col = ramp(nt, at.outputs['Fac'], [(0.0, (0.50, 0.40, 0.22)), (0.18, (0.55, 0.50, 0.26)), (0.55, (0.47, 0.55, 0.24)), (1.0, (0.36, 0.48, 0.20))])
+    col = ramp(nt, at.outputs['Fac'], [(0.0, (0.38, 0.26, 0.14)), (0.10, (0.50, 0.40, 0.20)), (0.22, (0.55, 0.52, 0.26)), (0.55, (0.47, 0.55, 0.24)), (1.0, (0.36, 0.48, 0.20))])
     n1 = noise(nt, 60, 8, 0.6); n2 = noise(nt, 9, 4, 0.5)
-    c2 = mixc(nt, math_(nt, 'MULTIPLY', gv.outputs['Fac'], 0.55), col.outputs['Color'], (0.22, 0.24, 0.10))
-    c3 = mixc(nt, math_(nt, 'MULTIPLY', n2.outputs['Fac'], 0.25), c2, (0.62, 0.58, 0.36))
-    b = P(nt, **{'Roughness': 0.38, 'Coat Weight': 0.35, 'Coat Roughness': 0.18, 'Subsurface Weight': 0.15, 'Subsurface Radius': (0.6, 0.9, 0.3), 'Subsurface Scale': 0.02})
+    mps = nt.nodes.new('ShaderNodeMapping'); mps.inputs['Scale'].default_value = (90, 90, 2.5); nt.links.new(texco(nt), mps.inputs[0])
+    ns = nt.nodes.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 1.0; ns.inputs['Detail'].default_value = 6; nt.links.new(mps.outputs[0], ns.inputs['Vector'])
+    c2 = mixc(nt, math_(nt, 'MULTIPLY', gv.outputs['Fac'], 0.6), col.outputs['Color'], (0.20, 0.22, 0.09))
+    c2b = mixc(nt, math_(nt, 'MULTIPLY', math_(nt, 'SUBTRACT', ns.outputs['Fac'], 0.45), 0.9), c2, (0.70, 0.66, 0.40))   # estrias de fibra ao longo do eixo
+    c3 = mixc(nt, math_(nt, 'MULTIPLY', n2.outputs['Fac'], 0.25), c2b, (0.62, 0.58, 0.36))
+    b = P(nt, **{'Roughness': 0.45, 'Coat Weight': 0.12, 'Coat Roughness': 0.3, 'Subsurface Weight': 0.15, 'Subsurface Radius': (0.6, 0.9, 0.3), 'Subsurface Scale': 0.02})
     nt.links.new(c3, b.inputs['Base Color'])
-    rr = math_(nt, 'ADD', 0.22, math_(nt, 'MULTIPLY', at.outputs['Fac'], 0.25)); nt.links.new(rr, b.inputs['Roughness'])    # ponta mais lisa e dura
+    rr = math_(nt, 'ADD', 0.30, math_(nt, 'MULTIPLY', at.outputs['Fac'], 0.30)); nt.links.new(rr, b.inputs['Roughness'])    # ponta mais lisa e dura
     sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(texco(nt), sep.inputs[0])
     st = math_(nt, 'MULTIPLY', n1.outputs['Fac'], 1.0)
-    bb = bump(nt, st, 0.25, 0.002); nt.links.new(bb.outputs['Normal'], b.inputs['Normal'])
+    bb = bump(nt, math_(nt, 'ADD', st, ns.outputs['Fac']), 0.35, 0.002); nt.links.new(bb.outputs['Normal'], b.inputs['Normal'])
     nt.links.new(b.outputs[0], out.inputs[0])
 def frac_mat():
     m, nt, out = node_mat('thorn_frac')
@@ -69,16 +72,16 @@ def t_r(z):
 def t_off(z):                              # curvatura leve
     u = z / TL; return Vector((0.10 * u * u, 0.0, 0.0))
 def t_rad(th, z):
-    u = z / TL; amp = 0.075 * min(1.0, max(0.0, (u - 0.05) / 0.25))          # ponta lisa, sulcos aparecem depois
+    u = z / TL; amp = 0.15 * min(1.0, max(0.0, (u - 0.05) / 0.25))          # ponta lisa, sulcos aparecem depois
     g = 0.5 - 0.5 * math.cos(NR * th)                                        # 1 = crista
     return t_r(z) * (1.0 - amp + amp * 2.0 * (g ** 0.6) * 0.5 + amp * 0.5), 1.0 - g
 FR = random.Random(5)
-_fj = [(FR.uniform(0, 6.28), FR.uniform(0.006, 0.014), FR.randint(5, 13)) for _ in range(4)]
+_fj = [(FR.uniform(0, 6.28), FR.uniform(0.002, 0.005), FR.randint(5, 13)) for _ in range(4)]
 def frac_h(th, rho):
     """Superfície de fratura: plano inclinado + lascas fibrosas (rho 0..1 do raio)."""
-    h = TZF + 0.035 * math.cos(th) * rho
+    h = TZF + 0.018 * math.cos(th) * rho
     for ph, a, k in _fj: h += a * math.sin(k * th + ph) * (0.4 + rho)
-    h += 0.012 * math.sin(th * 23 + 1.3) * rho ** 2
+    h += 0.004 * math.sin(th * 23 + 1.3) * rho ** 2
     return h
 def thorn_part(name, z0, z1, cap_lo, cap_hi, gap=0.0):
     """Anel de seções de z0 a z1; cap_lo/cap_hi: 'tip' (fecha em ponta), 'frac' (face de fratura), 'flat' (base)."""
@@ -107,7 +110,7 @@ def thorn_part(name, z0, z1, cap_lo, cap_hi, gap=0.0):
             rho = 1.0 - k / rings; cur = []
             for i in range(nth):
                 th = 2 * math.pi * i / nth
-                fib = 0.012 * (math.modf(abs(math.sin(i * 12.9898 + k * 78.233)) * 43758.5453)[0] ** 3)   # fibras: mesmo relevo nas duas faces (encaixam sem se cruzar)
+                fib = 0.005 * (math.modf(abs(math.sin(i * 12.9898 + k * 78.233)) * 43758.5453)[0] ** 3)   # fibras: mesmo relevo nas duas faces (encaixam sem se cruzar)
                 zz = frac_h(th, rho) - fib + (gap if not top else -gap)
                 r, _ = t_rad(th, zz); o = t_off(zz)
                 if k == rings: cur.append(None); continue
@@ -143,16 +146,18 @@ def twig_mesh():
     for i in range(len(P_) - 1):
         for k in range(n): a = i * n + k; b = i * n + (k + 1) % n; F.append((a, b, b + n, a + n))
     return mesh_obj('twig', V, F, 'twig')
+THORN_FULL = thorn_part('thorn_full', 0.0, TL, 'tip', 'flat')                        # inteiro, antes de quebrar
 TWIG = twig_mesh()
 THORN = bpy.data.objects.new('THORN', None); COL.objects.link(THORN)        # pivô: ponta do espinho na origem
-for o in (THORN_TIP, THORN_SHAFT, TWIG): o.parent = THORN
+for o in (THORN_TIP, THORN_SHAFT, TWIG, THORN_FULL): o.parent = THORN
 
 # covinha em cone no dedo (o espinho empurra de baixo para cima)
+T_AT = Vector((ENTRY.x, -0.2, ENTRY.z))      # ponto mais baixo da polpa nessa fatia (o cone aparece no contorno)
 skc = FINGER.shape_key_add(name='cone')
 for i, v in enumerate(FINGER.data.vertices):
-    dd = (Vector((v.co.x, v.co.y, 0)) - Vector((ENTRY.x, ENTRY.y, 0))).length
-    if dd < 0.3 and v.co.z < ENTRY.z + 0.25: skc.data[i].co = Vector(v.co) + Vector((0, 0, 0.09 * max(0.0, 1 - dd / 0.3) ** 1.7))
-CONE_D = 0.09
+    dd = (Vector((v.co.x, v.co.y, 0)) - Vector((T_AT.x, T_AT.y, 0))).length
+    if dd < 0.36 and v.co.z < T_AT.z + 0.25: skc.data[i].co = Vector(v.co) + Vector((0, 0, 0.15 * max(0.0, 1 - dd / 0.36) ** 1.6))
+CONE_D = 0.15
 
 # ---------------------------------------------------------------- corte (mundo B): fragmento no canal, capilar ao lado
 FRAG = thorn_part('frag_b', 0.0, TZF + 0.06, 'tip', 'frac', GAP)            # cópia do fragmento para o corte
@@ -167,9 +172,9 @@ def place_frag(top_depth):
     return top, tip
 F_TOP0, F_TIP0 = place_frag(0.42)
 # canal: fresta escura do ponto de entrada até o fragmento (tecido aberto pelo espinho)
-simple('canal', (0.45, 0.06, 0.06), 0.25, 0.3, (1, 0.3, 0.2), 0.5, 0.004)
+simple('canal', (0.70, 0.30, 0.28), 0.4, 0.5, (1, 0.3, 0.2), 0.3, 0.004)
 CANAL = tube('canal', [Vector((BX.x + F_TOP0.x - D_F.x * (0.42 - d), BX.y - 0.004, BX.z - d)) for d in np.linspace(0.0, 0.42, 14)],
-             [0.012 + 0.03 * (d / 0.42) for d in np.linspace(0.0, 0.42, 14)], 'canal', 12, ymin=-0.006)
+             [0.006 + 0.014 * (d / 0.42) for d in np.linspace(0.0, 0.42, 14)], 'canal', 12, ymin=-0.006)
 # capilar ao lado do canal (dilata na inflamação): parede translúcida + sangue
 CAPX = 0.36
 def capillary(scale=1.0):
