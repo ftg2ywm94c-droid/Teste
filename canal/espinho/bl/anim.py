@@ -60,7 +60,7 @@ FK['cone'].slider_min = -1.0
 skn = FINGER.shape_key_add(name='nod', from_mix=False)
 for i, v in enumerate(FINGER.data.vertices):
     dd = (Vector((v.co.x, v.co.y, 0)) - Vector((T_AT.x, T_AT.y, 0))).length
-    if dd < 0.3 and v.co.z < T_AT.z + 0.25: skn.data[i].co = Vector(v.co) + Vector((0, 0, -0.05 * math.exp(-(dd / 0.13) ** 2)))
+    if dd < 0.3 and v.co.z < T_AT.z + 0.25: skn.data[i].co = Vector(v.co) + Vector((0, 0, -0.09 * math.exp(-(dd / 0.16) ** 2)))
 for kb in FK[1:]: kb.value = 0.0
 TILT = math.radians(8)
 THORN.rotation_mode = 'QUATERNION'
@@ -128,7 +128,7 @@ def state_A(t):
         THORN.location = tip; FK['cone'].value = cone
     else:                                            # fim (loop com o gancho): a mesma polpa, agora com o nódulo
         FK['cone'].value = 0.0; FK['nod'].value = sstep(27.0, 29.0, t)
-        DOT.hide_render = False; DOT.location = TIP0 + V(0, 0, 0.012 - 0.05 * FK['nod'].value); DOT.scale = (0.022, 0.022, 0.006)
+        DOT.hide_render = False; DOT.location = V(TIP0.x, TIP0.y, skin_z(0.0, round(FK['nod'].value, 2)) + 0.012); DOT.scale = (0.022, 0.022, 0.006)
     bpy.context.view_layer.update()
     # ---------- câmera (presa ao dedo)
     tgt0 = TIP0 + AX * 0.32
@@ -144,8 +144,9 @@ def state_A(t):
             loc, tg, lens = hcam(k2, t)
         look(loc, tg, lens, (tg if t > 6.4 else TIP0 + AX * 0.08), 2.8)
     else:
-        loc, tg, lens = hcam([(26.9, TIP0 + V(0.05, -0.75, -0.3), TIP0, 55.0), (28.6, TIP0 + V(0.32, -2.45, -0.05), tgt0, 48.0),
-                              (32.4, TIP0 + V(0.30, -2.15, -0.02), tgt0, 54.0)], t)
+        tE = TIP0 + V(0, 0, 0.04)
+        loc, tg, lens = hcam([(26.9, TIP0 + V(0.05, -0.75, -0.3), TIP0, 55.0), (28.6, TIP0 + V(0.3, -1.9, -0.2), tE, 52.0),
+                              (32.4, TIP0 + V(0.28, -1.55, -0.16), tE, 58.0)], t)
         look(loc, tg, lens, TIP0, 2.8)
 
 # =====================================================================================  MUNDO B: o corte
@@ -181,6 +182,7 @@ HEAT.visible_camera = False; HEAT.visible_glossy = False
 
 # capilar que dilata: pivô no meio da alça
 CPV = bpy.data.objects.new('cappiv', None); COL.objects.link(CPV); CPV.location = b(CAPX + 0.12, 0, -0.8)
+bpy.context.view_layer.update()
 for o in (CAPW, CAPB):
     o.parent = CPV; o.matrix_parent_inverse = CPV.matrix_world.inverted()
 
@@ -208,6 +210,7 @@ def frag_top_depth(t):
     for ts in (21.3, 22.4, 23.5): d -= 0.10 * sstep(ts, ts + 0.85, t)            # o inchaço empurra em 3 passos
     return d
 CANAL_OB = [None]
+bpy.data.objects.remove(CANAL)                     # o canal fixo da cena é refeito a cada quadro (encurta quando o fragmento sobe)
 def build_canal(top):
     """Fresta do canal: da pele (acima do fragmento, no eixo do canal) até a face de fratura atual."""
     if CANAL_OB[0] is not None:
@@ -229,8 +232,8 @@ def state_B(t):
     for c in CELLS: hideo(c, True)
     for ob in CAPS: hideo(ob, True)
     bulge = kf(t, [(10.9, 0.0), (11.9, 0.3), (21.0, 0.3), (25.6, 1.0)]); BULGE_V[0] = bulge; set_bulge(bulge)
-    inf = kf(t, [(9.4, 0.0), (13.2, 1.0)]); INF.default_value = inf
-    HEAT.data.energy = 60.0 * kf(t, [(11.6, 0.0), (12.6, 1.0), (14.0, 0.7)])
+    inf = kf(t, [(9.4, 0.0), (13.2, 0.65), (20.0, 0.55)]); INF.default_value = inf
+    HEAT.data.energy = 22.0 * kf(t, [(11.6, 0.0), (12.6, 1.0), (14.0, 0.7)])
     dil = kf(t, [(9.4, 1.0), (10.4, 1.3), (14.0, 1.25)]); CPV.scale = (dil, 1.0, 1.0)
     # fragmento sobe (com o inchaço do tecido em volta)
     top_d = frag_top_depth(t); top, tip = place_frag(top_d)
@@ -256,7 +259,7 @@ def state_B(t):
     if t > 26.0:
         cen = FRAG.location - D_F * (TZF / 2)
         for k, ob in enumerate(CAPS):
-            hideo(ob, False); ob.location = Vector((cen.x, BX.y, cen.z)); ob.rotation_euler = (0, math.radians(90) - A_F, 0); ob.scale = (0.5, 1.0, 1.25)
+            hideo(ob, False); ob.location = Vector((cen.x, BX.y, cen.z)); ob.rotation_euler = (0, math.radians(90) - A_F, 0); ob.scale = (0.5, 1.0, 1.0)
             bpy.data.materials['capsule%d' % k].node_tree.nodes['CAPR'].outputs[0].default_value = -3.3 + 6.6 * sstep(26.2 + 0.3 * k, 27.0 + 0.3 * k, t)
     bpy.context.view_layer.update()
     # ---------- câmera

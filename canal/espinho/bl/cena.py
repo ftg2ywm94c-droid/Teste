@@ -60,7 +60,7 @@ def frac_mat():
 def bark_mat():
     m, nt, out = node_mat('twig')
     n1 = noise(nt, 14, 8, 0.6); col = ramp(nt, n1.outputs['Fac'], [(0.3, (0.30, 0.40, 0.16)), (0.7, (0.44, 0.50, 0.24))])
-    b = P(nt, **{'Roughness': 0.5, 'Coat Weight': 0.2}); nt.links.new(col.outputs['Color'], b.inputs['Base Color'])
+    b = P(nt, **{'Roughness': 0.75, 'Coat Weight': 0.0}); nt.links.new(col.outputs['Color'], b.inputs['Base Color'])
     bb = bump(nt, n1.outputs['Fac'], 0.3, 0.01); nt.links.new(bb.outputs['Normal'], b.inputs['Normal']); nt.links.new(b.outputs[0], out.inputs[0])
 thorn_mat(); frac_mat(); bark_mat()
 
