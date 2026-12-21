@@ -45,7 +45,7 @@ Regra de ouro que resume tudo: **a abertura é uma cena em que você já está d
 
 Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprovado, não renderizar.
 
-**Duração-alvo: 30–38 s. Narração: 75–95 palavras (ritmo ~2,7 palavras/s). A duração manda, a contagem é referência. Se passar, cortar texto com aprovação do Bruno — nunca acelerar a voz.**
+**Duração-alvo: 30–38 s. Narração: mirar 80–90 palavras para fechar 32–36 s de vídeo (a voz Mark lê a ~2,47 palavras/s em velocidade normal, medido no espinho em 21/12/2026 — não 2,84). A duração manda, a contagem é referência. Se passar, cortar texto com aprovação do Bruno — nunca acelerar a voz.**
 
 ### Estrutura obrigatória
 1. **Gancho-cena em 2ª pessoa — 0 a 3 s.** O assunto é nomeado e o processo já está andando na tela nos 3 primeiros segundos (ex.: a agulha já atravessando a pele em corte transversal). Nada de apresentação.
@@ -176,7 +176,7 @@ Fica só como referência de checagem de fatos. A estrutura e a duração dele N
 
 ### Voz (ElevenLabs)
 - **VOZ FIXA — regra travada pelo Bruno (08/12/2026):** usar sempre exatamente a mesma voz do vídeo da abelha, em todos os vídeos, sem trocar nunca: **"Mark", voice ID `AER0pA6w0SVtfnFMyfXG`**, modelo `eleven_v3`, `language_code: pt`, `stability 0.5`, `similarity_boost 0.8` (ver `canal/abelha/tts.py`). Se essa voz não estiver disponível por qualquer motivo (erro da API, voz removida, ID recusado), **PARAR e avisar o Bruno antes de gerar narração com qualquer outra voz.** Nunca substituir por uma voz "parecida".
-- **Uma voz só, calma, clara, mesma voz em todos os vídeos.** Ritmo ~2,7 palavras por segundo (o ritmo medido do Zack D. Films). Não é voz de suspense, não é voz energética de vendedor.
+- **Uma voz só, calma, clara, mesma voz em todos os vídeos.** Ritmo real da voz Mark: ~2,47 palavras por segundo em velocidade normal (medido 21/12/2026; o Zack fica em ~2,76). Calcular a duração do roteiro com 2,47, não com 2,7 ou 2,84. Não é voz de suspense, não é voz energética de vendedor.
 - Nunca acelerar a voz para caber no tempo. Se não couber, cortar palavras.
 - Pausas curtas e naturais: 0,3 s entre frases, 0,5 s antes do fato final. Pausa longa demais vira tédio; sem pausa vira atropelo.
 - O áudio é gerado separado do vídeo e sincronizado por palavra — nunca embutir narração provisória no render final.
@@ -191,7 +191,7 @@ Fica só como referência de checagem de fatos. A estrutura e a duração dele N
 Para cada vídeo novo, seguir nesta ordem e não pular etapa:
 
 1. `historia.md` — pergunta, fato, fonte (link + o que ela confirma), fato final, por que é surpreendente.
-2. `roteiro.md` — 75–95 palavras, com timestamps (gancho até 3 s, "Mas" até 5 s, 4–5 passos, payoff). Não gerar nenhuma cena no Blender antes da aprovação do roteiro.
+2. `roteiro.md` — 80–90 palavras (32–36 s na voz Mark a 2,47 pal/s), com timestamps (gancho até 3 s, "Mas" até 5 s, 4–5 passos, payoff). Não gerar nenhuma cena no Blender antes da aprovação do roteiro.
 3. `revisao.md` — checagem de fatos (cada afirmação com fonte) + revisão de português das legendas + checagem de cor/número absoluto.
 4. `storyboard_blender.md` — lista de cenas (máx. 10), com luz, câmera, corte por dentro e ação por cena. Marcar qual é a cena mais escura e qual é a cena do gancho.
 5. `publicacao.md` — título, descrição e hashtags só para YouTube (Seção 9).
@@ -231,7 +231,7 @@ Nunca usar #viral / #fyp sozinhas. Nunca usar #Shorts no título.
 - [ ] Gancho nomeia o assunto nos 3 primeiros segundos?
 - [ ] Cada afirmação tem fonte em `historia.md`? Cor e número absoluto checados?
 - [ ] No máximo 1 número exato no vídeo inteiro?
-- [ ] Narração tem 75–95 palavras e 30–38 s? O "Mas" cai até os 5 s?
+- [ ] Narração tem 80–90 palavras e 30–38 s (alvo 32–36 s)? O "Mas" cai até os 5 s?
 - [ ] Fato final é a maior revelação e o vídeo para depois dele, sem moral e sem pedir inscrição?
 
 ### Visual e luz
@@ -284,7 +284,7 @@ Nunca usar #viral / #fyp sozinhas. Nunca usar #Shorts no título.
 - Fique com o que cria a maior imagem na cabeça: o espectador já vê a cena.
 
 **Passo 3 — Escrever o roteiro na estrutura da Seção 3**
-- 75–95 palavras, 30–38 s. Gancho-cena em 2ª pessoa, "Mas" até 5 s, 4–5 passos visuais, payoff sem CTA. 1 número exato no máximo. 1 passo novo por frase.
+- 80–90 palavras (alvo 32–36 s; voz Mark a 2,47 pal/s), 30–38 s no máximo. Gancho-cena em 2ª pessoa, "Mas" até 5 s, 4–5 passos visuais, payoff sem CTA. 1 número exato no máximo. 1 passo novo por frase.
 
 **Passo 4 — Auto-revisão (ler em voz alta, como se fosse o Muse)**
 Faça estas perguntas e só avance se todas forem SIM:
@@ -295,7 +295,7 @@ Faça estas perguntas e só avance se todas forem SIM:
 - [ ] Todos os fatos têm fonte? Cor e número checados?
 - [ ] O fato final é a maior revelação e o vídeo para depois dele?
 - [ ] Li todas as legendas em voz alta sem erro de português?
-- [ ] Contei as palavras (75–95), estimei 30–38 s e o "Mas" cai até 5 s?
+- [ ] Contei as palavras (80–90), estimei a duração com 2,47 pal/s (alvo 32–36 s, máximo 38 s) e o "Mas" cai até 5 s?
 - [ ] O checklist de movimento (Seção 6) está planejado para as ações deste vídeo?
 - Se qualquer resposta for NÃO, reescrever aquele beat. Não avançar para o Blender.
 
@@ -303,7 +303,7 @@ Faça estas perguntas e só avance se todas forem SIM:
 - Junto com o roteiro, gere título, descrição e hashtags só para YouTube (Seção 9). Não deixar a publicação para depois.
 
 ### Comando autônomo
-> Gere um Short para o Raio-X Curioso sozinho seguindo este CLAUDE.md, sem ajuda externa. Escolha um tema "o que acontece por dentro" com fonte, gere 10 ganchos e escolha 1, escreva o roteiro na estrutura da Seção 3 (75–95 palavras, 30–38 s, "Mas" até 5 s), faça a auto-revisão da Seção 12 e só então gere historia.md, roteiro.md e publicacao.md. Não gere nenhuma cena no Blender antes de passar na auto-revisão. Use sempre a ação de caminhada corrigida (acao_caminhar_corrigida) e o checklist de movimento da Seção 6.
+> Gere um Short para o Raio-X Curioso sozinho seguindo este CLAUDE.md, sem ajuda externa. Escolha um tema "o que acontece por dentro" com fonte, gere 10 ganchos e escolha 1, escreva o roteiro na estrutura da Seção 3 (80–90 palavras, 32–36 s na voz Mark a 2,47 pal/s, "Mas" até 5 s), faça a auto-revisão da Seção 12 e só então gere historia.md, roteiro.md e publicacao.md. Não gere nenhuma cena no Blender antes de passar na auto-revisão. Use sempre a ação de caminhada corrigida (acao_caminhar_corrigida) e o checklist de movimento da Seção 6.
 
 ## 13. Plano de monetização até 31/12/2026
 
@@ -362,6 +362,10 @@ Tema distante ou abstrato não entra na fila.
 - Apoio e gravidade: objeto apoiado toca a superfície com sombra de contato; o que cai, cai com gravidade e quique amortecido; o que é segurado acompanha a mão sem escorregar nem girar sozinho.
 - Câmera: caminho livre de geometria — nunca dentro nem atravessando pele, osso, objeto ou parede; o zoom para dentro do corpo segue um caminho aberto e legível, sem quadro escuro ou lavado de transição quebrada. Conferir o trajeto inteiro antes de renderizar.
 - Personagem, quando aparecer: mesmo padrão do elenco fixo do E se? (bonecos aprovados, 45/25/30, cara mínima) — nunca personagem novo estranho. Caminhada plantada sem patinar, nada atravessando objeto, pessoa ou parede. (O estilo da abelha da Seção 5 continua: só a parte do corpo envolvida, em macro.)
+
+### Fila de máquina (Bruno, 21/12/2026)
+- Nunca rodar dois renders pesados ao mesmo tempo (ex.: final de um vídeo + cenas de outro). Termina o render em andamento primeiro; enquanto ele roda, só trabalho leve do próximo (quadros de teste do objeto-herói e do corte interno).
+- `tools/check_contact.py` é a ferramenta oficial de contato do Raio-X: usar em todo vídeo, com relatório e timestamps na entrega do rascunho.
 
 ### Verificação obrigatória na entrega
 - Quadros de teste do objeto-herói e da parte do corpo em foco ANTES de renderizar os trechos, conferindo textura e material de perto.

@@ -1,11 +1,11 @@
 # Narração do Mark (espinho), calma, sem acelerar. Pausas exatas: 0,3 s entre frases e 0,5 s antes do fato final.
 import json, subprocess, base64, re, numpy as np, wave
 S = ["Você encosta no espinho do limoeiro e ele fura sua pele.",
-     "Mas, quando você puxa a mão de volta, a ponta se quebra e fica escondida lá dentro.",
-     "Por dentro, mais sangue chega ao local, a região incha, esquenta e fica vermelha ao redor do canal.",
-     "Células de defesa cercam o pedaço por todos os lados, tentam engolir, mas não conseguem dissolver esse fragmento.",
-     "O inchaço empurra o fragmento devagar para cima, tentando levá-lo de volta até a superfície da sua pele.",
-     "Se ele não sair, seu corpo o isola num nódulo que pode escondê-lo por meses inteiros, quieto."]
+     "Mas, quando você puxa a mão, a ponta quebra e fica lá dentro.",
+     "Por dentro, mais sangue chega, a região incha, esquenta e fica vermelha.",
+     "Células de defesa cercam o pedaço e tentam engolir, mas não conseguem dissolver o fragmento.",
+     "O inchaço empurra o fragmento devagar para cima, até a superfície da pele.",
+     "Se ele não sair, seu corpo o isola num nódulo que pode escondê-lo por meses."]
 FINAL = 5  # índice da primeira frase do fato final
 req = {'text': ' '.join(S), 'model_id': 'eleven_v3', 'language_code': 'pt', 'voice_settings': {'stability': 0.5, 'similarity_boost': 0.8}}
 json.dump(req, open('req.json', 'w'), ensure_ascii=False)
