@@ -1,0 +1,190 @@
+{
+  "head": {
+    "Rafael": {
+      "width": 565,
+      "height": 542,
+      "ratio": 1.0424354243542435,
+      "band": [
+        1.01,
+        1.09
+      ],
+      "passed": true
+    },
+    "Rival": {
+      "width": 565,
+      "height": 542,
+      "ratio": 1.0424354243542435,
+      "band": [
+        1.01,
+        1.09
+      ],
+      "passed": true
+    },
+    "gunner": {
+      "width": 565,
+      "height": 542,
+      "ratio": 1.0424354243542435,
+      "band": [
+        1.01,
+        1.09
+      ],
+      "passed": true
+    },
+    "guest": {
+      "width": 565,
+      "height": 542,
+      "ratio": 1.0424354243542435,
+      "band": [
+        1.01,
+        1.09
+      ],
+      "passed": true
+    },
+    "fur": {
+      "width": 564,
+      "height": 542,
+      "ratio": 1.040590405904059,
+      "band": [
+        1.01,
+        1.09
+      ],
+      "passed": true
+    }
+  },
+  "rim": {
+    "Rafael": {
+      "rim_y": 0.852921346871117,
+      "cheek_y": 0.16352762161226608,
+      "gain_pct": 417.29115813736274,
+      "samples": 617,
+      "passed": true
+    },
+    "Rival": {
+      "rim_y": 0.8415499640096981,
+      "cheek_y": 0.14130757264125926,
+      "gain_pct": 469.60780743976926,
+      "samples": 1979,
+      "passed": true
+    },
+    "gunner": {
+      "rim_y": 0.8582115938573459,
+      "cheek_y": 0.14479621516625657,
+      "gain_pct": 492.37685519276147,
+      "samples": 2085,
+      "passed": true
+    },
+    "guest": {
+      "rim_y": 0.8222561008741501,
+      "cheek_y": 0.1737939466573398,
+      "gain_pct": 368.36012076760676,
+      "samples": 145,
+      "passed": true
+    },
+    "fur": {
+      "rim_y": 0.7731246593563572,
+      "cheek_y": 0.16154129051406926,
+      "gain_pct": 366.82658120007653,
+      "samples": 126,
+      "passed": true
+    }
+  },
+  "camera": {
+    "maquetes": {
+      "distance_H": 0.2230086110797146,
+      "speed": 0.27134310359920943,
+      "acceleration": 0.39742789292968006,
+      "jerk": 1.105370026177608,
+      "rotation_step_degrees": 0.007615202105163181,
+      "isolated_rotation_deg": 4.3457216991615866e-12,
+      "isolated_jerk_pct": 0.13732858968754516,
+      "passed": true
+    },
+    "torre_pronta": {
+      "distance_H": 0.0,
+      "speed": 0.0,
+      "acceleration": 0.0,
+      "jerk": 0.0,
+      "rotation_step_degrees": 0.0,
+      "isolated_rotation_deg": 0.0,
+      "isolated_jerk_pct": 0.0,
+      "passed": true
+    },
+    "topo_obra": {
+      "distance_H": 0.0,
+      "speed": 0.0,
+      "acceleration": 0.0,
+      "jerk": 0.0,
+      "rotation_step_degrees": 0.0,
+      "isolated_rotation_deg": 0.0,
+      "isolated_jerk_pct": 0.0,
+      "passed": true
+    },
+    "elenco": {
+      "distance_H": 0.0,
+      "speed": 0.0,
+      "acceleration": 0.0,
+      "jerk": 0.0,
+      "rotation_step_degrees": 0.0,
+      "isolated_rotation_deg": 0.0,
+      "isolated_jerk_pct": 0.0,
+      "passed": true
+    },
+    "andando": {
+      "distance_H": 0.7015869353625067,
+      "speed": 0.7235816095987351,
+      "acceleration": 1.059807715069707,
+      "jerk": 2.947655260210996,
+      "rotation_step_degrees": 0.13132594803875366,
+      "isolated_rotation_deg": 2.9951569779917975e-07,
+      "isolated_jerk_pct": 3.1417557851802487,
+      "passed": true
+    },
+    "alavanca": {
+      "distance_H": 0.0,
+      "speed": 0.0,
+      "acceleration": 0.0,
+      "jerk": 0.0,
+      "rotation_step_degrees": 0.0,
+      "isolated_rotation_deg": 0.0,
+      "isolated_jerk_pct": 0.0,
+      "passed": true
+    },
+    "fita": {
+      "distance_H": 0.0,
+      "speed": 0.0,
+      "acceleration": 0.0,
+      "jerk": 0.0,
+      "rotation_step_degrees": 0.0,
+      "isolated_rotation_deg": 0.0,
+      "isolated_jerk_pct": 0.0,
+      "passed": true
+    },
+    "degrau": {
+      "distance_H": 0.0,
+      "speed": 0.0,
+      "acceleration": 0.0,
+      "jerk": 0.0,
+      "rotation_step_degrees": 0.0,
+      "isolated_rotation_deg": 0.0,
+      "isolated_jerk_pct": 0.0,
+      "passed": true
+    },
+    "bracos": {
+      "distance_H": 0.0,
+      "speed": 0.0,
+      "acceleration": 0.0,
+      "jerk": 0.0,
+      "rotation_step_degrees": 0.0,
+      "isolated_rotation_deg": 0.0,
+      "isolated_jerk_pct": 0.0,
+      "passed": true
+    }
+  },
+  "feet": {
+    "max_px": 7.459356522638327e-05,
+    "samples": 970,
+    "held": 935,
+    "passed": true
+  },
+  "passed": true
+}
