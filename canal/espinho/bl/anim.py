@@ -46,7 +46,7 @@ def lights(a_on):
     for l, e in ((BKEY, 900), (BFILL, 450), (BRIM, 300)): l.data.energy = e * (1 - a_on)
 
 # ---------------- tempos das passagens entre os mundos
-SEGS = [('A', 0.0, 8.6), ('B', 8.1, 27.4), ('A', 26.9, 99.0)]
+SEGS = [('A', 0.0, 8.6), ('B', 8.1, 30.3), ('A', 29.8, 99.0)]
 def worlds_at(t):
     on = [s for s in SEGS if s[1] <= t < s[2]]
     if len(on) == 1: return [(on[0][0], 1.0)]
@@ -111,7 +111,7 @@ def state_A(t):
     for ob in CAPS: hideo(ob, True)
     for o in (THORN_TIP, THORN_SHAFT, THORN_FULL, TWIG, DROP, DOT): o.hide_render = True
     FK['nod'].value = 0.0
-    if t < 26.0:
+    if t < 29.0:
         if t < T_BREAK:
             tip, cone = thorn_tip_pos(t); THORN_FULL.hide_render = False; TWIG.hide_render = False
         else:                                       # quebrou: a ponta fica; a haste sai com o galho; a pele volta com follow-through
@@ -127,12 +127,12 @@ def state_A(t):
                 DROP.scale = (r, r, r * (1 + 0.25 * g)); DROP.location = TIP0 + V(0.0, 0.0, -r * (1 + 0.25 * g) - 0.0005)       # pendurada, encostada sem entrar
         THORN.location = tip; FK['cone'].value = cone
     else:                                            # fim (loop com o gancho): a mesma polpa, agora com o nódulo
-        FK['cone'].value = 0.0; FK['nod'].value = sstep(27.0, 29.0, t)
+        FK['cone'].value = 0.0; FK['nod'].value = 1.0
         DOT.hide_render = False; DOT.location = V(TIP0.x, TIP0.y, skin_z(0.0, round(FK['nod'].value, 2)) + 0.012); DOT.scale = (0.022, 0.022, 0.006)
     bpy.context.view_layer.update()
     # ---------- câmera (presa ao dedo)
     tgt0 = TIP0 + AX * 0.32
-    if t < 26.0:
+    if t < 29.0:
         fr = THORN.matrix_world @ (t_off(TZF) + Vector((0, 0, TZF)))
         keys = [(0.0, TIP0 + V(0.32, -2.45, -0.05), tgt0, 46.0), (3.7, TIP0 + V(0.30, -2.15, -0.02), tgt0, 54.0),
                 (5.0, TIP0 + V(0.25, -2.0, -0.12), TIP0 + AX * 0.4, 52.0), (6.4, TIP0 + V(0.2, -2.1, -0.3), TIP0 + AX * 0.55, 50.0)]
@@ -144,9 +144,9 @@ def state_A(t):
             loc, tg, lens = hcam(k2, t)
         look(loc, tg, lens, (tg if t > 6.4 else TIP0 + AX * 0.08), 2.8)
     else:
-        tE = TIP0 + V(0, 0, 0.04)
-        loc, tg, lens = hcam([(26.9, TIP0 + V(0.05, -0.75, -0.3), TIP0, 55.0), (28.6, TIP0 + V(0.3, -1.9, -0.2), tE, 52.0),
-                              (32.4, TIP0 + V(0.28, -1.55, -0.16), tE, 58.0)], t)
+        tE = TIP0 + V(0, 0, 0.16)
+        loc, tg, lens = hcam([(29.8, TIP0 + V(0.05, -0.75, -0.3), TIP0, 55.0), (30.9, TIP0 + V(0.3, -1.8, -0.15), tE, 52.0),
+                              (32.4, TIP0 + V(0.27, -1.5, -0.12), tE, 58.0)], t)
         look(loc, tg, lens, TIP0, 2.8)
 
 # =====================================================================================  MUNDO B: o corte
@@ -260,13 +260,14 @@ def state_B(t):
         cen = FRAG.location - D_F * (TZF / 2)
         for k, ob in enumerate(CAPS):
             hideo(ob, False); ob.location = Vector((cen.x, BX.y, cen.z)); ob.rotation_euler = (0, math.radians(90) - A_F, 0); ob.scale = (0.5, 1.0, 1.0)
-            bpy.data.materials['capsule%d' % k].node_tree.nodes['CAPR'].outputs[0].default_value = -3.3 + 6.6 * sstep(26.2 + 0.3 * k, 27.0 + 0.3 * k, t)
+            bpy.data.materials['capsule%d' % k].node_tree.nodes['CAPR'].outputs[0].default_value = -3.3 + 6.6 * sstep(26.3 + 0.7 * k, 27.7 + 0.7 * k, t)
     bpy.context.view_layer.update()
     # ---------- câmera
     keys = [(8.1, b(0.0, -0.9, 0.55), b(0.0, 0.0, -0.08), 40.0), (9.2, b(0.15, -2.6, 0.25), b(0.18, 0.0, -0.5), 34.0),
             (13.8, b(0.2, -2.25, 0.1), b(0.2, 0.0, -0.5), 34.0), (16.4, b(0.08, -1.5, -0.3), b(0.07, 0.0, -0.6), 40.0),
             (20.3, b(0.05, -1.4, -0.35), b(0.06, 0.0, -0.58), 40.0), (21.4, b(0.0, -2.6, 0.2), b(0.05, 0.0, -0.36), 34.0),
-            (25.6, b(0.0, -2.4, 0.15), b(0.05, 0.0, -0.3), 34.0), (27.4, b(0.03, -1.6, -0.05), b(0.05, 0.0, -0.32), 40.0)]
+            (25.6, b(0.0, -2.4, 0.15), b(0.05, 0.0, -0.3), 34.0), (27.4, b(0.03, -1.6, -0.05), b(0.05, 0.0, -0.32), 40.0),
+            (29.4, b(0.04, -1.25, -0.12), b(0.05, 0.0, -0.3), 44.0), (30.3, b(0.02, -0.7, 0.05), b(0.0, 0.0, -0.05), 44.0)]
     loc, tg, lens = hcam(keys, t)
     look(loc, tg, lens, FRAG.location - D_F * 0.2 + Vector((0, -0.05, 0)), 0.8)
 
@@ -303,7 +304,9 @@ def run(f0, f1, step, out):
                     saved = CK.pairs; CK.pairs = [P for P in saved if not P['a'].hide_render and all(not x.hide_render for x in P['t'])]
                     CK.frame(f); CK.pairs = saved
                     pp = {'mundo': w}
-                    if w == 'A': pp['ponta'] = list(world_to_camera_view(sc, CAM, THORN.location))[:2]
+                    if w == 'A':
+                        pp['ponta'] = list(world_to_camera_view(sc, CAM, THORN.location))[:2]; pp['furo'] = list(world_to_camera_view(sc, CAM, TIP0))[:2]
+                        if f / FPS > T_BREAK: pp['fratura'] = list(world_to_camera_view(sc, CAM, THORN.matrix_world @ (t_off(TZF) + Vector((0, 0, TZF)))))[:2]
                     else: pp['fragmento'] = list(world_to_camera_view(sc, CAM, FRAG.location - D_F * 0.2))[:2]
                     pts[f] = pp
                 continue

@@ -10,8 +10,8 @@ N = 972                                   # 32,4 s a 30 fps
 def sm(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 def cap_pos(t):
     """(x, y) da legenda em pixels de 1080x1920: no dedo (A) o espinho desce pelo centro -> legenda à esquerda."""
-    if t < 8.4 or t >= 27.2:
-        return (300, 1520) if t < 7.0 else (540, 1560)
+    if t < 8.4: return (260, 1540)
+    if t >= 30.1: return (540, 1680)
     return (540, 1600)                    # corte: o fragmento fica no alto/meio; a base do quadro é só derme
 os.makedirs(OUT, exist_ok=True); miss = []
 for f in range(N):
