@@ -10,6 +10,7 @@ from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 from bpy_extras.object_utils import world_to_camera_view
 exec(open(os.path.join(HERE, '..', '..', '..', 'tools', 'check_contact.py')).read())
+exec(open(os.path.join(HERE, '..', '..', '..', 'tools', 'camera_num.py')).read())
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 FPS = 30; DUR = 32.4
 CHECK = bool(os.environ.get('CHECK'))
@@ -130,24 +131,9 @@ def state_A(t):
         FK['cone'].value = 0.0; FK['nod'].value = 1.0
         DOT.hide_render = False; DOT.location = V(TIP0.x, TIP0.y, skin_z(0.0, round(FK['nod'].value, 2)) + 0.012); DOT.scale = (0.022, 0.022, 0.006)
     bpy.context.view_layer.update()
-    # ---------- câmera (presa ao dedo)
-    tgt0 = TIP0 + AX * 0.32
-    if t < 29.0:
-        fr = THORN.matrix_world @ (t_off(TZF) + Vector((0, 0, TZF)))
-        keys = [(0.0, TIP0 + V(0.32, -2.45, -0.05), tgt0, 46.0), (3.7, TIP0 + V(0.30, -2.15, -0.02), tgt0, 54.0),
-                (5.0, TIP0 + V(0.25, -2.0, -0.12), TIP0 + AX * 0.4, 52.0), (6.4, TIP0 + V(0.2, -2.1, -0.3), TIP0 + AX * 0.55, 50.0)]
-        loc, tg, lens = hcam(keys, t)
-        if t > 6.4:                                  # acompanha a face de fratura e volta ao furo para o mergulho
-            frs = THORN.matrix_world @ (t_off(TZF) + Vector((0, 0, TZF)))
-            k2 = [(6.4, loc, tg, lens), (7.3, frs + V(-0.3, -0.7, 0.32), frs, 80.0), (7.75, frs + V(-0.3, -0.7, 0.32), frs, 82.0),
-                  (8.6, TIP0 + V(0.05, -0.55, -0.32), TIP0, 60.0)]
-            loc, tg, lens = hcam(k2, t)
-        look(loc, tg, lens, (tg if t > 6.4 else TIP0 + AX * 0.08), 2.8)
-    else:
-        tE = TIP0 + V(0, 0, 0.16)
-        loc, tg, lens = hcam([(29.8, TIP0 + V(0.05, -0.75, -0.3), TIP0, 55.0), (30.9, TIP0 + V(0.3, -1.8, -0.15), tE, 52.0),
-                              (32.4, TIP0 + V(0.27, -1.5, -0.12), tE, 58.0)], t)
-        look(loc, tg, lens, TIP0, 2.8)
+    # ---------- câmera numérica (tools/camera_num.py; plano em CAM_A / CAM_END)
+    loc, tg, lens = (CAM_A if t < 29.0 else CAM_END).at(t)
+    look(loc, tg, lens, (tg if 6.4 < t < 29.0 else (TIP0 + AX * 0.08 if t < 29.0 else TIP0)), 2.8)
 
 # =====================================================================================  MUNDO B: o corte
 def world_B_visible(on):
@@ -262,14 +248,11 @@ def state_B(t):
             hideo(ob, False); ob.location = Vector((cen.x, BX.y, cen.z)); ob.rotation_euler = (0, math.radians(90) - A_F, 0); ob.scale = (0.5, 1.0, 1.0)
             bpy.data.materials['capsule%d' % k].node_tree.nodes['CAPR'].outputs[0].default_value = -3.3 + 6.6 * sstep(26.3 + 0.7 * k, 27.7 + 0.7 * k, t)
     bpy.context.view_layer.update()
-    # ---------- câmera
-    keys = [(8.1, b(0.0, -0.9, 0.55), b(0.0, 0.0, -0.08), 40.0), (9.2, b(0.15, -2.6, 0.25), b(0.18, 0.0, -0.5), 34.0),
-            (13.8, b(0.2, -2.25, 0.1), b(0.2, 0.0, -0.5), 34.0), (16.4, b(0.08, -1.5, -0.3), b(0.07, 0.0, -0.6), 40.0),
-            (20.3, b(0.05, -1.4, -0.35), b(0.06, 0.0, -0.58), 40.0), (21.4, b(0.0, -2.6, 0.2), b(0.05, 0.0, -0.36), 34.0),
-            (25.6, b(0.0, -2.4, 0.15), b(0.05, 0.0, -0.3), 34.0), (27.4, b(0.03, -1.6, -0.05), b(0.05, 0.0, -0.32), 40.0),
-            (29.4, b(0.04, -1.25, -0.12), b(0.05, 0.0, -0.3), 44.0), (30.3, b(0.02, -0.7, 0.05), b(0.0, 0.0, -0.05), 44.0)]
-    loc, tg, lens = hcam(keys, t)
+    # ---------- câmera numérica (plano em CAM_B)
+    loc, tg, lens = CAM_B.at(t)
     look(loc, tg, lens, FRAG.location - D_F * 0.2 + Vector((0, -0.05, 0)), 0.8)
+
+exec(open(os.path.join(HERE, 'camplan.py')).read())
 
 def state(t, w):
     (state_A if w == 'A' else state_B)(t)

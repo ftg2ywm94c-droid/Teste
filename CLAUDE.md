@@ -113,7 +113,7 @@ Fica só como referência de checagem de fatos. A estrutura e a duração dele N
 - Antes de renderizar, fazer um frame de teste da cena mais escura e da cena do gancho e olhar no celular.
 
 ### Câmera
-- Uma câmera que **viaja** por um único mundo 3D: push-in lento, drift suave, sem tremor, foco travado. Cortes duros: no máximo 6 por minuto; o ideal é zero — a mudança de imagem vem do movimento da câmera e do processo, não do corte.
+- Uma câmera que **viaja** por um único mundo 3D, sem tremor, foco travado — com movimentos em números e curvas nomeadas (ver "Câmera numérica" abaixo). Cortes duros: no máximo 6 por minuto; o ideal é zero — a mudança de imagem vem do movimento da câmera e do processo, não do corte.
 - Nova imagem a cada ~3 segundos (novo ângulo, novo detalhe, nova peça).
 - Nenhum plano parado por mais de 3 s sem movimento de câmera ou de processo.
 
@@ -122,6 +122,33 @@ Fica só como referência de checagem de fatos. A estrutura e a duração dele N
 - Entrega: 1080x1920, 30 fps, H.264/HEVC, áudio AAC.
 - **Plano de render (travado 05/12/2026):** renderizar em 720x1280 com menos amostras + denoise do Blender, depois ampliar para 1080x1920 (~10–12h em vez de ~60h). Antes do render final, mostrar 1 quadro nessa qualidade para o Bruno comparar. Nunca renderizar 1080x1920 nativo sem a ordem dele.
 - Duração final: 30–38 s. Se passar, cortar texto com aprovação do Bruno, não acelerar a voz.
+
+### Câmera numérica + render por cena — REGRA PERMANENTE (Bruno, 23/12/2026)
+> Vale para todo vídeo, inclusive o que estiver em andamento (sem mudar narração, roteiro, elenco nem cenas aprovadas — só a câmera ganha números). Onde conflitar com "push-in lento / drift suave" acima, esta regra vence. Ferramenta: `tools/camera_num.py` (curvas, soma de movimentos e teste de velocidade).
+
+**Câmera numérica**
+1. Nenhum beat descreve câmera só com adjetivo ("lento", "suave", "travado"). Todo beat traz números: escala inicial→final, deslocamento, duração e curva nomeada:
+   - **Pico** — cubic-bezier(0.825, 0, 0.15, 1): mudar de enquadramento/escala.
+   - **Pico suave** — (0.695, 0, 0.29, 1): empurrão de câmera.
+   - **Freio longo** — (0.35, 0, 0, 1): entrada de objeto/personagem.
+2. A câmera nunca para. Deriva mínima em toda cena: escala 1,00 → 1,08–1,12 ao longo do beat.
+3. Cada movimento começa 0,3–1,3 s antes de o anterior terminar. A velocidade da câmera nunca cai a zero entre beats/cenas (nem nas fusões).
+4. O movimento CHEGA na palavra importante da narração: mantém a hora de chegada e adianta só o começo.
+5. Push-in de impacto: até ~1,45 no momento da virada/contato. Pull-out de revelação: começa em ~1,45 e abre para 1,00.
+6. Alternar a direção do deslize entre beats vizinhos. Nunca o mesmo movimento 3x seguidas.
+7. Movimento linear proibido, exceto rolagem de fundo/textura.
+8. A câmera continua sem atravessar geometria nenhuma (a regra de contato da Seção 14 vale por cima desta).
+- Lição do espinho: dois movimentos vizinhos em sentidos opostos (recuo × empurrão, deslize ← × →, ambos na mesma linha) se anulam na sobreposição e a câmera quase para. Alternar o deslize, mas manter a escala no mesmo sentido ou trocar uma das componentes por subida/descida.
+
+**Conferência obrigatória no relatório**
+- Listar a câmera de cada beat com os números usados (início→chegada, palavra de chegada, escala inicial→final, deslocamento, deslize, curva, sobreposição).
+- Teste de velocidade: velocidade mínima entre dois picos ÷ menor pico tem que ficar entre 10% e 85%. Abaixo de 10% a câmera quase parou = reprova, corrige e re-renderiza o trecho antes de entregar.
+
+**Render por cena**
+- Renderizar cada beat/cena em pasta/arquivo separado, retomável: se travar ou cair, continua da cena que faltou, sem recomeçar o vídeo inteiro.
+- No relatório, dizer quais cenas já estão renderizadas e quais faltam.
+
+NÃO POSTAR nada sem o ok do Bruno. Nenhum render final sem aprovação.
 
 ## 6. Animação de personagem e física — SEÇÃO TRAVADA
 
