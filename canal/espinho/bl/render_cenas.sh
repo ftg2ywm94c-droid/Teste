@@ -28,7 +28,7 @@ for c in "${CENAS[@]}"; do set -- $c
   D="$OUT/cena_$id"; mkdir -p "$D"
   [ -f "$D/OK" ] && { echo "cena $id já pronta"; continue; }
   echo "== cena $id ($f0–$((f1-1))) $(date +%H:%M)"
-  nice -n 10 "$B" -b --python-exit-code 1 -P "$HERE/anim.py" -- "$D" "$f0" "$f1" -t "${THREADS:-4}" > "$D/render.log" 2>&1
+  nice -n 10 "$B" -b --python-exit-code 1 -P "$HERE/anim.py" -- "$D" "$f0" "$f1" 1 > "$D/render.log" 2>&1
   n=$(ls "$D"/f_*[0-9].png 2>/dev/null | wc -l)
   if [ "$n" -eq $((f1 - f0)) ]; then touch "$D/OK"; echo "cena $id PRONTA $(date +%H:%M)"; else echo "cena $id incompleta ($n/$((f1-f0))) — rode de novo"; exit 1; fi
 done
