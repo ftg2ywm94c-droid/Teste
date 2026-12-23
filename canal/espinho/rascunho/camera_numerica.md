@@ -13,7 +13,8 @@ Escala = tamanho aparente do assunto (lente ÷ distância até o alvo), 1,00 no 
 | 4 | 2,70→5,05 | "puxa" | empurrão (antecipação) | pico suave | 1,00→1,10 | 6% | ← | 1,24 s |
 | 5 | 4,00→6,71 | "quebra" | desce com a haste | pico suave | 1,00→1,08 | 9% | → | 1,05 s |
 | 6 | 5,60→7,50 | "lá dentro" | reenquadra na face de fratura (segue a haste) | pico | 1,00→2,82 | 74% | ← | 1,11 s |
-| 7 | 6,50→8,60 | "dentro" | mergulho no furo (fusão para o corte) | pico | 1,00→0,97 | 68% | → | 1,00 s |
+| 7 | 6,90→8,00 | "lá dentro → mergulho" | deriva na face de fratura | pico suave | 1,00→1,10 | 8% | — (só escala) | 0,60 s |
+| 8 | 7,20→8,60 | "dentro" | mergulho no furo (fusão para o corte) | pico | 1,00→0,88 | 74% | → | 0,80 s |
 
 Teste de velocidade (mínimo entre dois picos ÷ menor pico; passa entre 10% e 85%). Pico = máximo local cujo vale até o vizinho cai abaixo de 85% (ondulação menor é o mesmo movimento):
 
@@ -24,11 +25,11 @@ Teste de velocidade (mínimo entre dois picos ÷ menor pico; passa entre 10% e 8
 | 2,63 | 3,87 | 3,23 | 39% | passa |
 | 3,87 | 5,37 | 4,60 | 25% | passa |
 | 5,37 | 6,57 | 5,67 | 61% | passa |
-| 6,57 | 7,57 | 7,27 | 29% | passa |
+| 6,57 | 7,90 | 7,50 | 11% | passa |
 
 Maior intervalo entre dois picos: 1,50 s (limite 3,5 s) — passa.
 
-Velocidade mínima dentro do mundo: 0.050/s aos 8,53 s (1% do pico máximo 8.341/s aos 6,57 s).
+Velocidade mínima dentro do mundo: 0.051/s aos 4,60 s (1% do pico máximo 8.946/s aos 7,90 s).
 
 ## Mundo B (8,10–30,30 s)
 
@@ -83,7 +84,7 @@ Maior intervalo entre dois picos: 1,10 s (limite 3,5 s) — passa.
 
 Velocidade mínima dentro do mundo: 0.020/s aos 32,33 s (0% do pico máximo 4.526/s aos 30,27 s).
 
-Fusão A→B (8,10–8,60 s): velocidade mínima 0.196/s — a câmera não para.
+Fusão A→B (8,10–8,60 s): velocidade mínima 0.300/s — a câmera não para.
 Fusão B→A-fim (29,80–30,30 s): velocidade mínima 0.130/s — a câmera não para.
 
 **Resultado: PASSOU**

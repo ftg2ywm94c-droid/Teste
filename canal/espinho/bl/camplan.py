@@ -21,7 +21,8 @@ CAM_A_MOVES = [
     Move(2.70, 5.05, 'pico_suave', 'empurrão (antecipação)',      'puxa',        scale=1.10, truck=-0.06),
     Move(4.00, 6.71, 'pico_suave', 'desce com a haste',           'quebra',      scale=1.08, truck=+0.05, lift=-0.15),
     Move(5.60, 7.50, 'pico',       'reenquadra na face de fratura (segue a haste)', 'lá dentro', to=_frac_frame),
-    Move(6.50, 8.60, 'pico',       'mergulho no furo (fusão para o corte)', 'dentro', to=(TIP0 + V(0.05, -0.55, -0.32), TIP0, 60.0)),
+    Move(6.90, 8.00, 'pico_suave', 'deriva na face de fratura', 'lá dentro → mergulho', scale=1.10, lift=-0.05),
+    Move(7.20, 8.60, 'pico',       'mergulho no furo (fusão para o corte)', 'dentro', to=(TIP0 + V(0.05, -0.55, -0.32), TIP0, 60.0)),
 ]
 CAM_A = Rig(TIP0 + V(0.32, -2.45, -0.05), tgt0, 46.0, CAM_A_MOVES)
 
