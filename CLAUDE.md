@@ -42,6 +42,30 @@
 - Movimento suave (checks de câmera da engine PASS: sem tranco isolado; chaves extras além dos cortes); a câmera
   nunca atravessa geometria durante a viagem (`tools/check_contact.py` + `tools/check_clipping.py`).
 
+## CÂMERA NUMÉRICA + RENDER POR CENA (regra permanente, Bruno, 23/12/2026)
+Vale por cima da regra CÂMERA DO E SE? (altura, viagem) e por baixo da FÍSICA DE CONTATO (câmera nunca atravessa nada).
+1. Nenhum beat descreve câmera só com adjetivo ("lento", "suave", "travado"). Todo beat traz números: escala
+   inicial→final, deslocamento, duração e curva nomeada:
+   - Pico, cubic-bezier(0.825, 0, 0.15, 1): mudar de enquadramento/escala.
+   - Pico suave, cubic-bezier(0.695, 0, 0.29, 1): empurrão de câmera.
+   - Freio longo, cubic-bezier(0.35, 0, 0, 1): entrada de objeto/personagem.
+2. A câmera nunca para: deriva mínima em toda cena, escala 1,00 → 1,08–1,12 ao longo do beat.
+3. Cada movimento começa 0,3–1,3 s antes de o anterior terminar; a velocidade nunca cai a zero entre beats/cenas.
+4. O movimento CHEGA na palavra importante da narração: mantém a hora de chegada e adianta só o começo.
+5. Push-in de impacto até ~1,45 na virada/contato. Pull-out de revelação começa em ~1,45 e abre para 1,00.
+6. Alternar a direção do deslize entre beats vizinhos; nunca o mesmo movimento 3x seguidas.
+7. Movimento linear proibido (exceto rolagem de fundo/textura).
+8. A câmera continua sem atravessar geometria (`tools/check_contact.py` + `tools/check_clipping.py`).
+Ferramentas: `tools/numcam.py` (curvas nomeadas, movimentos sobrepostos, escala = zoom pela lente) e
+`tools/check_camspeed.py <história>` (lista a câmera de cada beat e faz o teste de velocidade).
+Conferência obrigatória no relatório:
+- Câmera de cada beat com os números usados (escala inicial→final, deslocamento, duração, curva).
+- Teste de velocidade: velocidade mínima entre dois picos ÷ menor pico entre 10 % e 85 %. Abaixo de 10 % a câmera
+  quase parou = reprova; corrige e re-renderiza o trecho antes de entregar.
+Render por cena: cada beat/cena em arquivo separado e retomável (`tools/render_by_shot.sh <história> <qualidade>`;
+se cair, continua da cena que faltou). `tools/render_by_shot.sh <história> <qualidade> --status` lista as cenas
+prontas e as que faltam; o relatório diz isso. NÃO POSTAR sem ok do Bruno; nenhum render final sem aprovação.
+
 ## CENÁRIO DO E SE? (regra permanente, Bruno, 19/12/2026)
 - Caprichar nas texturas: mar, água, areia, sol, nuvem, montanha, todo o cenário. Relevo, pedras e vegetação
   modelados no Blender 5.2.6; céu, água e superfícies pintados no `look.glsl` com detalhe (sem cor chapada, sem

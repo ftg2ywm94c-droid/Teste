@@ -9,6 +9,8 @@ Mapa (metros da engine, boneco ~3,3 m): torre pronta (30 m = 828 m) em TP, torre
 construída 18,1 m = ~500 m) em TO, com o pórtico de trilhos virado para a praça; parede baixa com o degrau em WALL.
 """
 
+import json
+import os
 import sys
 from math import cos, pi, sin
 from pathlib import Path
@@ -43,7 +45,7 @@ _HERO = {}
 TP = V(-10.0, 0.0, -8.0)          # torre pronta
 TO = V(11.0, 0.0, -8.0)           # torre em obra (girada pi: pórtico para a praça, +z)
 R_TO = rot(pi)
-WALL = V(-1.0, 0.0, 16.0)         # parede baixa com o degrau (girada pi: degrau para +z)
+WALL = V(2.5, 0.0, -3.5)          # parede baixa com o degrau, atrás do Rival e na linha da sombra da torre pronta
 R_WALL = rot(pi)
 BASE_H = 0.45
 BUILT, BLOCK_H, DESIGN = 16.3, 1.8, 36.2
@@ -106,6 +108,8 @@ def world(m):
     rng = np.random.default_rng(1000)
     for i in range(26):
         ang = 2 * pi * i / 26 + rng.uniform(-0.08, 0.08)
+        if sin(ang) > 0.55:   # corredor da câmera (lado +z da praça) livre de árvores
+            continue
         rx, rz = 44 + rng.uniform(-3, 6), 40 + rng.uniform(-3, 6)
         p = V(rx * cos(ang), 0, -2 + rz * sin(ang))
         h = rng.uniform(5.5, 8.5)
@@ -303,6 +307,8 @@ def arms_test(m, t):
 
 def animate(m, t):
     s = m.shot
+    if s in dict(BEATS):
+        return animate_film(m, t)
     if s in ("maquetes", "topo_obra"):
         draw_block(m, 0.55 if s == "topo_obra" else 1.0)
         if s == "topo_obra":
@@ -334,6 +340,22 @@ def animate(m, t):
                            feet=feet, nfeet=len(fp) // 2, obraLit=float(lit), shadeC=np.array([0, 0, 0.0], "f4")))
 
 
+def animate_film(m, t):
+    u = min(1.0, max(0.0, (t - w(66)) / (w(77) - w(66))))   # bloco sobe de "obra" até "ganhou"
+    draw_block(m, u)
+    lever(m, -0.5 if w(66) <= t < w(77) else 0.0)
+    if w(40) <= t < w(122):
+        outline_design(m, min(1.0, max(0.0, (t - w(41)) / (w(55) - w(41)))))
+    film_cast(m, t)
+    feet = np.zeros((16, 3), "f4")
+    fp = [p for sl in m.soles[:8] for p in sl]
+    if fp:
+        feet[: len(fp)] = np.array(fp)
+    lit = BUILT + BLOCK_H if t >= w(80) else 0.0
+    m.uniforms.update(dict(crack=0.0, stationOn=0.0, rainy=0.0, pool=np.array([0, 0, 0, 0.0], "f4"),
+                           feet=feet, nfeet=len(fp) // 2, obraLit=float(lit), shadeC=np.array([0, 0, 0.0], "f4")))
+
+
 def T(x):
     return tuple(float(v) for v in x)
 
@@ -344,7 +366,7 @@ def shot(name, t0, eye, aim, fov, shadow, drift=(0, 0, 0)):
                 shadow=shadow, sd=0.3)
 
 
-SHOTS = [
+TEST_SHOTS = [
     shot("maquetes", 0.0, V(0.5, 10.0, 62.0), V(0.5, 13.0, -6.0), 50, ((0, 0, -2), 36), (0.3, 0, 0)),
     shot("torre_pronta", 1.0, TP + V(9.0, 8.5, 20.0), TP + V(0, 16.0, 0), 50, (T(TP), 20)),
     shot("topo_obra", 2.0, TO + V(9.0, 12.0, 34.0), TO + V(-1.0, 21.0, 0), 54, (T(TO), 26)),
@@ -355,7 +377,96 @@ SHOTS = [
     shot("degrau", 7.9, T(WALL + V(4.5, 3.4, 9.0)), T(WALL + V(0.3, 1.5, 0.6)), 40, (T(WALL), 8)),
     shot("bracos", 8.9, V(-2.6, 3.2, 20.5), V(-2.6, 1.8, 10.2), 40, ((-2.6, 0, 10), 8)),
 ]
-scene = Scene(9.9, SHOTS, world, animate, shader=(HERE / "look.glsl").read_text(), music=0, cast=CAST)
+
+# ============================================================================== FILME: câmera numérica (regra 23/12/2026)
+sys.path.insert(0, str(HERE.parent.parent / "tools"))
+from numcam import Cam  # noqa: E402
+
+_wf = HERE / "words.json"
+WORDS = json.loads(_wf.read_text())
+if len(WORDS) < 20:  # voz ainda não gerada: tempos ESTIMADOS (59 s, ritmo medido do Luciano); a voz real substitui
+    WORDS = json.loads((HERE / "words-estimativa.json").read_text())
+END = WORDS[-1]["e"] + 1.2
+
+
+def w(i):
+    """Hora de início da palavra i do script (índice fixo: o movimento chega nela)."""
+    return WORDS[i]["s"]
+
+
+def wn(i):
+    return WORDS[i]["w"].strip(".,!:“”")
+
+
+# lugares no mapa (os bonecos entram aqui nos trechos)
+RAF = V(-4.0, 0, 4.0)
+RIV = V(5.2, 0, 3.6)
+BRU_FITA = V(-3.4, 0, -1.2)
+BRU_ALAV = LEVER_PIVOT * V(1, 0, 1) + V(-1.45, 0, 0.35)
+H1, H2 = V(-1.2, 0, 7.0), V(1.2, 0, 7.4)
+RIV_DEGRAU = WALL + V(-0.3, 0, 1.2)
+STEP = WALL + R_WALL @ V(0.6, 0.45, -0.275)
+
+cam = Cam((5.0, 3.0, 23.0), (2.0, 2.6, 3.0), fov0=50.0)
+C = cam
+# B1 gancho (0–w8): desliza para a esquerda e para entre Rafael e a torre pronta; Rival ao fundo junto à obra
+C.go("b1_desliza_esq", w(6), 2.6, "pico", eye=(-0.5, 3.1, 22.0), aim=(0.2, 2.5, 3.0), beat="gancho", word=wn(6))
+# B2 recorde: recua (Pico suave, chega no 828) e grua subindo pela torre pronta até a ponta (Pico, chega em "andares")
+C.go("b2_recua", w(14), 2.0, "pico_suave", eye=(1.5, 3.4, 27.0), aim=(-7.5, 3.5, -4.0), scale=1.0, beat="recorde", word=wn(14))
+C.go("b2_grua_sobe", w(18), 3.6, "pico_suave", eye=(-0.5, 6.5, 31.0), aim=(-10.0, 25.0, -8.0), beat="recorde", word=wn(18))
+# B3 risada: arco à direita até o close do Rival na frase (Pico), aperta na fala, volta e desliza até Rafael
+C.go("b3_close_rival", w(25), 2.0, "pico", eye=(3.4, 3.0, 10.0), aim=(5.2, 2.7, 3.6), scale=1.30, beat="risada", word=wn(25))
+C.go("b3_desliza_rafael", w(31) + 0.35, 1.9, "pico", eye=(-2.4, 3.0, 12.5), aim=(-4.0, 2.4, 4.0), scale=1.0, beat="risada", word=wn(31))
+# B4 desenho: viaja para a direita e sobe com o contorno tracejado até o topo de 1.000 m; desce até o queixo do Rival
+C.go("b4_viaja_dir", w(48), 3.4, "pico_suave", eye=(6.0, 9.0, 30.0), aim=(11.0, 20.0, -8.0), scale=1.0, beat="desenho", word=wn(48))
+C.go("b4_sobe_contorno", w(55), 2.3, "pico_suave", eye=(8.0, 14.0, 33.0), aim=(11.0, 33.0, -8.0), beat="desenho", word=wn(55))
+C.go("b4_desce_rival", w(61), 2.4, "pico", eye=(3.0, 3.2, 12.0), aim=(4.9, 2.9, 3.6), scale=1.0, beat="desenho", word=wn(61))
+# B5 obra retomada: arco baixo para a esquerda em volta da base da obra, seguindo o bloco que sobe; chega nas palmas
+C.go("b5_arco_esq", w(69), 2.6, "pico_suave", eye=(0.6, 2.8, 13.5), aim=(8.0, 6.0, 1.0), beat="obra", word=wn(69))
+C.go("b5_segue_bloco", w(73), 2.0, "freio_longo", eye=(3.4, 2.5, 12.2), aim=(6.6, 9.5, 1.5), scale=1.10, beat="obra", word=wn(73))
+# B6 andares: grua sobe pelas faixas que acendem (chega em "cem") e desce pela direita até o Rival apontando
+C.go("b6_grua_andares", w(82), 1.9, "pico_suave", eye=(4.5, 9.0, 16.0), aim=(11.0, 16.0, -6.0), scale=1.0, beat="andares", word=wn(82))
+C.go("b6_desce_rival", w(89), 2.4, "pico", eye=(7.6, 3.0, 11.0), aim=(5.0, 3.0, 3.6), beat="andares", word=wn(89))
+# B7 escada: desliza para a esquerda até a parede do degrau (chega em "escada"), empurra na prancheta, desce ao degrau
+C.go("b7_desliza_parede", w(98), 3.5, "pico_suave", eye=(0.2, 3.3, 10.5), aim=(2.0, 1.7, -2.4), scale=1.0, beat="escada", word=wn(98))
+C.go("b7_empurra_prancheta", w(109), 2.4, "pico_suave", eye=(-0.1, 3.5, 5.2), aim=(0.0, 2.1, -1.3), scale=1.12, beat="escada", word=wn(109))
+C.go("b7_degrau", w(115), 1.9, "pico_suave", eye=(3.4, 2.9, 4.6), aim=(STEP[0], 0.9, STEP[2] + 0.2), scale=1.0, beat="escada", word=wn(115))
+# B8 virada: close do Rival procurando, grua até o topo interrompido, PUSH-IN de impacto 1,45 em "nenhum", revela a pronta
+C.go("b8_close_rival", w(128), 1.9, "pico", eye=(0.2, 3.2, 3.6), aim=(RIV_DEGRAU[0], 3.0, RIV_DEGRAU[2]), scale=1.25, beat="virada", word=wn(128))
+C.go("b8_grua_topo", w(133), 2.1, "pico_suave", eye=(-1.0, 6.5, 10.0), aim=(11.0, 18.3, -8.0), scale=1.0, beat="virada", word=wn(133))
+C.go("b8_push_impacto", w(134) + 0.25, 0.95, "pico_suave", scale=1.45, beat="virada", word=wn(134), parallel=True)
+C.go("b8_sombra_rival", w(137), 1.8, "pico", eye=(5.8, 3.2, 5.2), aim=(-1.0, 4.6, -4.6), scale=1.0, beat="virada", word=wn(137))
+C.go("b8_revela_pronta", w(140), 2.4, "pico_suave", eye=(4.0, 3.6, 7.0), aim=(-10.0, 24.0, -8.0), beat="virada", word=wn(140))
+# B9 revelação: PULL-OUT de 1,45 para 1,00, recua e sobe para o plano largo com os dois topos (chega no "500")
+C.go("b9_pullout", w(150), 3.0, "pico", eye=(0.5, 10.0, 52.0), aim=(0.5, 14.0, -8.0), scale=1.0, beat="revelacao", word=wn(150))
+BEATS = [("gancho", 0.0), ("recorde", w(8) - 0.25), ("risada", w(20) - 0.25), ("desenho", w(40) - 0.25), ("obra", w(62) - 0.25),
+         ("andares", w(78) - 0.25), ("escada", w(94) - 0.25), ("virada", w(122) - 0.25), ("revelacao", w(141) - 0.25)]
+# regra 3/4: chegada na palavra, começo adiantado 1,3 s antes do fim do anterior; regra 2: deriva nas emendas
+C.chain(overlap=0.6)
+C.handoff_drift(BEATS, END, ratios=(1.10, 1.09, 1.10, 1.08, 1.10, 1.09, 1.10, 1.08, 1.05))
+C.drift("revelacao_deriva_fim", END + 0.8, 3.6, 1.04, eye=(0.0, 0.3, -1.2), beat="revelacao", word="(último quadro)")
+C.resolve()
+CAM_PLAN = cam.plan()
+SHOTS = cam.shots(BEATS, END, light="golden", shadow=((0, 0, -2), 34))
+
+
+def film_cast(m, t):
+    """Bonecos parados nos lugares planejados (só para conferir enquadramento; a atuação entra nos trechos)."""
+    stand(m, t, rafael, RAF, 0.15, "rafa", expression="smile")
+    stand(m, t, hosp, H1, 0.0, "hosp", expression="surprised")
+    stand(m, t, hosp2, H2, -0.1, "hosp2", expression="surprised")
+    j = int(t >= w(96))   # cada lugar provisório tem a sua marca de apoio (nos trechos eles andam de verdade)
+    rv, ry = (RIV_DEGRAU, pi - 0.3) if j else (RIV, -0.4)
+    stand(m, t, rival, rv, ry, "rival", expression="squint", feet=foot_pair(rv, ry, ids=(10 * j, 10 * j + 1)))
+    jb = 1 if w(62) <= t < w(94) else (2 if t >= w(94) else 0)
+    bp = (BRU_FITA, BRU_ALAV, WALL + V(-2.3, 0, 1.9))[jb]
+    stand(m, t, bruno, bp, 0.6, "bruno", expression="neutral", feet=foot_pair(bp, 0.6, ids=(10 * jb, 10 * jb + 1)))
+
+TESTE = bool(os.environ.get("TORRE_TESTE"))
+if TESTE:
+    scene = Scene(9.9, TEST_SHOTS, world, animate, shader=(HERE / "look.glsl").read_text(), music=0, cast=CAST)
+else:
+    scene = Scene(END, SHOTS, world, animate, shader=(HERE / "look.glsl").read_text(), music=0, cast=CAST)
 
 # luz projetada (contorno tracejado e linha marcadora) não tem corpo; céu e fundo 2D distante também não
 CONTACT_IGNORE_K = {178, 179, 195, 118}

@@ -38,9 +38,9 @@ vec3 skyC(vec3 d){
     float dens=fbm(q+1.3*w);
     float cov=smoothstep(.50,.56,dens)*smoothstep(.015,.07,h)*(1.-smoothstep(.5,.85,h));
     float lit=sat((dens-fbm(q+1.3*w+normalize(L.xz+1e-4)*.22))*9.+.45);
-    vec3 shade=vec3(.56,.46,.68),litc=vec3(1.32,1.02,.76);
+    vec3 shade=vec3(.56,.46,.68),litc=vec3(1.10,.88,.72);   // nuvens sem estourar (câmera olha para o lado do sol)
     vec3 cl=mix(shade,litc,lit);
-    cl+=vec3(1.,.75,.45)*pow(sat(mu),12.)*(1.-smoothstep(.5,.66,dens))*1.4;  // borda prateada perto do sol
+    cl+=vec3(1.,.75,.45)*pow(sat(mu),12.)*(1.-smoothstep(.5,.66,dens))*.6;  // borda prateada perto do sol
     c=mix(c,cl,cov);
     // névoa na linha do horizonte
     c=mix(c,vec3(1.05,.80,.64),(1.-smoothstep(0.,.05,h))*.6);
