@@ -1,0 +1,229 @@
+<!-- Example for the graph skill: our own clip, built for a local frame-by-frame renderer (fonts load from local paths here; use system fonts instead.) -->
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>views</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0a101c}
+canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// /graph: "My Instagram views" — Karam's real reel views per week, Nov 2026 (sums in clips/views/DATA.md).
+// Near-black navy, soft dark-red glow, bold white title, faint grid, glowing pink-to-orange bars that grow one after
+// another with their values counting up on top. The last (biggest) bar is the orange, glowing one.
+// Timed to the ref's /graph chart (ref30 f800-f893, clip t = reel t - 26.633), using HIS measured count-up curves:
+// 0.067-0.567 Nov 2 bar -> 146K (his Mar curve)   0.533-0.80 Nov 9 sliver -> 14K (his Apr curve, compressed)
+// 0.70-1.167 Nov 16 -> 1.5M (his Apr curve, lands where his Apr lands)
+// 1.10-2.033 Nov 23 -> 2.0M (his Nov curve: passes half at ~1.3, shows 2.0M at 2.033 like his 1.5M)
+// 2.40-2.567 green pill "13.6x" fades in (no slide), like his.   Full screen ends 3.1; tail breathes.
+window.DURATION = 6.0;
+const W = 1080, H = 1920;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const easeOut = (k) => 1 - Math.pow(1 - clamp(k), 3);
+const easeIO = (k) => (k = clamp(k), k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+
+const FONT = 'Inter';
+const MAX = 2000000;
+// his curves as [clip t, fraction of final value], read frame by frame off his value labels
+const MAR = [[0.067,0],[0.1,.17],[0.133,.33],[0.167,.47],[0.2,.59],[0.233,.67],[0.267,.75],[0.3,.815],[0.333,.865],
+  [0.367,.905],[0.4,.94],[0.433,.965],[0.467,.98],[0.5,.99],[0.533,.995],[0.567,1]];
+const APR = [[0.533,0],[0.567,.075],[0.6,.214],[0.633,.337],[0.667,.448],[0.7,.545],[0.733,.629],[0.767,.703],[0.8,.768],
+  [0.833,.82],[0.867,.865],[0.9,.9],[0.933,.93],[0.967,.954],[1.0,.97],[1.033,.983],[1.067,.99],[1.1,.997],[1.167,1]];
+const NOV = [[1.1,0],[1.133,.044],[1.167,.147],[1.2,.243],[1.233,.332],[1.267,.413],[1.3,.488],[1.333,.556],[1.367,.617],
+  [1.4,.668],[1.433,.695],[1.467,.733],[1.5,.77],[1.533,.795],[1.567,.84],[1.6,.858],[1.633,.875],[1.667,.905],
+  [1.8,.935],[1.9,.955],[2.0,.975],[2.033,.986],[2.1,.996],[2.167,1]];
+// remap a curve's time span onto [a, b]
+const span = (K, a, b) => { const k0 = K[0][0], k1 = K[K.length - 1][0]; return K.map(([t, f]) => [a + (t - k0) / (k1 - k0) * (b - a), f]); };
+const curveAt = (K, t) => {
+  if (t <= K[0][0]) return 0;
+  for (let i = 1; i < K.length; i++) if (t <= K[i][0]) return lerp(K[i - 1][1], K[i][1], (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]));
+  return 1;
+};
+const BARS = [
+  { label: 'Nov 2',  v: 146169,  K: MAR },
+  { label: 'Nov 9',  v: 13753,   K: span(APR, 0.533, 0.80) },
+  { label: 'Nov 16', v: 1496673, K: span(APR, 0.70, 1.167) },
+  { label: 'Nov 23', v: 1983032, K: NOV, hot: true },
+];
+BARS.forEach(b => { b.t0 = b.K[0][0]; b.t1 = b.K[b.K.length - 1][0]; });
+// layout (whole chart sits a little higher than the ref so the reel's captions clear the week labels)
+const TITLE1_Y = 352, TITLE2_Y = 448, SUB_Y = 526;
+const PX0 = 210, PX1 = 862, TOP = 730, BASE = 1352;
+const BW = 138, GAP = 26, BX0 = PX0 + 18;
+const bx = (i) => BX0 + i * (BW + GAP);
+const yOf = (v) => BASE - (v / MAX) * (BASE - TOP);
+
+function fmt(v) {
+  if (v >= 995000) return (v / 1e6).toFixed(1) + 'M';
+  return Math.round(v / 1000) + 'K';
+}
+function text(s, x, y, size, weight, color, track = 0, align = 'center') {
+  ctx.font = `${weight} ${size}px ${FONT}`;
+  ctx.letterSpacing = track + 'px';
+  ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.fillText(s, x, y);
+  ctx.letterSpacing = '0px';
+}
+// tabular count-up so the number doesn't wobble while it counts
+function drawTabular(str, cx, cy, size, color, alpha = 1) {
+  ctx.font = `800 ${size}px ${FONT}`;
+  const dw = Math.max(...'0123456789'.split('').map(d => ctx.measureText(d).width));
+  const adv = (ch) => (/[0-9]/.test(ch) ? dw : ctx.measureText(ch).width) - size * 0.03;
+  const total = [...str].reduce((a, ch) => a + adv(ch), 0);
+  let x = cx - total / 2;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.globalAlpha = alpha; ctx.fillStyle = color;
+  for (const ch of str) {
+    const a = adv(ch);
+    const w = ctx.measureText(ch).width;
+    ctx.fillText(ch, x + (a - w) / 2 + size * 0.015, cy);
+    x += a;
+  }
+  ctx.globalAlpha = 1;
+}
+function topRounded(x, y, w, h, r) {
+  r = Math.min(r, h, w / 2);
+  ctx.beginPath();
+  ctx.moveTo(x, y + h); ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h); ctx.closePath();
+}
+
+function background(t) {
+  ctx.fillStyle = '#0a101c'; ctx.fillRect(0, 0, W, H);
+  const breathe = 1 + 0.06 * Math.sin(t * 1.9) + 0.05 * sstep(1.7, 2.4, t);
+  const g = ctx.createRadialGradient(540, 980, 0, 540, 980, 760 * breathe);
+  const a = 0.55 + 0.08 * Math.sin(t * 1.9 + 0.6) + 0.1 * sstep(1.7, 2.4, t);
+  g.addColorStop(0, `rgba(92,26,44,${a})`);
+  g.addColorStop(0.45, `rgba(52,18,34,${a * 0.65})`);
+  g.addColorStop(1, 'rgba(10,16,28,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // darker top and bottom edges like a vignette
+  const v = ctx.createLinearGradient(0, 0, 0, H);
+  v.addColorStop(0, 'rgba(6,10,20,0.55)'); v.addColorStop(0.25, 'rgba(6,10,20,0)');
+  v.addColorStop(0.75, 'rgba(6,10,20,0)'); v.addColorStop(1, 'rgba(6,10,20,0.6)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+}
+
+function axes(t) {
+  const grid = [[0, '0'], [500000, '500K'], [1000000, '1M'], [1500000, '1.5M'], [2000000, '2M']];
+  for (const [v, s] of grid) {
+    const y = yOf(v);
+    if (v > 0) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(PX0, y); ctx.lineTo(PX1, y); ctx.stroke();
+    }
+    text(s, PX0 - 17, y, 32, 600, '#7d8399', -0.5, 'right');
+  }
+  ctx.strokeStyle = 'rgba(190,196,214,0.55)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(PX0, BASE); ctx.lineTo(PX1, BASE); ctx.stroke();
+}
+
+function bar(i, b, t) {
+  const k = curveAt(b.K, t);
+  const started = t >= b.t0 - 0.05;
+  const cx = bx(i) + BW / 2;
+  // week label: dim until its bar starts, then full
+  const la = lerp(0.35, 1, sstep(b.t0 - 0.05, b.t0 + 0.2, t));
+  ctx.globalAlpha = la;
+  text(b.label, cx, BASE + 50, 40, 700, '#9aa0b4', -0.8);
+  ctx.globalAlpha = 1;
+  if (!started || k <= 0) return;
+  const v = b.v * k;
+  const hPx = Math.max(6 * clamp(k * 4), BASE - yOf(v));
+  const y = BASE - hPx;
+  const x = bx(i);
+  ctx.save();
+  if (b.hot) {
+    // orange halo that pulses gently once it has landed
+    const pulse = 0.75 + 0.25 * Math.sin(t * 3.1 - 1) * sstep(2.1, 2.7, t);
+    ctx.shadowColor = `rgba(255,150,90,${0.75 * pulse})`;
+    ctx.shadowBlur = 46 + 14 * pulse;
+  } else {
+    ctx.shadowColor = 'rgba(240,80,110,0.35)'; ctx.shadowBlur = 26;
+  }
+  let g;
+  if (b.hot) {
+    // colour fixed to height on the plot: pink at the base, orange, then warm yellow near the top
+    g = ctx.createLinearGradient(0, BASE, 0, TOP);
+    g.addColorStop(0, '#f05a78'); g.addColorStop(0.45, '#f6896f'); g.addColorStop(1, '#f9c46c');
+  } else {
+    g = ctx.createLinearGradient(0, BASE, 0, y);
+    g.addColorStop(0, '#dc4562'); g.addColorStop(1, '#f59a8d');
+  }
+  ctx.fillStyle = g;
+  topRounded(x, y, BW, hPx, 24);
+  ctx.fill();
+  ctx.restore();
+  // thin lit rim on the top edge
+  if (hPx > 18) {
+    ctx.save();
+    topRounded(x, y, BW, hPx, 24); ctx.clip();
+    const s = ctx.createLinearGradient(0, y, 0, y + 30);
+    s.addColorStop(0, 'rgba(255,255,255,0.22)'); s.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = s; ctx.fillRect(x, y, BW, 30);
+    ctx.restore();
+  }
+  // after landing: a soft light band sweeps up the hot bar every 1.4 s
+  if (b.hot && t > 3.2) {
+    const ph = ((t - 3.2) % 1.4) / 1.4;
+    const sy = lerp(BASE + 120, y - 120, ph);
+    ctx.save();
+    topRounded(x, y, BW, hPx, 24); ctx.clip();
+    const sg = ctx.createLinearGradient(0, sy - 110, 0, sy + 110);
+    sg.addColorStop(0, 'rgba(255,240,210,0)'); sg.addColorStop(0.5, 'rgba(255,240,210,0.22)'); sg.addColorStop(1, 'rgba(255,240,210,0)');
+    ctx.fillStyle = sg; ctx.fillRect(x, sy - 110, BW, 220);
+    ctx.restore();
+  }
+  // value on top, counting with the bar
+  const size = b.hot ? 80 : 62;
+  drawTabular(fmt(v), cx, y - (b.hot ? 26 : 22), size, '#ffffff', sstep(b.t0, b.t0 + 0.12, t));
+}
+
+function pill(t) {
+  // his pill: faint at 2.433, full by 2.567, no movement
+  const k = sstep(2.40, 2.567, t);
+  if (k <= 0) return;
+  const cx = (bx(0) + bx(1) + BW) / 2 - 8, cy = 870;
+  const w = 304, h = 104;
+  ctx.globalAlpha = k;
+  ctx.save();
+  ctx.shadowColor = 'rgba(46,204,113,0.35)'; ctx.shadowBlur = 30 * (0.8 + 0.2 * Math.sin(t * 2.4));
+  ctx.fillStyle = '#2ed074';
+  ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2); ctx.fill();
+  ctx.restore();
+  // arrow
+  const ax = cx - 92, ay = cy + 2;
+  ctx.strokeStyle = '#06210f'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(ax, ay + 24); ctx.lineTo(ax, ay - 22); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ax - 17, ay - 6); ctx.lineTo(ax, ay - 24); ctx.lineTo(ax + 17, ay - 6); ctx.stroke();
+  text('13.6x', cx + 26, cy + 3, 66, 800, '#06210f', -1.5);
+  ctx.globalAlpha = 1;
+}
+
+function draw(t) {
+  ctx.clearRect(0, 0, W, H);
+  background(t);
+  text('My Instagram', W / 2, TITLE1_Y, 96, 800, '#ffffff', -3.5);
+  text('views', W / 2, TITLE2_Y, 96, 800, '#ffffff', -3.5);
+  text('Nov 2026', W / 2, SUB_Y, 44, 600, '#8f95aa', -0.5);
+  axes(t);
+  BARS.forEach((b, i) => bar(i, b, t));
+  pill(t);
+}
+
+window.seek = async (t) => { draw(t); };
+(async () => {
+  await document.fonts.load('800 96px Inter'); await document.fonts.load('600 40px Inter'); await document.fonts.load('700 40px Inter');
+  await document.fonts.ready;
+  draw(0);
+  window.__ready = true;
+})();
+</script>
+</body></html>

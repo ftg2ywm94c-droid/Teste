@@ -1,0 +1,21 @@
+// ---------- linha do tempo (segundos da narração já acelerada) ----------
+const T_STOP = 4.55, T_CRK = 5.55, T_BRK = 6.2, T_IN = 6.75;
+const T_COLD = 10.6, T_NERVE = 11.55, T_GASP = 13.25, T_DUNK = 15.6, T_WATER = 18.1, T_UP = 19.6;
+const T_HEART = 20.6, T_HYPER = 23.3, T_RULE = 26.2, T_1M = 28.7, T_10M = 31.1, T_1H = 36.7;
+const T_TURN = 41.0, T_ARMS = 45.8, T_KICK = 47.2, T_OUT = 49.0, T_ROLL = 49.9, T_ROLLEND = 52.4, T_GHOST = 52.7;
+const HDG_IN = -2.434, HDG_BACK = HDG_IN + PI;            // rumo andando para o buraco e rumo de volta (por onde veio)
+const HOLE = [0.02, -0.04];
+// trajetória a pé: chega andando pela neve fina do gelo e para sobre o ponto fraco
+const MPT = [[0, 3.6, -4.2, HDG_IN], [T_STOP - 0.35, HOLE[0] + 0.12, HOLE[1] - 0.14, HDG_IN], [T_STOP, HOLE[0], HOLE[1], HDG_IN], [DUR, HOLE[0], HOLE[1], HDG_IN]];
+// pegadas antigas: do barranco até onde ele está no começo (rastro de onde veio)
+const TRAIL = []; { const a = [7.6, -7.9], b = [3.6, -4.2], L = Math.hypot(b[0] - a[0], b[1] - a[1]); const st = 0.68;
+  for (let d = 0, i = 0; d < L; d += st, i++) { const k = d / L; TRAIL.push([lerp(a[0], b[0], k), lerp(a[1], b[1], k), i % 2]); } }
+function pathOf(MP, t) {
+  let dist = 0;
+  for (let i = 0; i < MP.length - 1; i++) {
+    const [t0, x0, y0, r0] = MP[i], [t1, x1, y1, r1] = MP[i + 1]; const L = Math.hypot(x1 - x0, y1 - y0);
+    if (t <= t1) { const k = clamp((t - t0) / (t1 - t0)), ke = L > 2 ? k : easeIO(k); return { x: lerp(x0, x1, ke), y: lerp(y0, y1, ke), r: lerp(r0, r1, easeIO(k)), sp: L / (t1 - t0), dist: dist + L * ke }; }
+    dist += L;
+  }
+  const l = MP[MP.length - 1]; return { x: l[1], y: l[2], r: l[3], sp: 0, dist };
+}

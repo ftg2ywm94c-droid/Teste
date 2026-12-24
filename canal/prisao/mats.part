@@ -1,0 +1,54 @@
+const B = (x, y, z) => v3(x, z, -y);   // coordenadas do Blender -> three
+const chainT = ctex(128, 128, (g, w, h) => {
+  g.clearRect(0, 0, w, h); g.lineCap = 'round';
+  for (const [a, b] of [[[0, 0], [w, h]], [[w, 0], [0, h]], [[-w, 0], [w, 2 * h]], [[0, -h], [2 * w, h]]]) {
+    const gr = g.createLinearGradient(a[0], a[1], b[0], b[1]); gr.addColorStop(0, '#c8ccd0'); gr.addColorStop(0.5, '#eef0f2'); gr.addColorStop(1, '#b8bcc0');
+    g.strokeStyle = '#2a2c30'; g.lineWidth = 9; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+    g.strokeStyle = gr; g.lineWidth = 6; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+}, true);
+// céu noturno de chuva (fundo e reflexos): nuvens baixas iluminadas pela cidade, luzes dos postes
+const envTex = ctex(1024, 512, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0b0f16'); gr.addColorStop(0.3, '#18202b'); gr.addColorStop(0.47, '#2c3440'); gr.addColorStop(0.5, '#1a1d22'); gr.addColorStop(0.6, '#0c0d10'); gr.addColorStop(1, '#060708');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const r = rng(5); for (let i = 0; i < 160; i++) { const x = r() * w, y = h * (0.12 + r() * 0.3), s = 30 + r() * 90; const c = g.createRadialGradient(x, y, 0, x, y, s); c.addColorStop(0, 'rgba(70,80,96,0.10)'); c.addColorStop(1, 'rgba(70,80,96,0)'); g.fillStyle = c; g.fillRect(x - s, y - s, 2 * s, 2 * s); }
+  for (let i = 0; i < 10; i++) { const x = i * w / 10 + 30; g.fillStyle = 'rgba(230,240,255,0.95)'; g.fillRect(x, h * 0.36, 26, 6); }
+  for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,190,120,' + (0.3 + r() * 0.5) + ')'; g.fillRect(r() * w, h * (0.48 + r() * 0.015), 3, 2); }
+}, true);
+envTex.mapping = THREE.EquirectangularReflectionMapping;
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromEquirectangular(envTex).texture;
+const skyTex = envTex.clone(); skyTex.needsUpdate = true; skyTex.mapping = THREE.EquirectangularReflectionMapping; scene.background = skyTex;
+
+// ---------- materiais por nome (mapas PBR + AO assado); UV0 do Blender em metros ----------
+const MT = {
+  conc: { t: 'conc', rep: 1 / 2.4, ns: 0.9 }, concSmooth: { t: 'concSmooth', rep: 1, ns: 0.5, env: 1.1 }, floor: { t: 'floor', rep: 1 / 2, ns: 0.6, env: 1.2 },
+  ceil: { t: 'ceil', rep: 1 / 2.4, ns: 0.6 }, yard: { t: 'yard', rep: 1 / 8, ns: 0.8, env: 1.5 }, gravel: { t: 'gravel', rep: 1 / 2, ns: 1.0, env: 1.2 },
+  barPaint: { t: 'barPaint', rep: 2, ns: 0.6, env: 1.1 }, pin: { t: 'pin', rep: 1, ns: 0.8, env: 2.6 }, steel: { t: 'brushed', rep: 2, ns: 0.4, env: 1.1 },
+  steelDark: { t: 'steelDark', rep: 1, ns: 0.6 }, steelDoor: { t: 'steelDoor', rep: 1 / 1.2, ns: 0.7 }, galv: { t: 'galv', rep: 1, ns: 0.5, env: 1.2 },
+  mattress: { t: 'mattress', rep: 1, ns: 0.6 }, blanket: { t: 'blanket', rep: 2, ns: 0.8 }, field: { t: 'field', rep: 1 / 4, ns: 0.8 }, tree: { t: 'tree', rep: 1 / 2, ns: 0.8 },
+  hazard: { t: 'hazard', rep: 1, ns: 0.5 }, paintY: { t: 'paintY', rep: 1, ns: 0.5 }, grate: { t: 'grate', rep: 1 / 0.6, ns: 0.8 }, rebar: { t: 'rebar', rep: 4, ns: 1.0 },
+};
+function makeMat(name, objName) {
+  const d = MT[name]; let m;
+  if (d) {
+    const T = TX[d.t] || {}; m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 1, envMapIntensity: d.env || 1 });
+    const rep = (tx) => { if (!tx) return null; const c = tx.clone(); c.needsUpdate = true; c.repeat.set(d.rep, d.rep); return c; };
+    m.map = rep(T.c); m.roughnessMap = rep(T.r); m.metalnessMap = m.roughnessMap; if (!T.r) { m.roughness = 0.5; m.metalness = 0; }
+    if (T.n) { m.normalMap = rep(T.n); m.normalScale.set(d.ns || 1, -(d.ns || 1)); }
+  } else {
+    const S = {
+      glass: () => new THREE.MeshStandardMaterial({ color: lin('#18242c'), roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.55, envMapIntensity: 1.6, depthWrite: false }),
+      lampCell: () => new THREE.MeshStandardMaterial({ color: 0x000000, emissive: lin('#e8f2ff'), emissiveIntensity: 2.4, roughness: 0.4 }),
+      lampCorr: () => new THREE.MeshStandardMaterial({ color: 0x000000, emissive: lin('#dfeeff'), emissiveIntensity: 3.0, roughness: 0.4 }),
+      lampYard: () => new THREE.MeshStandardMaterial({ color: 0x000000, emissive: lin('#f2f6ff'), emissiveIntensity: 6.0, roughness: 0.4 }),
+      sensor: () => new THREE.MeshStandardMaterial({ color: lin('#1c1e21'), roughness: 0.45, metalness: 0.1 }),
+      sensorWhite: () => new THREE.MeshStandardMaterial({ color: lin('#d6d8d4'), roughness: 0.38, metalness: 0 }),
+      cable: () => new THREE.MeshStandardMaterial({ color: lin('#121314'), roughness: 0.5, metalness: 0, emissive: lin('#ff1a10'), emissiveIntensity: 0 }),
+      towerIn: () => new THREE.MeshBasicMaterial({ color: lin('#3a3226') }),
+      chain: () => { const c = chainT.clone(); c.needsUpdate = true; c.repeat.set(1 / 0.06, 1 / 0.06); return new THREE.MeshStandardMaterial({ map: c, color: lin('#a8acb0'), roughness: 0.35, metalness: 0.9, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.4 }); },
+    };
+    m = (S[name] || (() => new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.6 })))();
+  }
+  if (AOT[objName] && !m.isMeshBasicMaterial) { m.aoMap = AOT[objName]; m.aoMapIntensity = 1.0; }
+  m.name = name; return m;
+}

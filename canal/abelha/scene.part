@@ -1,0 +1,39 @@
+// ---------- cenário e abelha (Blender) ----------
+MAT.vellus.onBeforeCompile = (s) => { s.uniforms.uCut = U.uCut;
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW2;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vW2 = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uCut; varying vec3 vW2;').replace('void main() {', 'void main() {\n if (vW2.z > uCut && vW2.x > -0.75 && vW2.x < 0.28) discard;'); };
+const PB = await parseGLB(b64buf(BEE), { plain: true, make: (nm, node) => node === 'slab' ? MAT.slab : node === 'arm' ? MAT.arm : makeMat(nm) });
+scene.add(PB.root);
+const N = PB.nodes;
+N.arm.traverse(o => { if (o.isMesh) { o.castShadow = false; } });
+N.slab.traverse(o => { if (o.isMesh) { o.castShadow = false; } });
+N.hairs.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+['wingFL', 'wingFR', 'wingHL', 'wingHR'].forEach(k => N[k].traverse(o => { if (o.isMesh) { o.castShadow = false; o.renderOrder = 2; } }));
+const surfY = (x, z) => Math.sqrt(Math.max(0, RA * RA - z * z)) - RA;
+// abelha: raiz 'bee' (tórax). Guardar poses de repouso.
+const bee = N.bee; const BN = {}; ['head', 'abd', 'scapeL', 'scapeR', 'flagL', 'flagR', 'wingFL', 'wingFR', 'wingHL', 'wingHR'].forEach(k => { BN[k] = N[k]; N[k].userData.q0 = N[k].quaternion.clone(); });
+const LEG = []; for (let k = 1; k <= 3; k++) for (const sn of ['L', 'R']) { const s3 = sn === 'L' ? -1 : 1;
+  LEG.push({ k, sn, s3, fe: N['leg' + k + sn + '_fe'], ti: N['leg' + k + sn + '_ti'], ta: N['leg' + k + sn + '_ta'], la: [0, 0.26, 0.29, 0.34][k] }); }
+LEG.forEach(L => [L.fe, L.ti, L.ta].forEach(o => o.userData.q0 = o.quaternion.clone()));
+// ferrão: grupo próprio, preso na ponta do abdômen até arrancar
+const sting = N.sting; const stingParts = {}; sting.children.forEach(c => stingParts[c.name] = c);
+const torn = sting.children.filter(c => /^torn/.test(c.name));
+const TIP_L = v3(-0.62, -0.075, 0);          // ponta do abdômen, no espaço do nó 'abd'
+// rótulos (no máximo 3 no vídeo): "ferrão" e "saco de veneno"
+function label(txt) { const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d');
+  g.font = '800 120px Inter,system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 18; g.strokeStyle = 'rgba(20,14,10,0.85)'; g.lineJoin = 'round';
+  g.strokeText(txt, 512, 128); g.fillStyle = '#fff'; g.fillText(txt, 512, 128);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, fog: false })); s.renderOrder = 10; s.visible = false; scene.add(s); return s; }
+const LB = { sting: label('ferrão'), sac: label('saco de veneno') };
+// brilho âmbar do saco de veneno
+const sacGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, color: lin('#ffb030'), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+sacGlow.renderOrder = 5; scene.add(sacGlow);
+// contorno de luz do plano de corte (linha fina que varre)
+const cutLine = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 0.62), new THREE.MeshBasicMaterial({ color: lin('#ffe6b0'), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+scene.add(cutLine);
+
+// placas do ferrão: quitina âmbar-escura (não rosa), menores
+const plateM = new THREE.MeshPhysicalMaterial({ color: lin('#9a5a1c'), roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15, emissive: lin('#3a1804'), emissiveIntensity: 0.3 });
+['plateL', 'plateR'].forEach(k => { stingParts[k].traverse(m => { if (m.isMesh) m.material = plateM; }); stingParts[k].scale.setScalar(0.7); });
+['muscBL', 'muscBR'].forEach(k => stingParts[k].scale.setScalar(0.0001));

@@ -1,0 +1,159 @@
+// ---------- ladrão (MPFB do Blender) com esqueleto-guia ----------
+function makeRig() {
+  const P = { j: {}, mats: [] }; const G = (par, x, y, z, k) => { const g = new THREE.Group(); g.position.set(x, y, z); par.add(g); if (k) P.j[k] = g; return g; };
+  P.root = new THREE.Group();
+  const spine = G(P.root, 0, 0.06, 0, 'spine'); const neck = G(spine, 0, 0.445, 0, 'neck'); const head = G(neck, 0, 0.07, 0.012, 'head'); head.scale.setScalar(1.08);
+  for (const [s, k] of [[1, 'L'], [-1, 'R']]) {
+    const sh = G(spine, s * 0.19, 0.43, 0, 'sh' + k), el = G(sh, 0, -0.28, 0, 'el' + k), wr = G(el, 0, -0.27, 0, 'wr' + k);
+    P['fing' + k] = [0, 1, 2, 3].map(f => G(wr, (f - 1.5) * 0.019, -0.085, 0.004));
+    const hp = G(P.root, s * 0.09, -0.04, 0, 'hp' + k), kn = G(hp, 0, -0.44, 0, 'kn' + k); G(kn, 0, -0.43, 0, 'an' + k);
+  }
+  return P;
+}
+const IKv = { S: v3(0, 0, 0), d: v3(0, 0, 0), pv: v3(0, 0, 0), ud: v3(0, 0, 0), E: v3(0, 0, 0), fd: v3(0, 0, 0), q: new THREE.Quaternion() };
+function ik(P, k, target, pole) {
+  const sh = P.j['sh' + k], el = P.j['el' + k];
+  sh.parent.updateMatrixWorld(true);
+  const S = IKv.S.setFromMatrixPosition(sh.matrixWorld);
+  const L1 = 0.28, L2 = 0.29;
+  const d = IKv.d.copy(target).sub(S); const dist = clamp(d.length(), 0.08, L1 + L2 - 0.002); d.normalize();
+  const a = Math.acos(clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1));
+  const pv = IKv.pv.copy(pole).sub(S); pv.addScaledVector(d, -pv.dot(d)); if (pv.lengthSq() < 1e-8) pv.set(0, -1, 0); pv.normalize();
+  const ud = IKv.ud.copy(d).multiplyScalar(Math.cos(a)).addScaledVector(pv, Math.sin(a));
+  const E = IKv.E.copy(S).addScaledVector(ud, L1);
+  const fd = IKv.fd.copy(S).addScaledVector(d, dist).sub(E).normalize();
+  sh.parent.getWorldQuaternion(IKv.q); IKv.q.invert();
+  sh.quaternion.setFromUnitVectors(DOWN, ud.clone().applyQuaternion(IKv.q));
+  sh.updateMatrixWorld(true);
+  sh.getWorldQuaternion(IKv.q); IKv.q.invert();
+  el.quaternion.setFromUnitVectors(DOWN, fd.clone().applyQuaternion(IKv.q));
+  el.updateMatrixWorld(true);
+}
+const ZERO = { spine: [0, 0, 0], neck: [0, 0, 0], head: [0, 0, 0], shL: [0, 0, 0.08], shR: [0, 0, -0.08], elL: [0, 0, 0], elR: [0, 0, 0], wrL: [0, 0, 0], wrR: [0, 0, 0], hpL: [0, 0, 0], hpR: [0, 0, 0], knL: [0, 0, 0], knR: [0, 0, 0], anL: [0, 0, 0], anR: [0, 0, 0] };
+function pose(P, p) {
+  P.lastP = p;
+  for (const k in ZERO) { const v = p[k] || ZERO[k]; P.j[k].rotation.set(v[0], v[1], v[2]); }
+  const curl = (arr, c, idx) => arr.forEach((f, i) => f.rotation.x = (i === 0 && idx !== undefined) ? idx : c);
+  curl(P.fingL, p.curlL !== undefined ? p.curlL : -0.5, p.idxL); curl(P.fingR, p.curlR !== undefined ? p.curlR : -0.5, p.idxR);
+}
+function walk(ph, amp) {
+  const s = Math.sin(ph), c = Math.cos(ph), A = amp, k = 0.75;
+  return { hpL: [-A * 0.5 * s * k, 0, 0.02], hpR: [A * 0.5 * s * k, 0, -0.02], knL: [A * (0.12 + 0.7 * Math.max(0, c)), 0, 0], knR: [A * (0.12 + 0.7 * Math.max(0, -c)), 0, 0],
+    anL: [-A * 0.15 * s, 0, 0], anR: [A * 0.15 * s, 0, 0], shL: [A * 0.5 * s * k, 0, 0.1], shR: [-A * 0.5 * s * k, 0, -0.1], elL: [-A * 0.35, 0, 0], elR: [-A * 0.35, 0, 0], spine: [A * 0.04, 0, 0], bob: -A * 0.025 * Math.abs(s) };
+}
+const mix = (a, b, k) => { const o = {}; for (const key of new Set(Object.keys(a).concat(Object.keys(b)))) { const x = a[key], y = b[key]; if (Array.isArray(x) || Array.isArray(y)) { const xx = x || ZERO[key] || [0, 0, 0], yy = y || ZERO[key] || [0, 0, 0]; o[key] = xx.map((v, i) => lerp(v, yy[i], k)); } else if (typeof x === 'number' || typeof y === 'number') o[key] = lerp(x || 0, y || 0, k); } return o; };
+function setExpr(G, name, v) { for (const m of G.morphs) { const i = m.morphTargetDictionary[name]; if (i !== undefined) m.morphTargetInfluences[i] = v; } }
+const RMAP = [
+  ['pelvis', 'root', 'root'], ['spine_01', 'root', 'spine', 0.45], ['spine_02', 'root', 'spine', 0.8], ['spine_03', 'spine', 'spine'],
+  ['neck_01', 'neck', 'neck'], ['head', 'head', 'head'],
+  ['upperarm_l', 'shL'], ['lowerarm_l', 'elL'], ['hand_l', 'wrL'], ['upperarm_r', 'shR'], ['lowerarm_r', 'elR'], ['hand_r', 'wrR'],
+  ['thigh_l', 'hpL'], ['calf_l', 'knL'], ['foot_l', 'anL'], ['thigh_r', 'hpR'], ['calf_r', 'knR'], ['foot_r', 'anR'],
+];
+const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v1 = v3(0, 0, 0), _v2 = v3(0, 0, 0), _m = new THREE.Matrix4();
+function frameQ(p, s, out) { const x = p.clone().normalize(); const y = s.clone().addScaledVector(x, -s.dot(x)).normalize(); const z = v3(0, 0, 0).crossVectors(x, y); return out.setFromRotationMatrix(_m.makeBasis(x, y, z)); }
+function jointOf(P, k) { return k === 'root' ? P.root : P.j[k]; }
+function attachMPFB(P, G) {
+  P.root.updateMatrixWorld(true);
+  const save = {}; for (const k in ZERO) save[k] = P.j[k].quaternion.clone(); pose(P, {}); P.root.updateMatrixWorld(true);
+  const rq = P.root.getWorldQuaternion(new THREE.Quaternion());
+  const UP = v3(0, 1, 0).applyQuaternion(rq), FW = v3(0, 0, 1).applyQuaternion(rq);
+  P.root.add(G.root); G.root.position.set(0, 0, 0); G.root.updateMatrixWorld(true);
+  const pr = P.root.worldToLocal(G.bones.pelvis.getWorldPosition(v3(0, 0, 0)));
+  G.root.position.set(-pr.x, -pr.y - 0.04, -pr.z); P.root.updateMatrixWorld(true);
+  const childDir = (b) => { const c = b.children.find(x => x.isBone && /^(spine|neck|head|lowerarm|hand|middle_01|calf|foot|ball)/.test(x.name)); return c ? c.getWorldPosition(v3(0, 0, 0)).sub(b.getWorldPosition(v3(0, 0, 0))) : UP.clone(); };
+  const myDir = (k) => { const J = jointOf(P, k), p0 = J.getWorldPosition(v3(0, 0, 0));
+    const nxt = { root: 'spine', spine: 'neck', neck: 'head', shL: 'elL', elL: 'wrL', shR: 'elR', elR: 'wrR', hpL: 'knL', knL: 'anL', hpR: 'knR', knR: 'anR' }[k];
+    if (nxt) return P.j[nxt].getWorldPosition(v3(0, 0, 0)).sub(p0);
+    if (k === 'head') return UP.clone(); if (k[0] === 'w') return UP.clone().negate(); return FW.clone().addScaledVector(UP, -0.35); };
+  P.rt = RMAP.map(([bn, ja, jb, t]) => { const b = G.bones[bn]; jb = jb || ja; t = t === undefined ? 1 : t;
+    const isFoot = bn.startsWith('foot'); const sec = isFoot ? UP : FW;
+    const bp = childDir(b); const restB = frameQ(bp, sec, new THREE.Quaternion()).invert();
+    const bq = b.getWorldQuaternion(new THREE.Quaternion());
+    const mk = (k) => { const J = jointOf(P, k), q0 = J.getWorldQuaternion(new THREE.Quaternion()), iq = q0.clone().invert();
+      return { J, pl: myDir(k).applyQuaternion(iq), sl: sec.clone().applyQuaternion(iq) }; };
+    const A = mk(ja), B = mk(jb);
+    const J = jointOf(P, t > 0.5 ? jb : ja); const limb = /arm|hand|thigh|calf|foot/.test(bn); const off = limb ? v3(0, 0, 0) : J.worldToLocal(b.getWorldPosition(v3(0, 0, 0)));
+    return { b, A, B, t, restB, bq, J, off };
+  });
+  P.fc = [];
+  for (const [s, K] of [['l', 'L'], ['r', 'R']]) {
+    const across = G.bones['index_01_' + s].getWorldPosition(v3(0, 0, 0)).sub(G.bones['pinky_01_' + s].getWorldPosition(v3(0, 0, 0)));
+    ['index', 'middle', 'ring', 'pinky'].forEach((f, i) => [1, 2, 3].forEach(sg => { const b = G.bones[f + '_0' + sg + '_' + s]; if (!b) return;
+      const ax = across.clone().applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert()).normalize();
+      P.fc.push({ b, ax, q0: b.quaternion.clone(), k: [0.95, 1.05, 0.75][sg - 1] * (s === 'l' ? 1 : -1), src: () => Math.max(-0.1, -P['fing' + K][i].rotation.x) }); }));
+  }
+  for (const k in ZERO) P.j[k].quaternion.copy(save[k]);
+  P.G = G;
+}
+function solveMPFB(P, t) {
+  const ph = ((t + P.blinkOff) % 3.9 + 3.9) % 3.9; const auto = Math.max(0, 1 - Math.abs(ph - 0.1) / 0.075);
+  setExpr(P.G, 'blink', clamp(Math.max(auto, P.lastP.lid || 0)));
+  P.root.updateMatrixWorld(true);
+  const cur = (S, out) => { const q = S.J.getWorldQuaternion(_q2); return frameQ(_v1.copy(S.pl).applyQuaternion(q), _v2.copy(S.sl).applyQuaternion(q), out); };
+  for (const r of P.rt) {
+    const qa = cur(r.A, new THREE.Quaternion()).multiply(r.restB).multiply(r.bq);
+    if (r.t < 1) { const qb = cur(r.B, new THREE.Quaternion()).multiply(r.restB).multiply(r.bq); qa.slerp(qb, r.t); }
+    const b = r.b, par = b.parent; par.updateMatrixWorld(true);
+    b.quaternion.copy(par.getWorldQuaternion(_q1).invert().multiply(qa));
+    b.position.copy(par.worldToLocal(r.J.localToWorld(_v1.copy(r.off))));
+    b.updateMatrixWorld(true);
+  }
+  for (const f of P.fc) { f.b.quaternion.copy(f.q0).multiply(_q1.setFromAxisAngle(f.ax, f.src() * f.k * -1 * 1.15)); }
+  P.G.root.updateMatrixWorld(true);
+}
+const matRule = (m, n) => {
+  if (/nipple|genitals/.test(n)) { m.userData.hide = true; return; }
+  if (/eyebrow|eyelash|short0|hair|bob|long|afro/.test(n)) { m.alphaTest = 0.4; m.roughness = 0.55; m.userData.noShadow = /eyebrow|eyelash/.test(n); }
+  if (n === 'high-poly') { m.alphaTest = 0.5; m.roughness = 0.08; m.userData.noShadow = true; }
+  if (n === 'body' || n === 'lips' || n === 'ears' || n === 'fingernails' || n === 'toenails') { m.roughness = n === 'lips' ? 0.4 : 0.52; m.side = THREE.FrontSide; }
+  if (n === 'balaclava') { const kb = knitB.clone(); kb.repeat.set(46, 46); kb.needsUpdate = true; m.color = lin('#1b1b1e'); m.roughness = 0.97; m.bumpMap = kb; m.bumpScale = 0.0025; m.side = THREE.FrontSide; }
+  if (/teeth|tongue/.test(n)) { m.roughness = n.includes('teeth') ? 0.25 : 0.45; m.userData.noShadow = true; m.side = THREE.FrontSide; }
+  if (n === 'gloves') { m.color = lin('#111214'); m.roughness = 0.36; m.side = THREE.FrontSide; }
+  if (/suit/.test(n)) m.roughness = 0.82; if (/shoes/.test(n)) m.roughness = 0.3;
+};
+const man = makeRig(); scene.add(man.root);
+const GM = await parseGLB(b64buf(MAN), { mat: matRule });
+scene.updateMatrixWorld(true); attachMPFB(man, GM); man.blinkOff = 1.3;
+const cop = makeRig(); scene.add(cop.root);
+const GP = await parseGLB(b64buf(COP), { mat: (m, n) => { matRule(m, n); if (/suit/.test(n)) m.roughness = 0.7; } });
+scene.updateMatrixWorld(true); attachMPFB(cop, GP); cop.blinkOff = 0.4;
+// materiais do ladrão que a tinta mancha
+const STN = { suit: [], gloves: [], body: [], bal: [] };
+GM.root.traverse(o => { if (!o.isMesh) return; const n = o.material.name; const k = /suit/.test(n) ? 'suit' : n === 'gloves' ? 'gloves' : n === 'balaclava' ? 'bal' : (n === 'body' || n === 'fingernails') ? 'body' : null; if (k) { o.material.userData.c0 = o.material.color.clone(); STN[k].push(o.material); } });
+const gloveMesh = []; GM.root.traverse(o => { if (o.isMesh && o.material.name === 'gloves') gloveMesh.push(o); });
+// equipamento do policial: quepe, colete, cinto com coldre e rádio
+{ const navy = new THREE.MeshStandardMaterial({ color: lin('#141a2a'), roughness: 0.7 }), blk = new THREE.MeshStandardMaterial({ color: lin('#0c0c0e'), roughness: 0.45 }),
+    refl = new THREE.MeshStandardMaterial({ color: lin('#9a9c96'), roughness: 0.3, metalness: 0.6, emissive: lin('#30322e'), emissiveIntensity: 0.4 }), gold = new THREE.MeshStandardMaterial({ color: lin('#b89a4a'), roughness: 0.3, metalness: 1 });
+  const cap = new THREE.Group(); cop.j.head.add(cap); cap.position.set(0, 0.105, 0.0);
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.098, 0.075, 28), navy); crown.position.y = 0.03; cap.add(crown);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.108, 0.018, 28), navy); top.position.y = 0.075; cap.add(top);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.008, 28, 1, false, -PI / 2.2, PI / 1.1), blk); brim.position.set(0, -0.005, 0.045); brim.rotation.x = 0.25; cap.add(brim);
+  const badge = new THREE.Mesh(new THREE.CircleGeometry(0.016, 16), gold); badge.position.set(0, 0.035, 0.105); cap.add(badge);
+  const vest = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.165, 0.36, 24), blk); vest.scale.set(1.0, 1, 0.72); vest.position.set(0, 0.25, 0.012); cop.j.spine.add(vest);
+  const strip = new THREE.Mesh(new THREE.CylinderGeometry(0.177, 0.177, 0.03, 24, 1, true), refl); strip.scale.set(1.0, 1, 0.73); strip.position.set(0, 0.2, 0.012); cop.j.spine.add(strip);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.022, 8, 28), blk); belt.rotation.x = PI / 2; belt.scale.set(1, 0.74, 1); belt.position.set(0, -0.02, 0.0); cop.root.add(belt);
+  const hol = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.15, 0.08), blk); hol.position.set(-0.17, -0.1, 0.0); cop.root.add(hol);
+  const radio = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.09, 0.03), blk); radio.position.set(0.12, 0.33, 0.12); cop.j.spine.add(radio);
+  [cap, vest, strip, belt, hol, radio].forEach(o => o.traverse(x => { if (x.isMesh) x.castShadow = true; })); }
+
+// ---------- partículas ----------
+function particles(max, tex, additive) {
+  const base = new THREE.PlaneGeometry(1, 1); const g = new THREE.InstancedBufferGeometry();
+  g.index = base.index; g.setAttribute('position', base.attributes.position); g.setAttribute('uv', base.attributes.uv);
+  const P = new Float32Array(max * 3), C = new Float32Array(max * 4), S = new Float32Array(max * 2);
+  const aP = new THREE.InstancedBufferAttribute(P, 3), aC = new THREE.InstancedBufferAttribute(C, 4), aS = new THREE.InstancedBufferAttribute(S, 2);
+  [aP, aC, aS].forEach(a => a.setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('iPos', aP); g.setAttribute('iCol', aC); g.setAttribute('iSR', aS); g.instanceCount = 0;
+  const m = new THREE.ShaderMaterial({ uniforms: { map: { value: tex } }, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+    vertexShader: 'attribute vec3 iPos; attribute vec4 iCol; attribute vec2 iSR; varying vec2 vUv; varying vec4 vC; void main(){ vUv = uv; vC = iCol; vec4 mv = modelViewMatrix * vec4(iPos, 1.0); float c = cos(iSR.y), s = sin(iSR.y); mv.xy += mat2(c, s, -s, c) * position.xy * iSR.x; gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform sampler2D map; varying vec2 vUv; varying vec4 vC; void main(){ vec4 t = texture2D(map, vUv); gl_FragColor = vec4(vC.rgb * t.rgb, vC.a * t.a); }' });
+  const mesh_ = new THREE.Mesh(g, m); mesh_.frustumCulled = false; mesh_.renderOrder = 8; scene.add(mesh_);
+  const list = [];
+  return { mesh: mesh_, list, add(x, y, z, s, r, cr, cg, cbb, a) { if (list.length < max && a > 0.002 && s > 0) list.push([x, y, z, s, r, cr, cg, cbb, a]); },
+    flush(sort) {
+      if (sort) { const cp = camera.position; list.forEach(p => p[9] = (p[0] - cp.x) ** 2 + (p[1] - cp.y) ** 2 + (p[2] - cp.z) ** 2); list.sort((a, b) => b[9] - a[9]); }
+      list.forEach((p, i) => { P[i * 3] = p[0]; P[i * 3 + 1] = p[1]; P[i * 3 + 2] = p[2]; S[i * 2] = p[3]; S[i * 2 + 1] = p[4]; C[i * 4] = p[5]; C[i * 4 + 1] = p[6]; C[i * 4 + 2] = p[7]; C[i * 4 + 3] = p[8]; });
+      g.instanceCount = list.length; aP.needsUpdate = aC.needsUpdate = aS.needsUpdate = true; list.length = 0;
+    } };
+}
+const pSmoke = particles(2600, puffT, false), pGlow = particles(3000, glowT, true);

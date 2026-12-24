@@ -1,0 +1,95 @@
+// ---------- fundo: jardim desfocado (bokeh verde e dourado) ----------
+const bgT = ctex(1024, 2048, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#cfe6b8'); gr.addColorStop(0.35, '#9cc77e'); gr.addColorStop(0.6, '#5f9a4c'); gr.addColorStop(1, '#3d6b34');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h); const r = rng(9);
+  for (let i = 0; i < 70; i++) { const x = r() * w, y = r() * h, s = 40 + r() * 160, gg = g.createRadialGradient(x, y, 0, x, y, s);
+    const c = r() < 0.5 ? '34,90,30' : '120,160,70'; gg.addColorStop(0, 'rgba(' + c + ',0.5)'); gg.addColorStop(1, 'rgba(' + c + ',0)'); g.fillStyle = gg; g.fillRect(0, 0, w, h); }
+  for (let i = 0; i < 220; i++) { const x = r() * w, y = r() * h * 0.75, s = 6 + r() * 30; const warm = r() < 0.6;
+    g.fillStyle = warm ? 'rgba(255,232,150,' + (0.18 + r() * 0.35) + ')' : 'rgba(205,250,170,' + (0.14 + r() * 0.26) + ')';
+    g.beginPath(); g.arc(x, y, s, 0, 6.283); g.fill(); }
+});
+bgT.wrapS = THREE.RepeatWrapping; bgT.wrapT = THREE.ClampToEdgeWrapping;
+const bg = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 24), new THREE.MeshBasicMaterial({ map: bgT, side: THREE.BackSide, fog: false, depthWrite: true }));
+bgT.repeat.set(4, 1); bg.rotation.y = 2.2; scene.add(bg);
+// ---------- luz de fim de tarde ----------
+const hemi = new THREE.HemisphereLight(lin('#eef6e4'), lin('#b07850'), 0.6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(lin('#ffd6a0'), 2.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 0.5, far: 30 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.004;
+scene.add(sun); scene.add(sun.target);
+const SUN_DIR = v3(-0.55, 0.62, -0.56).normalize();
+const rim = new THREE.DirectionalLight(lin('#fff1d6'), 1.6); scene.add(rim); scene.add(rim.target);
+const fill = new THREE.DirectionalLight(lin('#dcecff'), 0.55); scene.add(fill); scene.add(fill.target);
+const inner = new THREE.PointLight(lin('#ffd9a8'), 0, 1.2, 2); scene.add(inner);   // luz própria dentro do corte
+// ---------- materiais ----------
+const U = { uCut: { value: 9 }, uSwell: { value: 0 }, uRed: { value: 0 }, uVen: { value: 0 }, uTip: { value: new THREE.Vector2(0, 0.15) }, uT: { value: 0 }, uSec: { value: null }, uPM: { value: camera.projectionMatrix }, uShaft: { value: new THREE.Vector4(0, 0, 0, 0.16) }, uShaftOn: { value: 0 } };
+const SEC = await itex(TEX.section.c, true); SEC.wrapS = THREE.MirroredRepeatWrapping; SEC.wrapT = THREE.ClampToEdgeWrapping; U.uSec.value = SEC;
+const RA = 4.5;
+function skinMat(isSlab) {
+  const t = TX.skin; ['c', 'n', 'r'].forEach(k => t[k].repeat.set(7.5, 7.5));
+  const m = new THREE.MeshStandardMaterial({ map: t.c, normalMap: t.n, normalScale: new THREE.Vector2(0.9, 0.9), roughnessMap: t.r, roughness: 0.85, side: isSlab ? THREE.DoubleSide : THREE.FrontSide });
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uSwell; varying vec3 vW;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vec3 wp0 = (modelMatrix * vec4(transformed,1.0)).xyz; float rr = dot(wp0.xz, wp0.xz);\n transformed.y += uSwell * (0.075 * exp(-rr / 0.35) + 0.03 * exp(-rr / 2.0));')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+uniform float uCut, uRed, uVen, uT; uniform vec2 uTip; uniform sampler2D uSec; uniform mat4 uPM; uniform vec4 uShaft; uniform float uShaftOn; varying vec3 vW;
+float hs(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(hs(i), hs(i+vec2(1,0)), f.x), mix(hs(i+vec2(0,1)), hs(i+vec2(1,1)), f.x), f.y); }
+#define NX0 -0.75
+#define NX1 0.28
+float surfY(vec2 xz){ return sqrt(max(0.0, ${(RA * RA).toFixed(2)} - xz.y*xz.y)) - ${RA.toFixed(2)}; }`)
+      .replace('void main() {', 'void main() {\n' + (isSlab ? '  if (vW.z > uCut && vW.x > NX0 && vW.x < NX1) discard;\n' : ''))
+      .replace('#include <map_fragment>', `#include <map_fragment>
+  { float n = vn(vW.xz * 1.3) * 0.6 + vn(vW.xz * 4.0) * 0.4; diffuseColor.rgb *= 0.92 + 0.16 * n;
+    float rr = dot(vW.xz, vW.xz); float red = uRed * (exp(-rr / 0.05) * 0.9 + exp(-rr / 0.45) * 0.55);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78, 0.16, 0.12), clamp(red, 0.0, 0.85)); }`);
+    if (isSlab) {
+      // corte transversal: faces de trás vistas pelo plano de corte mostram a seção, com luz própria
+      s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+  if (!gl_FrontFacing) {
+    vec3 rd = normalize(vW - cameraPosition); float tt = (uCut - cameraPosition.z) / rd.z; vec3 p = cameraPosition + rd * tt; float side = 0.0;
+    if (p.x < NX0 || p.x > NX1) { float xw = p.x < NX0 ? NX0 : NX1; tt = (xw - cameraPosition.x) / rd.x; p = cameraPosition + rd * tt; side = 1.0; }
+    float dep = surfY(p.xz) - p.y; vec2 uv = vec2(side > 0.5 ? (p.z + 0.37) * 0.5 : (p.x + 1.0) * 0.5, dep / 0.6);
+    vec3 c = texture2D(uSec, uv).rgb; vec2 e = vec2(1.0 / 4096.0, 1.0 / 1228.0);
+    float l0 = dot(c, vec3(.3,.5,.2)), lx = dot(texture2D(uSec, uv + vec2(e.x * 2.0, 0.)).rgb, vec3(.3,.5,.2)), ly = dot(texture2D(uSec, uv + vec2(0., e.y * 2.0)).rgb, vec3(.3,.5,.2));
+    vec3 nn = normalize(vec3((l0 - lx) * 6.0, (ly - l0) * 6.0, 1.0)); float lam = 0.78 + 0.32 * max(0.0, dot(nn, normalize(vec3(-0.4, 0.6, 0.7))));
+    c *= lam * 1.08 * (side > 0.5 ? 0.86 : 1.0);
+    float dv = length((vec2(p.x, dep) - uTip) * vec2(1.0, 1.3)); float vr = uVen * (0.03 + 0.16 * uVen);
+    float blob = smoothstep(vr, vr * 0.35, dv * (0.8 + 0.4 * vn(vec2(p.x, dep) * 60.0 + uT)));
+    c = mix(c, vec3(1.0, 0.66, 0.12), 0.72 * blob * step(0.022, dep));
+    { vec2 q = vec2(p.x, dep); vec2 a0 = vec2(uShaft.x, uShaft.y), a1 = vec2(uShaft.z, uShaft.w); vec2 ab = a1 - a0; float h = clamp(dot(q - a0, ab) / dot(ab, ab), 0.0, 1.0);
+      float dd = length(q - a0 - ab * h); float on = uShaftOn * step(0.0, dep);
+      c *= 1.0 - on * 0.28 * smoothstep(0.03, 0.012, dd);                                     // tecido comprimido em volta
+      float fib = 0.5 + 0.5 * sin(atan(q.y - a0.y - ab.y * h, q.x - a0.x - ab.x * h) * 14.0 + dd * 300.0);
+      c = mix(c, c * vec3(0.86, 0.7, 0.72), on * 0.35 * fib * smoothstep(0.045, 0.015, dd)); }
+    float vess = smoothstep(0.1, 0.0, abs(c.r - 0.62) + abs(c.g - 0.1)); c = mix(c, c * vec3(1.15, 0.8, 0.8), uRed * 0.4);
+    gl_FragColor = vec4(c, 1.0);
+    vec4 cp = uPM * viewMatrix * vec4(p, 1.0); gl_FragDepthEXT = (cp.z / cp.w) * 0.5 + 0.5;
+  } else { gl_FragDepthEXT = gl_FragCoord.z; }`);
+    }
+  };
+  if (isSlab) m.extensions = { fragDepth: true };
+  m.customProgramCacheKey = () => isSlab ? 'slab' : 'arm';
+  return m;
+}
+const MAT = {
+  cuticle: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.35 }),
+  fur: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, side: THREE.DoubleSide }),
+  eye: new THREE.MeshPhysicalMaterial({ color: lin('#2a1c14'), roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 }),
+  shaft: new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, color: lin('#6b3a1a'), roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12, emissive: lin('#2a1004'), emissiveIntensity: 0.4 }),
+  sac: new THREE.MeshPhysicalMaterial({ color: lin('#f0a21c'), roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08, emissive: lin('#ff9a10'), emissiveIntensity: 0.55, transparent: true, opacity: 0.93 }),
+  gland: new THREE.MeshPhysicalMaterial({ color: lin('#e8b040'), roughness: 0.3, clearcoat: 0.8, emissive: lin('#c07010'), emissiveIntensity: 0.3 }),
+  musc: new THREE.MeshPhysicalMaterial({ color: lin('#e6a090'), roughness: 0.4, clearcoat: 0.5 }),
+  torn: new THREE.MeshPhysicalMaterial({ color: lin('#c98a6a'), roughness: 0.35, clearcoat: 0.7 }),
+  wingF: new THREE.MeshStandardMaterial({ map: TX.wingF.c, transparent: true, side: THREE.DoubleSide, depthWrite: false, roughness: 0.15, metalness: 0.1 }),
+  wingH: new THREE.MeshStandardMaterial({ map: TX.wingH.c, transparent: true, side: THREE.DoubleSide, depthWrite: false, roughness: 0.15, metalness: 0.1 }),
+  vellus: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide }),
+  arm: skinMat(false), slab: skinMat(true),
+};
+// veneno descendo pelo canal do ferrão: faixa âmbar que corre da base à ponta
+MAT.shaft.onBeforeCompile = (s) => { s.uniforms.uPump = U.uVen; s.uniforms.uT = U.uT;
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vLz;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vLz = position.y;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uPump, uT; varying float vLz;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n { float ph = fract(-vLz * 9.0 - uT * 2.2); float band = smoothstep(0.0, 0.25, ph) * smoothstep(0.6, 0.25, ph); totalEmissiveRadiance += vec3(1.0, 0.55, 0.08) * band * uPump * 1.4 * step(vLz, 0.02); }'); };
+MAT.shaft.customProgramCacheKey = () => 'shaft';
+function makeMat(nm) { return MAT[nm] || new THREE.MeshStandardMaterial({ color: 0xff00ff }); }
