@@ -1,7 +1,7 @@
 {
  "resumo": {
   "teste": "FÍSICA DE CONTATO (Claude) — complementa os checks da engine",
-  "quadros_testados": 903,
+  "quadros_testados": 847,
   "materiais_ignorados": [
    3,
    118,
@@ -19,9 +19,9 @@
    null
   ],
   "camera_menor_folga": [
-   0.628,
+   0.619,
    {
-    "t": 40.6,
+    "t": 39.0,
     "shot": "escada"
    }
   ],
