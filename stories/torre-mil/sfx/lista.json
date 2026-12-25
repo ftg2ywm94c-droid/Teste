@@ -1,0 +1,118 @@
+[
+ {
+  "nome": "amb_praca",
+  "texto": "gentle evening breeze in an open city plaza, soft distant city ambience, calm, no voices",
+  "dur": 22
+ },
+ {
+  "nome": "clique_aposta",
+  "texto": "single crisp wooden click, a game token placed firmly on a table",
+  "dur": 0.6
+ },
+ {
+  "nome": "fita_metrica",
+  "texto": "metal tape measure being pulled out fast, ratcheting zip of the steel tape",
+  "dur": 1.8
+ },
+ {
+  "nome": "tiques_andares",
+  "texto": "playful ascending xylophone notes climbing up quickly, cartoon counting up",
+  "dur": 3.0
+ },
+ {
+  "nome": "risada_rival",
+  "texto": "a man laughing mockingly out loud, smug cartoon villain laughter, ha ha ha ha",
+  "dur": 2.6,
+  "inf": 0.6
+ },
+ {
+  "nome": "risadinha_rival",
+  "texto": "a man giving a short smug chuckle, heh heh",
+  "dur": 1.2,
+  "inf": 0.6
+ },
+ {
+  "nome": "lapis_contorno",
+  "texto": "pencil sketching quickly on paper, long confident strokes",
+  "dur": 3.0
+ },
+ {
+  "nome": "sino_km",
+  "texto": "single small bright bell ding, clear and short",
+  "dur": 1.5
+ },
+ {
+  "nome": "alavanca",
+  "texto": "heavy metal lever pulled down, mechanical clunk and latch",
+  "dur": 1.0
+ },
+ {
+  "nome": "bloco_subindo",
+  "texto": "small construction lift rising on metal rails, mechanical whir and light rattle",
+  "dur": 3.4
+ },
+ {
+  "nome": "palmas_rival",
+  "texto": "one man clapping his hands enthusiastically, cheerful solo applause, no crowd",
+  "dur": 2.2,
+  "inf": 0.6
+ },
+ {
+  "nome": "contagem_acelera",
+  "texto": "fast clock ticks accelerating, cartoon counter speeding up",
+  "dur": 1.6
+ },
+ {
+  "nome": "risada_ceu",
+  "texto": "a man bursting into a loud boisterous belly laugh, pointing and laughing",
+  "dur": 2.2,
+  "inf": 0.6
+ },
+ {
+  "nome": "lapis_papel",
+  "texto": "pencil drawing a few quick lines on paper",
+  "dur": 1.5
+ },
+ {
+  "nome": "degrau_madeira",
+  "texto": "loud hollow wooden thud, a shoe landing on a wooden plank step",
+  "dur": 0.8,
+  "inf": 0.6
+ },
+ {
+  "nome": "contorno_apaga",
+  "texto": "soft magical shimmer fading out into a hollow empty echo",
+  "dur": 1.6
+ },
+ {
+  "nome": "vento_topo",
+  "texto": "high altitude wind gust whooshing past a tall building",
+  "dur": 3.2
+ },
+ {
+  "nome": "suspiro_rival",
+  "texto": "a man letting out a deep disappointed sigh",
+  "dur": 1.5,
+  "inf": 0.6
+ },
+ {
+  "nome": "marcador",
+  "texto": "crisp click of a marker pen cap snapping on",
+  "dur": 0.6
+ },
+ {
+  "nome": "passo1",
+  "texto": "single soft shoe footstep on stone pavement",
+  "dur": 0.5
+ },
+ {
+  "nome": "passo2",
+  "texto": "one light footstep of a leather shoe on stone tiles",
+  "dur": 0.5
+ },
+ {
+  "nome": "passo3",
+  "texto": "a single casual step on a stone plaza floor",
+  "dur": 0.5
+ }
+]

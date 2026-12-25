@@ -1,4 +1,4 @@
-"""Mix de A torre de mil metros perdeu (adaptada da mix do Perdeu a perna) (do Claude, fora da engine): voz já gerada na frente, efeitos sintetizados
+"""Mix de A torre de mil metros perdeu: efeitos gerados no ElevenLabs (sfx/, lista.json), música pizzicato sintetizada (do Claude, fora da engine): voz já gerada na frente, efeitos sintetizados
 um a um (cada ocorrência com semente própria: nenhum efeito repetido idêntico), música pizzicato ~25 LU abaixo da voz,
 programa final a -14 LUFS integrado com pico verdadeiro <= -1 dBTP.
 
@@ -427,44 +427,58 @@ def step_snd(seed):
     return norm(a)
 
 
-# ------------------------------------------------------------------ a partitura (tempos das palavras em words.json; passos nos trilhos da cena)
+# ------------------------------------------------------------------ a partitura: efeitos gerados no ElevenLabs (sfx/*.mp3), tempos das palavras
 w = lambda i: WORDS[i]["s"]  # noqa: E731
 import runpy  # noqa: E402
 
+SFX = story / "sfx"
+
+
+def fx(name, rate=1.0, fade=0.02):
+    """Lê sfx/<name>.mp3 em 48 kHz mono, pico normalizado; rate != 1 muda levemente o tom (variação sem repetir igual)."""
+    sr = int(SR * rate)
+    cmd = ["ffmpeg", "-v", "error", "-i", str(SFX / f"{name}.mp3"), "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"]
+    x = np.frombuffer(subprocess.check_output(cmd), "<f4").astype(float)
+    n = int(fade * SR)
+    if len(x) > 2 * n:
+        x[:n] *= np.linspace(0, 1, n)
+        x[-n:] *= np.linspace(1, 0, n)
+    return norm(x)
+
+
 _g = runpy.run_path(str(story / "scene.py"))
 TR = _g["build_tracks"]()
+rng = np.random.default_rng(7)
 for wi, (who, tr) in enumerate(TR.items()):
     for k, sg in enumerate(tr.segs):
         if sg["kind"] == "walk":
             for j in range(sg["n"] + 1):
                 at = sg["t0"] + j / sg["cad"]
-                put("sfx", at, step_snd(1000 + 10000 * wi + 100 * k + j), -30, 0.3 if who == "rival" else -0.3,
-                    f"passos ({who})" if j == 0 else None, f"{sg['t0']:.2f}-{sg['t1']:.2f} s, um por apoio")
+                put("sfx", at, fx(f"passo{1 + (j + k + wi) % 3}", rng.uniform(0.92, 1.08)), -27 + rng.uniform(-2, 2),
+                    0.3 if who == "rival" else -0.3, f"passos ({who})" if j == 0 else None,
+                    f"{sg['t0']:.2f}-{sg['t1']:.2f} s, um por apoio (3 gravações, tom e volume variando)")
 
-put("amb", 0.0, wind(1, LENGTH, 120, 700, 0.08), -34, 0, "vento suave da praça", "o filme inteiro, por baixo")
-put("sfx", w(1), click(2), -18, 0.1, "clique seco", "no \"apostou\"")
-put("sfx", w(9), ratchet(3, w(14) - w(9)), -24, -0.3, "fita métrica desenrolando", "do \"mais\" ao \"828\"")
-for i, at in enumerate(np.linspace(w(14) + 0.3, w(19), 9)):
-    put("sfx", float(at), knock(4 + i, 700 + 70 * i, 0.08), -28, 0.2, "tiques subindo pelos andares" if i == 0 else None,
-        "9 tiques, tom subindo, até \"empilhados\"")
-put("sfx", w(22), laugh(20, 6, 230), -17, 0.25, "risada debochada do Rival", "no \"caiu\"")
-put("sfx", w(29) + 0.4, laugh(21, 3, 270), -21, 0.25, "risadinha", "depois do \"828, gênio\"")
-put("sfx", w(41), paper(22, w(55) - w(41), 3200) * 0.8, -26, 0.3, "lápis riscando o contorno no ar", "do \"outra\" ao \"quilômetro\"")
-put("sfx", w(55), bell(23, 2.4, 1320, decay=0.6), -22, 0.2, "sino agudo e curto", "no \"quilômetro\"")
-put("sfx", w(66), clank(24, 240), -18, 0.3, "clique da alavanca", "no \"obra\"")
-put("sfx", w(66) + 0.15, slide(25, w(77) - w(66)), -26, 0.3, "bloco deslizando nos trilhos", "do \"obra\" ao \"ganhou\"")
-for i, at in enumerate(np.arange(w(72) + 0.2, w(77) + 0.2, 0.45)):
-    put("sfx", float(at), knock(30 + i, 520, 0.09), -22, 0.25, "palmas do Rival" if i == 0 else None, "uma a cada 0,45 s")
-for i, at in enumerate(np.cumsum(np.geomspace(0.3, 0.08, 12)) + w(79)):
-    put("sfx", float(at), knock(50 + i, 900 + 40 * i, 0.06), -29, -0.2, "contagem de andares acelerando" if i == 0 else None,
-        "12 tiques cada vez mais rápidos")
-put("sfx", w(91), laugh(70, 4, 300), -18, 0.3, "risada curta e diferente", "no \"riu\"")
-put("sfx", w(104), paper(71, 1.6, 2600), -24, -0.2, "lápis no papel", "no \"papel\"")
-put("sfx", w(115) + 0.05, thud(72, 0.5, 500, 140), -18, 0.1, "batida oca de madeira", "pé do Rival no degrau (\"degrau\")")
-put("sfx", w(122), echo(bell(73, 0.8, 660, decay=0.2), [(0.25, 0.5), (0.5, 0.3), (0.8, 0.15)]), -28, 0, "eco vazio", "o contorno apaga (\"Então\")")
-put("sfx", w(125), wind(74, 3.5, 300, 2200, 0.5), -24, 0, "vento no topo", "câmera sobe até o topo interrompido")
-put("sfx", w(134) + 0.2, sigh(75, 1.2), -20, 0.2, "suspiro curto do Rival", "depois do \"nenhum\"")
-put("sfx", w(150), click(76), -18, 0, "clique do marcador", "no \"500\"")
+amb = fx("amb_praca", fade=1.0)
+for i, at in enumerate(np.arange(0, LENGTH, 20.0)):   # ambiente em camadas com cruzamento de 2 s (a 2a passada com tom levemente diferente)
+    put("amb", float(at), amb if i % 2 == 0 else fx("amb_praca", 0.97, 1.0), -30, 0, "ambiente da praça (vento, cidade ao longe)" if i == 0 else None, "o filme inteiro")
+put("sfx", w(1), fx("clique_aposta"), -16, 0.1, "clique seco", "no \"apostou\"")
+put("sfx", w(9) + 0.1, fx("fita_metrica"), -20, -0.3, "fita métrica desenrolando", "do \"mais\" ao \"828\"")
+put("sfx", w(14) + 0.3, fx("tiques_andares"), -24, 0.2, "notas subindo pelos andares", "do \"828\" ao \"empilhados\"")
+put("sfx", w(22), fx("risada_rival"), -14, 0.25, "risada debochada do Rival", "no \"caiu\"")
+put("sfx", w(30) + 0.5, fx("risadinha_rival"), -19, 0.25, "risadinha", "depois do \"gênio\"")
+put("sfx", w(41), fx("lapis_contorno"), -21, 0.3, "lápis riscando o contorno", "do \"outra\" em diante")
+put("sfx", w(55), fx("sino_km"), -18, 0.2, "sino curto", "no \"quilômetro\"")
+put("sfx", w(66), fx("alavanca"), -17, 0.3, "alavanca", "no \"obra\"")
+put("sfx", w(66) + 0.25, fx("bloco_subindo"), -22, 0.3, "bloco subindo nos trilhos", "do \"obra\" ao \"ganhou\"")
+put("sfx", w(72) + 0.2, fx("palmas_rival"), -18, 0.25, "palmas do Rival", "no \"bateu palmas\"")
+put("sfx", w(79), fx("contagem_acelera"), -24, -0.2, "contagem de andares acelerando", "no \"já passou\"")
+put("sfx", w(91), fx("risada_ceu"), -15, 0.3, "gargalhada apontando o céu", "no \"riu\"")
+put("sfx", w(104), fx("lapis_papel"), -21, -0.2, "lápis no papel", "no \"papel\"")
+put("sfx", w(115) + 0.05, fx("degrau_madeira"), -16, 0.1, "batida oca de madeira", "pé do Rival no degrau")
+put("sfx", w(122), fx("contorno_apaga"), -22, 0, "contorno apagando (eco vazio)", "no \"Então\"")
+put("sfx", w(125), fx("vento_topo", fade=0.3), -22, 0, "vento no topo", "câmera sobe ao topo interrompido")
+put("sfx", w(134) + 0.25, fx("suspiro_rival"), -17, 0.2, "suspiro do Rival", "depois do \"nenhum\"")
+put("sfx", w(150), fx("marcador"), -16, 0, "clique do marcador", "no \"500\"")
 
 
 # ------------------------------------------------------------------ música: pizzicato mínimo, silêncio curto quando Rafael não responde, para no "nenhum"

@@ -12,7 +12,7 @@ construída 18,1 m = ~500 m) em TO, com o pórtico de trilhos virado para a pra�
 import json
 import os
 import sys
-from math import atan2, cos, pi, sin
+from math import atan, atan2, cos, pi, radians, sin, tan
 from pathlib import Path
 
 import numpy as np
@@ -409,40 +409,67 @@ BRU_ALAV = LEVER_PIVOT * V(1, 0, 1) + V(-1.45, 0, 0.35)
 H1, H2 = V(-1.2, 0, 7.0), V(-2.6, 0, 3.0)   # Hóspede 2 longe do caminho da câmera (> 2,8 m) e fora da frente do Rafael
 RIV_DEGRAU = WALL + V(-0.3, 0, 1.2)
 STEP = WALL + R_WALL @ V(0.6, 0.45, -0.275)
+BRU_PAREDE = V(0.3, 0, -2.75)                      # Bruno de frente para a capa da parede (prancheta)
+STEP_O = at_wall(0.45, -1.15, 0.0) * V(1, 0, 1)    # Rival ao pé do degrau
 
 cam = Cam((5.0, 3.0, 23.0), (2.0, 2.6, 3.0), fov0=50.0)
 C = cam
+
+
+def frame(S, toward, h=3.0, scale=1.0, H=3.5, ndc_f=-0.02, ndc_h=0.86, d=None, look_up=None):
+    """Enquadramento com a legenda livre: os pés de quem está em S ficam em ndc_f (acima da faixa da legenda, que começa
+    em -0,16) e a cabeça (altura H) até ndc_h. toward = direção no chão de S para a câmera; d = distância fixa (senão,
+    a menor que cabe). look_up: inclina mais para cima (rad) mantendo os pés no lugar? não; só usado sem d."""
+    S = np.asarray(S, float) * np.array([1, 0, 1])
+    u = np.array([toward[0], 0.0, toward[1]], float)
+    u /= np.linalg.norm(u)
+    T = tan(atan(tan(radians(50.0) / 2) / scale))
+    def solve(dd):
+        ff = -atan(h / dd)
+        th = ff - atan(ndc_f * T)
+        nh = tan(atan((H - h) / dd) - th) / T
+        return th, nh
+    if d is None:
+        d = 3.0
+        while solve(d)[1] > ndc_h and d < 60:
+            d += 0.1
+    th, _ = solve(d)
+    eye = S + u * d + np.array([0, h, 0])
+    fwd = -u * cos(th) + np.array([0, sin(th), 0])
+    aim = eye + fwd * d
+    return tuple(round(float(x), 3) for x in eye), tuple(round(float(x), 3) for x in aim)
+
 # B1 gancho (0–w8): desliza para a esquerda e para entre Rafael e a torre pronta; Rival ao fundo junto à obra
 C.go("b1_desliza_esq", w(6), 2.6, "pico", eye=(-0.5, 3.1, 22.0), aim=(0.2, 2.5, 3.0), beat="gancho", word=wn(6))
 # B2 recorde: recua (Pico suave, chega no 828) e grua subindo pela torre pronta até a ponta (Pico, chega em "andares")
 C.go("b2_recua", w(14), 2.0, "pico_suave", eye=(1.5, 3.4, 27.0), aim=(-7.5, 3.5, -4.0), scale=1.0, beat="recorde", word=wn(14))
 C.go("b2_grua_sobe", w(18), 3.6, "pico_suave", eye=(-0.5, 6.5, 31.0), aim=(-10.0, 25.0, -8.0), beat="recorde", word=wn(18))
 # B3 risada: arco à direita até o close do Rival na frase (Pico), aperta na fala, volta e desliza até Rafael
-C.go("b3_close_rival", w(25), 2.0, "pico", eye=(3.4, 3.0, 10.0), aim=(5.2, 2.7, 3.6), scale=1.30, beat="risada", word=wn(25))
-C.go("b3_desliza_rafael", w(31) + 0.35, 1.9, "pico", eye=(-2.4, 3.0, 12.5), aim=(-4.0, 2.4, 4.0), scale=1.0, beat="risada", word=wn(31))
+C.go("b3_close_rival", w(25), 2.0, "pico", **dict(zip(("eye", "aim"), frame(RIV, (-1.8, 6.4), 3.0, 1.22))), scale=1.22, beat="risada", word=wn(25))
+C.go("b3_desliza_rafael", w(31) + 0.35, 1.9, "pico", **dict(zip(("eye", "aim"), frame(RAF, (1.6, 8.5), 3.0, 1.0))), scale=1.0, beat="risada", word=wn(31))
 # B4 desenho: viaja para a direita e sobe com o contorno tracejado até o topo de 1.000 m; desce até o queixo do Rival
-C.go("b3_rafael_bracos", w(37), 1.6, "pico_suave", eye=(-2.9, 3.1, 10.6), aim=(-4.0, 2.5, 4.0), scale=1.10, beat="risada", word=wn(37))
+C.go("b3_rafael_bracos", w(37), 1.6, "pico_suave", **dict(zip(("eye", "aim"), frame(RAF + V(0.6, 0, -0.4), (1.1, 6.6), 3.1, 1.10))), scale=1.10, beat="risada", word=wn(37))
 C.go("b4_viaja_dir", w(48), 3.4, "pico_suave", eye=(6.0, 9.0, 30.0), aim=(11.0, 20.0, -8.0), scale=1.0, beat="desenho", word=wn(48))
 C.go("b4_sobe_contorno", w(55), 2.3, "pico_suave", eye=(8.0, 14.0, 33.0), aim=(11.0, 33.0, -8.0), beat="desenho", word=wn(55))
-C.go("b4_desce_rival", w(61), 2.4, "pico", eye=(3.0, 3.2, 12.0), aim=(4.9, 2.9, 3.6), scale=1.0, beat="desenho", word=wn(61))
+C.go("b4_desce_rival", w(61), 2.4, "pico", **dict(zip(("eye", "aim"), frame(RIV, (-2.2, 8.4), 3.2, 1.0))), scale=1.0, beat="desenho", word=wn(61))
 # B5 obra retomada: arco baixo para a esquerda em volta da base da obra, seguindo o bloco que sobe; chega nas palmas
 C.go("b5_arco_esq", w(69), 2.6, "pico_suave", eye=(0.6, 2.8, 13.5), aim=(8.0, 6.0, 1.0), beat="obra", word=wn(69))
 C.go("b5_segue_bloco", w(73), 2.0, "freio_longo", eye=(3.4, 2.5, 12.2), aim=(6.6, 9.5, 1.5), scale=1.10, beat="obra", word=wn(73))
 # B6 andares: grua sobe pelas faixas que acendem (chega em "cem") e desce pela direita até o Rival apontando
 C.go("b6_grua_andares", w(82), 1.9, "pico_suave", eye=(4.5, 9.0, 16.0), aim=(11.0, 16.0, -6.0), scale=1.0, beat="andares", word=wn(82))
-C.go("b6_desce_rival", w(89), 2.4, "pico", eye=(7.6, 3.0, 11.0), aim=(5.0, 3.0, 3.6), beat="andares", word=wn(89))
+C.go("b6_desce_rival", w(89), 2.4, "pico", **dict(zip(("eye", "aim"), frame(V(5.56, 0, 2.89), (2.6, 7.4), 3.0, 1.0, H=4.6))), beat="andares", word=wn(89))
 # B7 escada: desliza para a esquerda até a parede do degrau (chega em "escada"), empurra na prancheta, desce ao degrau
-C.go("b7_desliza_parede", w(98), 3.5, "pico_suave", eye=(0.4, 4.6, 10.5), aim=(1.8, 1.6, -2.4), scale=1.0, beat="escada", word=wn(98))
-C.go("b7_empurra_prancheta", w(109), 2.4, "pico_suave", eye=(-0.1, 3.5, 5.2), aim=(0.0, 2.1, -1.3), scale=1.12, beat="escada", word=wn(109))
-C.go("b7_degrau", w(115), 1.9, "pico_suave", eye=(3.4, 2.9, 4.6), aim=(STEP[0], 0.9, STEP[2] + 0.2), scale=1.0, beat="escada", word=wn(115))
+C.go("b7_desliza_parede", w(98), 3.5, "pico_suave", **dict(zip(("eye", "aim"), frame(V(1.2, 0, -2.4), (-0.6, 12.9), 3.4, 1.0, H=3.6))), scale=1.0, beat="escada", word=wn(98))
+C.go("b7_empurra_prancheta", w(109), 2.4, "pico_suave", **dict(zip(("eye", "aim"), frame(BRU_PAREDE, (-0.4, 7.95), 3.2, 1.12))), scale=1.12, beat="escada", word=wn(109))
+C.go("b7_degrau", w(115), 1.9, "pico_suave", **dict(zip(("eye", "aim"), frame(STEP_O, (1.35, 6.95), 2.9, 1.0))), scale=1.0, beat="escada", word=wn(115))
 # B8 virada: close do Rival procurando, grua até o topo interrompido, PUSH-IN de impacto 1,45 em "nenhum", revela a pronta
-C.go("b8_close_rival", w(128), 1.9, "pico", eye=(0.2, 3.2, 3.6), aim=(RIV_DEGRAU[0], 3.0, RIV_DEGRAU[2]), scale=1.25, beat="virada", word=wn(128))
+C.go("b8_close_rival", w(128), 1.9, "pico", **dict(zip(("eye", "aim"), frame(STEP_O, (0.0, 6.0), 3.2, 1.18, H=3.7))), scale=1.18, beat="virada", word=wn(128))
 C.go("b8_grua_topo", w(133), 2.1, "pico_suave", eye=(-1.0, 6.5, 10.0), aim=(11.0, 18.3, -8.0), scale=1.0, beat="virada", word=wn(133))
 C.go("b8_push_impacto", w(134) + 0.25, 0.95, "pico_suave", scale=1.45, beat="virada", word=wn(134), parallel=True)
-C.go("b8_sombra_rival", w(137), 1.8, "pico", eye=(5.8, 3.2, 5.2), aim=(-1.0, 4.6, -4.6), scale=1.0, beat="virada", word=wn(137))
-C.go("b8_revela_pronta", w(140), 2.4, "pico_suave", eye=(4.0, 3.6, 7.0), aim=(-10.0, 24.0, -8.0), beat="virada", word=wn(140))
+C.go("b8_sombra_rival", w(137), 1.8, "pico", **dict(zip(("eye", "aim"), frame(STEP_O + V(0, 0, 1.5), (3.75, 6.05), 3.0, 1.0, ndc_f=0.0, d=7.5))), scale=1.0, beat="virada", word=wn(137))
+C.go("b8_revela_pronta", w(140), 2.4, "pico_suave", **dict(zip(("eye", "aim"), frame(STEP_O + V(0, 0, 1.5), (7.0, 4.0), 2.3, 1.0, ndc_f=0.04, d=10.5))), beat="virada", word=wn(140))
 # B9 revelação: PULL-OUT de 1,45 para 1,00, recua e sobe para o plano largo com os dois topos (chega no "500")
-C.go("b9_pullout", w(150), 3.0, "pico", eye=(0.5, 10.0, 52.0), aim=(0.5, 14.0, -8.0), scale=1.0, beat="revelacao", word=wn(150))
+C.go("b9_pullout", w(150), 3.0, "pico", **dict(zip(("eye", "aim"), frame(V(0.5, 0, 5.0), (0.0, 1.0), 6.5, 1.0, ndc_f=0.0, d=64.0))), scale=1.0, beat="revelacao", word=wn(150))
 BEATS = [("gancho", 0.0), ("recorde", w(8) - 0.25), ("risada", w(20) - 0.25), ("desenho", w(40) - 0.25), ("obra", w(62) - 0.25),
          ("andares", w(78) - 0.25), ("escada", w(94) - 0.25), ("virada", w(122) - 0.25), ("revelacao", w(141) - 0.25)]
 # regra 3/4: chegada na palavra, começo adiantado 1,3 s antes do fim do anterior; regra 2: deriva nas emendas
