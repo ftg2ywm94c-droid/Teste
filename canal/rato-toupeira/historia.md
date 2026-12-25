@@ -15,3 +15,8 @@
 - A vibração entra pela **mandíbula** (condução óssea) até o ouvido — "entra pelo ouvido" sozinho é impreciso.
 - Briefing tem 2 números ("menor que 1 mm" e "cerca de mil fibras"); o canal permite 1. Proposta: fica só "menor que um milímetro".
 - Título do tema "enxerga melhor que qualquer outro" é falso: ele não enxerga imagem. Não usar.
+
+## Cenário (Bruno, 25/12: "faz com a casa de onde ele vive")
+- Animal Diversity Web (https://animaldiversity.org/accounts/Spalax_ehrenbergi): espécie do leste do Mediterrâneo (Israel, Jordânia, Síria, Líbano, Turquia, Iraque, Egito); evita deserto; vive em estepe seca, semideserto e áreas agrícolas, sobretudo campos cultivados, solo arenoso/argiloso. → casa de pedra de vila mediterrânea com horta e capim seco.
+- Estudo de Kibbutz Netzer Sireni (Ben-Gurion University, https://cris.bgu.ac.il/en/publications/impact-of-human-infrastructure-on-the-spatial-distribution-of-bli-2/): montinhos de terra na superfície são o sinal visível; mais montinhos em campo agrícola que em área urbana; montinho típico 15–20 cm. → o montinho de terra no quintal é a pista visual da abertura.
+- Nome atual também *Nannospalax ehrenbergi* (o vídeo não diz o nome, não diz o lugar).
