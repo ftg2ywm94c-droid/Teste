@@ -2,9 +2,9 @@
  "summary": {
   "test": "EXTRA (Claude) - não é check da engine",
   "frames_tested": 565,
-  "camera_min_clearance": 0.619,
+  "camera_min_clearance": 0.952,
   "camera_min_at": [
-   39.0,
+   39.1,
    "escada"
   ],
   "head_min_clearance": "> 0.6 (nenhuma superfície fixa a menos de 0,6)",

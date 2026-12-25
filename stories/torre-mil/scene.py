@@ -12,7 +12,7 @@ construída 18,1 m = ~500 m) em TO, com o pórtico de trilhos virado para a pra�
 import json
 import os
 import sys
-from math import cos, pi, sin
+from math import atan2, cos, pi, sin
 from pathlib import Path
 
 import numpy as np
@@ -24,7 +24,7 @@ from engine.animation import steps  # noqa: E402
 from engine.camera import Shot  # noqa: E402
 from engine.characters import pose  # noqa: E402
 from engine.characters.presets import CharacterSpec, fur, gunner, guest  # noqa: E402
-from engine.core import V, rot  # noqa: E402
+from engine.core import V, rot, tilt  # noqa: E402
 from engine.lighting import SUNS  # noqa: E402
 from engine.scene import Scene  # noqa: E402
 
@@ -343,9 +343,12 @@ def animate(m, t):
 def animate_film(m, t):
     u = min(1.0, max(0.0, (t - w(66)) / (w(77) - w(66))))   # bloco sobe de "obra" até "ganhou"
     draw_block(m, u)
-    lever(m, -0.5 if w(66) <= t < w(77) else 0.0)
     if w(40) <= t < w(122):
         outline_design(m, min(1.0, max(0.0, (t - w(41)) / (w(55) - w(41)))))
+    if t >= w(141):   # linha marcadora: do topo construído da obra até a fachada da torre pronta (cresce até "mil")
+        g = min(1.0, (t - w(141)) / (w(145) - w(141)))
+        a0, a1 = at_to(0, 0, BUILT + BLOCK_H), TP + V(0, BUILT + BLOCK_H, 0)
+        dashed(m, [a0, a0 + (a1 - a0) * max(0.02, g)], 179, 0.07, 1.2, 0.4)
     film_cast(m, t)
     feet = np.zeros((16, 3), "f4")
     fp = [p for sl in m.soles[:8] for p in sl]
@@ -403,7 +406,7 @@ RAF = V(-4.0, 0, 4.0)
 RIV = V(5.2, 0, 3.6)
 BRU_FITA = V(-3.4, 0, -1.2)
 BRU_ALAV = LEVER_PIVOT * V(1, 0, 1) + V(-1.45, 0, 0.35)
-H1, H2 = V(-1.2, 0, 7.0), V(1.2, 0, 7.4)
+H1, H2 = V(-1.2, 0, 7.0), V(-2.6, 0, 3.0)   # Hóspede 2 longe do caminho da câmera (> 2,8 m) e fora da frente do Rafael
 RIV_DEGRAU = WALL + V(-0.3, 0, 1.2)
 STEP = WALL + R_WALL @ V(0.6, 0.45, -0.275)
 
@@ -418,6 +421,7 @@ C.go("b2_grua_sobe", w(18), 3.6, "pico_suave", eye=(-0.5, 6.5, 31.0), aim=(-10.0
 C.go("b3_close_rival", w(25), 2.0, "pico", eye=(3.4, 3.0, 10.0), aim=(5.2, 2.7, 3.6), scale=1.30, beat="risada", word=wn(25))
 C.go("b3_desliza_rafael", w(31) + 0.35, 1.9, "pico", eye=(-2.4, 3.0, 12.5), aim=(-4.0, 2.4, 4.0), scale=1.0, beat="risada", word=wn(31))
 # B4 desenho: viaja para a direita e sobe com o contorno tracejado até o topo de 1.000 m; desce até o queixo do Rival
+C.go("b3_rafael_bracos", w(37), 1.6, "pico_suave", eye=(-2.9, 3.1, 10.6), aim=(-4.0, 2.5, 4.0), scale=1.10, beat="risada", word=wn(37))
 C.go("b4_viaja_dir", w(48), 3.4, "pico_suave", eye=(6.0, 9.0, 30.0), aim=(11.0, 20.0, -8.0), scale=1.0, beat="desenho", word=wn(48))
 C.go("b4_sobe_contorno", w(55), 2.3, "pico_suave", eye=(8.0, 14.0, 33.0), aim=(11.0, 33.0, -8.0), beat="desenho", word=wn(55))
 C.go("b4_desce_rival", w(61), 2.4, "pico", eye=(3.0, 3.2, 12.0), aim=(4.9, 2.9, 3.6), scale=1.0, beat="desenho", word=wn(61))
@@ -428,7 +432,7 @@ C.go("b5_segue_bloco", w(73), 2.0, "freio_longo", eye=(3.4, 2.5, 12.2), aim=(6.6
 C.go("b6_grua_andares", w(82), 1.9, "pico_suave", eye=(4.5, 9.0, 16.0), aim=(11.0, 16.0, -6.0), scale=1.0, beat="andares", word=wn(82))
 C.go("b6_desce_rival", w(89), 2.4, "pico", eye=(7.6, 3.0, 11.0), aim=(5.0, 3.0, 3.6), beat="andares", word=wn(89))
 # B7 escada: desliza para a esquerda até a parede do degrau (chega em "escada"), empurra na prancheta, desce ao degrau
-C.go("b7_desliza_parede", w(98), 3.5, "pico_suave", eye=(0.2, 3.3, 10.5), aim=(2.0, 1.7, -2.4), scale=1.0, beat="escada", word=wn(98))
+C.go("b7_desliza_parede", w(98), 3.5, "pico_suave", eye=(0.4, 4.6, 10.5), aim=(1.8, 1.6, -2.4), scale=1.0, beat="escada", word=wn(98))
 C.go("b7_empurra_prancheta", w(109), 2.4, "pico_suave", eye=(-0.1, 3.5, 5.2), aim=(0.0, 2.1, -1.3), scale=1.12, beat="escada", word=wn(109))
 C.go("b7_degrau", w(115), 1.9, "pico_suave", eye=(3.4, 2.9, 4.6), aim=(STEP[0], 0.9, STEP[2] + 0.2), scale=1.0, beat="escada", word=wn(115))
 # B8 virada: close do Rival procurando, grua até o topo interrompido, PUSH-IN de impacto 1,45 em "nenhum", revela a pronta
@@ -450,17 +454,426 @@ CAM_PLAN = cam.plan()
 SHOTS = cam.shots(BEATS, END, light="golden", shadow=((0, 0, -2), 34))
 
 
+# ------------------------------------------------------------------------------------------- atuação do filme
+def sm(a, b, x):
+    """Rampa suave 0→1 entre a e b (smoothstep)."""
+    u = min(1.0, max(0.0, (x - a) / (b - a)))
+    return u * u * (3 - 2 * u)
+
+
+def lerpv(a, b, u):
+    return a + (b - a) * u
+
+
+def face(a, b):
+    """Yaw que olha de a para b (frente local = +z: (sin yaw, 0, cos yaw))."""
+    d = b - a
+    return atan2(d[0], d[2])
+
+
+def angmix(a, b, u):
+    d = (b - a + pi) % (2 * pi) - pi
+    return a + d * u
+
+
+class Track:
+    """Trilho de um boneco: parado (pés plantados), arrasto curto de pés para girar e caminhadas com pé plantado
+    (steps da engine). Cada apoio tem id próprio, então o teste de pés pega qualquer deslize."""
+
+    def __init__(s, o, yaw, base):
+        s.segs, s.o, s.yaw, s.base = [], V(*o), yaw, base
+        s.feet = [p for p, _ in foot_pair(s.o, yaw)]
+        s.t = -1e9
+        s.k = 0
+
+    def _push(s, seg):
+        s.k += 1
+        seg["k"] = s.k
+        seg["feet0"], seg["o0"], seg["yaw0"] = list(s.feet), V(*s.o), s.yaw
+        s.segs.append(seg)
+
+    def turn(s, t0, yaw, dur=0.5, o=None):
+        o = s.o if o is None else V(*o)
+        f1 = [p for p, _ in foot_pair(o, yaw)]
+        s._push(dict(kind="shuf", t0=t0, t1=t0 + dur, feet1=f1, o1=o, yaw1=yaw))
+        s.feet, s.o, s.yaw, s.t = f1, o, yaw, t0 + dur
+        return t0 + dur
+
+    def walk(s, t0, p1, stride=0.8, cad=2.0, back=False, yaw=None):
+        p1 = V(*p1)
+        D = float(np.linalg.norm((p1 - s.o) * V(1, 0, 1)))
+        hd = face(s.o, p1) if not back else face(p1, s.o)
+        hd = hd if yaw is None else yaw
+        n = max(1, int(np.ceil(D / stride)))
+        st = D / n
+        sgn = -1.0 if back else 1.0
+        A = rot(hd)
+        p0 = V(*s.o)
+
+        def at(j, d):
+            return p0 + A @ V(0.17 * d, 0, sgn * (j + 0.5) * st)
+
+        start = [at(0, -1), at(-1, 1)]
+        t1 = s.turn(t0, hd, 0.45)
+        s.feet = start
+        s.segs[-1]["feet1"] = start
+        dur = n / cad
+        endf = [at(n if n % 2 == 0 else n - 1, -1), at(n if n % 2 == 1 else n - 1, 1)]
+        s._push(dict(kind="walk", t0=t1, t1=t1 + dur, at=at, n=n, st=st, cad=cad, A=A, p0=p0, sgn=sgn, yaw1=hd))
+        s.feet, s.o, s.yaw, s.t = endf, p0 + A @ V(0, 0, sgn * n * st), hd, t1 + dur
+        s.segs[-1]["o1"] = V(*s.o)
+        return s.t
+
+    def custom(s, t0, t1, fn, o1=None, yaw1=None, feet1=None):
+        """Trecho escrito à mão (ex.: subir o degrau): fn(u, seg) devolve (o, yaw, feet, extra)."""
+        s._push(dict(kind="custom", t0=t0, t1=t1, fn=fn))
+        if o1 is not None:
+            s.o = V(*o1)
+        if yaw1 is not None:
+            s.yaw = yaw1
+        if feet1 is not None:
+            s.feet = list(feet1)
+        s.t = t1
+        return t1
+
+    def at_t(s, t):
+        """(o, yaw, feet[(pos, id)], bob, walking, extra)"""
+        prev = None
+        for sg in s.segs:
+            if t < sg["t0"]:
+                break
+            prev = sg
+            if t < sg["t1"]:
+                return s._inside(sg, t)
+        if prev is None:   # parado antes do primeiro trecho
+            f = [p for p, _ in foot_pair(s.segs[0]["o0"], s.segs[0]["yaw0"])] if s.segs else s.feet
+            o = s.segs[0]["o0"] if s.segs else s.o
+            yw = s.segs[0]["yaw0"] if s.segs else s.yaw
+            return o, yw, [(f[0], s.base), (f[1], s.base + 1)], 0.0, False, {}
+        nxt = s.segs[s.segs.index(prev) + 1] if s.segs.index(prev) + 1 < len(s.segs) else None
+        f = nxt["feet0"] if nxt else s.feet
+        o = nxt["o0"] if nxt else s.o
+        yw = nxt["yaw0"] if nxt else s.yaw
+        ex = prev.get("hold", {})
+        b = s.base + 10 * prev["k"]
+        return o, yw, [(f[0], b), (f[1], b + 1)], ex.get("bob", 0.0), False, ex
+
+    def _inside(s, sg, t):
+        u = (t - sg["t0"]) / (sg["t1"] - sg["t0"])
+        if sg["kind"] == "shuf":   # arrasto curto: um pé de cada vez sobe 6 cm e assenta (sem id: não está plantado)
+            f = []
+            for i in range(2):
+                ui = sm(0.5 * i, 0.5 * i + 0.5, u)
+                fid = None if 0 < ui < 1 else s.base + 10 * sg["k"] + (5 if ui >= 1 else 7) + i
+                f.append((lerpv(sg["feet0"][i], sg["feet1"][i], ui) + V(0, 0.06 * sin(pi * ui), 0), fid,
+                          rot(angmix(sg["yaw0"], sg["yaw1"], ui))))   # cada pé gira com ele mesmo (sem pivô na ponta)
+            return lerpv(sg["o0"], sg["o1"], sm(0, 1, u)), angmix(sg["yaw0"], sg["yaw1"], sm(0, 1, u)), f, 0.0, False, {}
+        if sg["kind"] == "walk":
+            ph = (t - sg["t0"]) * sg["cad"]
+            ft = steps(ph, sg["at"])
+            f = [(p, None if j is None else s.base + 10 * sg["k"] + 1000 + j) for p, j, *_ in ft]
+            o = sg["p0"] + sg["A"] @ V(0, 0, sg["sgn"] * ph * sg["st"])
+            return o, sg["yaw1"], f, 0.06 * sin(ph * pi) ** 2, True, {"ph": ph}
+        o, yw, f, ex = sg["fn"](u, sg)
+        return o, yw, f, ex.get("bob", 0.0), False, ex
+
+
+def swing_hands(o, yaw, ph):
+    A = rot(yaw)
+    sw = cos(ph * pi)
+    return [o + A @ V(0.476 * d, 1.42 + 0.1 * sw * sw, 0.1 + d * sw * 0.36) for d in (-1, 1)]
+
+
+def hand_on_face(spec, o, yaw, d=1, nod=0.0):
+    """Mão em bolinha encostada na bochecha (raio da cabeça ~0,51 + mão 0,083, 1 cm de folga)."""
+    A = rot(yaw)
+    hip = o + V(0, L_HIP.get(spec.style, 1.36), 0)
+    head = hip + A @ V(0, 1.49, 0.082)
+    dirn = A @ (tilt(nod) @ V(0.62 * d, -0.42, 0.66))
+    return head + dirn / np.linalg.norm(dirn) * (0.51 + 0.083 + 0.012)
+
+
+def hand_on_belly(spec, o, yaw, t, d=1):
+    A = rot(yaw)
+    hip = o + V(0, L_HIP.get(spec.style, 1.36), 0)
+    return hip + A @ V(0.16 * d, 0.42 + 0.02 * sin(t * 15), 0.47)
+
+
+def point_at(spec, o, yaw, target, d=1, reach=0.95):
+    A = rot(yaw)
+    hip = o + V(0, L_HIP.get(spec.style, 1.36), 0)
+    sh = hip + A @ V(0.33 * d, 0.87, 0.03)
+    v = target - sh
+    return sh + v / np.linalg.norm(v) * reach
+
+
+def rest(spec, o, yaw, d):
+    return None
+
+
+# ---- tempos (todos presos ao índice da palavra: mudam sozinhos se a voz mudar)
+TP_TOP = TP + V(0, 30.0, 0)
+TO_TOP = at_to(0, 0, BUILT + BLOCK_H)
+TO_DESIGN = at_to(0, 0, DESIGN)
+DIRB = (BRU_FITA - TP) * V(1, 0, 1)
+DIRB /= np.linalg.norm(DIRB)
+BASE_EDGE = TP + DIRB * 6.22
+YAW_FITA = face(BRU_FITA, BASE_EDGE)
+
+# prancheta deitada na capa da parede baixa, a fita vai ficar ao lado
+BRU_PAREDE = V(0.3, 0, -2.75)
+BOARD_REST = V(0.3, 1.72 + 0.0175, -3.85)
+CASE_REST = V(1.05, 1.72 + 0.06, -3.75)
+
+# Rival: degrau (pose aprovada no quadro de teste)
+STEP_O = at_wall(0.45, -1.15, 0.0) * V(1, 0, 1)
+STEP_TOP = at_wall(0.6, -0.275, 0.45)
+RAIL = at_wall(-0.25, -0.62, 1.68)
+
+
+def build_tracks():
+    tr = {}
+    # ---------------- Bruno: fita (1–3) → caminha até a alavanca (4) → alavanca (5) → caminha até a parede (6–7)
+    b = Track(BRU_FITA, YAW_FITA, 100)
+    t = b.walk(w(44), BRU_ALAV * V(1, 0, 1))
+    b.turn(t + 0.05, pi / 2 - 0.25, 0.5)
+    t = b.walk(w(79) + 0.1, BRU_PAREDE + V(0, 0, 0.45))   # para antes da parede (a caixa da fita vai à frente)
+    t = b.turn(t + 0.05, pi, 0.6, o=BRU_PAREDE)            # arrasta os pés e encosta de frente para a capa
+    T["put0"] = t + 0.05            # pousa a fita na capa
+    T["put1"] = T["put0"] + 0.7
+    T["reach"] = T["put1"] + 0.35   # mãos vão às bordas da prancheta
+    T["lift"] = T["reach"] + 0.8    # levanta e põe em pé
+    b.turn(T["lift"] + 0.05, 0.25, 0.6)   # vira para a praça mostrando o desenho
+    tr["bruno"] = b
+    # ---------------- Rafael: só gira no lugar (arrasto curto de pés) para apontar cada torre
+    f = Track(RAF, 0.3, 700)
+    f.turn(w(12), -0.5, 0.55)
+    f.turn(w(20), 0.1, 0.55)
+    tr["rafael"] = f
+    # ---------------- Rival: junto à obra (1–5) → passo curto à frente (6) → caminha até o degrau (7) → sobe → recua (8)
+    r = Track(RIV, -0.4, 300)
+    p_step = RIV + rot(face(RIV, TO_TOP)) @ V(0, 0, 0.8)
+    t = r.walk(w(84) - 0.35, p_step)
+    r.turn(t + 0.05, face(p_step, TO_TOP), 0.4)
+    t = r.walk(w(97), STEP_O + rot(pi) @ V(0, 0, -0.25))
+    r.turn(t + 0.05, pi, 0.45, o=STEP_O)
+    A = rot(pi)
+    heel_floor = STEP_O + A @ V(-0.17, 0, -0.25)
+    heel_step = STEP_TOP + A @ V(0, 0, -0.08)
+    f_stand = [p for p, _ in foot_pair(STEP_O, pi)]
+    t_up0, t_up1 = w(114) - 0.15, w(115) + 0.05
+
+    def up_fn(u, sg):   # pé direito sobe do chão para o degrau (arco), o esquerdo vai para o apoio de trás
+        ul = sm(0, 0.4, u)
+        ur = sm(0.35, 1, u)
+        fl = (lerpv(f_stand[0], heel_floor, ul) + V(0, 0.05 * sin(pi * ul), 0), None if 0 < ul < 1 else 500)
+        top = lerpv(f_stand[1], heel_step, ur) + V(0, 0.35 * sin(pi * ur), 0)
+        fr = (top, None if ur < 1 else 501)
+        return STEP_O + V(0, 0.12 * ur, 0), pi, [fl, fr], {"lean": 0.12 * ur, "rail": ur}
+    r.custom(t_up0, t_up1, up_fn, o1=STEP_O + V(0, 0.12, 0), feet1=[heel_floor, heel_step])
+    r.segs[-1]["hold"] = {"lean": 0.12, "rail": 1.0}
+    t_dn0, t_dn1 = w(134) - 0.1, w(134) + 0.35
+
+    def down_fn(u, sg):
+        ur = sm(0, 0.7, u)
+        ul = sm(0.45, 1, u)
+        fr = (lerpv(heel_step, f_stand[1], ur) + V(0, 0.3 * sin(pi * ur), 0), None if 0 < ur < 1 else 510)
+        fl = (lerpv(heel_floor, f_stand[0], ul) + V(0, 0.05 * sin(pi * ul), 0), None if 0 < ul < 1 else 511)
+        return STEP_O + V(0, 0.12 * (1 - ur), 0), pi, [fl, fr], {"lean": 0.12 * (1 - ur), "rail": 1 - ur}
+    r.custom(t_dn0, t_dn1, down_fn, o1=STEP_O, feet1=f_stand)
+    r.walk(t_dn1 + 0.05, STEP_O + V(0, 0, 1.5), stride=0.75, cad=1.8, back=True, yaw=pi)   # recua dois passos
+    tr["rival"] = r
+    return tr
+
+
+TRACKS = None
+T = {}
+
+
 def film_cast(m, t):
-    """Bonecos parados nos lugares planejados (só para conferir enquadramento; a atuação entra nos trechos)."""
-    stand(m, t, rafael, RAF, 0.15, "rafa", expression="smile")
-    stand(m, t, hosp, H1, 0.0, "hosp", expression="surprised")
-    stand(m, t, hosp2, H2, -0.1, "hosp2", expression="surprised")
-    j = int(t >= w(96))   # cada lugar provisório tem a sua marca de apoio (nos trechos eles andam de verdade)
-    rv, ry = (RIV_DEGRAU, pi - 0.3) if j else (RIV, -0.4)
-    stand(m, t, rival, rv, ry, "rival", expression="squint", feet=foot_pair(rv, ry, ids=(10 * j, 10 * j + 1)))
-    jb = 1 if w(62) <= t < w(94) else (2 if t >= w(94) else 0)
-    bp = (BRU_FITA, BRU_ALAV, WALL + V(-2.3, 0, 1.9))[jb]
-    stand(m, t, bruno, bp, 0.6, "bruno", expression="neutral", feet=foot_pair(bp, 0.6, ids=(10 * jb, 10 * jb + 1)))
+    global TRACKS
+    if TRACKS is None:
+        TRACKS = build_tracks()
+    # ================= Rafael (parado na praça, lado da torre pronta)
+    ro, yr, rfeet, _, _, _ = TRACKS["rafael"].at_t(t)
+    ex = "determined" if t < w(8) else "smile"
+    hands = [None, None]
+    turn_r = 0.0
+    if t < w(8):        # aponta para a torre em obra
+        hands[1] = lerpv(rest_hand(rafael, RAF, yr, 1, t), point_at(rafael, RAF, yr, TO_TOP, 1), sm(0.2, 0.9, t) * (1 - sm(w(8) - 0.4, w(8), t)))
+    elif t < w(20):     # aponta para cima, para a ponta da torre pronta
+        g = sm(w(13), w(14), t) * (1 - sm(w(19), w(20), t))
+        hands[1] = lerpv(rest_hand(rafael, RAF, yr, 1, t), point_at(rafael, RAF, yr, TP_TOP, 1), g)
+        turn_r = -0.5 * g
+    if w(35) <= t < w(98):   # cruza os braços e espera
+        g = sm(w(35), w(36) + 0.2, t) * (1 - sm(w(97) + 0.3, w(98) + 0.1, t))
+        ca = crossed_arms(RAF, yr, rafael)
+        hands = [lerpv(rest_hand(rafael, RAF, yr, -1, t), ca[0], g), lerpv(rest_hand(rafael, RAF, yr, 1, t), ca[1], g)]
+        ex = "blink" if w(39) <= t < w(39) + 0.35 else ("neutral" if t < w(62) else "smile")
+    if w(103) <= t < w(122):   # aponta para o desenho da prancheta
+        g = sm(w(103), w(104) + 0.2, t) * (1 - sm(w(121), w(122), t))
+        hands = [None, lerpv(rest_hand(rafael, RAF, yr, 1, t), point_at(rafael, RAF, yr, BRU_PAREDE + V(0, 2.1, 0.6), 1), g)]
+        ex = "determined"
+    if t >= w(145):           # aceno curto
+        g = sm(w(145), w(146), t) * (1 - sm(w(150), w(151), t))
+        hip = RAF + V(0, 1.48, 0)
+        wave = hip + rot(yr) @ V(0.72 + 0.12 * sin(t * 14), 1.25, 0.32)
+        hands = [None, lerpv(rest_hand(rafael, RAF, yr, 1, t), wave, g)]
+    pose(m, t, rafael, ro, yr, feet=rfeet, id="rafa", expression=ex, hands=hands, turn=turn_r,
+          nod=-0.3 * sm(w(13), w(14), t) * (1 - sm(w(19), w(20), t)))
+
+    # ================= Hóspedes (público)
+    for spec, o, y0, nm, ph in ((hosp, H1, 0.1, "hosp", 0.0), (hosp2, H2, -0.15, "hosp2", 1.3)):
+        exh, nod, trn, hh = "neutral", 0.0, 0.0, [None, None]
+        if w(8) <= t < w(20):
+            exh, nod = "surprised", -0.35 * sm(w(14), w(15), t)
+        elif w(20) <= t < w(40):    # olham de um para o outro
+            exh, trn = "neutral", 0.45 * sin((t - w(20)) * 1.6 + ph)
+        elif w(40) <= t < w(78):
+            exh, nod = "surprised", -0.3 * sm(w(48), w(50), t)
+        elif w(78) <= t < w(94):
+            exh = "squint"
+        elif w(94) <= t < w(122):
+            exh, nod = "neutral", 0.1 * sin((t - w(94)) * 2.0 + ph)   # inclinam a cabeça, entendendo
+        elif t >= w(122):
+            exh = "surprised"
+            g = sm(w(131), w(132), t)
+            hh = [lerpv(rest_hand(spec, o, y0, -1, t), hand_on_face(spec, o, y0, -1), g), None] if nm == "hosp" else \
+                 [None, lerpv(rest_hand(spec, o, y0, 1, t), hand_on_face(spec, o, y0, 1), g)]
+            nod = -0.2 * sm(w(140), w(141), t)
+        stand(m, t, spec, o, y0, nm, expression=exh, nod=nod, turn=trn, hands=hh)
+
+    # ================= Rival
+    r = TRACKS["rival"]
+    o, yv, feet, bob, walking, ex_ = r.at_t(t)
+    exr, nod, lean, bank, trn = "squint", 0.0, ex_.get("lean", 0.0), 0.0, 0.0
+    hands = swing_hands(o, yv, ex_["ph"]) if walking else [None, None]
+    if t < w(20):
+        if not walking:
+            hands = crossed_arms(o, yv, rival)
+    elif t < w(40):                  # treme de rir, mão na barriga
+        g = sm(w(21), w(22), t) * (1 - sm(w(33), w(34), t))
+        bank = 0.06 * sin(t * 13) * g
+        bob = 0.03 * abs(sin(t * 13)) * g
+        hands = [None, lerpv(rest_hand(rival, o, yv, 1, t), hand_on_belly(rival, o, yv, t), g)]
+        exr = "squint"
+    elif t < w(62):                  # aponta o contorno e levanta o queixo
+        exr = "smile"
+        g = sm(w(48), w(49), t)
+        hands = [None, lerpv(rest_hand(rival, o, yv, 1, t), point_at(rival, o, yv, TO_DESIGN, 1), g * (1 - sm(w(61) + 0.2, w(62), t)))]
+        nod = -0.28 * sm(w(59), w(61), t)
+    elif t < w(78):                  # palmas
+        exr = "smile"
+        g = sm(w(71), w(72) + 0.1, t) * (1 - sm(w(77) + 0.2, w(78), t))
+        ch = clap_hands(o, yv, t, rival)
+        hands = [lerpv(rest_hand(rival, o, yv, -1, t), ch[0], g), lerpv(rest_hand(rival, o, yv, 1, t), ch[1], g)]
+        nod = -0.1
+    elif t < w(94):                  # passo à frente, aponta para o céu e ri
+        exr = "squint"
+        if not walking:
+            g = sm(w(87), w(88), t) * (1 - sm(w(93), w(94), t))
+            hands = [None, lerpv(rest_hand(rival, o, yv, 1, t), point_at(rival, o, yv, o + V(0, 30, 0) + rot(yv) @ V(0, 0, 8), 1), g)]
+            bank = 0.05 * sin(t * 12) * sm(w(90), w(91), t)
+            nod = -0.25 * g
+    elif t < w(122):                 # degrau: mão no corrimão, olha do degrau para o desenho
+        exr = "squint"
+        rail = ex_.get("rail", 0.0)
+        if rail > 0:
+            hands = [None, lerpv(rest_hand(rival, o, yv, 1, t), RAIL + V(0, 0.045 + 0.083 - 0.02, 0), sm(0, 0.6, rail))]
+        trn = 0.9 * sm(w(116), w(117), t) * (1 - sm(w(120), w(121), t)) if rail >= 1 else 0.0
+        nod = 0.15 * sm(w(115), w(116), t) * (1 - sm(w(116), w(117), t))
+    else:                            # virada: olha para cima, procura, desce, recua, mão no rosto
+        rail = ex_.get("rail", 0.0)
+        nod = -0.45 * sm(w(125), w(126) + 0.2, t)
+        trn = 0.35 * sin((t - w(128)) * 2.2) * sm(w(128), w(129), t) * (1 - sm(w(131), w(132), t))
+        exr = "neutral" if t < w(131) else ("surprised" if t < w(141) else "sad")
+        if rail > 0:
+            hands = [None, RAIL + V(0, 0.045 + 0.083 - 0.02, 0)]
+        elif not walking:
+            g = sm(r.t, r.t + 0.5, t)
+            hands = [None, lerpv(rest_hand(rival, o, yv, 1, t), hand_on_face(rival, o, yv, 1, nod), g)]
+        if t > r.t:
+            bank = -0.04  # ombros caídos
+    pose(m, t, rival, o, yv, feet=feet, bob=bob, lean=lean, bank=bank, turn=trn, nod=nod, hands=hands, id="rival",
+         expression=exr)
+
+    # ================= Bruno
+    bt = TRACKS["bruno"]
+    o, yb, feet, bob, walking, ex_ = bt.at_t(t)
+    A = rot(yb)
+    hip = o + V(0, 1.36 + bob, 0)
+    exb, nod, trn = "neutral", 0.0, 0.0
+    hands = swing_hands(o, yb, ex_["ph"]) if walking else [None, None]
+    grip = 0.16 + 0.083 - 0.012          # mão encostada no aro da caixa da fita (lado oposto à boca)
+    case_c = hip + A @ V(-0.42, 0.18, 0.42)   # caixa carregada à frente pela mão esquerda (fora do tronco)
+    ang = -0.5 * sm(w(66), w(66) + 0.5, t) * (1 - sm(w(77), w(77) + 0.5, t))
+    knob = lever(m, ang)
+    if t < T["put0"]:
+        u_ext = sm(w(9), w(14), t) * (1 - sm(w(41), w(43), t))
+        mouth = case_c + A @ V(0.2, -0.1, 0.0)
+        near = V(mouth[0] + 0.25, 0.012, mouth[2] + 0.1) + A @ V(0, 0, 0.3)
+        if u_ext > 0:
+            tape(m, case_c, lerpv(near, BASE_EDGE, u_ext), A)
+        else:
+            hero(m, "fita_caixa", case_c, A)
+        hands[0] = case_c + A @ V(-grip, 0, 0)
+        if t < w(44):
+            exb = "determined" if w(8) <= t < w(40) else "neutral"
+            if not walking:
+                hands[1] = hip + A @ V(0.45, 0.25, 0.5) if u_ext > 0 else None
+            if w(20) <= t < w(40):
+                trn = 0.5 * sin((t - w(20)) * 1.3)
+        if w(61) <= t < w(80) and not walking:   # mão na manopla da alavanca
+            to_b = (o + V(0, 1.6, 0)) - knob
+            to_b /= np.linalg.norm(to_b)
+            g = sm(w(61), w(62), t) * (1 - sm(w(78), w(79), t))
+            hands[1] = lerpv(rest_hand(bruno, o, yb, 1, t), knob + to_b * (0.13 + 0.083 - 0.02), g)
+            exb = "determined"
+        if w(78) <= t < w(94):
+            exb, nod = "surprised", -0.35 * sm(w(79), w(80), t) * (1 - sm(w(82), w(83), t))
+        hero(m, "prancheta", BOARD_REST, tilt(pi / 2))
+    else:
+        # pousa a fita na capa da parede (mão em cima da caixa), pega a prancheta, vira para a praça
+        u_case = sm(T["put0"], T["put1"], t)
+        A0 = rot(pi)
+        c0 = BRU_PAREDE + V(0, 1.36, 0) + A0 @ V(-0.42, 0.18, 0.42)
+        cc = lerpv(c0, CASE_REST, u_case) + V(0, 0.3 * sin(pi * u_case), 0)   # sobe por cima da quina da capa
+        Pc = A0 @ tilt(pi / 2 * u_case)
+        hero(m, "fita_caixa", cc, Pc)
+        if t < T["put1"]:   # pega pela lateral do aro o tempo todo (gira junto com a caixa); sobe 3 cm para não tocar a capa
+            hands[0] = cc + Pc @ V(-grip, 0, 0) + V(0, 0.03 * u_case, 0)
+        u_reach = sm(T["put1"], T["reach"], t)
+        u_lift = sm(T["reach"], T["lift"], t)
+        u_low = sm(w(124), w(125), t)
+        held = hip + A @ V(0, 0.62 - 0.45 * u_low, 0.70 - 0.05 * u_low)
+        if u_lift < 1:
+            c = lerpv(BOARD_REST, held, u_lift)
+            Pw = A @ rot(pi) @ tilt(pi / 2 * (1 - u_lift))
+        else:
+            c, Pw = held, A @ rot(pi) @ tilt(-0.35 * u_low)
+        hero(m, "prancheta", c, Pw)
+        # mãos presas à prancheta (no referencial dela): na borda lateral, um pouco para o lado do papel enquanto ela está
+        # deitada (não encostam na capa), depois centradas na espessura; nunca mudam de lugar em relação à tábua
+        ex_x = 0.51 + 0.018 * u_lift
+        e0, e1 = c + Pw @ V(ex_x, 0, -0.07 * (1 - u_lift)), c + Pw @ V(-ex_x, 0, -0.07 * (1 - u_lift))
+        if t >= T["put1"]:
+            arc = V(0, 0.3 * sin(pi * u_reach), 0)   # a mão sobe por cima da capa, não atravessa
+            hands[0] = lerpv(cc + Pc @ V(-grip, 0, 0) + V(0, 0.03, 0), e0, u_reach) + arc
+            hands[1] = lerpv(rest_hand(bruno, o, yb, 1, t), e1, u_reach) + arc
+        one = sm(w(145), w(146), t)
+        if one > 0:   # beat 9: aponta a linha marcadora com a mão livre
+            hands[1] = lerpv(hands[1], point_at(bruno, o, yb, TP + V(0, BUILT + BLOCK_H, 0), 1), one)
+            exb = "determined"
+    pose(m, t, bruno, o, yb, feet=feet, bob=bob, nod=nod, turn=trn, hands=hands, id="bruno", expression=exb,
+         lean=0.1 * sm(T["put1"], T["reach"], t) * (1 - sm(T["lift"] - 0.3, T["lift"], t)))
+
+
+def rest_hand(spec, o, yaw, d, t):
+    w_ = 0.36
+    A = rot(yaw)
+    hip = o + V(0, L_HIP.get(spec.style, 1.36), 0)
+    return hip + A @ V(d * (w_ + 0.136), 0.036 + 0.05 * sin(5 * t + d), 0.094)
+
 
 TESTE = bool(os.environ.get("TORRE_TESTE"))
 if TESTE:
