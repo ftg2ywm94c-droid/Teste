@@ -78,18 +78,38 @@ def to_surface(S, bvh, lift=0.00015):
             for i in range(len(st)): st[i] = st[i] + d
     return moved
 SURF = surface_bvh()
-HM = HR.hair_mat("CabeloRaio", 0.95, 0.25, rough=0.42, random_color=0.2)
+HM = HR.hair_mat("CabeloRaio", 0.97, 0.08, rough=0.5, random_color=0.15)
 hc, c, top = C.skull(arm, body)
 tang = lambda d, n: (d - n * d.dot(n)).normalized()
-crown = hc + Vector((0.0, 0.05, 0.075))
-def comb(p, n):
-    away = tang(p - crown, n)
-    if p.y < hc.y - 0.04: away = tang(away * 0.3 + Vector((0, 0.8, 0.35)), n)        # frente penteada para trás/cima
-    return away
-R = HR.sample(body, lambda p: True, 48000, seed=11, group="scalp")
-S = HR.grow(R, lambda p: 0.021 if p.z > hc.z + 0.05 else (0.014 if p.z > hc.z else 0.008), comb, lift=0.5, noise=0.5, clumps=700, clump=0.35, center=hc, frizz=0.3)
+def sstep(e0, e1, x): t = max(0.0, min(1.0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t)
+# cabelo crespo curto com degradê nas laterais e na nuca (referência do Bruno, 27/12):
+# em cima ~1 cm de fios em espiral fechada; nas laterais o comprimento e a densidade caem até quase a pele.
+def fade(p): return sstep(c.z - 0.050, c.z + 0.065, Vector(p).z)          # 0 = embaixo do degradê, 1 = topo
+import random as _rh
+_rh.seed(31)
+def coil_strands(roots, seed=7):
+    rng = _rh.Random(seed); S = []; npts = 12
+    for p, n in roots:
+        p = Vector(p); n = Vector(n).normalized(); f = fade(p)
+        L = (0.0009 + 0.0115 * f * f) * rng.uniform(0.8, 1.15)
+        ax = (n * 0.85 + tang(Vector((0, 0.25, 0.2)) + Vector((rng.gauss(0, .3), rng.gauss(0, .3), rng.gauss(0, .3))), n) * 0.35).normalized()
+        u = ax.orthogonal().normalized(); v = ax.cross(u)
+        rc = min(0.0008, L * 0.16) * rng.uniform(0.7, 1.2); pitch = rng.uniform(0.0011, 0.0016); ph = rng.uniform(0, 6.283)
+        turns = L / pitch; pts = [p.copy()]
+        r0 = (p - hc).length
+        for i in range(1, npts):
+            t = i / (npts - 1); ang = ph + 6.283 * turns * t; rr = rc * min(1.0, t * 3)
+            q = p + ax * (L * t) + (u * math.cos(ang) + v * math.sin(ang)) * rr - (u * math.cos(ph) + v * math.sin(ph)) * rr * (1 - min(1.0, t * 3))
+            rv = q - hc
+            if rv.length < r0 + 0.0004 * i: q = hc + rv.normalized() * (r0 + 0.0004 * i)
+            pts.append(q)
+        S.append(pts)
+    return S
+import math
+RC = [r for r in HR.sample(body, lambda p: True, 150000, seed=11, group="scalp") if _rh.random() < 0.6 + 0.4 * fade(r[0])]
+S = coil_strands(RC)
 print("raizes cabelo ajustadas", to_surface(S, SURF), len(S))
-HR.make_curves("Raio_Cabelo", S, HM, 0.00030, arm, "head")
+HR.make_curves("Raio_Cabelo", S, HM, 0.00017, arm, "head")
 # barba curta e bem aparada (referência do Bruno, 27/12): linha da bochecha reta e nítida, bigode cheio ligado à barba
 # nos cantos da boca, cavanhaque logo abaixo do lábio, linha do pescoço limpa — LÁBIOS SEM NENHUM PELO
 c2, iod, nose, lip = C.face_pts(arm, body)
@@ -97,6 +117,7 @@ import random as _rnd
 from mathutils.kdtree import KDTree
 def sstep(e0, e1, x): t = max(0.0, min(1.0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t)
 Vr0, _, Tr0, wg0 = HR._rest_mesh(body)
+WSC = wg0('scalp')
 wl = wg0("lips"); LIPV = [Vector(Vr0[i]) for i in range(len(Vr0)) if wl[i] > 0.3]
 KL = KDTree(len(LIPV))
 for i, v in enumerate(LIPV): KL.insert(v, i)
@@ -122,8 +143,8 @@ def dens(p):
         d *= 1.0 - sstep(nose.z - 0.008, nose.z - 0.005, p.z)
     return 0.8 * d
 on_jaw = lambda p: p.z < lip_bot - 0.004 and abs(p.x - c.x) < 0.05
-RB = [r for r in HR.sample(body, lambda p: lip_bot - 0.085 < p.z < c.z and p.y < c.y + 0.085 and abs(p.x - c.x) < 0.09, 520000, seed=12) if _rnd.random() < dens(r[0])]   # borda definida pela raiz, não pelo triângulo
-HB = HR.hair_mat("BarbaRaio", 0.90, 0.10, rough=0.38, random_color=0.25)
+RB = [r for r in HR.sample(body, lambda p: lip_bot - 0.085 < p.z < c.z and p.y < c.y + 0.085 and abs(p.x - c.x) < 0.09, 520000, seed=12) if _rnd.random() < 0.5 * dens(r[0])]   # rala: a pele aparece entre os fios   # borda definida pela raiz, não pelo triângulo
+HB = HR.hair_mat("BarbaRaio", 0.98, 0.04, rough=0.42, random_color=0.12)
 def blen(p):
     p = Vector(p)
     if p.z > lip_top - 0.002 and abs(p.x - c.x) < lip_w + 0.004: return _rnd.uniform(0.0025, 0.0038)   # bigode
@@ -139,19 +160,19 @@ for part, sel, bone in (("Barba", lambda p: on_jaw(Vector(p)), "jaw"), ("BarbaRo
     nadj = to_surface(Sb, SURF)
     n0 = len(Sb); Sb = [st for st in Sb if min(lipd(q) for q in st) > 0.0010]                          # nenhum fio encosta no lábio
     print("barba", part, "fios", len(Sb), "(removidos por chegar no lábio:", n0 - len(Sb), ") raízes ajustadas", nadj)
-    HR.make_curves("Raio_" + part, Sb, HB, 0.00010, arm, bone)
+    HR.make_curves("Raio_" + part, Sb, HB, 0.000075, arm, bone)
     S_LIPCHK = globals().setdefault('S_LIPCHK', []); S_LIPCHK += Sb
 
 # sombra da barba na pele (os folículos escurecem a pele embaixo dos fios — sem isso a barba parece colada)
 import numpy as np
 V, _, _, _ = HR._rest_mesh(body)
 at = body.data.attributes.new("barba", 'FLOAT', 'POINT')
-at.data.foreach_set('value', [dens(v) * sstep(0.0035, 0.0065, lipd(v)) for v in V])   # sombra da barba não vaza para o lábio (malha base é grossa)
+at.data.foreach_set('value', [max(0.55 * dens(v) * sstep(0.0035, 0.0065, lipd(v)), WSC[i] * (0.45 + 0.5 * fade(v))) for i, v in enumerate(V)])   # + couro cabeludo escurecido sob o crespo/degradê   # sombra da barba não vaza para o lábio (malha base é grossa)
 sm = body.material_slots[0].material; nt = sm.node_tree; pr = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
 lk = pr.inputs['Base Color'].links[0]
 an = nt.nodes.new('ShaderNodeAttribute'); an.attribute_name = 'barba'
-mf = nt.nodes.new('ShaderNodeMath'); mf.operation = 'MULTIPLY'; mf.inputs[1].default_value = 0.85; nt.links.new(an.outputs['Fac'], mf.inputs[0])
-mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[7].default_value = (0.30, 0.24, 0.20, 1)
+mf = nt.nodes.new('ShaderNodeMath'); mf.operation = 'MULTIPLY'; mf.inputs[1].default_value = 0.55; nt.links.new(an.outputs['Fac'], mf.inputs[0])
+mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[7].default_value = (0.22, 0.19, 0.17, 1)
 nt.links.new(mf.outputs[0], mx.inputs['Factor']); nt.links.new(lk.from_socket, mx.inputs[6]); nt.links.new(mx.outputs[2], pr.inputs['Base Color'])
 
 # ---------------- unhas e digitais (as 10 pontas dos dedos), por máscaras calculadas nos ossos da falange distal
