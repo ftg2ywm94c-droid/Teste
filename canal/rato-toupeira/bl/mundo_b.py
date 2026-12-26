@@ -59,16 +59,28 @@ def skin_mat(name, col, sss=0.25):
     bb = bump(nt, math_(nt, 'ADD', n1.outputs['Fac'], n2.outputs['Fac']), 0.4, 0.0004); nt.links.new(bb.outputs['Normal'], b.inputs['Normal'])
     nt.links.new(b.outputs[0], out.inputs[0])
 skin_mat('pele_rato', (0.20, 0.15, 0.12), 0.15)            # pele sob o pelo (aparece pouco)
-skin_mat('focinho', (0.50, 0.40, 0.37), 0.3)              # almofada do focinho, rosada
+def shield_mat():
+    m, nt, out = node_mat('focinho')
+    vo = nt.nodes.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 1400; nt.links.new(texco(nt), vo.inputs['Vector'])
+    n1 = noise(nt, 300, 6, 0.6); n2 = noise(nt, 2500, 4, 0.6)
+    c = mixc(nt, math_(nt, 'MULTIPLY', n1.outputs['Fac'], 0.6), (0.48, 0.38, 0.34), (0.32, 0.24, 0.22))
+    c = mixc(nt, math_(nt, 'MULTIPLY', math_(nt, 'LESS_THAN', vo.outputs['Distance'], 0.12), 0.4), c, (0.30, 0.22, 0.20))   # sulcos do couro
+    b = P(nt, **{'Roughness': 0.62, 'Subsurface Weight': 0.15, 'Subsurface Radius': (1, 0.4, 0.3), 'Subsurface Scale': 0.0008, 'Specular IOR Level': 0.35})
+    nt.links.new(c, b.inputs['Base Color'])
+    bb = bump(nt, math_(nt, 'ADD', math_(nt, 'MULTIPLY', vo.outputs['Distance'], 1.0), math_(nt, 'MULTIPLY', n2.outputs['Fac'], 0.5)), 0.6, 0.00012)
+    nt.links.new(bb.outputs['Normal'], b.inputs['Normal']); nt.links.new(b.outputs[0], out.inputs[0])
+shield_mat()
+skin_mat('labio', (0.34, 0.29, 0.24), 0.1)
+skin_mat('pata_rosa', (0.46, 0.35, 0.30), 0.3)             # patinha rosada, quase sem pelo                # lábio peludo (mesmo tom do pelo)
 def enamel_mat():
     m, nt, out = node_mat('incisivo')
     tc = texco(nt); sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc, sep.inputs[0])
     n1 = noise(nt, 400, 4, 0.5)
-    c = mixc(nt, math_(nt, 'MULTIPLY', n1.outputs['Fac'], 0.3), (0.82, 0.70, 0.46), (0.66, 0.52, 0.30))
-    b = P(nt, **{'Roughness': 0.35, 'Coat Weight': 0.3, 'Coat Roughness': 0.2, 'Subsurface Weight': 0.25, 'Subsurface Radius': (1, 0.8, 0.5), 'Subsurface Scale': 0.001})
+    c = mixc(nt, math_(nt, 'MULTIPLY', n1.outputs['Fac'], 0.35), (0.74, 0.47, 0.19), (0.58, 0.34, 0.12))   # esmalte laranja dos roedores
+    b = P(nt, **{'Roughness': 0.22, 'Coat Weight': 0.3, 'Coat Roughness': 0.2, 'Subsurface Weight': 0.25, 'Subsurface Radius': (1, 0.8, 0.5), 'Subsurface Scale': 0.001})
     nt.links.new(c, b.inputs['Base Color']); nt.links.new(b.outputs[0], out.inputs[0])
 enamel_mat()
-plain('garra', (0.80, 0.74, 0.62), 0.35, coat=0.3, nsc=500, nstr=0.15)
+plain('garra', (0.42, 0.36, 0.30), 0.35, coat=0.3, nsc=500, nstr=0.15)
 
 # ---------------------------------------------------------------- bloco de solo em corte (face frontal em y = 0)
 def bz(x, y):                              # superfície do terreno em cima do bloco
@@ -199,22 +211,24 @@ def prof(u):
         h *= 1.0 - 0.30 * k - 0.45 * max(0.0, (k - 0.72) / 0.28) ** 1.4
     return w, h
 def mole_mesh(name):
-    """Corpo orgânico: elipsoides sobrepostos (ancas, corpo, peito, cabeça em cunha, bochechas, focinho achatado)
-    fundidos por remesh de voxel + suavização -> uma pele contínua, sem emendas."""
+    """Spalax: corpo cilíndrico sem pescoço, cabeça LARGA e achatada em pá (tão larga quanto o corpo),
+    ponta cortada reta onde fica o escudo nasal; queixo recuado. Elipsoides fundidos por remesh + suavização."""
     def lp(a_, b_, t): return a_ + (b_ - a_) * min(1.0, max(0.0, t))
     E = []
-    x = -0.082
-    while x <= 0.080:
-        u = (x + 0.082) / 0.162
-        w = 0.031 + 0.002 * math.sin(math.pi * min(1, u / 0.7))
-        h = 0.0285 + 0.0015 * math.sin(math.pi * min(1, u / 0.7))
-        zc = 0.0
-        if u > 0.62:
-            k = (u - 0.62) / 0.38
-            w = lp(w, 0.020, k ** 1.4); h = lp(h, 0.0135, k ** 1.1); zc = -0.009 * k ** 1.2
-        E.append(((x, 0, zc), (0.022, w, h)))
-        x += 0.006
-    E += [((0.062, 0.013, -0.011), (0.020, 0.014, 0.012)), ((0.062, -0.013, -0.011), (0.020, 0.014, 0.012))]
+    x = -0.084
+    while x <= 0.078:
+        u = (x + 0.084) / 0.162
+        w = 0.031 + 0.003 * math.sin(math.pi * min(1, u / 0.66))           # mais gordo no meio
+        h = 0.028 + 0.002 * math.sin(math.pi * min(1, u / 0.66))
+        zc = 0.0; rx = 0.022
+        if u > 0.64:                                                        # cabeça: continua larga, achata por cima
+            k = (u - 0.64) / 0.36
+            w = lp(w, 0.0250, k ** 2.2); h = lp(h, 0.0125, k ** 1.1); zc = -0.0080 * k ** 1.3; rx = lp(0.022, 0.009, k ** 1.5)
+        if u < 0.08:                                                        # traseiro arredondado, sem cauda
+            k = 1 - u / 0.08; w *= 1 - 0.25 * k ** 2; h *= 1 - 0.25 * k ** 2
+        E.append(((x, 0, zc), (rx, w, h)))
+        x += 0.005
+    E += [((0.050, s_ * 0.016, -0.010), (0.024, 0.016, 0.014)) for s_ in (-1, 1)]     # bochechas (músculos da mordida)
     bm = bmesh.new()
     for c, r in E:
         g = bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=1.0)
@@ -226,55 +240,87 @@ def mole_mesh(name):
     sm2 = tmp.modifiers.new('sm2', 'SMOOTH'); sm2.factor = 0.8; sm2.iterations = 25
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
     me2 = bpy.data.meshes.new_from_object(tmp.evaluated_get(dg)); bpy.data.objects.remove(tmp); bpy.data.meshes.remove(me)
+    # ponta reta: achata a frente da cabeça num plano levemente inclinado (onde assenta o escudo nasal)
+    xf = max(v.co.x for v in me2.vertices) - 0.0035
+    for v in me2.vertices:
+        lim = xf - 0.10 * (v.co.z + 0.006)                                  # plano inclinado: topo um pouco mais à frente
+        if v.co.x > lim: v.co.x = lim + (v.co.x - lim) * 0.25
     me2.name = name; me2.materials.clear(); me2.materials.append(matget('pele_rato')); me2.shade_smooth()
     xs_ = [v.co.x for v in me2.vertices]; ys_ = [v.co.y for v in me2.vertices]; zs_ = [v.co.z for v in me2.vertices]
     print('MOLE dims', round(max(xs_) - min(xs_), 4), round(max(ys_) - min(ys_), 4), round(max(zs_) - min(zs_), 4), 'verts', len(xs_))
     o = bpy.data.objects.new(name, me2); COL.objects.link(o); return o
 MOLE = mole_mesh('rato')
 bx_ = max(v.co.x for v in MOLE.data.vertices); ZMIN = min(v.co.z for v in MOLE.data.vertices); print('MOLE nose x', bx_, len(MOLE.data.vertices))
-# focinho: almofada rosada achatada na ponta, com 2 narinas
-bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=0.0090)
-for v in bm.verts: v.co = Vector((v.co.x * 0.42, v.co.y * 1.25, v.co.z * 0.55))
-me = bpy.data.meshes.new('focinho'); bm.to_mesh(me); bm.free(); me.materials.append(matget('focinho')); me.shade_smooth()
-NOSE = bpy.data.objects.new('focinho', me); COL.objects.link(NOSE); NOSE.parent = MOLE; NOSE.location = (bx_ - 0.003, 0, -0.008)
-plain('narina', (0.22, 0.13, 0.11), 0.6)
-for s in (-1, 1):
-    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=0.0011)
+# medidas da frente da cabeça (para encaixar escudo e dentes)
+fr = [v.co for v in MOLE.data.vertices if v.co.x > bx_ - 0.004]
+NZ0 = min(c.z for c in fr); NZ1 = max(c.z for c in fr); NW = max(abs(c.y) for c in fr)
+print('ZM/escudo depois', ) if False else None
+print('FRENTE z', round(NZ0, 4), round(NZ1, 4), 'meia-largura', round(NW, 4))
+# escudo nasal: placa córnea larga e achatada (a "pá" com que ele empurra a terra), com as narinas embaixo
+from mathutils.bvhtree import BVHTree as _BVH
+MTREE = _BVH.FromPolygons([v.co.copy() for v in MOLE.data.vertices], [tuple(pg.vertices) for pg in MOLE.data.polygons])
+def skin_x(y, z):
+    h = MTREE.ray_cast(Vector((0.3, y, z)), Vector((-1, 0, 0)))
+    return (h[0].x, h[1]) if h[0] is not None else (None, None)
+SH_HW = NW * 0.74; SH_HH = (NZ1 - NZ0) * 0.21; SH_ZC = NZ0 + (NZ1 - NZ0) * 0.60
+def shield():
+    # escudo nasal: almofada córnea larga, em forma de rim, colada na frente achatada (raycast na pele)
+    nu, nv = 48, 16; V = []; F = []; t = 0.0009
+    for j in range(nv + 1):
+        for i in range(nu):
+            a_ = 2 * math.pi * i / nu; rr = j / nv; ca, sa = math.cos(a_), math.sin(a_)
+            y = math.copysign(abs(ca) ** 0.5, ca) * SH_HW * rr
+            z = math.copysign(abs(sa) ** 0.7, sa) * SH_HH * rr + 0.0012 * (y / SH_HW) ** 2   # borda de cima levemente em rim
+            x0, n0 = skin_x(y, SH_ZC + z)
+            if x0 is None: x0 = bx_ - 0.004
+            V.append((x0 + t * (1 - rr ** 4) ** 0.5 + 0.00005, y, SH_ZC + z))
+    F = [(j * nu + i, j * nu + (i + 1) % nu, (j + 1) * nu + (i + 1) % nu, (j + 1) * nu + i) for j in range(nv) for i in range(nu)]
+    o = mesh_obj('focinho', V, F, 'focinho'); o.parent = MOLE
+    for pg in o.data.polygons: pg.use_smooth = True
+    return o, SH_ZC, SH_HH
+NOSE, NZC, NHH = shield()
+plain('narina', (0.16, 0.09, 0.08), 0.6)
+for s in (-1, 1):                                                             # narinas: fendas na borda de baixo do escudo
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.0010)
     me = bpy.data.meshes.new('narina'); bm.to_mesh(me); bm.free(); me.materials.append(matget('narina'))
-    o = bpy.data.objects.new('narina', me); COL.objects.link(o); o.parent = MOLE; o.location = (bx_ + 0.0005, s * 0.0040, -0.0098); o.scale = (0.4, 1.6, 0.45)
-# incisivos: 2 de cima e 2 de baixo, grandes, saindo para fora dos lábios, curvos
-def incisor(name, base, dirz, length, w, d):
-    """Incisivo: tubo de seção arredondada-retangular ao longo de um arco; dirz=-1 desce (de cima), +1 sobe (de baixo)."""
-    nu, na = 28, 16; V = []; F = []
+    o = bpy.data.objects.new('narina', me); COL.objects.link(o); o.parent = MOLE
+    zn = NZC - NHH * 0.55; o.location = (skin_x(s * SH_HW * 0.22, zn)[0] + 0.0011, s * SH_HW * 0.22, zn); o.scale = (0.35, 1.5, 0.30); o.rotation_euler = (-s * math.radians(18), 0, 0)
+# incisivos: ENORMES, laranja na frente, saindo da boca por fora dos lábios (o lábio fecha atrás deles)
+def incisor(name, base, dirz, length, w, d, bend=0.75):
+    nu, na = 32, 16; V = []; F = []
     for i in range(nu + 1):
-        u = i / nu; ang = u * 0.75
-        cx = base[0] + length * math.sin(ang) / 0.75 * 0.9
-        cz = base[2] + dirz * length * (1 - math.cos(ang)) / 0.75 * 0.9
-        ww = w * (1 - 0.1 * u); dd = d * (1 - 0.25 * u) * (1 - 0.6 * max(0.0, (u - 0.88) / 0.12))     # ponta em bisel
-        tx, tz = math.cos(ang), dirz * math.sin(ang); nxp, nzp = -tz, tx                                  # normal no plano xz
+        u = i / nu; ang = u * bend
+        cx = base[0] + length * math.sin(ang) / bend * 0.9
+        cz = base[2] + dirz * length * (1 - math.cos(ang)) / bend * 0.9
+        ww = w * (1 - 0.05 * u); dd = d * (1 - 0.15 * u) * (1 - 0.85 * max(0.0, (u - 0.80) / 0.20) ** 1.2)     # ponta em bisel (cinzel)
+        tx, tz = math.cos(ang), dirz * math.sin(ang); nxp, nzp = -tz, tx
         for k in range(na):
             t = 2 * math.pi * k / na; ct, st_ = math.cos(t), math.sin(t)
-            ey = math.copysign(abs(ct) ** 0.6, ct) * ww / 2; en = math.copysign(abs(st_) ** 0.6, st_) * dd / 2
+            ey = math.copysign(abs(ct) ** 0.3, ct) * ww / 2; en = math.copysign(abs(st_) ** 0.3, st_) * dd / 2
             V.append((cx + nxp * en, base[1] + ey, cz + nzp * en))
     for i in range(nu):
         for k in range(na):
             a_ = i * na + k; b_ = i * na + (k + 1) % na; F.append((a_, b_, b_ + na, a_ + na))
     F.append(tuple(range(nu * na, nu * na + na)))
-    o = mesh_obj(name, V, F, 'incisivo'); o.parent = MOLE; return o
+    o = mesh_obj(name, V, F, 'incisivo'); o.parent = MOLE
+    for pg in o.data.polygons: pg.use_smooth = True
+    return o
+ZM = NZC - NHH - 0.0020                                                       # altura da boca, logo abaixo do escudo
+print('BOCA ZM', round(ZM,4), 'escudo zc', round(NZC,4), 'hh', round(NHH,4), 'pele x', skin_x(0.0019, ZM - 0.004))
 for s_ in (-1, 1):
-    incisor('incisivo_sup', (bx_ - 0.008, s_ * 0.0015, -0.0145), -1, 0.012, 0.0026, 0.0026)
-    incisor('incisivo_inf', (bx_ - 0.013, s_ * 0.0014, -0.022), 1, 0.009, 0.0023, 0.0022)
+    incisor('incisivo_sup', (skin_x(s_ * 0.0018, ZM)[0] - 0.003, s_ * 0.0018, ZM + 0.001), -1, 0.0120, 0.0031, 0.0024, 1.10)
+    zch = NZ0 + 0.0009; xb = skin_x(s_ * 0.0022, ZM)[0] - 0.0030; print('INC INF', round(xb,4), round(zch,4), 'chin', round(NZ0,4)); incisor('incisivo_inf', (xb, s_ * 0.0016, zch), 1, 0.0130, 0.0027, 0.0022, 0.40)
 # patinhas curtas com garras (aparecem embaixo)
-for (px, s) in ((0.045, -1), (0.045, 1), (-0.055, -1), (-0.055, 1)):
-    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.0055)
-    for v in bm.verts: v.co = Vector((v.co.x * 1.3, v.co.y * 0.9, v.co.z * 0.55))
-    me = bpy.data.meshes.new('pata'); bm.to_mesh(me); bm.free(); me.materials.append(matget('pele_rato'))
-    zb_ = min([v.co.z for v in MOLE.data.vertices if abs(v.co.x - px) < 0.006 and abs(v.co.y - s * 0.014) < 0.006] or [ZMIN])
-    o = bpy.data.objects.new('pata', me); COL.objects.link(o); o.parent = MOLE; o.location = (px, s * 0.014, zb_ + 0.0015)
+for (px, s) in ((0.040, -1), (0.040, 1), (-0.055, -1), (-0.055, 1)):
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=0.0042)
+    for v in bm.verts: v.co = Vector((v.co.x * 1.25, v.co.y * 0.75, v.co.z * 0.45))
+    me = bpy.data.meshes.new('pata'); bm.to_mesh(me); bm.free(); me.materials.append(matget('pata_rosa')); me.shade_smooth()
+    zb_ = min([v.co.z for v in MOLE.data.vertices if abs(v.co.x - px) < 0.006 and abs(v.co.y - s * 0.010) < 0.006] or [ZMIN])
+    o = bpy.data.objects.new('pata', me); COL.objects.link(o); o.parent = MOLE; o.location = (px, s * 0.010, zb_ + 0.0015)
     for c in range(5):
-        bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.0012, radius2=0.0002, depth=0.006)
+        bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.0007, radius2=0.0001, depth=0.0045)
         me = bpy.data.meshes.new('garra'); bm.to_mesh(me); bm.free(); me.materials.append(matget('garra'))
-        g = bpy.data.objects.new('garra', me); COL.objects.link(g); g.parent = MOLE; g.location = (px + 0.007, s * 0.014 + (c - 2) * 0.002, zb_ - 0.0005); g.rotation_euler = (0, math.radians(100), 0)
+        g = bpy.data.objects.new('garra', me); COL.objects.link(g); g.parent = MOLE; g.location = (px + 0.0062, s * 0.010 + (c - 2) * 0.0015, zb_ + 0.0010); g.rotation_euler = (0, math.radians(100), 0)
 # pelo: denso e curto, deitado para trás; nada de olho (a pele e o pelo cobrem tudo)
 MOLE.data.materials.append(matget('pelo_rato')); MOLE.data.materials.append(matget('cerda'))
 vg_f = MOLE.vertex_groups.new(name='pelo'); vg_c = MOLE.vertex_groups.new(name='cerdas'); vg_l = MOLE.vertex_groups.new(name='comp')
@@ -312,15 +358,20 @@ def fur_curves(name, n, length, r_root):
     P0 = V[T[idx, 0]] * w[:, None] + V[T[idx, 1]] * u[:, None] + V[T[idx, 2]] * v[:, None]
     N0 = Nv[T[idx, 0]] * w[:, None] + Nv[T[idx, 1]] * u[:, None] + Nv[T[idx, 2]] * v[:, None]; N0 /= np.linalg.norm(N0, axis=1)[:, None]
     dx = bx_ - P0[:, 0]
-    keep = rng.random(n * 2) < np.clip((dx - 0.0012) / 0.004, 0, 1)                   # sem pelo na almofada do focinho
+    ey = P0[:, 1] / (SH_HW * 0.97); ez = (P0[:, 2] - SH_ZC) / (SH_HH * 0.95)
+    inpad = (dx < 0.006) & (ey ** 2 + ez ** 2 < 1.0)
+    keep = ~inpad                                                                      # sem pelo só no escudo nasal
     if WIN is not None:                                                                # janela do corte: sem pelo (com borda de fios cortados)
         dw = np.linalg.norm(P0 - np.array(WIN[0])[None, :], axis=1); keep &= dw > WIN[1] * 1.04
+        rel = P0 - np.array(WIN[0])[None, :]                                           # fios à frente da janela deitam por cima dela: tirar
+        ahead = (rel[:, 0] > 0) & (rel[:, 0] < 0.0045) & (np.hypot(rel[:, 1], rel[:, 2]) < WIN[1] * 1.15)
+        keep &= ~ahead
     P0, N0, dx = P0[keep][:n], N0[keep][:n], dx[keep][:n]; n = len(P0)
     back = np.array([-1.0, 0.0, 0.0]); t = back[None, :] - N0 * (N0 @ back)[:, None]
     tn = np.linalg.norm(t, axis=1); bad = tn < 0.2
     t[bad] = np.cross(N0[bad], np.array([0, 1.0, 0])); t /= np.linalg.norm(t, axis=1)[:, None]
     jit = rng.normal(0, 0.18, size=(n, 3)); t = t + jit - N0 * ((t + jit) * N0).sum(1)[:, None]; t /= np.linalg.norm(t, axis=1)[:, None]
-    L = length * (0.6 + 0.4 * np.clip((dx - 0.004) / 0.04, 0, 1)) * rng.uniform(0.75, 1.15, n)
+    L = length * (0.45 + 0.55 * np.clip((dx - 0.003) / 0.04, 0, 1)) * rng.uniform(0.75, 1.15, n)
     K = 5; pts = np.zeros((n, K, 3))
     for k in range(K):
         f = k / (K - 1); lift = 0.42 * (1 - f) + 0.12                                   # sai da pele inclinado e deita
@@ -405,6 +456,35 @@ if os.environ.get('CUT', '0') == '1':
     NERVE = bpy.data.objects.new('nervo_optico', cu); COL.objects.link(NERVE); NERVE.parent = MOLE; cu.materials.append(matget('nervo'))
     print('CORTE janela', tuple(round(c, 4) for c in WP), 'normal', tuple(round(c, 3) for c in WN))
 FUR = fur_curves('pelo_curvas', int(os.environ.get('FURN', 260000)), 0.0036, 0.00006)
+def bristle_line():
+    # linha de cerdas claras e duras do escudo nasal até a lateral da cabeça (marca registrada do Spalax)
+    m, nt, out = node_mat('cerda_clara'); b = P(nt, **{'Base Color': (*L3((0.62, 0.56, 0.47)), 1), 'Roughness': 0.5, 'Specular IOR Level': 0.12}); nt.links.new(b.outputs[0], out.inputs[0])
+    from mathutils.bvhtree import BVHTree
+    tr_ = BVHTree.FromPolygons([v.co.copy() for v in MOLE.data.vertices], [tuple(pg.vertices) for pg in MOLE.data.polygons])
+    rng = np.random.default_rng(7); pts = []; rad = []; nstr = 0
+    for side in (-1, 1):
+        for i in range(260):
+            t = rng.random(); x = bx_ - 0.005 - t * 0.030; z = NZC + 0.0005 + t * 0.005 + rng.normal(0, 0.0006)
+            hit = tr_.ray_cast(Vector((x, side * 0.2, z)), Vector((0, -side, 0)))
+            if hit[0] is None: continue
+            p0 = hit[0]; n = hit[1].normalized()
+            if WIN is not None and (p0 - Vector(WIN[0])).length < WIN[1] * 3.2: continue     # no corte, cerdas não cruzam a janela
+            L = (0.006 + 0.005 * (1 - t)) * (0.6 + 0.4 * rng.random())
+            d = (Vector((-1.0, side * (0.5 + 0.5 * rng.random()), 0.35 * rng.normal())) ).normalized()
+            for k in range(5):
+                f = k / 4
+                q = p0 + n * (0.0003 + 0.0012 * f) + d * L * f + Vector((0, 0, -0.0006 * f * f))
+                pts.append(tuple(q)); rad.append(0.000022 * (1 - 0.7 * f))
+            nstr += 1
+    hc = bpy.data.hair_curves.new('cerdas'); hc.add_curves([5] * nstr)
+    hc.attributes['position'].data.foreach_set('vector', np.array(pts, dtype=np.float32).ravel())
+    if 'radius' not in hc.attributes: hc.attributes.new('radius', 'FLOAT', 'POINT')
+    hc.attributes['radius'].data.foreach_set('value', np.array(rad, dtype=np.float32))
+    hc.materials.append(matget('cerda_clara'))
+    o = bpy.data.objects.new('cerdas', hc); COL.objects.link(o); o.parent = MOLE
+    print('CERDAS', nstr)
+    return o
+BRISTLES = bristle_line()
 # cerdas tiradas (pareciam pente branco): fur_sys('cerdas', 140, 0.008, 3, 'cerda', 'cerdas', 0.00005, rough=0.0003, tangent=1.6, seed=5, clump=0.0)
 # posição no túnel: barriga no chão do túnel, focinho encostado na frente de escavação
 MOLE.location = BX + Vector((TUN_END - ML / 2 - 0.055, TY, TZ - TR - ZMIN + 0.0008))   # barriga apoiada no chão do túnel

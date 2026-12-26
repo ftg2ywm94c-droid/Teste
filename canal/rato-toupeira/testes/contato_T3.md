@@ -8,11 +8,11 @@ Tolerância de penetração: 0.3 mm. Quadros medidos: 1.
 
 | tipo | item | pior (mm) | quando |
 |---|---|---|---|
-| cam | face_solo | 47.9 fora  | 0.03 s |
-| cam | frente_escavacao | 90.3 fora  | 0.03 s |
-| cam | rato | 18.5 fora  | 0.03 s |
-| cam | topo_solo | 369.6 fora  | 0.03 s |
-| cam | tunel | 48.7 fora  | 0.03 s |
+| cam | face_solo | 48.4 fora  | 0.03 s |
+| cam | frente_escavacao | 90.6 fora  | 0.03 s |
+| cam | rato | 18.4 fora  | 0.03 s |
+| cam | topo_solo | 372.9 fora  | 0.03 s |
+| cam | tunel | 49.2 fora  | 0.03 s |
 | par | focinho x tunel | 0.0   | 0.03 s |
 | par | incisivo_inf x tunel | 0.0   | 0.03 s |
 | par | incisivo_inf.001 x tunel | 0.0   | 0.03 s |

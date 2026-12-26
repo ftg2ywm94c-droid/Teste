@@ -15,7 +15,8 @@ elif SHOT == 'T1b':
 elif SHOT == 'T2':                       # cara do roedor cavando, sem olho
     hd = MOLE.location + Vector((ML / 2 - 0.03, 0, 0.004))
     hd = MOLE.location + Vector((ML / 2 - 0.025, 0, 0))
-    look(hd + Vector((0.17, -0.38, 0.03)), hd + Vector((-0.02, 0, 0.0)), 50, hd + Vector((0.035, -0.01, -0.005)), 11.0)
+    bpy.context.view_layer.update(); nose = MOLE.matrix_world @ Vector((bx_, 0, SH_ZC))
+    look(nose + Vector((0.15, -0.17, 0.035)), nose + Vector((-0.028, 0.0, -0.006)), 50, nose + Vector((0.0, -0.01, 0)), 9.0)
 elif SHOT == 'T3':                       # corte da lateral da cabeça: olho enterrado, retina rosa
     bpy.context.view_layer.update()
     wp = MOLE.matrix_world @ Vector(WIN[0]); wn = (MOLE.matrix_world.to_3x3() @ WN).normalized()
