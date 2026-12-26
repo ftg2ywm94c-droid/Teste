@@ -82,7 +82,7 @@ CLODS = []
 for k in range(1400):
     a = RA.uniform(0, 6.283); r = MR * 1.15 * math.sqrt(RA.random()); x, y = MOUND.x + r * math.cos(a), MOUND.y + r * math.sin(a)
     s_ = RA.uniform(0.0015, 0.0055) * (1.8 if RA.random() < 0.10 else 1.0)          # terra esfarelada: torrõezinhos
-    CLODS.append(clod('torrao%03d' % k, (x, y, max(mound_h(x, y), ground_h(x, y)) + s_ * 0.2), s_))
+    CLODS.append(clod('torrao%03d' % k, (x, y, max(mound_h(x, y) - 0.003, ground_h(x, y) - 0.004) + s_ * 0.15), s_))   # assentado na malha do montinho (que fica 3 mm abaixo de mound_h)
 def hair_patch(name, cx, cy, sx, sy, count, length, nchild, mat, rr=0.0010, avoid=None, seed=1):
     o = grid(name, cx - sx, cx + sx, cy - sy, cy + sy, max(2, int(sx * 8)), max(2, int(sy * 8)), lambda x, y: ground_h(x, y) - 0.002, 'terra_gramado')
     o.data.materials.append(matget(mat))

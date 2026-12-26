@@ -46,9 +46,10 @@ if SHOT == 'T1':
     light('AREA', 'rim', tuple(mid - vd * 0.25 + Vector((0, 0, 0.18))), 10, 0.25, (0.95, 0.97, 1.0), tuple(mid))
 elif SHOT == 'T2':
     set_xr(1.0); set_glow(bone=0.08, amber=0.9)
-    tgt = HR_W @ Vector((-0.002, 0.007, 0.0))
-    nrm = (HR_W.to_3x3() @ Vector((0, 0, -1))).normalized()                    # palma (está virada para fora)
-    look(tgt + nrm * 0.20 + Vector((0, 0, 0.03)), tgt, 100, tgt, 11.0)
+    tgt = HR_W @ Vector((-0.002, 0.011, 0.0))
+    pn = (HR_W.to_3x3() @ Vector((0, 0, -1))).normalized()
+    nrm = (pn * 0.7 + _l * 0.3); nrm.z = max(nrm.z, 0.25); nrm.normalize()          # mesma direção do T1, sem descer para dentro do montinho
+    look(tgt + nrm * 0.24, tgt, 100, tgt, 11.0)
     light('AREA', 'key', tuple(tgt + nrm * 0.12 + Vector((-0.05, 0, 0.12))), 4.0, 0.12, (1.0, 0.97, 0.92), tuple(tgt))
     light('AREA', 'rim', tuple(tgt - nrm * 0.06 + Vector((0.05, 0.03, 0.06))), 2.5, 0.08, (1.0, 0.92, 0.85), tuple(tgt))
     L_in = light('POINT', 'luz_dentro', tuple(HR_W @ Vector((0, 0.005, 0.0012))), 0.06, 0, (1.0, 0.85, 0.7), (0, 0, 0)); L_in.data.shadow_soft_size = 0.002
@@ -79,6 +80,21 @@ def bones_inside(h):
             p = Mb @ v.co; loc, nrm, _, d = tree.find_nearest(p); tot += 1
             if not _inside_ray(tree, p): out += 1; worst = max(worst, d)          # paridade (vale para a mão espelhada)
     return out, tot, worst
+if SHOT in ('T1', 'T2'):
+    _MT = BVHTree.FromPolygons([MOUNDO.matrix_world @ v.co for v in MOUNDO.data.vertices], [tuple(p.vertices) for p in MOUNDO.data.polygons])
+    for cl in CLODS:                                                                  # assenta quem ficou no ar (borda do montinho)
+        Mc = cl.matrix_world; low = min((Mc @ v.co for v in cl.data.vertices), key=lambda q: q.z)
+        h = _MT.ray_cast(low + Vector((0, 0, 0.05)), Vector((0, 0, -1)))
+        if h[0] is not None and low.z - h[0].z > 0.0002: cl.location.z -= low.z - h[0].z + 0.0002
+    bpy.context.view_layer.update()
+    flo = 0; worst_f = 0.0
+    for cl in CLODS:
+        Mc = cl.matrix_world; low = min((Mc @ v.co for v in cl.data.vertices), key=lambda q: q.z)
+        h = _MT.ray_cast(low + Vector((0, 0, 0.05)), Vector((0, 0, -1)))
+        if h[0] is not None and low.z - h[0].z > 0.0003: flo += 1; worst_f = max(worst_f, low.z - h[0].z)
+    with open(os.path.join(OUT, 'contato_%s.md' % SHOT), 'a') as f:
+        f.write('\n- Torrões flutuando (> 0,3 mm acima da terra): %d de %d (pior %.2f mm).\n' % (flo, len(CLODS), worst_f * 1000))
+    print('TORROES FLUTUANDO', flo, len(CLODS), round(worst_f * 1000, 2))
 o_, t_, w_ = bones_inside(HD if SHOT == 'T3' else HANDS['L'])
 with open(os.path.join(OUT, 'contato_%s.md' % SHOT), 'a') as f:
     f.write('\n- Ossos dentro da pele da mão: %d de %d pontos fora (pior %.2f mm).\n' % (o_, t_, w_ * 1000))
