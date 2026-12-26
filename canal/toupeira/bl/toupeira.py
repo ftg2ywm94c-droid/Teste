@@ -146,14 +146,13 @@ def build_hand(name, mirror=1.0, curl=None, xr=0.0):
     up = Vector((0, 0, 1)); parts = []; balls = []; claws = []; bones = []
     def M(v): return Vector((v[0] * mirror, v[1], v[2]))
     # punho: carpos (pedrinhas) + ponta do rádio/ulna
+    rr = random.Random(5)                                                          # mesma forma dos carpos a cada remontagem
     carp = [(-0.0036, 0.0004), (-0.0013, 0.0006), (0.0010, 0.0006), (0.0033, 0.0004), (-0.0024, -0.0013), (0.0000, -0.0012), (0.0024, -0.0013), (-0.0011, -0.0030), (0.0012, -0.0030)]
     for k, (x, y) in enumerate(carp):
         bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=0.00085)
-        for v in bm.verts: v.co = Vector((v.co.x * 1.25, v.co.y * 0.95, v.co.z * 0.7)) * (0.85 + 0.25 * RT.random())   # carpos encaixados uns nos outros
+        for v in bm.verts: v.co = Vector((v.co.x * 1.25, v.co.y * 0.95, v.co.z * 0.7)) * (0.85 + 0.25 * rr.random())   # carpos encaixados uns nos outros
         me = bpy.data.meshes.new(name + '_carpo'); bm.to_mesh(me); bm.free(); me.materials.append(matget('osso_marfim')); me.shade_smooth()
         o = bpy.data.objects.new(name + '_carpo%d' % k, me); COL.objects.link(o); o.parent = root; o.location = M((x, y, 0.0)); bones.append(o)
-    for k, x in enumerate((-0.0026, 0.0026)):                                    # rádio e ulna (saem para dentro do braço)
-        o = bone_seg(name + '_antebraco%d' % k, M((x, -0.0036, 0.0003)), M((x * 0.8, -0.0068, 0.0006)), 0.0011, up, knob=1.3, waist=0.85)   # só a ponta do rádio/ulna (o resto fica no pelo); o.parent = root; bones.append(o)
     balls.append(('ELLIPSOID', M((0.0, -0.0020, 0.0)), (0.0062, 0.0045, 0.0028), None))     # punho
     tips = []
     for d, (ang, lm, ph, r) in enumerate(DIG):
