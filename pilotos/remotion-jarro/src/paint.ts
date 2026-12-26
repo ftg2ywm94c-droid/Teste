@@ -202,11 +202,11 @@ export function faceTexture(skin, cheek, expression) {
   // bochechas
   for (const d of [-1, 1]) {
     const [cx, cy] = P(d * 0.3, -0.19);
-    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, S * 0.11);
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, S * 0.14);
     gr.addColorStop(0, cheek + 'aa');
     gr.addColorStop(1, cheek + '00');
     g.fillStyle = gr;
-    g.fillRect(cx - S * 0.12, cy - S * 0.12, S * 0.24, S * 0.24);
+    g.fillRect(cx - S * 0.15, cy - S * 0.15, S * 0.3, S * 0.3);
   }
   g.lineCap = 'round';
   g.lineJoin = 'round';
@@ -214,11 +214,11 @@ export function faceTexture(skin, cheek, expression) {
   g.fillStyle = ink;
   const ex = expression;
   if (ex === 'squint') {
-    g.lineWidth = S * 0.018;
+    g.lineWidth = S * 0.024;
     for (const d of [-1, 1]) {
-      const [x0, y0] = P(d * 0.2, 0.08);
-      const [x1, y1] = P(d * 0.11, 0.03);
-      const [x2, y2] = P(d * 0.2, -0.02);
+      const [x0, y0] = P(d * 0.23, 0.1);
+      const [x1, y1] = P(d * 0.11, 0.04);
+      const [x2, y2] = P(d * 0.23, -0.02);
       g.beginPath();
       g.moveTo(x0, y0);
       g.lineTo(x1, y1);
@@ -228,7 +228,7 @@ export function faceTexture(skin, cheek, expression) {
     // boca aberta (rindo)
     const [mx, my] = P(0, -0.2);
     g.beginPath();
-    g.ellipse(mx, my, S * 0.038, S * 0.05, 0, 0, Math.PI * 2);
+    g.ellipse(mx, my, S * 0.045, S * 0.06, 0, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = '#d55a62';
     g.beginPath();
@@ -250,17 +250,17 @@ export function faceTexture(skin, cheek, expression) {
   } else {
     // olhos redondos com contorno, íris e brilho (determined/neutral)
     for (const d of [-1, 1]) {
-      const [x, y] = P(d * 0.16, 0.04);
+      const [x, y] = P(d * 0.175, 0.05);
       g.fillStyle = '#ffffff';
       g.beginPath();
-      g.ellipse(x, y, S * 0.05, S * 0.055, 0, 0, Math.PI * 2);
+      g.ellipse(x, y, S * 0.064, S * 0.07, 0, 0, Math.PI * 2);
       g.fill();
-      g.lineWidth = S * 0.011;
+      g.lineWidth = S * 0.016;
       g.strokeStyle = ink;
       g.stroke();
       g.fillStyle = ink;
       g.beginPath();
-      g.arc(x + d * S * 0.006, y - S * 0.004, S * 0.022, 0, Math.PI * 2);
+      g.arc(x + d * S * 0.008, y - S * 0.004, S * 0.027, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = '#ffffff';
       g.beginPath();
@@ -268,19 +268,19 @@ export function faceTexture(skin, cheek, expression) {
       g.fill();
       // sobrancelha
       g.strokeStyle = ink;
-      g.lineWidth = S * 0.013;
+      g.lineWidth = S * 0.02;
       const tilt = ex === 'determined' ? (d < 0 ? -0.03 : 0.0) : 0.0;
-      const [b0x, b0y] = P(d * 0.22, 0.15);
-      const [b1x, b1y] = P(d * 0.1, 0.15 - tilt);
+      const [b0x, b0y] = P(d * 0.25, 0.185);
+      const [b1x, b1y] = P(d * 0.1, 0.19 - tilt);
       g.beginPath();
       g.moveTo(b0x, b0y);
       g.lineTo(b1x, b1y);
       g.stroke();
     }
-    g.lineWidth = S * 0.012;
-    const [mx, my] = P(0, -0.17);
+    g.lineWidth = S * 0.019;
+    const [mx, my] = P(0, -0.16);
     g.beginPath();
-    if (ex === 'determined') g.arc(mx, my - S * 0.03, S * 0.045, 0.2 * Math.PI, 0.8 * Math.PI);
+    if (ex === 'determined') g.arc(mx, my - S * 0.04, S * 0.06, 0.22 * Math.PI, 0.78 * Math.PI);
     else {
       g.moveTo(mx - S * 0.035, my);
       g.quadraticCurveTo(mx, my + S * 0.012, mx + S * 0.035, my);

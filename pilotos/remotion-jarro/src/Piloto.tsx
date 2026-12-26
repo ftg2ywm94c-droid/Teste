@@ -12,7 +12,26 @@ import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js';
 import {GTAOPass} from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import {BokehPass} from 'three/examples/jsm/postprocessing/BokehPass.js';
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
+// gradação final no espírito do finish.frag.glsl da engine: saturação, contraste em torno de .43, tom quente,
+// teto suave dos brancos e vinheta (aplicada depois do ACES, sobre a imagem em sRGB)
+const GRADE = {
+  uniforms: {tDiffuse: {value: null}},
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
+      float g = dot(c, vec3(.299,.587,.114));
+      c = mix(vec3(g), c, 1.32);
+      c *= vec3(1.05, .985, .90);
+      c = (c - .43) * 1.10 + .43;
+      c = min(c, vec3(.891)) + .126 * (1. - exp(-max(c - .891, 0.) * 7.98));
+      vec2 m = (vUv - .5) * vec2(1.24, 1.);
+      c *= 1. - .30 * pow(dot(m, m), 1.52);
+      gl_FragColor = vec4(c, 1.); }`,
+};
 import {faceTexture, jarTexture, outfitTexture} from './paint';
+import {INK, TOON, toonMat} from './toon';
+const disp = (t) => { t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; return t; };
 
 // ------------------------------------------------------------------------------------------------ carga
 let DATA = null;
@@ -81,6 +100,25 @@ function materials(T) {
   MAT[216] = pbr(T.castle_wall_slates, new THREE.Color(2.3, 1.85, 1.6), 1);
   MAT[217] = pbr(T.grass_path_2, new THREE.Color(1.25, 1.15, 0.6), 1);
   MAT[218] = pbr(T.dirt, new THREE.Color(2.4, 1.75, 1.3), 1);
+  // menos fotográfico: puxa o mapa de cor para a média (mantém relevo pelo normal map) e a normal um pouco mais leve
+  const soften = (m, amt, mean) => {
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+        vec4 sampledDiffuseColor = texture2D(map, vMapUv);
+        sampledDiffuseColor.rgb = mix(vec3(${mean.join(',')}), sampledDiffuseColor.rgb, ${amt.toFixed(2)});
+        diffuseColor *= sampledDiffuseColor;
+      #endif`);
+    };
+    if (m.normalScale) m.normalScale.set(0.8, 0.8);
+    m.needsUpdate = true;
+  };
+  soften(MAT[202], 0.55, [0.42, 0.36, 0.30]);
+  soften(MAT[203], 0.78, [0.5, 0.45, 0.38]);
+  soften(MAT[216], 0.5, [0.42, 0.38, 0.34]);
+  soften(MAT[218], 0.5, [0.36, 0.30, 0.24]);
+  MAT[216].color = new THREE.Color(2.5, 1.75, 1.5);
+  MAT[218].color = new THREE.Color(2.6, 1.7, 1.2);
+  MAT[217].color = new THREE.Color(1.5, 1.35, 0.42);
   MAT.ink = new THREE.MeshBasicMaterial({color: '#1a1220', side: THREE.BackSide});
   MAT.limb = std({color: '#4b4760', roughness: 0.6});
   MAT.mitten = std({color: '#4a2a1c', roughness: 0.55});
@@ -226,6 +264,10 @@ function inkShell(geom, width) {
 }
 
 const FACE = {}, OUTFIT = {}, SKIN = {}, HAIRM = {};
+// cores da engine (model.frag.glsl): pernas k=8 v<0 / v>0, mãos v=2, punho dourado k=11; cabelo conferido no quadro original
+const LIMB = {legA: () => toonMat('legA', {tint: '#4b3f6a', kind: 2}), legB: () => toonMat('legB', {tint: '#272346', kind: 2}),
+  mitten: () => toonMat('mitten', {tint: '#3b1b26', kind: 2}), cuff: () => toonMat('cuff', {tint: '#ffa92b', kind: 2})};
+const HAIRC = {Rafael: '#56301f', Rival: '#40263a'};
 function castGroup(D, fr) {
   const L = D.fr.local;
   const grp = new THREE.Group();
@@ -237,7 +279,7 @@ function castGroup(D, fr) {
     mesh.receiveShadow = true;
     grp.add(mesh);
     if (ink) {
-      const s = inkShell(mesh.geometry, ink);
+      const s = new THREE.Mesh(mesh.geometry, INK);
       s.matrixAutoUpdate = false;
       s.matrix.copy(M);
       grp.add(s);
@@ -256,9 +298,9 @@ function castGroup(D, fr) {
       let mat;
       if (k === 5) {
         const st = name === 'Rafael' ? 'waiter' : name === 'Rival' ? 'swept' : null;
-        if (st) mat = OUTFIT[st] ||= MAT.fabric('#ffffff', outfitTexture(st));
-        else mat = OUTFIT[body] ||= MAT.fabric(body);
-      } else mat = HAIRM[k + hat] ||= MAT.fabric(k === 6 ? hat : clothes);
+        if (st) mat = toonMat('outfit' + st, {map: disp(outfitTexture(st)), kind: 1});
+        else mat = toonMat('body' + body, {tint: body, kind: 1});
+      } else mat = toonMat('s' + k + hat + clothes, {tint: k === 6 ? hat : clothes, kind: 1});
       put(new THREE.Mesh(g, mat), TR(p, R), k === 5 ? 0.036 : 0.028);
     } else if (type === 'skull') {
       const [, , , head, H, who, ratio] = c;
@@ -274,7 +316,7 @@ function castGroup(D, fr) {
         SKIN.geo = g;
       }
       const key = name + expr;
-      const mat = FACE[key] ||= new THREE.MeshStandardMaterial({map: faceTexture(skin, cheek, expr), roughness: 0.5, color: new THREE.Color(1.0, 0.84, 0.72)});
+      const mat = toonMat('face' + key, {map: disp(faceTexture(skin, cheek, expr)), kind: 0});
       const M = TR(head, H).multiply(new THREE.Matrix4().makeScale(0.962 * ratio / 1.05, 0.935, 0.962 * 0.974));
       put(new THREE.Mesh(SKIN.geo, mat), M, 0.042);
     } else if (type === 'hair') {
@@ -284,26 +326,25 @@ function castGroup(D, fr) {
         const [rows, cols] = L[gk + '_shape'];
         HAIRM[gk] = gridGeom(L[gk], rows, cols);
       }
-      const col = name === 'Rafael' ? '#5b3423' : hair;
-      const mat = HAIRM[col] ||= new THREE.MeshStandardMaterial({color: col, roughness: 0.45, normalMap: D.T.fabric.nor,
-        normalScale: new THREE.Vector2(0.3, 0.3)});
+      const col = HAIRC[name] || hair;
+      const mat = toonMat('hair' + col, {tint: col, kind: 1});
       put(new THREE.Mesh(HAIRM[gk], mat), TR(head, H), 0.023);
     } else if (type === 'ball') {
       const [, , , p, s, R] = c;
       let mat;
-      if (k === 8) mat = slot === 2 ? MAT.mitten : MAT.limb;
-      else if (k === 11) mat = MAT.cuff;
-      else if (k === 32) mat = MAT.red;
-      else if (k === 48) mat = MAT.gold;
-      else if (k === 6) mat = HAIRM[hair] ||= new THREE.MeshStandardMaterial({color: hair, roughness: 0.45});
-      else if (k === 15) mat = MAT.limb;
-      else mat = HAIRM['b' + hat] ||= MAT.fabric(hat);
+      if (k === 8) mat = slot === 2 ? LIMB.mitten() : slot < 0 ? LIMB.legA() : LIMB.legB();
+      else if (k === 11) mat = LIMB.cuff();
+      else if (k === 32) mat = toonMat('red', {tint: '#f31e2c', kind: 2, rim: false});
+      else if (k === 48) mat = toonMat('gold', {tint: '#ffc23a', kind: 2, rim: false});
+      else if (k === 6) mat = toonMat('hair' + (HAIRC[name] || hair), {tint: HAIRC[name] || hair, kind: 1});
+      else if (k === 15) mat = toonMat('shoe', {tint: '#eb384e', kind: 2});
+      else mat = toonMat('b' + hat, {tint: hat, kind: 1});
       const M = TR(p, R).multiply(new THREE.Matrix4().makeScale(s[0], s[1], s[2]));
       put(new THREE.Mesh(SPH, mat), M, k === 6 || k === 7 ? 0.02 / Math.max(s[0], 0.05) * 0 : 0);
       if (k === 6 || k === 7) {
-        const sh = new THREE.Mesh(SPH, MAT.ink);
+        const sh = new THREE.Mesh(SPH, INK);
         sh.matrixAutoUpdate = false;
-        sh.matrix.copy(TR(p, R).multiply(new THREE.Matrix4().makeScale(s[0] + 0.023, s[1] + 0.023, s[2] + 0.023)));
+        sh.matrix.copy(TR(p, R).multiply(new THREE.Matrix4().makeScale(s[0], s[1], s[2])));
         grp.add(sh);
       }
     } else if (type === 'rod') {
@@ -311,7 +352,7 @@ function castGroup(D, fr) {
       const A = v3(a), B = v3(b), d = B.clone().sub(A), len = d.length();
       const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
       const M = new THREE.Matrix4().compose(A.clone().add(B).multiplyScalar(0.5), q, new THREE.Vector3(r, len, r));
-      put(new THREE.Mesh(CYL, MAT.limb), M);
+      put(new THREE.Mesh(CYL, slot < 0 ? LIMB.legA() : LIMB.legB()), M);
     } else if (type === 'leg') {
       const [, , side, a, j, b, r] = c;
       const A = v3(a), J = v3(j), B = v3(b);
@@ -322,15 +363,15 @@ function castGroup(D, fr) {
         pts.push(A.clone().lerp(B, t).add(bend.clone().multiplyScalar(4 * t * (1 - t))));
       }
       const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, r, 10, false);
-      put(new THREE.Mesh(g, MAT.limb), new THREE.Matrix4());
+      put(new THREE.Mesh(g, side < 0 ? LIMB.legA() : LIMB.legB()), new THREE.Matrix4());
       // tampa nas pontas (articulações arredondadas)
-      for (const P of [A, B]) put(new THREE.Mesh(SPH, MAT.limb), new THREE.Matrix4().compose(P, new THREE.Quaternion(), new THREE.Vector3(r, r, r)));
+      for (const P of [A, B]) put(new THREE.Mesh(SPH, side < 0 ? LIMB.legA() : LIMB.legB()), new THREE.Matrix4().compose(P, new THREE.Quaternion(), new THREE.Vector3(r, r, r)));
     } else if (type === 'box') {
       const [, , , p, s, R] = c;
-      put(new THREE.Mesh(BOX, MAT.gold), TR(p, R).multiply(new THREE.Matrix4().makeScale(s[0], s[1], s[2])));
+      put(new THREE.Mesh(BOX, toonMat('gold', {tint: '#ffc23a', kind: 2, rim: false})), TR(p, R).multiply(new THREE.Matrix4().makeScale(s[0], s[1], s[2])));
     } else if (type === 'grid') {
       const [, , , rows, cols, pts] = c;
-      put(new THREE.Mesh(gridGeom(pts, rows, cols), HAIRM['g' + hat] ||= MAT.fabric(hat)), new THREE.Matrix4(), 0.023);
+      put(new THREE.Mesh(gridGeom(pts, rows, cols), toonMat('g' + hat, {tint: hat, kind: 1})), new THREE.Matrix4(), 0.023);
     }
   }
   return grp;
@@ -348,7 +389,7 @@ function skyDome(sunDir) {
       float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
       float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p*=2.03;a*=.5;}return s;}
       void main(){ vec3 d=normalize(vd); float h=max(d.y,0.), mu=dot(d,L);
-        vec3 hor=vec3(1.1,.72,.48), mid=vec3(1.0,.55,.62), zen=vec3(.45,.40,.80);
+        vec3 hor=vec3(1.15,.66,.40), mid=vec3(1.05,.50,.55), zen=vec3(.55,.40,.78);
         vec3 c=mix(hor,mid,smoothstep(0.,.22,h)); c=mix(c,zen,smoothstep(.16,.75,h));
         c=mix(c,vec3(1.18,.84,.52),.55*pow(max(mu,0.),6.)*(1.-smoothstep(0.,.5,h)));
         vec2 p=d.xz/(h+.10); float ci=fbm(p*vec2(.35,1.6));
@@ -356,7 +397,7 @@ function skyDome(sunDir) {
         vec2 q=p*.32; float w=fbm(q*.7); float dens=fbm(q+1.3*w);
         float cov=smoothstep(.50,.56,dens)*smoothstep(.015,.07,h)*(1.-smoothstep(.5,.85,h));
         c=mix(c,vec3(1.15,.9,.8),cov*.8);
-        c=pow(c,vec3(1.25,1.15,1.0))*vec3(1.05,0.92,0.95); gl_FragColor=vec4(c*1.05,1.); }`,
+        c=pow(c,vec3(1.45,1.3,1.1))*vec3(1.1,0.86,0.78); gl_FragColor=vec4(c*1.0,1.); }`,
   });
   const s = new THREE.Mesh(g, m);
   s.frustumCulled = false;
@@ -389,8 +430,8 @@ const SceneContent = ({D, frame}) => {
   useMemo(() => {
     const pm = new THREE.PMREMGenerator(gl);
     scene.environment = pm.fromEquirectangular(D.hdr).texture;
-    scene.environmentIntensity = 0.35;
-    scene.fog = new THREE.Fog('#ffc2a6', 14, 160);
+    scene.environmentIntensity = 0.15;
+    scene.fog = new THREE.Fog('#ffb49c', 14, 150);
     gl.toneMapping = THREE.ACESFilmicToneMapping;
     gl.toneMappingExposure = 1.18;
     gl.shadowMap.enabled = true;
@@ -399,7 +440,7 @@ const SceneContent = ({D, frame}) => {
   }, [gl, scene, D]);
 
   const light = useMemo(() => {
-    const l = new THREE.DirectionalLight('#ffc48a', 3.9);
+    const l = new THREE.DirectionalLight('#ffbc74', 4.4);
     l.castShadow = true;
     l.shadow.mapSize.set(4096, 4096);
     l.shadow.camera.left = -11; l.shadow.camera.right = 11; l.shadow.camera.top = 11; l.shadow.camera.bottom = -11;
@@ -448,6 +489,7 @@ const SceneContent = ({D, frame}) => {
     const bokeh = new BokehPass(scene, camera, {focus: 9, aperture: 0.0016, maxblur: 0.0045});
     c.addPass(bokeh);
     c.addPass(new OutputPass());
+    c.addPass(new ShaderPass(GRADE));
     c.bokeh = bokeh;
     return c;
   }, [gl, scene, camera, size]);
@@ -462,7 +504,7 @@ const SceneContent = ({D, frame}) => {
       <primitive object={world} />
       <primitive object={light} />
       <primitive object={light.target} />
-      <hemisphereLight args={['#ffc0c8', '#8a5a6a', 0.5]} />
+      <hemisphereLight args={['#b8a4ec', '#c98a74', 0.8]} />
       <primitive object={dyn} />
     </>
   );

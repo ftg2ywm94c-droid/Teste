@@ -5,3 +5,5 @@ public/data/
 out/*.mp4
 out/still-*.png
 out/*.log
+out/r2/
+out/*-raw.mp4

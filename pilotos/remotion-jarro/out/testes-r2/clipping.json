@@ -1,0 +1,25 @@
+{
+ "summary": {
+  "test": "EXTRA (Claude) - não é check da engine",
+  "frames_tested": 300,
+  "camera_min_clearance": 1.704,
+  "camera_min_at": [
+   3.8,
+   "doze"
+  ],
+  "head_min_clearance": 0.565,
+  "head_min_at": [
+   0.0,
+   "gancho",
+   "prefeito"
+  ],
+  "head_samples": 1500,
+  "camera_failures": 0,
+  "head_failures": 0,
+  "feet_failures": 0,
+  "result": "PASS"
+ },
+ "camera": [],
+ "heads": [],
+ "feet": []
+}
