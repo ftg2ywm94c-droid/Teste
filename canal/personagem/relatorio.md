@@ -59,6 +59,9 @@ Relatório em `testes/contato_corpo_limoeiro.md`.
 - O corpo fica a 281 mm da copa e não encosta no tronco.
 - O limoeiro tem ~2,4 m, ~4.500 folhas elípticas brilhantes e 26 limões.
 
+## Brilho em 50% (Seção 14)
+Todos os quadros ficam abaixo de 11% de pixels quase pretos; o pior é o corpo inteiro, com 7,07%. O perfil saiu primeiro com 15,3% e tinha o rosto colado na borda. Reenquadrei e pus luz no lado da câmera: agora está em 2,11%. Tabela em `testes/brilho50.md`; folha com os 9 quadros em `testes/folha_quadros.jpg`.
+
 ## Limitações (honestas)
 - **Cabelo:** de perto, o cabelo parece um pouco "penteado em bloco" na frente. Dá para refinar com mais mechas, se você quiser.
 - **Barba:** está densa e escura. Em close extremo, parece mais feltro do que fio a fio.

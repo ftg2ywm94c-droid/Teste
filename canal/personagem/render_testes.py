@@ -78,7 +78,10 @@ def studio(tgt):
 if SHOT in ('rosto_frente', 'rosto_perfil', 'dor'):
     backdrop(); h = W('head') + Vector((0, 0, 0.075)); studio(h)
     if SHOT == 'dor': set_expr('dor')
-    if SHOT == 'rosto_perfil': hp = h + Vector((0, -0.04, -0.01)); look(hp + Vector((-1.05, 0.0, 0.0)), hp, 85, 5.6)
+    if SHOT == 'rosto_perfil':
+        hp = h + Vector((0, -0.035, -0.03)); look(hp + Vector((-1.40, -0.08, 0.0)), hp, 85, 5.6)
+        area('Perfil', hp + Vector((-0.8, -0.5, 0.6)), 0.9, 120, (1.0, 0.95, 0.9), hp)      # luz no lado da câmera: cabelo e barba não viram mancha preta
+        area('Nuca', hp + Vector((-0.4, 0.8, 0.5)), 0.6, 80, (0.9, 0.95, 1.0), hp)
     else: look(h + Vector((0.0, -0.95, 0.0)) + (Vector((0.12, 0, 0.02)) if SHOT == 'dor' else Vector()), h, 85, 5.6)
     area('Catch', cam.location + Vector((0.12, 0, 0.2)), 0.25, 5, (1, 1, 1), h)
 elif SHOT.startswith('mao'):
