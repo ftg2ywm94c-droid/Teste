@@ -90,35 +90,63 @@ R = HR.sample(body, lambda p: True, 48000, seed=11, group="scalp")
 S = HR.grow(R, lambda p: 0.021 if p.z > hc.z + 0.05 else (0.014 if p.z > hc.z else 0.008), comb, lift=0.5, noise=0.5, clumps=700, clump=0.35, center=hc, frizz=0.3)
 print("raizes cabelo ajustadas", to_surface(S, SURF), len(S))
 HR.make_curves("Raio_Cabelo", S, HM, 0.00030, arm, "head")
-# barba curta (~6 mm) no queixo, bochechas e bigode, mantendo os lábios livres
+# barba curta e bem aparada (referência do Bruno, 27/12): linha da bochecha reta e nítida, bigode cheio ligado à barba
+# nos cantos da boca, cavanhaque logo abaixo do lábio, linha do pescoço limpa — LÁBIOS SEM NENHUM PELO
 c2, iod, nose, lip = C.face_pts(arm, body)
-front = c.y + 0.045
 import random as _rnd
+from mathutils.kdtree import KDTree
 def sstep(e0, e1, x): t = max(0.0, min(1.0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t)
+Vr0, _, Tr0, wg0 = HR._rest_mesh(body)
+wl = wg0("lips"); LIPV = [Vector(Vr0[i]) for i in range(len(Vr0)) if wl[i] > 0.3]
+KL = KDTree(len(LIPV))
+for i, v in enumerate(LIPV): KL.insert(v, i)
+KL.balance()
+lip_top = max(v.z for v in LIPV); lip_bot = min(v.z for v in LIPV); lip_w = max(abs(v.x - c.x) for v in LIPV)
+print('NARIZ z', round(nose.z,4), 'olho c.z', round(c.z,4)); print('LÁBIOS (grupo do MPFB):', len(LIPV), 'vértices; z', round(lip_bot, 4), '..', round(lip_top, 4), ' meia largura', round(lip_w, 4))
+from mathutils.bvhtree import BVHTree as _BVH
+_lipT = [tuple(t) for t in Tr0 if all(wl[i] > 0.6 for i in t)]               # só o vermelho do lábio (o grupo do MPFB passa um pouco da borda)
+BL = _BVH.FromPolygons([Vector(v) for v in Vr0], _lipT)
+def lipd(p): return BL.find_nearest(Vector(p))[3]                              # distância à SUPERFÍCIE do lábio, não aos vértices
 def dens(p):
     p = Vector(p); ax = abs(p.x - c.x)
-    if ax < 0.025 and lip.z - 0.0085 < p.z < lip.z + 0.0025: return 0.0                 # lábios livres
-    d = sstep(lip.z - 0.070, lip.z - 0.042, p.z)                                          # some suave embaixo da mandíbula
-    d *= 1.0 - sstep(c.y + 0.040, c.y + 0.070, p.y)                                       # borda de trás: costeleta antes da orelha
-    top = lip.z + 0.020 + 0.040 * sstep(c.y + 0.0, c.y + 0.05, p.y)                          # linha da bochecha sobe até a costeleta
-    d *= 1.0 - sstep(top - 0.020, top + 0.002, p.z)
-    if p.z > lip.z + 0.002 and ax < 0.036: d *= 1.0 - sstep(lip.z + 0.010, lip.z + 0.014, p.z)   # bigode até o nariz
-    return 0.85 * d
-on_jaw = lambda p: p.z < lip.z - 0.012 and abs(p.x - c.x) < 0.05
-RB = [r for r in HR.sample(body, lambda p: dens(p) > 0.02, 200000, seed=12) if _rnd.random() < dens(r[0])]
-HB = HR.hair_mat("BarbaRaio", 0.94, 0.12, rough=0.5, random_color=0.18)
+    d = sstep(0.0006, 0.0014, lipd(p))                                                    # borda limpa de ~1 mm em volta dos lábios
+    if d <= 0: return 0.0
+    t = sstep(c.y - 0.016, c.y + 0.060, p.y)                                               # 0 no canto da boca -> 1 na costeleta
+    top0 = nose.z - 0.007                                                                  # na frente a linha começa na altura do bigode
+    top = top0 + t * (c.z - 0.018 - top0)                                                  # linha da bochecha: reta do canto da boca à costeleta
+    d *= 1.0 - sstep(top - 0.003, top, p.z)
+    low = lip_bot - 0.058 + 0.050 * sstep(c.y + 0.005, c.y + 0.058, p.y)                     # linha do pescoço: rente embaixo do queixo
+    d *= sstep(low - 0.004, low, p.z)
+    d *= 1.0 - sstep(c.y + 0.062, c.y + 0.070, p.y)                                       # borda de trás da costeleta
+    if ax < lip_w + 0.004 and p.z > lip_top - 0.002:                                      # bigode: do lábio até a base do nariz
+        d *= 1.0 - sstep(nose.z - 0.008, nose.z - 0.005, p.z)
+    return 0.8 * d
+on_jaw = lambda p: p.z < lip_bot - 0.004 and abs(p.x - c.x) < 0.05
+RB = [r for r in HR.sample(body, lambda p: lip_bot - 0.085 < p.z < c.z and p.y < c.y + 0.085 and abs(p.x - c.x) < 0.09, 520000, seed=12) if _rnd.random() < dens(r[0])]   # borda definida pela raiz, não pelo triângulo
+HB = HR.hair_mat("BarbaRaio", 0.90, 0.10, rough=0.38, random_color=0.25)
+def blen(p):
+    p = Vector(p)
+    if p.z > lip_top - 0.002 and abs(p.x - c.x) < lip_w + 0.004: return _rnd.uniform(0.0025, 0.0038)   # bigode
+    if p.z < lip_bot - 0.010: return _rnd.uniform(0.0030, 0.0045)                                     # queixo um pouco mais cheio
+    return _rnd.uniform(0.0022, 0.0034)                                                               # bochechas
+def bcomb(p, n):
+    p = Vector(p); sx = 1.0 if p.x > c.x else -1.0
+    if p.z > lip_top - 0.002 and abs(p.x - c.x) < lip_w + 0.004: return tang(Vector((sx * 0.8, -0.1, -0.6)), n)   # bigode para os lados, longe do lábio
+    return tang(Vector((sx * 0.35, -0.1, -1.0)), n)
 for part, sel, bone in (("Barba", lambda p: on_jaw(Vector(p)), "jaw"), ("BarbaRosto", lambda p: not on_jaw(Vector(p)), "head")):
     Rp = [r for r in RB if sel(r[0])]
-    cb = lambda p, n: tang(Vector((-(p[0] - c.x) * 0.6, -0.15, -1.0)), n)
-    Sb = HR.grow(Rp, lambda p: (_rnd.uniform(0.0025, 0.004) if Vector(p).z > lip.z else _rnd.uniform(0.0018, 0.0032)), cb, npts=4, lift=0.45, noise=0.45, clumps=0, clump=0.0, frizz=0.15)   # barba curta: ~2–3 mm
-    print("raizes barba ajustadas", to_surface(Sb, SURF), len(Sb))
-    HR.make_curves("Raio_" + part, Sb, HB, 0.00009, arm, bone)
+    Sb = HR.grow(Rp, blen, bcomb, npts=5, lift=0.5, noise=0.5, clumps=0, clump=0.0, frizz=0.45)        # fio crespo e curto
+    nadj = to_surface(Sb, SURF)
+    n0 = len(Sb); Sb = [st for st in Sb if min(lipd(q) for q in st) > 0.0010]                          # nenhum fio encosta no lábio
+    print("barba", part, "fios", len(Sb), "(removidos por chegar no lábio:", n0 - len(Sb), ") raízes ajustadas", nadj)
+    HR.make_curves("Raio_" + part, Sb, HB, 0.00010, arm, bone)
+    S_LIPCHK = globals().setdefault('S_LIPCHK', []); S_LIPCHK += Sb
 
 # sombra da barba na pele (os folículos escurecem a pele embaixo dos fios — sem isso a barba parece colada)
 import numpy as np
 V, _, _, _ = HR._rest_mesh(body)
 at = body.data.attributes.new("barba", 'FLOAT', 'POINT')
-at.data.foreach_set('value', [dens(v) for v in V])
+at.data.foreach_set('value', [dens(v) * sstep(0.0035, 0.0065, lipd(v)) for v in V])   # sombra da barba não vaza para o lábio (malha base é grossa)
 sm = body.material_slots[0].material; nt = sm.node_tree; pr = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
 lk = pr.inputs['Base Color'].links[0]
 an = nt.nodes.new('ShaderNodeAttribute'); an.attribute_name = 'barba'
@@ -248,6 +276,7 @@ bpy.context.scene["raio_pose"] = json.dumps({k: g['POSE'][k] for k in ("neutral"
 fingers = [b.name for b in arm.data.bones if b.name.startswith("finger")]
 print("DEDOS no rig:", len(fingers), sorted(fingers)[:6], '...')
 print("SHAPE KEYS de expressão:", len([k for k in body.data.shape_keys.key_blocks if k.name.startswith('!ex-')]))
+print('FIOS DE BARBA a menos de 1 mm do lábio:', sum(1 for st in S_LIPCHK if min(lipd(q) for q in st) <= 0.0010))
 print('FACE c', tuple(round(x,3) for x in c), 'lip', round(lip.z,3), 'nose', round(nose.z,3))
 print("ALTURA", round(body.dimensions.z, 3))
 bpy.ops.file.pack_all()
