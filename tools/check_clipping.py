@@ -153,8 +153,10 @@ for f in list(scene.frames())[::step]:
     m = scene.geometry(t, eye, shot)
     D = tris_of(m)
     DS = tris_of(m, support=True)
-    cam_d = min(point_tri_dist(eye, near(S, S_lo, S_hi, eye, 1.0)),
-                point_tri_dist(eye, D[np.all((D.min(1) <= eye + 1.0) & (D.max(1) >= eye - 1.0), axis=1)]) if len(D) else np.inf)
+    cam_d = min(point_tri_dist(eye, near(S, S_lo, S_hi, eye, 1.5)),
+                point_tri_dist(eye, D[np.all((D.min(1) <= eye + 1.5) & (D.max(1) >= eye - 1.5), axis=1)]) if len(D) else np.inf)
+    if cam_d < 1.2:                                   # passagem perto (informativo: rosto/objeto grande na borda)
+        report.setdefault("passagens_perto", []).append({"t": round(t, 2), "shot": shot.name, "value": round(cam_d, 3)})
     if cam_d < worst["camera"][0]:
         worst["camera"] = (cam_d, (round(t, 2), shot.name))
     if cam_d < 0.10:

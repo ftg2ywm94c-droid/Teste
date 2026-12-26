@@ -981,44 +981,47 @@ def frame(S, toward, h=3.0, scale=1.0, H=3.5, ndc_f=-0.08, ndc_h=0.88, d=None):
     return dict(eye=tuple(round(float(x), 3) for x in eye), aim=tuple(round(float(x), 3) for x in aim))
 
 
-F1 = frame(V(-0.55, 0, -0.85), (0.10, 1), 3.0, 1.10, H=3.7)
-cam = Cam(tuple(np.array(F1["eye"]) - V(1.6, 0, 0)), tuple(np.array(F1["aim"]) - V(1.6, 0, 0)), fov0=50.0)
+F1 = frame(V(0.55, 0, -1.15), (-0.55, 1), 3.0, 1.10, H=4.6)
+_P1 = V(0.876, 0, 0.482) * 1.6                 # deslize lateral de 1,6 m
+cam = Cam(tuple(np.array(F1["eye"]) - _P1), tuple(np.array(F1["aim"]) - _P1), fov0=50.0)
 C = cam
 # B1 gancho: desliza 1,6 m para a direita, 1,00 -> 1,10, chega ao jarro em "vazio"
 C.go("b1_desliza_dir", w(9), 3.5, "pico_suave", **F1, scale=1.10, beat="gancho", word=wn(9))
 # B2 doze guardas: 2,0 m para a esquerda/para a janela, 1,10 -> 1,00, abre para a muralha em "12"
-C.go("b2_janela", w(11), 2.6, "pico", eye=(1.2, 3.4, -0.5), aim=(0.0, 3.9, -8.6), scale=1.00, beat="doze", word=wn(11))
+C.go("b2_janela", w(11), 3.0, "pico_suave", eye=(0.4, 3.5, 0.6), aim=(0.0, 2.2, -8.6), scale=1.00, beat="doze", word=wn(11))
 # B3 zombador: 1,4 m para a direita, 1,00 -> 1,45, close do Rival em "ordens"
-C.go("b3_close_rival", w(23), 4.1, "pico", **frame(RIV0, (-0.35, 1), 3.0, 1.45, H=3.6), scale=1.45, beat="riso", word=wn(23))
+C.go("b3_close_rival", w(23), 4.1, "pico_suave", **frame(RIV0, (-0.35, 1), 3.0, 1.45, H=3.6), scale=1.45, beat="riso", word=wn(23))
 # B4 escuta: 1,5 m para a esquerda, 1,45 -> 1,15, Freio longo, chega em "jarro"
-C.go("b4_escuta", w(30), 3.3, "freio_longo", **frame(V(-0.8, 0, -0.7), (0.22, 1), 3.0, 1.15, H=3.3), scale=1.15, beat="escuta", word=wn(30))
+C.go("b4_escuta", w(30), 3.3, "freio_longo", **frame(V(-0.75, 0, -0.7), (0.7, 1), 3.0, 1.28, H=3.0), scale=1.28, beat="escuta", word=wn(30))
 # B5 poeira: 1,1 m para a direita, 1,15 -> 1,25, chega na boca do jarro em "pulou"
-C.go("b5_poeira", w(34), 3.6, "pico_suave", **frame(V(-0.45, 0, -0.75), (0.5, 1), 3.2, 1.25, H=3.0), scale=1.25, beat="poeira", word=wn(34))
+C.go("b5_poeira", w(34), 3.6, "pico_suave", **frame(V(-0.45, 0, -0.75), (0.2, 1), 3.2, 1.15, H=3.3), scale=1.15, beat="poeira", word=wn(34))
 # B6 água: 1,2 m para a esquerda, 1,25 -> 1,15, chega na tigela em "tremeu"
 C.go("b5b_rival_ri", w(40), 2.2, "pico", **frame(RIV1, (-0.5, 1), 3.0, 1.20, H=3.7), scale=1.20, beat="poeira", word=wn(40))
 C.go("b6_agua", w(45), 3.0, "pico", **frame(V(-1.8, 0, 0.1), (-0.25, 1), 3.0, 1.15, H=3.3), scale=1.15, beat="agua", word=wn(45))
 # B7 brinde: 1,3 m para a direita, 1,15 -> 1,27, chega no brinde em "brindou"
 C.go("b7_brinde", w(52), 4.0, "pico_suave", **frame(V(1.9, 0, -2.4), (-0.3, 1), 3.1, 1.05, H=4.2), scale=1.05, beat="brinde", word=wn(52))
 # B8 copo na parede: 1,8 m para a esquerda, 1,27 -> 1,15, chega no Prefeito em "copo"
-C.go("b8a_levanta", w(59), 2.6, "pico_suave", **frame(V(-6.9, 0, -6.4), (0.75, 1), 3.4, 1.0, H=3.8, d=7.0), scale=1.0, beat="copo", word=wn(59))
-C.go("b8_copo", w(64), 2.6, "pico", **frame(V(-7.2, 0, -7.0), (0.75, 1), 3.2, 1.12, H=3.8, d=7.4), scale=1.12, beat="copo", word=wn(64))
+C.go("b8a_levanta", w(59), 2.6, "pico_suave", **frame(V(-6.9, 0, -6.4), (0.3, 1), 3.4, 1.0, H=3.8, d=7.0), scale=1.0, beat="copo", word=wn(59))
+C.go("b8_copo", w(64), 2.6, "pico", **frame(V(-7.2, 0, -7.0), (0.55, 1), 3.2, 1.12, H=3.8, d=7.4), scale=1.12, beat="copo", word=wn(64))
 # B9 escavação: tremor sobe pelo pedestal (chega em "tremor"), desce em diagonal ao túnel (chega em "cavava")
-C.go("b9_tremor", w(72), 2.4, "pico_suave", **frame(V(-0.85, 0, -0.7), (0.1, 1), 3.4, 1.12, H=3.4), scale=1.12, beat="escavacao", word=wn(72))
-C.go("b9_desce_tunel", w(76), 2.8, "pico_suave", eye=(2.5, -2.1, 6.0), aim=(2.5, -3.6, -3.4), scale=1.08, beat="escavacao", word=wn(76))
+C.go("b9_tremor", w(72), 2.4, "pico_suave", **frame(V(-0.85, 0, -0.7), (-0.2, 1), 3.4, 1.12, H=4.3), scale=1.12, beat="escavacao", word=wn(72))
+C.go("b9_desce_tunel", w(76), 2.8, "pico_suave", eye=(2.5, -1.9, 9.6), aim=(2.5, -3.6, -3.4), scale=1.30, beat="escavacao", word=wn(76))
+# sobe pelo lado aberto do corte, longe da borda do piso (z >= 9,6), e já olha o salão de cima
+C.go("b9c_sobe", w(80), 1.8, "pico_suave", eye=(2.9, 2.2, 10.4), aim=(2.2, 0.4, -2.2), scale=1.12, beat="escavacao", word=wn(80))
 # B10 laje: sobe em diagonal ao salão, 1,25 -> 1,15, Freio longo, a laje entra em "pedra"
-C.go("b10_laje", w(85), 3.6, "pico", **frame(V(2.1, 0, -2.2), (0.35, 1), 4.2, 1.0, H=3.9), scale=1.0, beat="pedra", word=wn(85))
+C.go("b10_laje", w(85), 3.6, "pico", **frame(V(2.1, 0, -2.2), (0.35, 1), 3.2, 1.0, H=3.9), scale=1.0, beat="pedra", word=wn(85))
 # B11 queda: corte em dollhouse, 1,15 -> 1,45 (push-in de impacto) em "caiu"
-C.go("b11_corte", w(94), 2.0, "pico_suave", eye=(2.4, 2.4, 12.5), aim=(2.4, -2.4, -3.4), scale=1.15, beat="queda", word=wn(94))
+C.go("b11_corte", w(94), 2.0, "pico_suave", eye=(2.4, -1.0, 12.5), aim=(2.4, -3.6, -3.4), scale=1.15, beat="queda", word=wn(94))
 C.go("b11_impacto", w(96), 1.0, "pico", **frame(MOUND + V(0, MOUND_H, 0), (0.0, 1), 3.6, 1.45, H=2.9, ndc_f=0.0, d=10.0), scale=1.45, beat="queda", word=wn(96))
 # B12 grade: sob o buraco, push-in 1,45 no Rival preso enquanto a grade fecha ("fechou"); o sino só se ouve
-C.go("b11b_escavadores", w(102), 2.0, "pico_suave", **frame(MOUND + V(-0.4, MOUND_H, 0), (-0.2, 1), 2.8, 1.25, H=3.2, ndc_f=0.0, d=9.5), scale=1.25, beat="queda", word=wn(102))
+C.go("b11b_escavadores", w(102), 2.0, "pico_suave", **frame(MOUND + V(0.0, MOUND_H, 0), (0.9, 1), 3.0, 1.55, H=3.0, ndc_f=0.0, d=11.0), scale=1.55, beat="queda", word=wn(102))
 C.go("b12_grade", w(105) + 0.4, 3.6, "pico_suave", **frame(MOUND + V(0, MOUND_H, 0), (0.08, 1), 2.1, 1.40, H=2.9, ndc_f=0.0, d=9.0), scale=1.40, beat="sino", word=wn(105))
 # B13 adega: viaja para a direita pelo corte do túnel, pull-out 1,45 -> 1,00, chega na adega em "adega"
-C.go("b13_adega", w(117), 3.0, "pico", eye=(19.3, -1.8, 12.0), aim=(19.4, -3.9, -3.0), scale=1.0, beat="adega", word=wn(117))
+C.go("b13_adega", w(117), 3.0, "pico", eye=(19.3, -1.8, 12.0), aim=(19.4, -4.6, -3.0), scale=1.0, beat="adega", word=wn(117))
 BEATS = [("gancho", 0.0), ("doze", w(10) - 0.25), ("riso", w(16) - 0.25), ("escuta", w(25) - 0.25), ("poeira", w(31) - 0.25),
          ("agua", w(40) - 0.25), ("brinde", w(46) - 0.25), ("copo", w(55) - 0.25), ("escavacao", w(67) - 0.25),
          ("pedra", w(81) - 0.25), ("queda", w(89) - 0.25), ("sino", w(103) - 0.25), ("adega", w(112) - 0.25)]
-C.chain(overlap=0.6)
+C.chain(overlap=0.5)
 C.handoff_drift(BEATS, END, ratios=(1.10, 1.09, 1.10, 1.08, 1.10, 1.09, 1.10, 1.08, 1.10, 1.09, 1.08, 1.09, 1.05))
 C.drift("adega_deriva_fim", END + 0.8, 3.0, 1.04, eye=(0.6, 0.2, -0.8), beat="adega", word="(último quadro)")
 C.resolve()
