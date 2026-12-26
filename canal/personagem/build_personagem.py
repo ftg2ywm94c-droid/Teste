@@ -98,21 +98,21 @@ def sstep(e0, e1, x): t = max(0.0, min(1.0, (x - e0) / (e1 - e0))); return t * t
 def dens(p):
     p = Vector(p); ax = abs(p.x - c.x)
     if ax < 0.025 and lip.z - 0.0085 < p.z < lip.z + 0.0025: return 0.0                 # lábios livres
-    d = sstep(lip.z - 0.066, lip.z - 0.046, p.z)                                          # some suave embaixo da mandíbula
-    d *= 1.0 - sstep(c.y + 0.045, c.y + 0.068, p.y)                                       # borda de trás: costeleta antes da orelha
+    d = sstep(lip.z - 0.070, lip.z - 0.042, p.z)                                          # some suave embaixo da mandíbula
+    d *= 1.0 - sstep(c.y + 0.040, c.y + 0.070, p.y)                                       # borda de trás: costeleta antes da orelha
     top = lip.z + 0.020 + 0.040 * sstep(c.y + 0.0, c.y + 0.05, p.y)                          # linha da bochecha sobe até a costeleta
-    d *= 1.0 - sstep(top - 0.010, top, p.z)
+    d *= 1.0 - sstep(top - 0.020, top + 0.002, p.z)
     if p.z > lip.z + 0.002 and ax < 0.036: d *= 1.0 - sstep(lip.z + 0.010, lip.z + 0.014, p.z)   # bigode até o nariz
     return 0.85 * d
 on_jaw = lambda p: p.z < lip.z - 0.012 and abs(p.x - c.x) < 0.05
-RB = [r for r in HR.sample(body, lambda p: dens(p) > 0.02, 140000, seed=12) if _rnd.random() < dens(r[0])]
-HB = HR.hair_mat("BarbaRaio", 0.86, 0.32, rough=0.45, random_color=0.4)
+RB = [r for r in HR.sample(body, lambda p: dens(p) > 0.02, 200000, seed=12) if _rnd.random() < dens(r[0])]
+HB = HR.hair_mat("BarbaRaio", 0.94, 0.12, rough=0.5, random_color=0.18)
 for part, sel, bone in (("Barba", lambda p: on_jaw(Vector(p)), "jaw"), ("BarbaRosto", lambda p: not on_jaw(Vector(p)), "head")):
     Rp = [r for r in RB if sel(r[0])]
     cb = lambda p, n: tang(Vector((-(p[0] - c.x) * 0.6, -0.15, -1.0)), n)
-    Sb = HR.grow(Rp, lambda p: (_rnd.uniform(0.005, 0.008) if Vector(p).z > lip.z else _rnd.uniform(0.003, 0.006)), cb, npts=5, lift=0.3, noise=0.4, clumps=60, clump=0.05, frizz=0.2)
+    Sb = HR.grow(Rp, lambda p: (_rnd.uniform(0.0025, 0.004) if Vector(p).z > lip.z else _rnd.uniform(0.0018, 0.0032)), cb, npts=4, lift=0.45, noise=0.45, clumps=0, clump=0.0, frizz=0.15)   # barba curta: ~2–3 mm
     print("raizes barba ajustadas", to_surface(Sb, SURF), len(Sb))
-    HR.make_curves("Raio_" + part, Sb, HB, 0.00011, arm, bone)
+    HR.make_curves("Raio_" + part, Sb, HB, 0.00009, arm, bone)
 
 # sombra da barba na pele (os folículos escurecem a pele embaixo dos fios — sem isso a barba parece colada)
 import numpy as np
@@ -122,7 +122,7 @@ at.data.foreach_set('value', [dens(v) for v in V])
 sm = body.material_slots[0].material; nt = sm.node_tree; pr = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
 lk = pr.inputs['Base Color'].links[0]
 an = nt.nodes.new('ShaderNodeAttribute'); an.attribute_name = 'barba'
-mf = nt.nodes.new('ShaderNodeMath'); mf.operation = 'MULTIPLY'; mf.inputs[1].default_value = 0.75; nt.links.new(an.outputs['Fac'], mf.inputs[0])
+mf = nt.nodes.new('ShaderNodeMath'); mf.operation = 'MULTIPLY'; mf.inputs[1].default_value = 0.85; nt.links.new(an.outputs['Fac'], mf.inputs[0])
 mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[7].default_value = (0.30, 0.24, 0.20, 1)
 nt.links.new(mf.outputs[0], mx.inputs['Factor']); nt.links.new(lk.from_socket, mx.inputs[6]); nt.links.new(mx.outputs[2], pr.inputs['Base Color'])
 
