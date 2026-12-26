@@ -20,8 +20,8 @@
   - tom moreno claro, poros em relevo;
   - subsurface fino;
   - rugas da testa que aparecem quando as sobrancelhas sobem.
-- **Cabelo curto escuro e barba curta:** feitos fio a fio, em vez do cabelo-capacete do MPFB.
-  - Cabelo: 48 mil fios. Barba: ~107 mil fios.
+- **Cabelo crespo com degradê e barba rala aparada:** feitos fio a fio (referência enviada pelo Bruno, 27/12).
+  - Cabelo: ~130 mil fios em espiral fechada, ~1 cm no topo, degradê nas laterais e na nuca. Barba: ~2–4,5 mm, rala (a pele aparece entre os fios), bigode ligado à barba, linha da bochecha reta, lábios sem nenhum pelo (nenhum fio a menos de 1 mm do lábio).
   - A pele fica um pouco mais escura embaixo da barba, como na pele de verdade.
   - Os fios acompanham a pele: quando a boca abre, a barba vai junto.
 - **Mão (item crítico):**
@@ -63,8 +63,8 @@ Relatório em `testes/contato_corpo_limoeiro.md`.
 Todos os quadros ficam abaixo de 11% de pixels quase pretos; o pior é o corpo inteiro, com 7,07%. O perfil saiu primeiro com 15,3% e tinha o rosto colado na borda. Reenquadrei e pus luz no lado da câmera: agora está em 2,11%. Tabela em `testes/brilho50.md`; folha com os 9 quadros em `testes/folha_quadros.jpg`.
 
 ## Limitações (honestas)
-- **Cabelo:** de perto, o cabelo parece um pouco "penteado em bloco" na frente. Dá para refinar com mais mechas, se você quiser.
-- **Barba:** está densa e escura. Em close extremo, parece mais feltro do que fio a fio.
+- **Pele entre os fios:** a pele clara deixa a barba um pouco castanha de perto e um tom alaranjado embaixo do degradê, atrás da orelha. O Bruno preferiu manter a pele atual (27/12).
+- **APROVADO pelo Bruno em 27/12/2026:** "O personagem está bom do jeito que está." Não mudar o personagem sem o ok dele.
 - **Fios na expressão:** os fios seguem o deslocamento da pele, mas não giram junto com ela. Isso só aparece em rotações grandes da cabeça; nas expressões e poses de teste não aparece.
 - **Mão fechada:** o punho vem dos ossos do MPFB, e a malha base não tem dobras de pele nos nós dos dedos. As juntas dobram certo, mas as rugas dos nós são só textura.
 - **Covinha do espinho:** é uma deformação feita no Geometry Nodes, posicionada no quadro. Para animar a entrada do espinho, a mesma deformação ganha uma chave de profundidade quadro a quadro.
