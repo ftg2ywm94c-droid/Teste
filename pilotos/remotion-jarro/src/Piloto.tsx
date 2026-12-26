@@ -31,6 +31,7 @@ const GRADE = {
 };
 import {faceTexture, jarTexture, outfitTexture} from './paint';
 import {INK, TOON, toonMat} from './toon';
+import {evalRig, pushIn, RIGGED} from './rig';
 const disp = (t) => { t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; return t; };
 
 // ------------------------------------------------------------------------------------------------ carga
@@ -67,7 +68,8 @@ const loadAll = async () => {
   }))));
   const hdr = await new RGBELoader().loadAsync(staticFile('tex/sky_1k.hdr'));
   hdr.mapping = THREE.EquirectangularReflectionMapping;
-  DATA = {fr, geo, T, hdr};
+  const words = await (await fetch(staticFile('data/words.json'))).json();
+  DATA = {fr, geo, T, hdr, words};
   return DATA;
 };
 
@@ -100,25 +102,6 @@ function materials(T) {
   MAT[216] = pbr(T.castle_wall_slates, new THREE.Color(2.3, 1.85, 1.6), 1);
   MAT[217] = pbr(T.grass_path_2, new THREE.Color(1.25, 1.15, 0.6), 1);
   MAT[218] = pbr(T.dirt, new THREE.Color(2.4, 1.75, 1.3), 1);
-  // menos fotográfico: puxa o mapa de cor para a média (mantém relevo pelo normal map) e a normal um pouco mais leve
-  const soften = (m, amt, mean) => {
-    m.onBeforeCompile = (sh) => {
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
-        vec4 sampledDiffuseColor = texture2D(map, vMapUv);
-        sampledDiffuseColor.rgb = mix(vec3(${mean.join(',')}), sampledDiffuseColor.rgb, ${amt.toFixed(2)});
-        diffuseColor *= sampledDiffuseColor;
-      #endif`);
-    };
-    if (m.normalScale) m.normalScale.set(0.8, 0.8);
-    m.needsUpdate = true;
-  };
-  soften(MAT[202], 0.55, [0.42, 0.36, 0.30]);
-  soften(MAT[203], 0.78, [0.5, 0.45, 0.38]);
-  soften(MAT[216], 0.5, [0.42, 0.38, 0.34]);
-  soften(MAT[218], 0.5, [0.36, 0.30, 0.24]);
-  MAT[216].color = new THREE.Color(2.5, 1.75, 1.5);
-  MAT[218].color = new THREE.Color(2.6, 1.7, 1.2);
-  MAT[217].color = new THREE.Color(1.5, 1.35, 0.42);
   MAT.ink = new THREE.MeshBasicMaterial({color: '#1a1220', side: THREE.BackSide});
   MAT.limb = std({color: '#4b4760', roughness: 0.6});
   MAT.mitten = std({color: '#4a2a1c', roughness: 0.55});
@@ -271,7 +254,7 @@ const HAIRC = {Rafael: '#56301f', Rival: '#40263a'};
 function castGroup(D, fr) {
   const L = D.fr.local;
   const grp = new THREE.Group();
-  let cur = null;
+  let cur = null, rig = null, body = null, head0 = null;
   const put = (mesh, M, ink = 0) => {
     mesh.matrixAutoUpdate = false;
     mesh.matrix.copy(M);
@@ -289,9 +272,22 @@ function castGroup(D, fr) {
   for (const c of fr.calls) {
     const [type, k, slot] = c;
     if (type === 'hero') continue;
-    if (type === 'shape' && k === 5) cur = fr.mats[slot];
+    if (type === 'shape' && k === 5) {
+      cur = fr.mats[slot];
+      const nm = cur[0];
+      rig = RIGGED.has(nm) ? evalRig(nm, fr.t, D.words) : null;
+      const [, , , p, R] = c;
+      body = {hip: v3(p), up: new THREE.Vector3(R[1], R[4], R[7]).normalize(), s: rig ? rig.corpo_squash : 1};
+      head0 = null;
+    }
     const sp = cur || fr.mats[0];
-    const [name, style, expr, skin, body, clothes, hair, hat, cheek] = sp;
+    const [name, style, expr, skin, bodyC, clothes, hair, hat, cheek] = sp;
+    // squash: o que está acima do quadril sobe/desce junto com o topo do corpo (cabeça, cabelo, gravata, ombros)
+    const lift = (P) => {
+      if (!rig || !body) return P;
+      const V = v3(P), h = V.clone().sub(body.hip).dot(body.up);
+      return V.add(body.up.clone().multiplyScalar((body.s - 1) * Math.min(Math.max(h, 0), 1.136))).toArray();
+    };
     if (type === 'shape') {
       const [, , , p, R, r, h, n, depth] = c;
       const g = latheGeom(r, h, Math.max(n, 33), depth);
@@ -299,9 +295,10 @@ function castGroup(D, fr) {
       if (k === 5) {
         const st = name === 'Rafael' ? 'waiter' : name === 'Rival' ? 'swept' : null;
         if (st) mat = toonMat('outfit' + st, {map: disp(outfitTexture(st)), kind: 1});
-        else mat = toonMat('body' + body, {tint: body, kind: 1});
+        else mat = toonMat('body' + bodyC, {tint: bodyC, kind: 1});
       } else mat = toonMat('s' + k + hat + clothes, {tint: k === 6 ? hat : clothes, kind: 1});
-      put(new THREE.Mesh(g, mat), TR(p, R), k === 5 ? 0.036 : 0.028);
+      const sq = k === 5 && rig ? rig.corpo_squash : 1;
+      put(new THREE.Mesh(g, mat), TR(p, R).multiply(new THREE.Matrix4().makeScale(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq))), k === 5 ? 0.036 : 0.028);
     } else if (type === 'skull') {
       const [, , , head, H, who, ratio] = c;
       if (!SKIN.geo) {
@@ -315,9 +312,31 @@ function castGroup(D, fr) {
         }
         SKIN.geo = g;
       }
-      const key = name + expr;
-      const mat = toonMat('face' + key, {map: disp(faceTexture(skin, cheek, expr)), kind: 0});
-      const M = TR(head, H).multiply(new THREE.Matrix4().makeScale(0.962 * ratio / 1.05, 0.935, 0.962 * 0.974));
+      let mat, hp = head, HM = m3(H);
+      if (rig) {
+        mat = toonMat('rig' + name, {tint: skin, kind: 0});
+        const u = mat.uniforms;
+        u.uRig.value = 1;
+        u.uEye.value.set(rig.olho_efetivo, rig.pupila_tamanho, rig.olhar_x, rig.olhar_y);
+        u.uBrow.value.set(rig.sobrancelha_altura, rig.sobrancelha_angulo, 0, 0);
+        u.uMouth.value.set(rig.boca_abertura, rig.boca_largura, rig.boca_curva, 0);
+        u.uFx.value.set(rig.bochecha, rig.lagrima, rig.suor, rig.boca_ondulada);
+        u.uMouth.value.w = rig.boca_assimetria;
+        u.uDraw.value.set(rig.iris, rig.dentes, rig.simbolo, rig.sobrancelha_assimetria);
+        u.uDraw2.value.set(rig.pele_verde, rig.olheira, 0, 0);
+        // sobrancelha: um tom mais escuro que o cabelo do personagem
+        const bc = new THREE.Color(HAIRC[name] || hair).convertLinearToSRGB().multiplyScalar(0.62);
+        u.uBrowC.value.set(bc.r, bc.g, bc.b);
+        const cc = new THREE.Color(cheek).convertLinearToSRGB();
+        u.uCheek.value.set(cc.r, cc.g, cc.b);
+        // cabeça: giro (eixo vertical local) e inclinação (eixo frontal local), em volta do centro da cabeça
+        HM = m3(H).multiply(new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(rig.cabeca_giro)))
+          .multiply(new THREE.Matrix4().makeRotationZ(THREE.MathUtils.degToRad(rig.cabeca_inclinacao)));
+        hp = lift(head);
+      } else mat = toonMat('face' + name + expr, {map: disp(faceTexture(skin, cheek, expr)), kind: 0});
+      head0 = {head: v3(head), hp: v3(hp), rel: HM.clone().multiply(m3(H).transpose())};
+      const M = HM.clone().premultiply(new THREE.Matrix4().makeTranslation(hp[0], hp[1], hp[2]))
+        .multiply(new THREE.Matrix4().makeScale(0.962 * ratio / 1.05, 0.935, 0.962 * 0.974));
       put(new THREE.Mesh(SKIN.geo, mat), M, 0.042);
     } else if (type === 'hair') {
       const [, , , head, H, who] = c;
@@ -328,9 +347,17 @@ function castGroup(D, fr) {
       }
       const col = HAIRC[name] || hair;
       const mat = toonMat('hair' + col, {tint: col, kind: 1});
-      put(new THREE.Mesh(HAIRM[gk], mat), TR(head, H), 0.023);
+      const M = head0 ? head0.rel.clone().multiply(m3(H)).premultiply(new THREE.Matrix4().makeTranslation(head0.hp.x, head0.hp.y, head0.hp.z)) : TR(head, H);
+      put(new THREE.Mesh(HAIRM[gk], mat), M, 0.023);
     } else if (type === 'ball') {
-      const [, , , p, s, R] = c;
+      let [, , , p, s, R] = c;
+      let Mrel = null;
+      if (rig && head0 && (k === 6 || k === 7) && v3(p).distanceTo(head0.head) < 1.0) {
+        // volume de cabelo preso à cabeça: acompanha giro/inclinação e o squash
+        const q = v3(p).sub(head0.head).applyMatrix4(head0.rel).add(head0.hp);
+        p = q.toArray();
+        Mrel = head0.rel;
+      } else if (rig && (k === 32 || k === 48)) p = lift(p);
       let mat;
       if (k === 8) mat = slot === 2 ? LIMB.mitten() : slot < 0 ? LIMB.legA() : LIMB.legB();
       else if (k === 11) mat = LIMB.cuff();
@@ -340,11 +367,15 @@ function castGroup(D, fr) {
       else if (k === 15) mat = toonMat('shoe', {tint: '#eb384e', kind: 2});
       else mat = toonMat('b' + hat, {tint: hat, kind: 1});
       const M = TR(p, R).multiply(new THREE.Matrix4().makeScale(s[0], s[1], s[2]));
+      if (Mrel) {
+        const Rm = Mrel.clone().multiply(m3(R));
+        M.copy(Rm.premultiply(new THREE.Matrix4().makeTranslation(p[0], p[1], p[2])).multiply(new THREE.Matrix4().makeScale(s[0], s[1], s[2])));
+      }
       put(new THREE.Mesh(SPH, mat), M, k === 6 || k === 7 ? 0.02 / Math.max(s[0], 0.05) * 0 : 0);
       if (k === 6 || k === 7) {
         const sh = new THREE.Mesh(SPH, INK);
         sh.matrixAutoUpdate = false;
-        sh.matrix.copy(TR(p, R).multiply(new THREE.Matrix4().makeScale(s[0], s[1], s[2])));
+        sh.matrix.copy(M);
         grp.add(sh);
       }
     } else if (type === 'rod') {
@@ -354,7 +385,12 @@ function castGroup(D, fr) {
       const M = new THREE.Matrix4().compose(A.clone().add(B).multiplyScalar(0.5), q, new THREE.Vector3(r, len, r));
       put(new THREE.Mesh(CYL, slot < 0 ? LIMB.legA() : LIMB.legB()), M);
     } else if (type === 'leg') {
-      const [, , side, a, j, b, r] = c;
+      let [, , side, a, j, b, r] = c;
+      if (rig && r > 0.0305) { // braço: ombro acompanha o squash do corpo (a mão fica onde a engine pôs)
+        const a2 = lift(a);
+        j = v3(j).add(v3(a2).sub(v3(a)).multiplyScalar(0.5)).toArray();
+        a = a2;
+      }
       const A = v3(a), J = v3(j), B = v3(b);
       const bend = J.clone().sub(A.clone().add(B).multiplyScalar(0.5));
       const pts = [];
@@ -389,7 +425,7 @@ function skyDome(sunDir) {
       float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
       float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p*=2.03;a*=.5;}return s;}
       void main(){ vec3 d=normalize(vd); float h=max(d.y,0.), mu=dot(d,L);
-        vec3 hor=vec3(1.15,.66,.40), mid=vec3(1.05,.50,.55), zen=vec3(.55,.40,.78);
+        vec3 hor=vec3(1.1,.72,.48), mid=vec3(1.0,.55,.62), zen=vec3(.45,.40,.80);
         vec3 c=mix(hor,mid,smoothstep(0.,.22,h)); c=mix(c,zen,smoothstep(.16,.75,h));
         c=mix(c,vec3(1.18,.84,.52),.55*pow(max(mu,0.),6.)*(1.-smoothstep(0.,.5,h)));
         vec2 p=d.xz/(h+.10); float ci=fbm(p*vec2(.35,1.6));
@@ -397,7 +433,7 @@ function skyDome(sunDir) {
         vec2 q=p*.32; float w=fbm(q*.7); float dens=fbm(q+1.3*w);
         float cov=smoothstep(.50,.56,dens)*smoothstep(.015,.07,h)*(1.-smoothstep(.5,.85,h));
         c=mix(c,vec3(1.15,.9,.8),cov*.8);
-        c=pow(c,vec3(1.45,1.3,1.1))*vec3(1.1,0.86,0.78); gl_FragColor=vec4(c*1.0,1.); }`,
+        c=pow(c,vec3(1.25,1.15,1.0))*vec3(1.05,0.92,0.95); gl_FragColor=vec4(c*1.05,1.); }`,
   });
   const s = new THREE.Mesh(g, m);
   s.frustumCulled = false;
@@ -430,8 +466,8 @@ const SceneContent = ({D, frame}) => {
   useMemo(() => {
     const pm = new THREE.PMREMGenerator(gl);
     scene.environment = pm.fromEquirectangular(D.hdr).texture;
-    scene.environmentIntensity = 0.15;
-    scene.fog = new THREE.Fog('#ffb49c', 14, 150);
+    scene.environmentIntensity = 0.35;
+    scene.fog = new THREE.Fog('#ffc2a6', 14, 160);
     gl.toneMapping = THREE.ACESFilmicToneMapping;
     gl.toneMappingExposure = 1.18;
     gl.shadowMap.enabled = true;
@@ -440,7 +476,7 @@ const SceneContent = ({D, frame}) => {
   }, [gl, scene, D]);
 
   const light = useMemo(() => {
-    const l = new THREE.DirectionalLight('#ffbc74', 4.4);
+    const l = new THREE.DirectionalLight('#ffc48a', 3.9);
     l.castShadow = true;
     l.shadow.mapSize.set(4096, 4096);
     l.shadow.camera.left = -11; l.shadow.camera.right = 11; l.shadow.camera.top = 11; l.shadow.camera.bottom = -11;
@@ -471,9 +507,11 @@ const SceneContent = ({D, frame}) => {
   camera.near = 0.06;
   camera.far = 1200;
   camera.aspect = size.width / size.height;
-  camera.position.set(...fr.eye);
+  const pin = pushIn(fr.t, D.words);
+  const eyeP = [0, 1, 2].map((i) => fr.eye[i] + fr.dir[i] * fr.focus * pin);
+  camera.position.set(...eyeP);
   camera.up.set(...fr.up);
-  camera.lookAt(fr.eye[0] + fr.dir[0], fr.eye[1] + fr.dir[1], fr.eye[2] + fr.dir[2]);
+  camera.lookAt(eyeP[0] + fr.dir[0], eyeP[1] + fr.dir[1], eyeP[2] + fr.dir[2]);
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
 
@@ -489,7 +527,6 @@ const SceneContent = ({D, frame}) => {
     const bokeh = new BokehPass(scene, camera, {focus: 9, aperture: 0.0016, maxblur: 0.0045});
     c.addPass(bokeh);
     c.addPass(new OutputPass());
-    c.addPass(new ShaderPass(GRADE));
     c.bokeh = bokeh;
     return c;
   }, [gl, scene, camera, size]);
@@ -504,7 +541,7 @@ const SceneContent = ({D, frame}) => {
       <primitive object={world} />
       <primitive object={light} />
       <primitive object={light.target} />
-      <hemisphereLight args={['#b8a4ec', '#c98a74', 0.8]} />
+      <hemisphereLight args={['#ffc0c8', '#8a5a6a', 0.5]} />
       <primitive object={dyn} />
     </>
   );
