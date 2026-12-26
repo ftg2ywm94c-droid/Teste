@@ -185,6 +185,7 @@ void paint0(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         alb=mix(alb,vec3(.36,.24,.20),rt);
         if(n.y>.6&&P.y>-.1)alb=vec3(.74,.62,.50)*(.88+.16*fbm(P.xz*1.4));   // chão de fora (terra batida)
         soft=.5;}
+    if(k==222)k=206;                                  // torrões caindo: mesma terra solta
     if(k==206){alb=vec3(.58,.40,.32)*(.78+.3*vn(P.xz*14.+P.y*9.))*(.9+.14*fbm(P.xz*3.));soft=.55;}
     if(k==112){float g=sin(dot(P,vec3(9.,3.,7.))+3.*fbm(P.xz*3.+P.y*2.));
         alb=mix(vec3(.52,.31,.18),vec3(.76,.52,.30),.5+.5*g)*(.9+.12*hash(floor(P.xz*5.)));soft=.35;}

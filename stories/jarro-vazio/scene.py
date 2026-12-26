@@ -377,6 +377,14 @@ GRADE_PARK, GRADE_SHUT = V(5.8, 0.0, -3.4), V(1.9, 0.0, -3.4)
 G = 9.8
 
 
+RAF_GO = w(81) - 1.0                                    # Rafael sai do jarro para a alavanca
+
+
+def cup_in_hand(m, hand, yaw):
+    """Copo seguro pela lateral: a mão encosta no meio do vidro, por fora do corpo (raio 0,14 + mão 0,083)."""
+    hero(m, "copo", hand + rot(yaw) @ V(-0.225, -0.15, 0.0))
+
+
 class Track:
     """Trilho de um boneco: parado, arrasto curto de pés para girar e caminhadas com pé plantado (steps da engine)."""
 
@@ -401,17 +409,19 @@ class Track:
 
     def walk(s, t0, p1, stride=0.8, cad=2.0, back=False, yaw=None):
         p1 = V(*p1)
-        D = float(np.linalg.norm((p1 - s.o) * V(1, 0, 1)))
+        dv = (p1 - s.o) * V(1, 0, 1)
+        D = float(np.linalg.norm(dv))
+        u = dv / max(D, 1e-9)
         hd = face(s.o, p1) if not back else face(p1, s.o)
         hd = hd if yaw is None else yaw
         n = max(1, int(np.ceil(D / stride)))
         st = D / n
-        sgn = -1.0 if back else 1.0
         A = rot(hd)
+        side = rot(face(s.o, p1)) @ V(1, 0, 0)
         p0 = V(*s.o)
 
         def at(j, d):
-            return p0 + A @ V(0.17 * d, 0, sgn * (j + 0.5) * st)
+            return p0 + u * ((j + 0.5) * st) + side * (0.17 * d)
 
         start = [at(0, -1), at(-1, 1)]
         t1 = s.turn(t0, hd, 0.45)
@@ -419,8 +429,8 @@ class Track:
         s.segs[-1]["feet1"] = start
         dur = n / cad
         endf = [at(n if n % 2 == 0 else n - 1, -1), at(n if n % 2 == 1 else n - 1, 1)]
-        s._push(dict(kind="walk", t0=t1, t1=t1 + dur, at=at, n=n, st=st, cad=cad, A=A, p0=p0, sgn=sgn, yaw1=hd))
-        s.feet, s.o, s.yaw, s.t = endf, p0 + A @ V(0, 0, sgn * n * st), hd, t1 + dur
+        s._push(dict(kind="walk", t0=t1, t1=t1 + dur, at=at, n=n, st=st, cad=cad, A=A, p0=p0, u=u, yaw1=hd))
+        s.feet, s.o, s.yaw, s.t = endf, p0 + u * (n * st), hd, t1 + dur
         s.segs[-1]["o1"] = V(*s.o)
         return s.t
 
@@ -469,7 +479,7 @@ class Track:
             ph = (t - sg["t0"]) * sg["cad"]
             ft = steps(ph, sg["at"])
             f = [(p, None if j is None else s.base + 10 * sg["k"] + 1000 + j) for p, j, *_ in ft]
-            o = sg["p0"] + sg["A"] @ V(0, 0, sg["sgn"] * ph * sg["st"])
+            o = sg["p0"] + sg["u"] * (ph * sg["st"])
             return o, sg["yaw1"], f, 0.06 * sin(ph * pi) ** 2, True, {"ph": ph}
         o, yw, f, ex = sg["fn"](u, sg)
         return o, yw, f, ex.get("bob", 0.0), False, ex
@@ -564,9 +574,10 @@ def build_tracks():
     TR = {}
     # Rafael: pede silêncio junto do jarro, encosta a orelha, vai até a alavanca pela frente do pedestal
     r = Track(RAF_E, 0.0, 100, feet=RAF_FEET)
-    t = w(81) - 0.75
-    t = r.walk(t, V(-0.55, 0, 0.95), stride=0.95, cad=2.5)
-    t = r.walk(t, RAF_LEV, stride=0.9, cad=2.5)
+    t = r.turn(RAF_GO, face(RAF_E, V(-1.35, 0, 0.75)), 0.4, o=RAF_E + V(-0.02, 0, 0.16))   # transfere o peso ao sair
+    t = r.walk(t, V(-1.35, 0, 0.75), stride=0.95, cad=2.8)
+    t = r.walk(t, V(1.4, 0, 0.8), stride=1.0, cad=2.8)
+    t = r.walk(t, RAF_LEV, stride=0.9, cad=2.8)
     r.turn(t, face(RAF_LEV, FUL + V(0, 0, 0.9)), 0.45)
     TR["rafael"] = r
     # Rival: passo curto para trás rindo (beat 4) e dois passos de costas até a terra solta no brinde (beat 7)
@@ -576,10 +587,11 @@ def build_tracks():
     TR["rival"] = v
     # Prefeito: levanta da cadeira, vai até a parede do fundo (copo), depois até as cordas
     p = Track(PREF_UP, 0.0, 500)
-    t = p.walk(w(46) + 0.4, V(-7.4, 0, -6.4), stride=0.75, cad=2.2)
-    t = p.walk(t, V(-7.4, 0, -7.02), stride=0.65, cad=2.2)
-    p.turn(t, CUP_YAW, 0.5, o=V(-7.4, 0, -7.02))
-    t = p.walk(w(81) - 0.6, PREF_ROPE, stride=0.75, cad=2.4)
+    t = p.walk(w(46) + 0.4, V(-7.65, 0, -3.45), stride=0.7, cad=2.2)
+    t = p.walk(t, V(-7.45, 0, -6.92), stride=0.78, cad=2.4)
+    p.turn(t, CUP_YAW, 0.5, o=V(-7.36, 0, -6.98))   # gira transferindo o peso
+    t = p.walk(w(81) - 0.6, V(-5.4, 0, -5.95), stride=0.75, cad=2.6)
+    t = p.walk(t, PREF_ROPE, stride=0.75, cad=2.6)
     p.turn(t, pi, 0.5)
     p.turn(w(108) - 0.5, pi / 2, 0.45, o=PREF_SINO)
     TR["prefeito"] = p
@@ -652,7 +664,7 @@ def effects(m, t):
             if y < floor:
                 continue
             p = V(p0[0], y, p0[2])
-            m.ball(p, 0.05 + 0.03 * (i % 3), 206)
+            m.ball(p, 0.05 + 0.03 * (i % 3), 222)   # torrão em queda: partícula, sem corpo
             m.rod(p, p + V(0, min(0.18, G * tau * 0.03), 0), 0.012, 221)
 
 
@@ -663,7 +675,7 @@ def film_props(m, t):
     slab(m, slab_angle(t))
     draw_lever(m, lever_angle(t))
     dy = loose_drop(t)
-    if LOOSE[1] + dy > TUN_Y + MOUND_H + 0.1:
+    if t < T_FALL + 0.05:
         hero(m, "terra_solta", LOOSE + V(0, -0.02 + dy, 0))
     gx = lerpv(GRADE_PARK, GRADE_SHUT, sm(w(104), w(105) + 0.25, t))
     hero(m, "grade", gx)
@@ -678,8 +690,8 @@ def film_cast(m, t):
     A = rot(yaw)
     ped_hand = PED + V(-0.78, 0.72 + 0.083 - 0.01, 0.78)
     exr = "determined"
-    if t < w(81) - 0.75:
-        u = sm(w(25), w(28) + 0.1, t) * (1 - sm(w(81) - 1.4, w(81) - 0.8, t))
+    if t < RAF_GO:
+        u = sm(w(25), w(28) + 0.1, t) * (1 - sm(RAF_GO - 0.6, RAF_GO, t))
         oe, b, bb, _ = ear_pose(rafael, t, 1.0)
         hip = hip_of(rafael, RAF_E)
         hush = sm(0.15, 0.6, t) * (1 - sm(w(10) + 0.2, w(11) + 0.4, t))   # mão levantada pedindo silêncio
@@ -704,8 +716,7 @@ def film_cast(m, t):
             exr = "determined"
             if t > w(103):   # solta a alavanca e apoia a mão no pedestal, calmo
                 g2 = sm(w(103), w(104) + 0.3, t)
-                hands = [lerpv(hands[0], rest_hand(rafael, o, yaw, -1, t), g2),
-                         lerpv(hands[1], PED + V(0.78, 0.72 + 0.073, -0.2), g2)]
+                pass                 # as duas mãos seguem firmes na alavanca, só o corpo relaxa
                 lean = lean * (1 - g2)
                 exr = "smile" if t > w(110) else "neutral"
         pose(m, t, rafael, o, yaw, feet=feet, bob=bob, lean=lean, hands=hands, id="rafael", expression=exr)
@@ -717,8 +728,9 @@ def film_cast(m, t):
         rival_falling(m, t)
     else:
         if np.linalg.norm((o - RIV_T) * V(1, 0, 1)) < 0.05:
-            dy = loose_drop(t) - 0.03                       # sola afunda 3 cm na terra solta
-            feet = [(p + V(0, dy, 0), *rest_) for p, *rest_ in feet]
+            dy = loose_drop(t) + 0.02                       # sola apoiada no topo da terra solta (topo a +0,025)
+            # terra cedendo: o apoio desce e leva os pés junto (pé sobre apoio animado, sem âncora fixa no chão)
+            feet = [(p + V(0, dy, 0), *rest_) if t < T_CEDE else (p + V(0, dy, 0), None) for p, *rest_ in feet]
             o = o + V(0, dy, 0)
         A = rot(yv)
         hip = hip_of(rival, o, bob)
@@ -750,7 +762,7 @@ def film_cast(m, t):
             laugh = 0.5 * (1 - sm(w(81), w(82), t))
             if t > w(82):
                 cr = sm(w(82), w(83), t)
-                hands = [lerpv(cup, hip + A @ V(-0.2, 0.86, 0.52), cr), lerpv(hands[1], hip + A @ V(0.2, 0.78, 0.5), cr)]
+                hands = [lerpv(cup, hip + A @ V(-0.2, 0.60, 0.56), cr), lerpv(hands[1], hip + A @ V(0.2, 0.54, 0.52), cr)]
                 cup = hands[0] + V(0, 0.083 - 0.01, 0) if cr < 1 else hands[0]
                 trn = 0.35 * sin((t - w(85)) * 5.0) * sm(w(85), w(86), t) * (1 - sm(w(88), w(89), t))
             exv = "squint" if t < w(91) else "surprised"
@@ -779,19 +791,19 @@ def film_cast(m, t):
     else:
         A = rot(yp)
         hip = hip_of(prefeito, o, bob)
-        cup_held = hip + A @ V(0.5, 0.25, 0.42)
+        cup_held = hip + A @ V(-0.5, 0.25, 0.30)
         hands = swing_hands(o, yp, ex.get("ph", 0.0), prefeito) if walking else [None, None]
         exp = "surprised"
         trn_p = 0.0
         drew = False
         if t < w(81) - 0.6:
             hands[0] = cup_held
-            cp, cP = cup_held + V(0, 0.083 - 0.01, 0), np.eye(3)
+            cp, cP = cup_held + A @ V(-0.225, -0.15, 0.0), np.eye(3)
             if t > w(63) and not walking:   # leva o copo à parede e encosta a orelha no fundo
                 g = sm(w(63), w(64), t)
                 o2, b, bb, _ = ear_pose(prefeito, t, 1.0, CUP_YAW, CUP_WALL + V(0, 0, 0.004 + 0.306), side=1, bmax=-0.12)
                 rim = CUP_WALL + V(0, 0, 0.004)
-                cp = lerpv(cp, rim, g)
+                cp = lerpv(cp, rim, g) + A @ V(0, 0, 0.6 * sin(pi * g))   # leva o copo pela frente do corpo
                 cP = tilt(pi / 2 * g)
                 hand = cp + V(0, -(0.13 + 0.083 - 0.015), 0.16 * g)
                 bob, bank = bb * g, b * g
@@ -801,11 +813,15 @@ def film_cast(m, t):
                 pose(m, t, prefeito, o, yp, feet=feet, bob=bob, bank=bank, hands=hands, id="prefeito", expression="surprised")
                 drew = True
             else:
-                hero(m, "copo", cp, cP)
+                cup_in_hand(m, cup_held, yp)
+                if hands[1] is None:
+                    hands[1] = rest_hand(prefeito, o, yp, 1, t)
         else:
             # carrega o copo na mão esquerda; puxa a corda da grade em "fechou" e a do sino em "tocou"
             hands[0] = cup_held
-            hero(m, "copo", cup_held + V(0, 0.083 - 0.01, 0))
+            cup_in_hand(m, cup_held, yp)
+            if hands[1] is None:
+                hands[1] = rest_hand(prefeito, o, yp, 1, t)
             if not walking and t > w(104):
                 pull_g = sm(w(104) - 0.2, w(104) + 0.4, t) * (1 - sm(w(107) + 0.2, w(107) + 0.5, t))
                 pull_s = sm(w(109) - 0.2, w(110) + 0.1, t)
@@ -830,7 +846,7 @@ def pref_seated(m, t, exp, nod, lean):
     po = hip - V(0, L_HIP["mayor"], 0)
     feet = tuple((CHAIR + V(d * 0.2, 0, 0.55), 520 + i) for i, d in enumerate((-1, 1)))
     hands = [hip + V(-0.5, 0.12, 0.22), hip + V(0.5, 0.12, 0.22)]
-    hero(m, "copo", hands[0] + V(0, 0.083 - 0.01, 0))
+    cup_in_hand(m, hands[0], 0.0)
     if t > w(26) + 0.5 and t < w(40):
         hands[1] = hand_on_face(prefeito, po, 0.0, 1, nod)
     pose(m, t, prefeito, po, 0.0, feet=feet, hands=hands, id="prefeito", expression=exp, nod=nod, lean=lean)
@@ -841,11 +857,11 @@ def pref_rise(m, t, u):
     dh, _ = wobble(prefeito, t)
     hip0 = CHAIR + V(0, 0.80, -0.05) - dh
     hip1 = PREF_UP + V(0, L_HIP["mayor"], 0)
-    hip = lerpv(hip0, hip1, sm(0, 1, u)) + V(0, 0.0, 0.25 * sin(pi * u))
+    hip = V(lerpv(hip0[0], hip1[0], sm(0, 1, u)), lerpv(hip0[1], hip1[1], sm(0.3, 1, u)), lerpv(hip0[2], hip1[2], sm(0, 0.45, u)))
     po = hip - V(0, L_HIP["mayor"], 0)
     feet = tuple((CHAIR + V(d * 0.2, 0, 0.55), 520 + i) for i, d in enumerate((-1, 1)))
     hands = [hip + V(-0.5, 0.12, 0.22), hip + V(0.5, 0.12 + 0.2 * u, 0.22)]
-    hero(m, "copo", hands[0] + V(0, 0.083 - 0.01, 0))
+    cup_in_hand(m, hands[0], 0.0)
     pose(m, t, prefeito, po, 0.0, feet=feet, hands=hands, id="prefeito", expression="surprised", lean=0.35 * sin(pi * u))
 
 
@@ -872,7 +888,7 @@ def rival_falling(m, t):
         exv = "surprised" if t < w(112) else "sad"
     po = hip - V(0, L_HIP.get(rival.style, 1.36), 0)
     up = sm(T_FALL, T_FALL + 0.3, t) * (1 - sm(w(103), w(104), t))
-    hp = hip + V(0.62, 0.9 + 0.65 * up, 0.25)
+    hp = hip + V(0.78, 0.9 + 0.65 * up, 0.25)
     hero(m, "taca", hp + V(0, 0.083 - 0.01, 0))
     hands = [hip + V(-0.66, 0.9 + 0.6 * up, 0.2), hp]
     pose(m, t, rival, po, yv, feet=feet, hands=hands, id="rival", expression=exv, lean=-0.12, nod=nod)
@@ -889,12 +905,13 @@ def digger(m, t, spec, o, sd):
     dig = sin(pi * ph) ** 2 * (1 - surprise)
     lean = 0.18 + 0.22 * dig
     bank = -0.22 * sd * surprise
-    tipw = V(o[0] + 0.15 * sd, TUN_Y + 0.25 + 0.15 * (1 - dig), -4.92 + 0.25 * (1 - dig))    # ponta da lâmina na parede
-    d = (hip + A @ V(0.1 * sd, 0.55, 0.55)) - tipw
+    lat = A @ V(0.75 * sd, 0, 0)                                       # cabo pelo lado do corpo, nunca pelo tronco
+    tipw = V(o[0], TUN_Y + 0.25 + 0.15 * (1 - dig), -4.92 + 0.25 * (1 - dig)) + lat    # ponta da lâmina na parede
+    d = (hip + A @ V(0.75 * sd, 0.45, 0.3)) - tipw
     d /= np.linalg.norm(d)
     drop = sm(T_LAND, T_LAND + 0.45, t)
     if drop > 0:
-        rest_tip = V(o[0] + 0.75 * sd, TUN_Y + 0.02, o[2] - 0.6)
+        rest_tip = V(o[0] - 0.75 * sd, TUN_Y + 0.02, o[2] + 0.3)
         tipw = lerpv(tipw, rest_tip, drop)
         dz = lerpv(d, V(0, 0.03, 1.0) / np.linalg.norm(V(0, 0.03, 1.0)), drop * drop)
         d = dz / np.linalg.norm(dz)
@@ -902,7 +919,12 @@ def digger(m, t, spec, o, sd):
     ex_ = ex_ / (np.linalg.norm(ex_) + 1e-9) if np.linalg.norm(ex_) > 1e-6 else V(1, 0, 0)
     hero(m, "pa", tipw, _pa_frame(d, ex_))
     if drop <= 0:
-        hands = [tipw + d * s_ + ex_ * (0.04 + 0.083 - 0.012) * (1 if i else -1) for i, s_ in enumerate((1.15, 1.6))]
+        hands = []
+        for s_ in (1.38, 1.80):                                 # mãos no alto do cabo, lado virado para o corpo
+            q = tipw + d * s_
+            v = hip - q
+            v = v - d * float(np.dot(v, d))
+            hands.append(q + v / np.linalg.norm(v) * (0.04 + 0.083 - 0.012))
     else:
         hands = [None, hand_on_face(spec, o, yaw, 1)] if t > T_LAND + 0.8 else [None, None]
     exd = "determined" if surprise <= 0 else "surprised"
@@ -1014,4 +1036,5 @@ TESTE = bool(os.environ.get("JARRO_TESTE"))
 scene = Scene(10.9 if TESTE else END, TEST_SHOTS if TESTE else SHOTS, world, animate,
               shader=(HERE / "look.glsl").read_text(), music=0, cast=CAST)
 scene.glass = 208  # vidro translúcido (taça, copo): passada alfa da engine (tools/engine-patches)
-CONTACT_IGNORE_K = {195, 210, 219, 220, 221}
+CONTACT_IGNORE_K = {195, 210, 219, 220, 221, 222}
+CONTACT_SUPPORT_K = {206}  # terra solta sobre o buraco: apoio animado dos pés do Rival (check_clipping)

@@ -1,0 +1,21 @@
+[
+ {"nome": "amb_salao", "texto": "quiet large stone palace hall room tone, faint distant breeze through an arched window, calm, no voices", "dur": 22},
+ {"nome": "amb_tunel", "texto": "underground dirt tunnel ambience, low muffled rumble, faint dripping, no voices", "dur": 16},
+ {"nome": "silencio_salao", "texto": "crowd murmur in a stone hall quickly fading into a hush, a soft shh", "dur": 2.0},
+ {"nome": "vento_muralha", "texto": "wind gusting over a long castle wall at dusk, a few distant metal armor clinks", "dur": 2.5},
+ {"nome": "riso_rival", "texto": "smug arrogant man laughing out loud, short mocking ha ha ha, natural human laughter", "dur": 2.0, "inf": 0.6},
+ {"nome": "orelha_barro", "texto": "ear gently pressed against a hollow clay pot, soft ceramic touch and hollow resonance", "dur": 1.2},
+ {"nome": "poeira_pula", "texto": "tiny dust grains hopping inside a clay jar, very soft fine dry rattle", "dur": 1.5},
+ {"nome": "agua_treme", "texto": "water in a small ceramic bowl trembling, tiny ripples, delicate liquid shimmer", "dur": 1.8},
+ {"nome": "jarro_zumbe", "texto": "low resonant hum vibrating from inside an empty clay jar, eerie drone swelling", "dur": 2.5},
+ {"nome": "brinde_taca", "texto": "single crystal wine glass raised in a toast, bright clink ring", "dur": 1.0},
+ {"nome": "copo_parede", "texto": "glass cup pressed against a stone wall, muffled distant thumps heard through the wall", "dur": 2.0},
+ {"nome": "pas_cavando", "texto": "muffled shovels digging into dirt underground, rhythmic scraping, heard from above", "dur": 3.0},
+ {"nome": "passos_pedra", "texto": "single footstep of a leather shoe on a stone floor", "dur": 0.5},
+ {"nome": "alavanca_laje", "texto": "wooden lever creaking under strain then a heavy stone slab scraping and tipping over", "dur": 2.2},
+ {"nome": "terra_desaba", "texto": "loose dirt collapsing into a hole, a man falling and landing with a soft thud on a dirt pile", "dur": 1.8},
+ {"nome": "pas_caem", "texto": "two metal shovels dropped on a dirt floor, clatter", "dur": 1.0},
+ {"nome": "grade_fecha", "texto": "heavy iron grate sliding on metal rails and slamming shut with a clank", "dur": 1.6},
+ {"nome": "sino_bronze", "texto": "large bronze bell struck once, rich ringing toll with long decay", "dur": 3.5},
+ {"nome": "revela_adega", "texto": "cartoon mystery reveal sting, low plucked double bass and creaking wooden barrels in a cellar", "dur": 2.5}
+]

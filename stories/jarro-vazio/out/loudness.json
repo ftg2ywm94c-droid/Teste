@@ -1,0 +1,13 @@
+{
+ "teste": "EXTRA (Claude) - mix fora da engine",
+ "programa_final": {
+  "integrado_LUFS": -14.0,
+  "LRA_LU": 3.2,
+  "pico_verdadeiro_dBTP": -1.7
+ },
+ "voz_LUFS": -14.0,
+ "musica_LUFS_no_trecho_com_musica": -39.0,
+ "efeitos_LUFS": -25.1,
+ "musica_corta_em_s": 42.06,
+ "musica_abaixo_da_voz_LU": 25.0
+}
