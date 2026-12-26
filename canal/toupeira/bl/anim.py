@@ -298,14 +298,17 @@ def hand_D_pose(t):
 GROOVES = []                                          # riscos das garras: (z, profundidade) gravados na braçada
 def wall_pose(t):
     xw = XW + WN + wall_retreat(t)
-    for zc, dep in GROOVES: xw = xw + dep * sstep(25.2, 26.3, t) * np.exp(-((WZ - zc) / 0.0016) ** 2)
+    for zc, dep in GROOVES: xw = xw + dep * sstep(25.0, 26.2, t) * np.exp(-((WZ - zc) / 0.0016) ** 2)
     inx = 1.0 - sst(xw - 0.0025, xw + 0.0010, WX)
     d = PD * inx * INZ + WR * (0.6 + 0.4 * inx * INZ)
     V_ = _wv.copy(); V_[:, 1] = DX.y + d
     WALL.data.vertices.foreach_set('co', V_.astype(np.float32).ravel()); WALL.data.update()
 hand_D_pose(25.9); bpy.context.view_layer.update()
 for c in HD['claws']:
-    tip = max((c.matrix_world @ v.co for v in c.data.vertices), key=lambda q: q.x); GROOVES.append((tip.z - DX.z, 0.0016))
+    tip = max((c.matrix_world @ v.co for v in c.data.vertices), key=lambda q: q.x); GROOVES.append((tip.z - DX.z, 0.0030))
+wall_pose(31.0); bpy.context.view_layer.update()                                 # chão das migalhas: a terra já escavada (o bolsão cresce, nunca encolhe)
+_dgw = bpy.context.evaluated_depsgraph_get(); _mw = WALL.evaluated_get(_dgw).to_mesh()
+WTF = BVHTree.FromPolygons([WALL.matrix_world @ v.co for v in _mw.vertices], [tuple(p.vertices) for p in _mw.polygons]); WALL.evaluated_get(_dgw).to_mesh_clear()
 hand_D_pose(21.35); bpy.context.view_layer.update()
 HAND_Y = (R_.matrix_world @ Vector((0, 0.006, 0))).y
 # migalhas que caem com a gravidade (trajetória simulada a 600 Hz contra a terra inicial: chão do bolsão)
@@ -332,7 +335,7 @@ def spawn(n, t0, t1, zsel, big=1.0):
             traj.append((tt, p.copy()))
             if rest: break
             v.z -= G / 600.0; pn_ = p + v / 600.0
-            hit = WT0.ray_cast(Vector((pn_.x, pn_.y, p.z + 0.0002)), Vector((0, 0, -1)))   # chão logo abaixo da migalha (nunca o teto)
+            hit = WTF.ray_cast(Vector((pn_.x, pn_.y, p.z + 0.0002)), Vector((0, 0, -1)))   # chão logo abaixo da migalha (nunca o teto)
             floor = hit[0].z if hit[0] is not None else DX.z - 0.2
             if pn_.z - rmax <= floor:
                 pn_.z = floor + rmax; bounces += 1
@@ -341,7 +344,7 @@ def spawn(n, t0, t1, zsel, big=1.0):
             p = pn_; tt += 1.0 / 600
         if rest:                                                                   # pousada: encosta pelo vértice mais baixo na rotação final
             tf = traj[-1][0] - ts; Rr = np.array(Matrix.Rotation(wsp * tf, 3, spin)); lowz = float((VC @ Rr.T)[:, 2].min())
-            q = traj[-1][1].copy(); hit = WT0.ray_cast(Vector((q.x, q.y, q.z + 0.0002)), Vector((0, 0, -1)))
+            q = traj[-1][1].copy(); hit = WTF.ray_cast(Vector((q.x, q.y, q.z + 0.0002)), Vector((0, 0, -1)))
             if hit[0] is not None: q.z = hit[0].z - lowz + 0.0001; traj[-1] = (traj[-1][0], q)
         me.materials.append(matget('solo_corte')); me.shade_smooth()
         ob = bpy.data.objects.new('cai%03d' % len(FALL), me); COL.objects.link(ob)
@@ -450,9 +453,10 @@ def check_frame(f, w):
         flo = 0; sink = 0.0
         for T in TUMB:
             ob = T['ob']; R = np.array(ob.matrix_world.to_3x3()); P_ = T['co'] @ R.T + np.array(ob.location)
-            k = np.argmin(P_[:, 2]); zs = float(zbil(ZCUR[0], P_[k, 0], P_[k, 1]))
-            if P_[k, 2] - zs > 0.0004: flo += 1
-            sink = max(sink, zs - P_[k, 2])
+            gaps = P_[:, 2] - zbil(ZCUR[0], P_[:, 0], P_[:, 1])               # folga de cada vértice até a terra logo abaixo
+            u = (t - T['tk']) / T['dur']
+            if gaps.min() > 0.0004 and not (0.0 < u < 0.30): flo += 1        # fora do pulinho intencional ao se soltar
+            sink = max(sink, -gaps.min())
         EXTRA.append((f, t, 'torrões rolando no ar (>0,4 mm)', flo, round(sink * 1000, 2)))
     elif w == 'C':
         o_, t_, w_ = _bones_inside(EMB[0], [o for o, _a, _b in CART] + [o for o, _a, _b in CARP_C] + ([FALC_C[0]] if FALC_C[0] else []))
