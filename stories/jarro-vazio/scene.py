@@ -48,7 +48,7 @@ JAR_MOUTH = JAR + V(0, 1.50, 0)
 HINGE = V(0.95, 0.0, -4.2)         # dobradiça da laje (lado de trás)
 LOOSE = V(2.675, 0.0, -3.4)        # centro da terra solta
 TABLE = V(-2.5, 0.0, 1.1)          # mesinha com a tigela
-CHAIR = V(-6.2, 0.0, -4.2)         # cadeira do Prefeito (frente +z)
+CHAIR = V(-4.0, 0.0, -4.9)         # cadeira do Prefeito (frente +z)
 TUN_Y = -5.0                       # chão do túnel
 MOUND = V(2.7, TUN_Y, -3.4)        # montinho que recebe o Rival (altura 0,62)
 MOUND_H = 0.62
@@ -587,7 +587,7 @@ def build_tracks():
     TR["rival"] = v
     # Prefeito: levanta da cadeira, vai até a parede do fundo (copo), depois até as cordas
     p = Track(PREF_UP, 0.0, 500)
-    t = p.walk(w(46) + 0.4, V(-7.65, 0, -3.45), stride=0.7, cad=2.2)
+    t = p.walk(w(46) + 0.4, V(-5.3, 0, -4.4), stride=0.7, cad=2.2)
     t = p.walk(t, V(-7.45, 0, -6.92), stride=0.78, cad=2.4)
     p.turn(t, CUP_YAW, 0.5, o=V(-7.36, 0, -6.98))   # gira transferindo o peso
     t = p.walk(w(81) - 0.6, V(-5.4, 0, -5.95), stride=0.75, cad=2.6)
@@ -1000,10 +1000,10 @@ C.go("b6_agua", w(45), 3.0, "pico", **frame(V(-1.8, 0, 0.1), (-0.25, 1), 3.0, 1.
 # B7 brinde: 1,3 m para a direita, 1,15 -> 1,27, chega no brinde em "brindou"
 C.go("b7_brinde", w(52), 4.0, "pico_suave", **frame(V(1.9, 0, -2.4), (-0.3, 1), 3.1, 1.05, H=4.2), scale=1.05, beat="brinde", word=wn(52))
 # B8 copo na parede: 1,8 m para a esquerda, 1,27 -> 1,15, chega no Prefeito em "copo"
-C.go("b8a_levanta", w(59), 2.6, "pico_suave", **frame(V(-6.9, 0, -6.1), (1.0, 0.1), 3.2, 1.0, H=3.8), scale=1.0, beat="copo", word=wn(59))
-C.go("b8_copo", w(64), 2.6, "pico", **frame(V(-7.1, 0, -7.0), (1.0, 0.3), 3.0, 1.10, H=3.8), scale=1.10, beat="copo", word=wn(64))
+C.go("b8a_levanta", w(59), 2.6, "pico_suave", **frame(V(-6.9, 0, -6.4), (0.75, 1), 3.4, 1.0, H=3.8, d=7.0), scale=1.0, beat="copo", word=wn(59))
+C.go("b8_copo", w(64), 2.6, "pico", **frame(V(-7.2, 0, -7.0), (0.75, 1), 3.2, 1.12, H=3.8, d=7.4), scale=1.12, beat="copo", word=wn(64))
 # B9 escavação: tremor sobe pelo pedestal (chega em "tremor"), desce em diagonal ao túnel (chega em "cavava")
-C.go("b9_tremor", w(72), 2.4, "pico_suave", **frame(V(-0.85, 0, -0.7), (0.1, 1), 3.2, 1.12, H=3.4), scale=1.12, beat="escavacao", word=wn(72))
+C.go("b9_tremor", w(72), 2.4, "pico_suave", **frame(V(-0.85, 0, -0.7), (0.1, 1), 3.4, 1.12, H=3.4), scale=1.12, beat="escavacao", word=wn(72))
 C.go("b9_desce_tunel", w(76), 2.8, "pico_suave", eye=(2.5, -2.1, 6.0), aim=(2.5, -3.6, -3.4), scale=1.08, beat="escavacao", word=wn(76))
 # B10 laje: sobe em diagonal ao salão, 1,25 -> 1,15, Freio longo, a laje entra em "pedra"
 C.go("b10_laje", w(85), 3.6, "pico", **frame(V(2.1, 0, -2.2), (0.35, 1), 4.2, 1.0, H=3.9), scale=1.0, beat="pedra", word=wn(85))

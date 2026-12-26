@@ -2,10 +2,10 @@
  "summary": {
   "test": "EXTRA (Claude) - não é check da engine",
   "frames_tested": 458,
-  "camera_min_clearance": 0.216,
+  "camera_min_clearance": 1.198,
   "camera_min_at": [
-   23.8,
-   "copo"
+   3.4,
+   "doze"
   ],
   "head_min_clearance": 0.543,
   "head_min_at": [

@@ -27,10 +27,10 @@
    null
   ],
   "camera_menor_folga": [
-   0.191,
+   "> 1 m",
    {
-    "t": 23.73,
-    "shot": "copo"
+    "t": 3.47,
+    "shot": "doze"
    }
   ],
   "falhas_corpo_objeto": 0,

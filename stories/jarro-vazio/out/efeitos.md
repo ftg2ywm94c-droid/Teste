@@ -11,17 +11,17 @@
 | 13.03 | 1.48 | sfx | poeira pulando no jarro | no "pulou" |
 | 16.66 | 1.76 | sfx | água tremendo na tigela | no "tremeu" |
 | 18.21 | 2.48 | sfx | zumbido grave do jarro | no "zumbiu" |
-| 18.39 | 0.42 | sfx | passos (prefeito) | 18.39-19.76 s, um por apoio (tom e volume variando) |
+| 18.39 | 0.42 | sfx | passos (prefeito) | 18.39-19.30 s, um por apoio (tom e volume variando) |
 | 19.07 | 0.43 | sfx | passos (rival) | 19.07-20.43 s, um por apoio (tom e volume variando) |
 | 19.27 | 1.00 | sfx | taça erguida no brinde (tilim) | no "brindou" |
-| 20.21 | 0.45 | sfx | passos (prefeito) | 20.21-22.29 s, um por apoio (tom e volume variando) |
+| 19.75 | 0.51 | sfx | passos (prefeito) | 19.75-21.84 s, um por apoio (tom e volume variando) |
 | 23.25 | 2.00 | sfx | copo na parede: batidas abafadas | no "copo" |
 | 26.30 | 3.00 | sfx | pás cavando, abafadas | do "tremor" ao "cavava" |
 | 27.04 | 4.50 | amb | ambiente do túnel (sob o chão) | câmera desce ao túnel |
-| 30.14 | 0.43 | sfx | passos (prefeito) | 30.14-31.29 s, um por apoio (tom e volume variando) |
+| 30.14 | 0.46 | sfx | passos (prefeito) | 30.14-31.29 s, um por apoio (tom e volume variando) |
 | 30.14 | 0.49 | sfx | passos (rafael) | 30.14-30.85 s, um por apoio (tom e volume variando) |
 | 31.30 | 0.42 | sfx | passos (rafael) | 31.30-32.38 s, um por apoio (tom e volume variando) |
-| 31.74 | 0.49 | sfx | passos (prefeito) | 31.74-32.51 s, um por apoio (tom e volume variando) |
+| 31.74 | 0.53 | sfx | passos (prefeito) | 31.74-32.51 s, um por apoio (tom e volume variando) |
 | 32.83 | 0.48 | sfx | passos (rafael) | 32.83-33.54 s, um por apoio (tom e volume variando) |
 | 33.60 | 2.20 | sfx | alavanca rangendo e laje tombando | no "cedeu" |
 | 34.67 | 16.00 | amb | ambiente do túnel | da queda ao fim |
