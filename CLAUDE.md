@@ -371,7 +371,7 @@ Tema distante ou abstrato não entra na fila.
 - Som: voz na frente (−14 LUFS), efeito desenhado por passo sincronizado no quadro da ação, nenhum efeito repetido igual, música mínima bem abaixo da voz.
 
 ### Ferramenta oficial
-- animation-engine + Blender 5.2.6 LTS (versão oficial; não voltar para 4.2 sem ok do Bruno).
+- Blender 5.2.6 LTS, sem animation-engine (Bruno, 26/12/2026). Não voltar para 4.2 sem ok do Bruno.
 - O que a engine não fizer no padrão, modelar no Blender e importar mantendo escala, luz e câmera. Relatar na entrega o que veio de cada ferramenta.
 - Patch do vidro translúcido (`tools/engine-patches/`) reaplicado em sessão nova, antes de qualquer render.
 
@@ -401,3 +401,35 @@ Tema distante ou abstrato não entra na fila.
 - Teste de penetração objeto×corpo×cenário e de câmera dentro de geometria, com relatório e timestamps — usar `tools/check_contact.py` e estender para o Raio-X se precisar. Atravessamento, flutuação ou clipping = trecho refeito antes de mostrar ao Bruno.
 - Relatório de loudness e lista de efeitos com timestamp.
 - Nenhum render final 1080x1920 sem aprovação explícita do Bruno. NÃO POSTAR sem o ok dele.
+
+## 15. Frames bons de thumbnail — REGRA PERMANENTE (Bruno, 26/12/2026)
+
+> Vale para todo vídeo do Raio-X Curioso, inclusive o que estiver em andamento. É critério de produção, igual contato e câmera — não é enfeite no fim. A Seção 14 continua valendo: tudo no Blender 5.2.6 LTS, sem animation-engine.
+
+### 1. Frame-herói por beat
+- Cada beat tem pelo menos 1 frame que, congelado, conta a cena sozinho: sujeito grande, ação legível, sem depender da legenda.
+- Obrigatórios como frame-herói e candidatos oficiais de thumbnail: o **beat de abertura** (0–3 s, com o "Mas" até 5 s) e o **beat do clímax interno**.
+- Se nenhum frame do beat funciona congelado, o beat está mal enquadrado: ajustar câmera/escala **antes** do render final, não depois.
+- O storyboard marca, por beat, o frame-herói (timestamp) e como ele lê sozinho.
+
+### 2. O que o frame-herói mostra
+- O corte interno: o objeto-herói dentro do corpo, grande, com o tecido ao redor reagindo (inchado, vermelho, cortado) — o frame do "o que acontece por dentro".
+- O objeto-herói (espinho, farpa, agulha do mosquito…) identificável em miniatura: tamanho exagerado em relação ao real é permitido e desejado, desde que o contato continue correto e nada atravesse nada.
+- Um frame externo de contexto pode ser candidato (o limoeiro, o mosquito pousado), mas **pelo menos 2 dos 3 candidatos são do interior do corpo**.
+
+### 3. Enquadramento que lê em miniatura
+- Objeto-herói + tecido ocupando pelo menos **40–60% da altura do quadro**. Nada de objeto pequeno perdido num mar de pele.
+- **Um elemento dominante** por frame. Se dois objetos competem, um sai ou diminui.
+- Contraste forte entre objeto-herói e tecido (cor e luz separando os dois, nunca tom parecido). Luz principal no objeto-herói.
+- **Margem de segurança de 8%** em cada borda (título, legenda e ícones da plataforma cobrem as bordas).
+- Nada de frame no meio de transição, borrão de movimento ou troca de cena. Frame-herói = pico da ação, câmera no ponto mais próximo do push-in, sem atravessar tecido.
+- Se o frame-herói exigir câmera parada, usar a deriva mínima da câmera numérica (1,00→1,08–1,12) e extrair o frame no pico.
+
+### 4. Entrega obrigatória junto do vídeo
+- Junto do render final: **3 candidatos de thumbnail em 1080x1920** (PNG ou JPG), dos beats de abertura, clímax interno e fechamento, nomeados `thumb-1`, `thumb-2`, `thumb-3`.
+- No relatório: timestamp exato de cada candidato e qual beat ele representa.
+- Conferir cada candidato reduzido a **120 px de largura**: se não der para identificar o objeto dentro do corpo, não é candidato — trocar o frame ou ajustar o beat. Entregar também a folha com as 3 miniaturas de 120 px.
+- Candidato **sem legenda queimada** sobre o objeto-herói: extrair do render limpo (antes de queimar as legendas) ou no instante logo antes/depois da legenda.
+
+### 5. O que não muda
+- Seção 14 inteira: contato/nada atravessa, câmera sem atravessar, quadros de teste + `check_contact` + contact sheet antes do render final, voz Mark, 30–38 s cortando texto, nunca acelerando a voz.
