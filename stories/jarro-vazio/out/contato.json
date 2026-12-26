@@ -1,0 +1,44 @@
+{
+ "resumo": {
+  "teste": "FÍSICA DE CONTATO (Claude) — complementa os checks da engine",
+  "quadros_testados": 164,
+  "materiais_ignorados": [
+   3,
+   195,
+   210
+  ],
+  "coberturas": [],
+  "pior_corpo_objeto": [
+   0.022,
+   {
+    "t": 10.67,
+    "shot": "brinde",
+    "who": "raf_ear",
+    "part": "braço",
+    "k": 200
+   }
+  ],
+  "pior_corpo_corpo": [
+   0.0,
+   null
+  ],
+  "camera_menor_folga": [
+   0.7,
+   {
+    "t": 9.0,
+    "shot": "copo"
+   }
+  ],
+  "falhas_corpo_objeto": 0,
+  "falhas_corpo_corpo": 0,
+  "falhas_pes": 0,
+  "falhas_locomocao": 0,
+  "falhas_camera": 0,
+  "resultado": "PASS"
+ },
+ "corpo_objeto": [],
+ "corpo_corpo": [],
+ "pes": [],
+ "locomocao": [],
+ "camera": []
+}
