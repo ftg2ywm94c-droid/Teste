@@ -35,10 +35,11 @@ function target(ev) {
 }
 
 const CACHE = {};
-export function timeline(name, words) {
-  if (CACHE[name]) return CACHE[name];
-  const evs = (ROT[name] || []).map((e) => {
-    const peak = words[e.palavra].s;
+export function timeline(name, words, rot = ROT, tag = 'jarro') {
+  const ck = tag + '|' + name;
+  if (CACHE[ck]) return CACHE[ck];
+  const evs = (rot[name] || []).map((e) => {
+    const peak = e.t ?? words[e.palavra].s;
     return {...e, peak, t: target(e), hold: e.pico_ms / 1000};
   });
   // valores de partida de cada evento (o que estava valendo no instante em que ele começa)
@@ -73,12 +74,12 @@ export function timeline(name, words) {
     seed = (seed * 9301 + 49297) % 233280;
     tb += 2.4 + 1.6 * (seed / 233280);
   }
-  CACHE[name] = {evs, at, blinks};
-  return CACHE[name];
+  CACHE[ck] = {evs, at, blinks};
+  return CACHE[ck];
 }
 
-export function evalRig(name, t, words) {
-  const T = timeline(name, words);
+export function evalRig(name, t, words, rot = ROT, tag = 'jarro') {
+  const T = timeline(name, words, rot, tag);
   const {evs, at} = T;
   let i = -1;
   for (let j = 0; j < evs.length; j++) if (evs[j].peak - D_FACE <= t) i = j;

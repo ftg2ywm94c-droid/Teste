@@ -20,6 +20,7 @@ void main(){
 const frag = `
 uniform sampler2D map; uniform float hasMap; uniform vec3 tint; uniform vec3 L; uniform int kind;
 uniform float gain; uniform float sat_; uniform float rimGain; uniform float rimOn; uniform float faceScaleY;
+uniform float uRef; uniform vec2 uGloss; uniform float uRimRef;
 uniform float uRig; uniform vec3 uBrowC; uniform vec4 uDraw; uniform vec4 uDraw2; uniform vec4 uEye; uniform vec4 uBrow; uniform vec4 uMouth; uniform vec4 uFx; uniform vec3 uCheek;
 // uEye: abertura, pupila, olhar_x, olhar_y | uBrow: altura, ângulo(graus) | uMouth: abertura, largura, curva
 // uFx: bochecha, lágrima, suor
@@ -35,7 +36,7 @@ vec3 drawFace(vec3 col, vec2 f, float sh){
   // íris marrom grande com pupila e 2 brilhos, pálpebra pesada com área própria e linha reta; sobrancelha grossa
   // afunilada (Bézier) com assimetria; boca com interior, língua, dentes (topo, cerrados ou sorriso), brilho no lábio;
   // extras: lágrima, suor, veia de raiva, lâmpada, linhas de susto, bolha de sono, olheira, pele esverdeada.
-  vec3 ink = vec3(0.07, 0.05, 0.08);
+  vec3 ink = mix(vec3(0.07, 0.05, 0.08), vec3(0.13, 0.07, 0.05), uRef);
   float W = 0.0125;
   float irisSt = uDraw.x, teethSt = uDraw.y, sym = uDraw.z, basym = uDraw.w;
   float green = uDraw2.x, bags = uDraw2.y;
@@ -43,14 +44,14 @@ vec3 drawFace(vec3 col, vec2 f, float sh){
   for (int s = -1; s <= 1; s += 2) {
     vec2 c = vec2(float(s) * 0.31, -0.19);
     float g = exp(-dot(f - c, f - c) / (0.075 * 0.075));
-    col = mix(col, uCheek * sh, g * (0.06 + 0.42 * uFx.x) * (1.0 - green));
+    col = mix(col, uCheek * sh, g * (0.06 + 0.42 * uFx.x) * (1.0 - green) * mix(1.0, 0.55, uRef));
   }
   float o = uEye.x;
   float ang = radians(uBrow.y);
   for (int s = -1; s <= 1; s += 2) {
     float sx = float(s);
-    vec2 ec = vec2(sx * 0.195, -0.02);
-    float rx = 0.114 * (1.0 + 0.06 * smoothstep(0.75, 1.05, o)), ry = rx * 1.3;
+    vec2 ec = mix(vec2(sx * 0.195, -0.02), vec2(sx * 0.172, -0.075), uRef);
+    float rx = mix(0.114, 0.086, uRef) * (1.0 + 0.06 * smoothstep(0.75, 1.05, o)), ry = rx * mix(1.3, 1.22, uRef);
     vec2 q = f - ec;
     float lx = q.x * sx;
     // olheira
@@ -83,13 +84,14 @@ vec3 drawFace(vec3 col, vec2 f, float sh){
       vec3 white = vec3(1.0, 0.99, 0.975) * mix(0.84, 1.0, smoothstep(0.0, 0.45 * ry, min(yl, ry) - q.y));
       col = mix(col, white * mix(0.93, 1.0, sh), vis);
       // íris
-      float ri = 0.56 * rx;
+      float ri = mix(0.56, 0.80, uRef) * rx;
       vec2 pc = vec2(uEye.z * (rx - ri) * 0.9, uEye.w * (ry - ri) * 0.75 - 0.10 * ry * cover);
       float di = length(q - pc) - ri;
       if (irisSt > 2.5) {                               // só um ponto (susto)
         col = mix(col, ink, aa(length(q - pc) - ri * 0.22) * vis);
       } else {
-        vec3 iris = mix(vec3(0.50, 0.28, 0.11), vec3(0.27, 0.14, 0.05), smoothstep(-ri, 0.0, di));
+        vec3 iris = mix(mix(vec3(0.50, 0.28, 0.11), vec3(0.27, 0.14, 0.05), smoothstep(-ri, 0.0, di)),
+                        mix(vec3(0.42, 0.23, 0.10), vec3(0.16, 0.08, 0.035), smoothstep(-ri * 0.9, 0.0, di) + 0.25 * smoothstep(0.0, ri, q.y - pc.y)), uRef);
         col = mix(col, iris, aa(di) * vis);
         col = mix(col, vec3(0.22, 0.11, 0.05), aa(abs(di) - 0.005) * vis);
         vec2 pq = q - pc;
@@ -110,13 +112,19 @@ vec3 drawFace(vec3 col, vec2 f, float sh){
       float lidZone = aa(d) * (1.0 - aa(q.y - yl));
       col = mix(col, mix(col, vec3(0.80, 0.76, 0.74), 0.55) * sh, lidZone * step(0.01, cover));
       // contorno grosso inteiro + linha da pálpebra
-      col = mix(col, ink, aa(abs(d) - W));
+      if (uRef > 0.5) {
+        // referência: contorno fino marrom + linha de cílios grossa só em cima (sem anel grosso inteiro)
+        col = mix(col, ink, aa(abs(d) - W * 0.32) * 0.85);
+        col = mix(col, vec3(0.06, 0.035, 0.03), aa(abs(d) - W * 1.25) * smoothstep(0.05 * ry, 0.5 * ry, q.y) * step(0.0, d + W * 1.25));
+        col = mix(col, vec3(0.06, 0.035, 0.03), aa(abs(d) - W * 0.9) * smoothstep(0.05 * ry, 0.5 * ry, q.y));
+      } else col = mix(col, ink, aa(abs(d) - W));
       float halfw = rx * sqrt(max(0.0, 1.0 - pow(clamp(yl / ry, -1.0, 1.0), 2.0)));
       float dl = max(abs(q.y - yl) - W * 1.2, abs(q.x) - halfw - W * 1.6);
       if (cover > 0.01) col = mix(col, ink, aa(dl));
       // cílios curtos no canto externo superior
       float ly = cover > 0.01 ? yl : 0.0;
       for (int k = 0; k < 2; k++) {
+        if (uRef > 0.5 && k == 1) break;
         vec2 a0;
         if (cover > 0.01) a0 = vec2(sx * halfw * (0.92 + 0.12 * float(k)), lidY - (sx * halfw) * sx * tan(ang) * 0.5 * cover);
         else { float t = 0.55 + 0.22 * float(k); a0 = vec2(sx * rx * sin(t), ry * cos(t)); }
@@ -127,7 +135,7 @@ vec3 drawFace(vec3 col, vec2 f, float sh){
     // sobrancelha
     float alt = uBrow.x + basym * 0.45 * sx, angd = uBrow.y - basym * 6.0 * sx;
     float hl = 0.108 - 0.018 * max(alt, 0.0);
-    float by = ec.y + 0.148 + 0.040 + 0.055 * alt;
+    float by = ec.y + mix(0.188, 0.17, uRef) + 0.055 * alt;
     float ta = tan(radians(angd)) * hl;
     float arch = max(0.0, 0.022 + 0.026 * max(alt, 0.0) - 0.024 * smoothstep(0.0, 18.0, -angd) - 0.004 * smoothstep(0.0, 18.0, angd));
     vec2 P0 = vec2(sx * (0.195 - hl), by + ta), P2 = vec2(sx * (0.195 + hl), by - ta);
@@ -137,7 +145,7 @@ vec3 drawFace(vec3 col, vec2 f, float sh){
     for (int k = 1; k <= 10; k++) {
       float t = float(k) / 10.0, tm = (float(k) - 0.5) / 10.0;
       vec2 cur = mix(mix(P0, P1, t), mix(P1, P2, t), t);
-      float th = 0.009 + 0.0168 * pow(sin(3.14159 * tm), 0.6) + 0.003 * (1.0 - tm);
+      float th = (0.009 + 0.0168 * pow(sin(3.14159 * tm), 0.6) + 0.003 * (1.0 - tm)) * mix(1.0, 0.62, uRef);
       db = min(db, sdSeg(f, prev, cur) - th);
       prev = cur;
     }
@@ -159,7 +167,7 @@ vec3 drawFace(vec3 col, vec2 f, float sh){
   // boca
   float wid = uMouth.y, op = uMouth.x, cv = uMouth.z, asym = uMouth.w, wav = uFx.w;
   float hw = 0.048 + 0.132 * wid;
-  vec2 m = f - vec2(0.0, -0.26);
+  vec2 m = f - vec2(0.0, mix(-0.26, -0.30, uRef));
   float xx = clamp(m.x / hw, -1.0, 1.0);
   float yc = cv * 0.052 * (xx * xx - 1.0) + asym * (0.055 * smoothstep(-0.2, 1.0, xx) - 0.012) + wav * 0.013 * sin(xx * 9.42) * (1.0 - xx * xx);
   vec3 lipHi = mix(col, vec3(1.0, 0.92, 0.88), 0.4);
@@ -173,9 +181,9 @@ vec3 drawFace(vec3 col, vec2 f, float sh){
     for (int k = -2; k <= 2; k++) col = mix(col, ink * 1.5, aa(max(abs(m.x - float(k) * hw * 0.38) - 0.003, d + 0.006)) * 0.55);
     col = mix(col, ink, aa(abs(d) - W * 0.9));
   } else if (op < 0.06) {
-    float th = W * (0.75 + 0.35 * (1.0 - xx * xx));
-    float d = max(abs(m.y - yc) - th, abs(m.x) - hw);
-    col = mix(col, ink, aa(d));
+    float th = W * (0.75 + 0.35 * (1.0 - xx * xx)) * mix(1.0, 0.6, uRef);
+    float d = max(abs(m.y - yc) - th, abs(m.x) - hw * mix(1.0, 0.85, uRef));
+    col = mix(col, mix(ink, vec3(0.36, 0.14, 0.11), uRef), aa(d));
     for (int s = -1; s <= 1; s += 2) {
       float sx = float(s);
       vec2 cR = vec2(sx * hw, asym * (0.055 * smoothstep(-0.2, 1.0, sx) - 0.012));
@@ -261,6 +269,25 @@ void main(){
   float sweep = dot(n, normalize(sideLight + vec3(0.0, 0.001, 0.0)));
   vec3 col = tint;
   if (hasMap > 0.5) col *= texture2D(map, vUv).rgb;
+  if (uRef > 0.5) {
+    // acabamento da referência: vinil/massinha com luz de estúdio macia (difusa envolvente + céu/chão + brilho)
+    if (kind == 0 && uRig > 0.5 && vQ.z > -0.02) col = drawFace(col, vQ.xy, 1.0);
+    vec3 Hh = normalize(L + V);
+    float wrap = sat1((nl + 0.5) / 1.5);
+    float diff = wrap * wrap * (3.0 - 2.0 * wrap);
+    vec3 amb = mix(vec3(0.60, 0.50, 0.45), vec3(0.93, 0.94, 1.0), 0.5 + 0.5 * n.y);
+    float ao = mix(0.74, 1.0, smoothstep(0.0, 0.65, nv));
+    vec3 c = col * (0.50 * amb + 0.66 * diff * vec3(1.0, 0.95, 0.88)) * ao;
+    if (kind == 0) c += col * vec3(0.12, 0.04, 0.0) * (1.0 - abs(nl)) * 0.9;   // calor na passagem luz/sombra
+    c += uGloss.x * pow(sat1(dot(n, Hh)), uGloss.y) * vec3(1.0, 0.97, 0.92);
+    c += 0.07 * pow(1.0 - nv, 3.0) * vec3(1.0, 0.95, 0.9) * diff;
+    if (uRimRef > 0.0) {                       // borda dourada de luz (cabelo), do lado oposto à luz principal
+      float kick = smoothstep(0.0, 0.6, -sweep + 0.35 * n.y) * (1.0 - smoothstep(0.25, 0.6, nv));
+      c = mix(c, vec3(1.25, 0.86, 0.42), uRimRef * kick);
+    }
+    gl_FragColor = vec4(pow(max(c, 0.0), vec3(2.2)) * gain, 1.0);
+    return;
+  }
   vec3 ink = vec3(0.10, 0.07, 0.13);
   if (kind == 0) {            // rosto (k=4)
     float key = smoothstep(-0.49, 0.32, sweep + 0.05);
@@ -300,7 +327,7 @@ void main(){
 }`;
 
 const cache = {};
-export function toonMat(key, {tint = '#ffffff', map = null, kind = 1, rim = true} = {}) {
+export function toonMat(key, {tint = '#ffffff', map = null, kind = 1, rim = true, ref = false, gloss = null, rimRef = 0} = {}) {
   if (cache[key]) return cache[key];
   const c = new THREE.Color(tint);
   // cores de entrada em espaço de tela (como na engine): sem conversão de cor do three
@@ -308,7 +335,8 @@ export function toonMat(key, {tint = '#ffffff', map = null, kind = 1, rim = true
     uniforms: {
       map: {value: map}, hasMap: {value: map ? 1 : 0}, tint: {value: new THREE.Vector3(...(c.toArray ? c.convertLinearToSRGB().toArray() : [1, 1, 1]))},
       L: {value: TOON.sun}, kind: {value: kind}, gain: TOON.gain, sat_: TOON.sat, rimGain: TOON.rim, rimOn: {value: rim ? 1 : 0},
-      faceScaleY: {value: 1},
+      faceScaleY: {value: 1}, uRef: {value: ref ? 1 : 0}, uRimRef: {value: rimRef},
+      uGloss: {value: new THREE.Vector2(...(gloss || (kind === 2 ? [0.32, 48] : kind === 0 ? [0.05, 16] : [0.04, 22])))},
       uRig: {value: 0}, uEye: {value: new THREE.Vector4(0.5, 0.5, 0, 0)}, uBrow: {value: new THREE.Vector4()},
       uMouth: {value: new THREE.Vector4(0.05, 0.5, 0.1, 0)}, uFx: {value: new THREE.Vector4(0.35, 0, 0, 0)},
       uCheek: {value: new THREE.Vector3(1.0, 0.55, 0.55)}, uBrowC: {value: new THREE.Vector3(0.2, 0.1, 0.07)}, uDraw: {value: new THREE.Vector4()}, uDraw2: {value: new THREE.Vector4()},
@@ -337,5 +365,13 @@ export const INK = new THREE.ShaderMaterial({
   uniforms: {res: {value: new THREE.Vector2(1080, 1920)}, px: {value: 8.5}},
   vertexShader: inkVert,
   fragmentShader: 'void main(){ gl_FragColor = vec4(pow(vec3(0.10,0.07,0.13), vec3(2.2)), 1.0); }',
+  side: THREE.BackSide,
+});
+
+// contorno fino da referência (1,6 px na largura de 1080, marrom-escuro)
+export const INK_REF = new THREE.ShaderMaterial({
+  uniforms: {res: {value: new THREE.Vector2(1080, 1920)}, px: {value: 3.6}},
+  vertexShader: inkVert,
+  fragmentShader: 'void main(){ gl_FragColor = vec4(pow(vec3(0.12,0.08,0.07), vec3(2.2)), 1.0); }',
   side: THREE.BackSide,
 });

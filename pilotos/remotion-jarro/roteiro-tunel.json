@@ -1,0 +1,24 @@
+{
+ "_doc": "Cena de teste 'Ele ouviu o túnel no jarro' (15 s, sem narração). Expressões por tempo (t = quadro do pico, em s), da biblioteca expressoes.json. int 0,7-1,3 (acima de 1 só gancho e clímax).",
+ "Rafael": [
+  {"exp": "realização",      "t": 0.50,  "int": 1.2,  "pico_ms": 900, "beat": "gancho: orelha colada no jarro, push-in"},
+  {"exp": "ouvindo atento",  "t": 2.40,  "int": 0.9,  "pico_ms": 700, "beat": "continua ouvindo"},
+  {"exp": "curioso animado", "t": 5.60,  "int": 1.0,  "pico_ms": 800, "beat": "o eco responde"},
+  {"exp": "concentrado",     "t": 8.30,  "int": 0.9,  "pico_ms": 400, "beat": "vai bater no jarro"},
+  {"exp": "empolgação",      "t": 9.30,  "int": 1.0,  "pico_ms": 700, "beat": "som oco confirmado"},
+  {"exp": "confiante",       "t": 12.30, "int": 1.1,  "pico_ms": 900, "beat": "olha para a câmera (último quadro)"}
+ ],
+ "Rival": [
+  {"exp": "deboche",         "t": 0.60,  "int": 1.0,  "pico_ms": 800, "beat": "ao fundo, zombando"},
+  {"exp": "superioridade",   "t": 4.40,  "int": 1.0,  "pico_ms": 800, "beat": "aponta para o jarro vazio"},
+  {"exp": "deboche",         "t": 6.80,  "int": 0.9,  "pico_ms": 700, "beat": "provoca de novo"},
+  {"exp": "choque",          "t": 9.10,  "int": 1.25, "pico_ms": 850, "beat": "VIRADA: segunda batida, som de túnel (push-in)"},
+  {"exp": "humilhação",      "t": 12.50, "int": 1.1,  "pico_ms": 900, "beat": "perdeu (último quadro)"}
+ ],
+ "Prefeito": [
+  {"exp": "desconfiado",     "t": 0.80,  "int": 1.0,  "pico_ms": 800, "beat": "observa de longe"},
+  {"exp": "pensando",        "t": 5.00,  "int": 0.9,  "pico_ms": 700, "beat": "pesa a aposta"},
+  {"exp": "incredulidade",   "t": 9.35,  "int": 1.1,  "pico_ms": 800, "beat": "não acredita no som"},
+  {"exp": "realização",      "t": 12.80, "int": 0.9,  "pico_ms": 800, "beat": "entende o túnel (último quadro)"}
+ ]
+}

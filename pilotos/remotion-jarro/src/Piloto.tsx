@@ -36,7 +36,7 @@ const disp = (t) => { t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; r
 
 // ------------------------------------------------------------------------------------------------ carga
 let DATA = null;
-const loadAll = async () => {
+export const loadAll = async () => {
   if (DATA) return DATA;
   const fr = await (await fetch(staticFile('data/frames.json'))).json();
   const meta = await (await fetch(staticFile('data/assets.json'))).json();
@@ -74,8 +74,8 @@ const loadAll = async () => {
 };
 
 // ------------------------------------------------------------------------------------------------ materiais
-const MAT = {};
-function materials(T) {
+export const MAT = {};
+export function materials(T) {
   if (MAT.ready) return MAT;
   const std = (o) => new THREE.MeshStandardMaterial(o);
   const pbr = (t, color, rough = 1, extra = {}) => std({map: t.diff, normalMap: t.nor, roughnessMap: t.rough, roughness: rough,
@@ -148,7 +148,7 @@ const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 
 // modelo do Blender (mesmo .npz do pipeline atual) dividido por material; worldUV = uv em coordenada de mundo
 const HERO_CACHE = {};
-function heroGroup(D, name, o, P, scale, staticWorld) {
+export function heroGroup(D, name, o, P, scale, staticWorld) {
   const key = name + (staticWorld ? JSON.stringify(o) : '');
   const g = D.geo[name];
   const M = m3(P).premultiply(new THREE.Matrix4().makeTranslation(o[0], o[1], o[2]));
@@ -414,7 +414,7 @@ function castGroup(D, fr) {
 }
 
 // ------------------------------------------------------------------------------------------------ céu
-function skyDome(sunDir) {
+export function skyDome(sunDir) {
   const g = new THREE.SphereGeometry(800, 48, 24);
   const m = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
