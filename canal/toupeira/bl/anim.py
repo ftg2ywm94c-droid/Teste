@@ -182,8 +182,8 @@ def tumble_pose(t):
         hop = 0.0018 * math.sin(math.pi * u / 0.30) if 0.0 < u < 0.30 else 0.0       # pulinho ao se soltar da borda
         q = T['p0'] + T['dv'] * d
         ax = Vector((-T['dv'].y, T['dv'].x, 0.0)); R = Matrix.Rotation(d / T['r'], 3, ax) @ T['R0']
-        low = (T['co'] @ np.array(R).T)[:, 2].min()
-        z = float(zbil(Zc, q.x, q.y)) - low + 0.0002 + hop
+        P_ = T['co'] @ np.array(R).T; zs = zbil(Zc, q.x + P_[:, 0], q.y + P_[:, 1])
+        z = float(np.max(zs - P_[:, 2])) + 0.0002 + hop                              # o vértice mais baixo em relação à terra encosta a 0,2 mm
         T['ob'].location = (q.x, q.y, z); T['ob'].rotation_euler = R.to_euler()
 def clods_pose(t):
     b = bulge_t(t)
@@ -317,27 +317,35 @@ def spawn(n, t0, t1, zsel, big=1.0):
         tips = [max((c.matrix_world @ v.co for v in c.data.vertices), key=lambda q: q.x) for c in HD['claws']]
         if zsel == 'garras': zc = RF.choice(tips).z + RF.uniform(-0.0015, 0.0015)
         else: zc = DX.z + RF.uniform(PZ0 + 0.004, PZ1 - 0.004)
+        zc = min(DX.z + PZ1 - 0.0090, max(DX.z + PZ0 + 0.0075, zc))                # sempre dentro do bolsão aberto, abaixo do teto
         xw_here = XW + 0.004 * _nz.noise(Vector((0.3, (zc - DX.z) * 40, 1.0))) + wall_retreat(ts)
         r = RF.uniform(0.0005, 0.0017) * big
         y = HAND_Y + RF.choice((-1, 1)) * RF.uniform(0.0055, 0.0100); y = min(DX.y + PD - 0.003, max(DX.y + 0.003, y))
         p = Vector((DX.x + xw_here - 0.0030 - r, y, zc)); v = Vector((-RF.uniform(0.015, 0.06), RF.uniform(-0.008, 0.008), RF.uniform(0.0, 0.03)))
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r)
+        for vv in bm.verts: vv.co = vv.co * (0.75 + 0.5 * RF.random()); vv.co.z *= 0.8
+        me = bpy.data.meshes.new('cai'); bm.to_mesh(me); bm.free()
+        spin = Vector((RF.uniform(-1, 1), RF.uniform(-1, 1), RF.uniform(-1, 1))).normalized(); wsp = RF.uniform(8, 20)
+        VC = np.array([v.co[:] for v in me.vertices]); rmax = float(np.linalg.norm(VC, axis=1).max())
         traj = []; tt = ts; bounces = 0; rest = False
         for _k in range(2400):
             traj.append((tt, p.copy()))
             if rest: break
             v.z -= G / 600.0; pn_ = p + v / 600.0
-            hit = WT0.ray_cast(Vector((pn_.x, pn_.y, pn_.z + 0.02)), Vector((0, 0, -1)))
+            hit = WT0.ray_cast(Vector((pn_.x, pn_.y, p.z + 0.0002)), Vector((0, 0, -1)))   # chão logo abaixo da migalha (nunca o teto)
             floor = hit[0].z if hit[0] is not None else DX.z - 0.2
-            if pn_.z - r * 0.75 <= floor:
-                pn_.z = floor + r * 0.75; bounces += 1
+            if pn_.z - rmax <= floor:
+                pn_.z = floor + rmax; bounces += 1
                 if bounces >= 2 or abs(v.z) < 0.05: rest = True
                 v = Vector((v.x * 0.45, v.y * 0.45, -v.z * 0.28))
             p = pn_; tt += 1.0 / 600
-        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r)
-        for vv in bm.verts: vv.co = vv.co * (0.75 + 0.5 * RF.random()); vv.co.z *= 0.8
-        me = bpy.data.meshes.new('cai'); bm.to_mesh(me); bm.free(); me.materials.append(matget('solo_corte')); me.shade_smooth()
+        if rest:                                                                   # pousada: encosta pelo vértice mais baixo na rotação final
+            tf = traj[-1][0] - ts; Rr = np.array(Matrix.Rotation(wsp * tf, 3, spin)); lowz = float((VC @ Rr.T)[:, 2].min())
+            q = traj[-1][1].copy(); hit = WT0.ray_cast(Vector((q.x, q.y, q.z + 0.0002)), Vector((0, 0, -1)))
+            if hit[0] is not None: q.z = hit[0].z - lowz + 0.0001; traj[-1] = (traj[-1][0], q)
+        me.materials.append(matget('solo_corte')); me.shade_smooth()
         ob = bpy.data.objects.new('cai%03d' % len(FALL), me); COL.objects.link(ob)
-        FALL.append(dict(ob=ob, ts=ts, traj=traj, spin=Vector((RF.uniform(-1, 1), RF.uniform(-1, 1), RF.uniform(-1, 1))).normalized(), w=RF.uniform(8, 20)))
+        FALL.append(dict(ob=ob, ts=ts, traj=traj, spin=spin, w=wsp))
 spawn(10, 23.05, 23.40, 'garras', 0.7)            # a terra trinca quando a mão escora
 spawn(40, 25.10, 26.40, 'garras')                 # braçada: as garras rasgam
 spawn(28, 26.40, 27.50, 'garras', 0.9)            # puxa a terra para trás
@@ -411,18 +419,32 @@ def _bones_inside(skin, bones):
             p = Mb @ v.co; tot += 1
             if not _inside_ray(tree, p): out += 1; worst = max(worst, tree.find_nearest(p)[3])
     return out, tot, worst
+def mound_depth(ob):
+    """Quanto o objeto entra no montinho: a malha é um campo de altura (440x440) com o buraco aberto; ponto sobre célula com face e abaixo da terra = dentro."""
+    dg = bpy.context.evaluated_depsgraph_get(); e = ob.evaluated_get(dg); m = e.to_mesh()
+    n = len(m.vertices); co = np.empty(n * 3); m.vertices.foreach_get('co', co); e.to_mesh_clear()
+    M = np.array(ob.matrix_world); P_ = co.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
+    i = np.floor((P_[:, 0] - G0) / GC).astype(int); j = np.floor((P_[:, 1] - G0) / GC).astype(int)
+    ok = (i >= 0) & (i < GN) & (j >= 0) & (j < GN); P_, i, j = P_[ok], i[ok], j[ok]
+    keep = ~removed[j, i]; P_ = P_[keep]
+    if not len(P_): return 0.0
+    return max(0.0, float(np.max(zbil(ZCUR[0], P_[:, 0], P_[:, 1]) - P_[:, 2])))
 EXTRA = []                                            # linhas extras do relatório (ossos dentro, torrões, migalhas)
 def check_frame(f, w):
     t = f / FPS; CK = ContactCheck(fps=FPS, tol_mm=0.3, unit_mm=1000.0)
     if w in ('A', 'E'):
+        HF = []
         for s, h in HANDS.items():
-            CK.pair('mão %s pele x montinho' % s, h['skin'], [MOUNDO], mode='normal')
-            for c in h['claws']: CK.pair('%s x montinho' % c.name, c, [MOUNDO], mode='normal')
+            HF.append(('mão %s pele x montinho' % s, h['skin']))
+            HF += [('%s x montinho' % c.name, c) for c in h['claws']]
         cl = HANDS['L']['claws']
         for k in range(4): CK.pair('%s x %s' % (cl[k].name, cl[k + 1].name), cl[k], [cl[k + 1]], mode='ray')
         CK.pair('corpo x montinho', MOLE, [MOUNDO], mode='ray', sample=5)
         CK.camera(CAM, [MOUNDO, MOLE, GROUND] + [h['skin'] for h in HANDS.values()])
         CK.frame(f)
+        for nm, ob in HF:
+            dep = mound_depth(ob); CK.rows.append(('par', f, t, nm, round(dep * 1000, 2), 'montinho', ''))
+            if dep * 1000 > 0.3: CK.fails.append((f, t, nm, '%.2f mm dentro de montinho (campo de altura)' % (dep * 1000)))
         o_, t_, w_ = _bones_inside(HANDS['L']['skin'], HANDS['L']['bones'] + [HANDS['L']['falc']])
         EXTRA.append((f, t, 'ossos fora da pele (mão L)', o_, round(w_ * 1000, 2)))
         flo = 0; sink = 0.0

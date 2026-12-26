@@ -130,8 +130,10 @@ def build_plate(t):
         add('ELLIPSOID', c, (L * 0.42, 0.0012 + 0.0004 * g, 0.0013 + 0.0003 * g), Vector((1, 0, 0)).rotation_difference(dv))
     g = falc_grow(t)
     if g > 0.01:                                                                # o tecido estufa ao longo do ossinho que cresce
-        k = max(1, int(20 * g)); pa, pb = FALC_PTS[0], FALC_PTS[k]; dv = (pb - pa).normalized()
-        add('ELLIPSOID', (pa + pb) / 2 + Vector((0, 0, 0.0004)), ((pb - pa).length / 2 + 0.0012, 0.0017, 0.0019), Vector((1, 0, 0)).rotation_difference(dv))
+        k = max(1, int(round(20 * g)))
+        for s0 in range(0, k, 2):                                               # gomos ao longo da curva do ossinho (segue a foice)
+            pa, pb = FALC_PTS[s0], FALC_PTS[min(k, s0 + 2)]; dv = (pb - pa).normalized()
+            add('ELLIPSOID', (pa + pb) / 2, ((pb - pa).length / 2 + 0.0011, 0.0016, 0.0018), Vector((1, 0, 0)).rotation_difference(dv))
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
     me = bpy.data.meshes.new_from_object(mo.evaluated_get(dg)); bpy.data.objects.remove(mo); bpy.data.metaballs.remove(mb)
     me.transform(Matrix.Scale(0.01, 4)); me.name = 'placa_embriao'; me.materials.clear(); me.materials.append(matget('pele_embriao')); me.shade_smooth()
