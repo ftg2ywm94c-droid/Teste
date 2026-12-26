@@ -26,4 +26,6 @@ Tolerância de penetração: 0.3 mm. Quadros medidos: 1.
 | par | mao_R_garra3 x terra | 0.0   | 0.03 s |
 | par | mao_R_garra4 x terra | 0.0   | 0.03 s |
 
+- Torrões flutuando (> 0,3 mm acima da terra): 0 de 1400 (pior 0.00 mm).
+
 - Ossos dentro da pele da mão: 0 de 2152 pontos fora (pior 0.00 mm).
