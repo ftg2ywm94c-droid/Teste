@@ -49,3 +49,16 @@ Cenas: 1 = 0–4,7 s · 2 = 4,7–9,0 · 3 = 9,0–13,9 · 4 = 13,9–17,6 · 5 
 - `tools/check_contact.py` a cada 3 quadros: câmera × casa/muro/oliveira/capim/terra/crânio; dentes e cabeça × parede do túnel; torrões × chão.
 - Brilho a 50% (< 11% quase preto), cena mais escura testada no celular.
 - Legendas 1–2 palavras, faixa inferior segura, nunca sobre a cabeça do roedor.
+
+## Frames-herói e candidatos de thumbnail (Seção 15, regra de 26/12/2026)
+
+| Cena | Frame-herói | O que lê sozinho, congelado |
+|---|---|---|
+| 1 (gancho) | **3,30 s** — palavra "pele" | Cara do rato no corte do túnel, de 3/4: escudo nasal + incisivos laranja, cabeça ocupando ~50% da altura; terra em volta mais escura que o pelo |
+| 2 | **7,25 s** — "milímetro" | Janela na lateral da cabeça, push-in no ponto máximo: olho cortado com a retina rosa-magenta ocupando ~45% da altura (macro, sem mudar o tamanho real do olho) |
+| 3 | 12,10 s — "noite" | Feixe de luz atravessando a pele e chegando à retina, pulso branco-perolado no núcleo |
+| 4 | 15,80 s — "cérebro" | Nervo óptico fino e desfiado; córtex visual apagado |
+| 5 (clímax interno) | **24,30 s** — "cérebro" | Corte da cabeça: anéis ciano subindo mandíbula→ouvido e o córtex visual aceso em âmbar, dominante no quadro |
+| 6 (fechamento) | **27,70 s** — "ver" | Antes do pull-out: cabeça em corte com o córtex âmbar ainda aceso e o rato empurrando a terra |
+
+Candidatos de thumbnail: **thumb-1 = 3,30 s** (abertura, contexto), **thumb-2 = 24,30 s** (clímax interno), **thumb-3 = 27,70 s** (fechamento, interior). São 2 de 3 do interior do corpo. Extraídos do render limpo (sem legenda queimada), em 1080x1920, com a folha de miniaturas de 120 px e margem de 8% conferida.
