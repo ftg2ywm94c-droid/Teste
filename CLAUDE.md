@@ -66,6 +66,24 @@ Render por cena: cada beat/cena em arquivo separado e retomável (`tools/render_
 se cair, continua da cena que faltou). `tools/render_by_shot.sh <história> <qualidade> --status` lista as cenas
 prontas e as que faltam; o relatório diz isso. NÃO POSTAR sem ok do Bruno; nenhum render final sem aprovação.
 
+## FRAMES BONS DE THUMBNAIL (regra permanente, Bruno, 26/12/2026) — critério de produção, igual contato e câmera
+1. Frame-herói por beat: cada beat tem pelo menos 1 frame que, congelado, conta a cena sozinho (sujeito grande, ação
+   legível, sem depender da legenda). Abertura (0–3 s) e virada/clímax são obrigatórios: candidatos oficiais de thumbnail.
+   Nenhum frame do beat funciona congelado = beat mal enquadrado: ajustar câmera/pose antes do render final.
+2. O frame-herói mostra o momento da aposta ou da consequência: personagem diante do objeto/escala da história (torre,
+   tubarão, carro) com a diferença de tamanho ou o perigo visível num olhar. Expressão de tensão/surpresa do protagonista
+   ou do rival legível em 120 px de largura (olho, boca, gesto); sem rosto de costas, cortado pela borda ou na sombra.
+   Sem cartão A/B nem texto de escolha no frame; ficção só como HISTÓRIA DE FICÇÃO, fora do frame.
+3. Enquadramento que lê em miniatura: sujeito com 40–60 % da altura do quadro; um elemento dominante por frame (dois
+   competindo: um sai ou diminui); contraste forte sujeito × fundo, luz principal no sujeito; margem de segurança de 8 %
+   em cada borda; nada de transição, borrão de movimento ou troca de cena: pico da ação, câmera no ponto mais próximo do push-in.
+4. Entrega junto do render final: 3 candidatos 1080x1920 (PNG ou JPG) dos beats de abertura, virada e clímax, nomeados
+   thumb-1, thumb-2, thumb-3; relatório com o timestamp exato e o beat de cada um; cada candidato conferido reduzido a
+   120 px de largura (não entende = troca o frame ou ajusta o beat); sem legenda queimada sobre o sujeito (instante logo
+   antes/depois da legenda, ou versão limpa do mesmo frame).
+5. Não muda: contato/física, câmera numérica, elenco fixo, voz Luciano e narração de 55–65 s. Frame bom não justifica
+   atravessar objeto, deslizar pé ou parar a câmera; frame-herói parado usa a deriva mínima (1,00→1,08–1,12), extraído no pico.
+
 ## CENÁRIO DO E SE? (regra permanente, Bruno, 19/12/2026)
 - Caprichar nas texturas: mar, água, areia, sol, nuvem, montanha, todo o cenário. Relevo, pedras e vegetação
   modelados no Blender 5.2.6; céu, água e superfícies pintados no `look.glsl` com detalhe (sem cor chapada, sem
