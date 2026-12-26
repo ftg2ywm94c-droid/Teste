@@ -163,6 +163,7 @@ def salao():
     # piso (laje de 0,5) com o buraco da laje + terra solta
     piso = box("piso", -9.0, 9.0, -8.0, 4.0, -0.5, 0.0, 203)
     boolean(piso, box("furo", 0.2, 3.6, -4.2, -2.6, -1.0, 0.5, 203))
+    boolean(piso, box("rasgo", 1.02, 1.28, -2.62, -2.28, -0.42, 0.5, 203))   # rasgo do fulcro da alavanca
     # trilhos embutidos da grade (topo rente ao piso), atravessando o buraco como vigas
     for y in (-4.15, -2.65):
         box(f"trilho{y}", 0.0, 7.8, y - 0.05, y + 0.05, -0.09, 0.0, 109)
@@ -191,21 +192,26 @@ def salao():
     for x in (-6.0, -3.4, 3.4, 8.2):
         box(f"pil{x}", x - 0.35, x + 0.35, -8.0, -7.7, 0.0, 7.75, 204, 0.03)
     # lamparinas de parede (suporte de metal, cuia de bronze, chama)
-    for (x, y, nx, ny) in ((-4.7, -7.95, 0, 1), (4.7, -7.95, 0, 1), (-8.95, -2.0, 1, 0), (8.95, -2.0, -1, 0), (-8.95, 1.8, 1, 0)):
+    for (x, y, nx, ny) in ((4.7, -7.95, 0, 1), (6.9, -7.95, 0, 1), (-8.95, -2.0, 1, 0), (8.95, -2.0, -1, 0), (-8.95, 1.8, 1, 0)):
         bx, by = x + 0.35 * nx, y + 0.35 * ny
         tube(f"sup{x}{y}", [(x, y, 3.3), (x + 0.2 * nx, y + 0.2 * ny, 3.35), (bx, by, 3.55)], 0.03, 109, 8)
         lathe(f"cuia{x}{y}", [(0.0, 0.0), (0.12, 0.02), (0.18, 0.10), (0.2, 0.16)], 212, 20, (bx, by, 3.5))
         lathe(f"chama{x}{y}", [(0.0, 0.0), (0.08, 0.06), (0.07, 0.16), (0.03, 0.27), (0.0, 0.32)], 210, 16, (bx, by, 3.62))
-    # sino no fundo à direita, com suporte; cordas da grade e do sino
-    tube("braco_sino", [(6.6, -7.95, 6.2), (6.6, -7.3, 6.25), (6.6, -7.0, 6.1)], 0.05, 109, 8)
-    lathe("sino", [(0.0, -0.02), (0.30, 0.0), (0.33, 0.06), (0.27, 0.18), (0.22, 0.45), (0.20, 0.62), (0.12, 0.70), (0.0, 0.72)], 212, 40, (6.6, -7.0, 5.15))
-    cylinder("badalo", 0.06, 0.4, (6.6, -7.0, 5.15), (0, 0, 0), 109, 12)
-    tube("corda_sino", [(6.6, -7.0, 5.0), (6.6, -7.02, 3.0), (6.6, -7.05, 1.3)], 0.035, 213, 8)
-    lathe("pega_sino", [(0.0, 0.0), (0.07, 0.02), (0.08, 0.16), (0.0, 0.2)], 112, 12, (6.6, -7.05, 1.12))
-    cylinder("roldana", 0.22, 0.12, (5.2, -7.8, 6.0), (math.pi / 2, 0, 0), 109, 20)
-    tube("corda_grade", [(5.2, -7.68, 5.8), (5.2, -7.6, 3.0), (5.2, -7.55, 1.3)], 0.035, 213, 8)
-    lathe("pega_grade", [(0.0, 0.0), (0.07, 0.02), (0.08, 0.16), (0.0, 0.2)], 112, 12, (5.2, -7.55, 1.12))
-    tube("corda_alto", [(5.2, -7.8, 6.22), (6.5, -6.0, 6.3), (7.9, -3.4, 0.4)], 0.03, 213, 8)
+    # sino e cordas no fundo à esquerda da janela (perto de onde o Prefeito ouve pela parede)
+    SX, GX = -5.3, -4.45
+    tube("braco_sino", [(SX, -7.95, 6.2), (SX, -7.3, 6.25), (SX, -7.0, 6.1)], 0.05, 109, 8)
+    lathe("sino", [(0.0, -0.02), (0.30, 0.0), (0.33, 0.06), (0.27, 0.18), (0.22, 0.45), (0.20, 0.62), (0.12, 0.70), (0.0, 0.72)], 212, 40, (SX, -7.0, 5.15))
+    cylinder("badalo", 0.06, 0.4, (SX, -7.0, 5.15), (0, 0, 0), 109, 12)
+    tube("corda_sino", [(SX, -7.0, 5.0), (SX, -7.02, 3.0), (SX, -7.05, 1.75)], 0.035, 213, 8)
+    lathe("pega_sino", [(0.0, 0.0), (0.07, 0.02), (0.08, 0.16), (0.0, 0.2)], 112, 12, (SX, -7.05, 1.57))
+    cylinder("roldana", 0.22, 0.12, (GX, -7.8, 6.0), (math.pi / 2, 0, 0), 109, 20)
+    tube("corda_grade", [(GX, -7.68, 5.8), (GX, -7.6, 3.0), (GX, -7.55, 1.75)], 0.035, 213, 8)
+    lathe("pega_grade", [(0.0, 0.0), (0.07, 0.02), (0.08, 0.16), (0.0, 0.2)], 112, 12, (GX, -7.55, 1.57))
+    tube("corda_alto", [(GX, -7.8, 6.22), (2.0, -7.85, 7.4), (7.9, -7.85, 7.4), (7.9, -7.8, 0.3)], 0.03, 213, 8)
+    cylinder("roldana2", 0.18, 0.1, (7.9, -7.8, 7.4), (math.pi / 2, 0, 0), 109, 20)
+    # fulcro da alavanca na frente da laje (bloco de pedra com pino de ferro)
+    for x in (1.04, 1.26):   # mancais de ferro do pino, dentro do rasgo (pino a 5 cm abaixo do piso)
+        box(f"mancal{x}", x - 0.02, x + 0.02, -2.52, -2.38, -0.40, -0.02, 109)
     export("salao")
 
 
@@ -310,9 +316,11 @@ def props():
         for x in (-1.6, 1.6):
             cylinder(f"roda{x}{y}", 0.06, 0.05, (x, y, 0.03), (math.pi / 2, 0, 0), 109, 12)
     export("grade")
-    reset()   # alavanca de madeira 2,2 m ao longo de +X (origem = ponta que entra sob a laje)
-    box("cunha", 0.0, 0.25, -0.06, 0.06, -0.03, 0.03, 109, 0.01)
-    tube("cabo", [(0.2, 0, 0), (2.2, 0, 0)], 0.055, 112, 10)
+    reset()   # alavanca de madeira: origem = pino do fulcro; braço curto 0,42 para -Y (vai sob a laje), longo 1,8 para +Y
+    tube("braco", [(0, -0.42, 0), (0, 1.8, 0)], 0.055, 112, 12)
+    box("cunha", -0.07, 0.07, -0.46, -0.30, -0.04, 0.02, 109, 0.01)
+    cylinder("pino", 0.07, 0.5, (0, 0, 0), (0, math.pi / 2, 0), 109, 16)
+    lathe("manopla", [(0.0, 0.0), (0.08, 0.0), (0.09, 0.2), (0.0, 0.24)], 109, 14, (0, 1.75, 0)) if False else None
     export("alavanca")
     reset()   # pá (origem = ponta da lâmina, cabo ao longo de +Z)
     V = [(-0.17, 0, 0.02), (0.17, 0, 0.02), (0.18, 0, 0.34), (0.08, 0, 0.42), (-0.08, 0, 0.42), (-0.18, 0, 0.34)]
@@ -342,19 +350,18 @@ def muralha():
 
     def hz(x):
         return 3.2 + 0.6 * math.sin(x * 0.11) - 0.3
-    xs = [-26.0 + 2.0 * i for i in range(27)]
+    xs = [-13.0 + 1.0 * i for i in range(27)]
     for x0, x1 in zip(xs[:-1], xs[1:]):
-        o = box("trecho", -1.05, 1.05, -0.8, 0.8, -1.0, 3.4, 216)
+        o = box("trecho", -0.55, 0.55, -0.8, 0.8, -1.0, 3.4, 216)
         mx = (x0 + x1) / 2
         o.location = (mx, -45.0, hz(mx))
-        for c in (-0.6, 0.6):
-            box(f"ameia{mx}{c}", mx + c - 0.3, mx + c + 0.3, -45.6, -44.4, hz(mx) + 3.4, hz(mx) + 4.1, 216)
+        box(f"ameia{mx}", mx - 0.22, mx + 0.22, -45.6, -44.4, hz(mx) + 3.4, hz(mx) + 4.0, 216)
     for i in range(12):
-        x = -23.1 + 4.2 * i
+        x = -10.45 + 1.9 * i
         z = hz(x)
-        box(f"posto{i}", x - 1.2, x + 1.2, -46.2, -43.8, z - 1.0, z + 5.6, 216, 0.08)
-        box(f"teto{i}", x - 1.45, x + 1.45, -46.45, -43.55, z + 5.6, z + 5.9, 216, 0.05)
-        lathe(f"luz{i}", [(0.0, 0.0), (0.55, 0.3), (0.45, 0.95), (0.0, 1.3)], 210, 12, (x, -43.6, z + 4.0))
+        box(f"posto{i}", x - 0.62, x + 0.62, -45.9, -44.1, z - 1.0, z + 5.0, 216, 0.06)
+        box(f"teto{i}", x - 0.78, x + 0.78, -46.05, -43.95, z + 5.0, z + 5.25, 216, 0.04)
+        lathe(f"luz{i}", [(0.0, 0.0), (0.42, 0.25), (0.36, 0.8), (0.0, 1.05)], 210, 12, (x, -43.9, z + 3.6))
     export("muralha")
 
 

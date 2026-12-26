@@ -159,6 +159,7 @@ void paint0(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
     bool chr=k<100;
     float sh=sunShadow(P,!chr);
     if(chr)return;
+    if(P.y<-.45)sh=max(sh,.5);                        // túnel aberto na frente: luz rebatida, nunca breu
     float dist=length(P-eye);
     vec3 alb=vec3(1.,0.,1.);
     float soft=.4;
@@ -196,6 +197,9 @@ void paint0(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         alb=mix(vec3(.30,.42,.62),vec3(.50,.66,.82),.5+.5*ring);
         col=cel(alb,dot(nn,light),sh,.5)+.7*pow(sat(dot(reflect(-normalize(eye-P),nn),light)),24.);col=unfog(col,dist);return;}
     if(k==210){float f=.8+.2*sin(tm*9.+P.x*7.+P.z*5.);col=vec3(2.2,1.3,.5)*f*(P.z<-15.?mix(1.,1.8,lamps):1.);return;}
+    if(k==219){col=vec3(1.5,1.15,.62);return;}        // anel de som/tremor: risco dourado luminoso
+    if(k==220){alb=vec3(.86,.74,.58);soft=.6;}         // poeira da boca do jarro
+    if(k==221){alb=vec3(.62,.46,.38);soft=.7;}   // rastro da terra caindo
     if(k==212){alb=vec3(.78,.56,.26);col=cel(alb,nl,sh,.3)+.6*glossy*vec3(1.,.8,.5);col=unfog(col,dist);return;}
     if(k==213)alb=vec3(.80,.66,.44)*(.85+.2*step(.5,fract(P.y*9.+P.x*3.)));
     if(k==214)alb=vec3(.62,.16,.50)*(.9+.1*fbm(P.zy*4.));
