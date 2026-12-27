@@ -157,5 +157,5 @@ for _n in ('grama_longe', 'grama_casa-1', 'grama_casa1'):          # o chão por
     _o = bpy.data.objects.get(_n)
     if _o: _o.data.materials[0] = _cm
 # grama em volta do montinho até a calçada (coordenadas da casa; o montinho fica em y = −HOUSE_D), sem cobrir o montinho
-hp = hair_patch('grama_entorno', 0.0, -HOUSE_D + 1.0, 9.4, 3.2, 30000, 0.07, 6, 'grama', rr=0.0013, avoid=(0.0, -HOUSE_D, 1.45), seed=31)
+hp = hair_patch('grama_entorno', 0.0, -HOUSE_D + 1.5, 12.0, 4.5, 40000, 0.07, 6, 'grama', rr=0.0013, avoid=(0.0, -HOUSE_D, 1.45), seed=31)
 hp.matrix_world = _org; hp.data.materials[0] = _cm
