@@ -32,8 +32,48 @@ for s, sg in (('L', 1), ('R', -1)):                                            #
 D.rot_world(arm, P['spine02'], Vector((1, 0, 0)), 5); D.rot_world(arm, P['neck01'], Vector((1, 0, 0)), -4)    # tronco fecha um pouco
 D.rot_world(arm, P['head'], Vector((1, 0, 0)), -6); D.rot_world(arm, P['head'], Vector((0, 0, 1)), 8)        # olha para o antebraço
 # braço esquerdo: cotovelo junto ao corpo, antebraço atravessando a frente do peito (palma para baixo)
-D.aim(arm, P['upperarm01.L'], Vector((0.10, -0.30, -1.0))); D.aim(arm, P['upperarm02.L'], Vector((0.10, -0.30, -1.0)))
-D.aim(arm, P['lowerarm01.L'], Vector((-0.92, -0.38, 0.20))); upd()
+# (regra do Bruno 27/12: nada atravessa — o antebraço tem de passar NA FRENTE da camiseta, com folga)
+exec(open('/home/user/Teste/tools/check_corpo.py').read())
+SUIT = bpy.data.objects['Human.male_casualsuit06']
+bpy.ops.object.mode_set(mode='OBJECT'); upd()
+_TV, _TF = [], []
+for ob_ in (SUIT, body):
+    for k_, (V_, F_, T_) in _malha_partes(ob_, arm).items():
+        if k_ in ('tronco', 'ombro_L', 'ombro_R', 'cabeca'):
+            o_ = len(_TV); _TV += V_; _TF += [tuple(i + o_ for i in f) for f in F_]
+TORSO = BVHTree.FromPolygons(_TV, _TF)
+bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='POSE')
+def sd_torso(p):
+    loc, n, i_, d_ = TORSO.find_nearest(p, 0.5)
+    return (p - loc).dot(n) if loc is not None else 1.0
+def capsula(s, sub=True):
+    """amostras (ponto, raio) do antebraço + mão do lado s (raios medidos na malha do personagem, com sobra)."""
+    e_, w_, f_ = W('lowerarm01.' + s), W('wrist.' + s), W('finger3-3.' + s, tail=True)
+    pts = [(e_.lerp(w_, t), 0.040 - 0.014 * t) for t in np.linspace(0.08, 1.0, 9)]
+    pts += [(w_.lerp(f_, t), 0.020 - 0.008 * t) for t in np.linspace(0.15, 1.0, 5)]
+    return pts
+def viol_torso(s, margem=0.012, ate=None):
+    c = capsula(s)[:ate] if ate else capsula(s)
+    return sum(max(0.0, r + margem - sd_torso(p)) ** 2 for p, r in c)
+def dir_(az, el): return Vector((math.cos(el) * math.sin(az), -math.cos(el) * math.cos(az), math.sin(el)))
+def pose_L(u_az, u_el, l_az, l_el):
+    D.aim(arm, P['upperarm01.L'], dir_(u_az, u_el)); D.aim(arm, P['upperarm02.L'], dir_(u_az, u_el)); D.aim(arm, P['lowerarm01.L'], dir_(l_az, l_el)); upd()
+# alvo de pose: cotovelo junto ao corpo, um pouco à frente; antebraço quase horizontal atravessando a frente do peito
+XL0 = [math.radians(v) for v in (18, -72, -68, 11)]
+def cost_L(x):
+    pose_L(*x); dv = sum((a - b) ** 2 for a, b in zip(x, XL0))
+    return viol_torso('L') * 4e4 + dv * 0.6
+xL = list(XL0); stp = math.radians(8); bc = cost_L(xL)
+for it in range(120):
+    imp = False
+    for k in range(4):
+        for sg in (1, -1):
+            y = list(xL); y[k] += sg * stp; c = cost_L(y)
+            if c < bc: xL, bc, imp = y, c, True
+    if not imp:
+        stp *= 0.6
+        if stp < math.radians(0.3): break
+pose_L(*xL); print('BRACO_L graus', [round(math.degrees(v), 1) for v in xL], 'violacao', round(viol_torso('L') * 1e6, 2))
 la2L = P['lowerarm02.L']; la2L.rotation_mode = 'XYZ'
 def palm_back(s):
     a_, b_, c_ = W('finger2-1.' + s), W('finger5-1.' + s), W('wrist.' + s); n = (b_ - c_).cross(a_ - c_).normalized()
@@ -89,7 +129,13 @@ def cost(x):
     pose_R(*x)
     pc = (W('wrist.R') + W('finger3-1.R')) / 2 - palm_back('R') * 0.012     # meio da palma (lado da palma)
     fd = (W('finger3-1.R') - W('wrist.R')).normalized(); ad = (w1 - w0).normalized()
-    return (pc - (TP + TN * 0.004)).length * 10 + (1 + palm_back('R').dot(-TN)) * 0.6 + abs(fd.dot(ad)) * 0.25 + max(0, -fd.dot(Vector((0, 0, 1)))) * 0.1
+    base = (pc - (TP + TN * 0.004)).length * 10 + (1 + palm_back('R').dot(-TN)) * 0.6 + abs(fd.dot(ad)) * 0.25 + max(0, -fd.dot(Vector((0, 0, 1)))) * 0.1
+    # nada atravessa: antebraço e mão D na frente da camiseta; antebraço D nunca dentro do antebraço E (a mão pode apoiar)
+    cR = capsula('R'); cL = capsula('L')[:9]
+    v = sum(max(0.0, r + 0.010 - sd_torso(p)) ** 2 for p, r in cR)
+    for p, r in cR[:9]:
+        for q, rq in cL: v += max(0.0, r + rq + 0.006 - (p - q).length) ** 2
+    return base + v * 4e4
 x = [math.radians(v) for v in (-25, -55, 40, 10, 0)]; step = math.radians(12); best_c = cost(x)
 for it in range(140):
     imp = False
