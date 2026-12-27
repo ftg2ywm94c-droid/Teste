@@ -129,10 +129,12 @@ for campo, m in DES.items():
 # raiva: grito de boca aberta retangular com dentes de cima | deboche: sorriso de canto fechado, um olho semicerrado
 # confiante: olhos abertos, sorriso fechado | pensando: olhar para cima e para o lado, boquinha
 FOLHA_RAFAEL = {
-  "raiva":     {"boca_abertura": 0.72, "boca_largura": 0.78, "boca_curva": -0.45, "olho_abertura": 0.42},
-  "deboche":   {"boca_abertura": 0.04, "dentes": 0, "olho_abertura": 0.42},
+  "raiva":     {"boca_abertura": 0.72, "boca_largura": 0.78, "boca_curva": -0.45, "olho_abertura": 0.62},
+  "deboche":   {"boca_abertura": 0.04, "dentes": 0, "olho_abertura": 0.46, "sobrancelha_angulo": 3, "sobrancelha_altura": 0.25, "sobrancelha_assimetria": 1.0, "boca_curva": 0.75, "boca_assimetria": 0.9},
   "confiante": {"olho_abertura": 0.62, "leitura": 1.0},
-  "pensando":  {"olho_abertura": 0.7, "olhar_x": 0.55, "olhar_y": 0.55, "boca_largura": 0.3, "boca_curva": -0.1},
+  "pensando":  {"olho_abertura": 0.92, "olhar_x": 0.6, "olhar_y": 0.7, "boca_largura": 0.32, "boca_curva": -0.15, "boca_assimetria": 0.5, "sobrancelha_angulo": 6, "sobrancelha_altura": 0.45, "sobrancelha_assimetria": 0.9},
+  "desconfiado": {"olho_abertura": 0.38, "sobrancelha_angulo": 0, "sobrancelha_altura": -0.25, "sobrancelha_assimetria": 0.25, "boca_curva": 0.12, "boca_largura": 0.5, "boca_assimetria": 0.35, "leitura": 1.0},
+  "desprezo":  {"olho_abertura": 0.46, "sobrancelha_angulo": 4, "sobrancelha_altura": 0.3, "sobrancelha_assimetria": 0.9, "boca_curva": -0.3, "boca_assimetria": 0.6, "olhar_x": -0.35},
   "surpreso":  {"boca_abertura": 0.7, "boca_largura": 0.28},
 }
 for n, m in FOLHA_RAFAEL.items():

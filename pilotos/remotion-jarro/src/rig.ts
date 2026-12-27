@@ -143,5 +143,6 @@ export function presetRig(name) {
   for (const k of NORM) { const n = NEU[k] ?? 0, v = p[k] ?? n; P[k] = n + (v - n) * (READ.has(k) ? lr : 1); }
   for (const k of DISC) P[k] = p[k] ?? 0;
   P.olho_efetivo = P.olho_abertura;
+  P.__preset = name;
   return P;
 }

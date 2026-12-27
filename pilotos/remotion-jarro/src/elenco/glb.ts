@@ -21,7 +21,7 @@ export function rigToKeys(r, s) {
   const basym = r.sobrancelha_assimetria || 0;
   const alt = r.sobrancelha_altura + basym * 0.45 * s, ang = r.sobrancelha_angulo - basym * 6 * s;
   const op = r.boca_abertura, wid = r.boca_largura, cv = r.boca_curva;
-  const cover = clamp((0.47 - o) / 0.45);
+  const cover = clamp((0.8 - o) / 0.75) ** 1.4;
   const happy = clamp((cv - 0.4) / 0.6) * clamp((0.2 - o) / 0.1);
   const angry = clamp(-ang / 22);
   return {
@@ -48,7 +48,7 @@ export class PersonagemGLB extends Personagem {
         o.material = o.material.clone();
         o.material.envMapIntensity = 0.9;
         // peças da boca coladas na pele: sempre por cima dela (viés de profundidade), em camadas
-        const camada = {boca: 1, lingua: 2, dentes: 3, labioS: 1.5, labioI: 1.5}[o.name];
+        const camada = {boca: 1, lingua: 2, dentes: 3, labioS: 4, labioI: 4}[o.name];
         if (camada) { o.material.polygonOffset = true; o.material.polygonOffsetFactor = -2 * camada; o.material.polygonOffsetUnits = -8 * camada; o.renderOrder = camada; }
       }
     });
@@ -107,11 +107,17 @@ export class PersonagemGLB extends Personagem {
       const side = m.name.endsWith('_D') ? -1 : 1;
       const w = rigToKeys(rig, side);
       const d = m.morphTargetDictionary, inf = m.morphTargetInfluences;
-      for (const key in d) inf[d[key]] = w[key] ?? 0;
+      // preset (ou mistura de presets) da biblioteca: usa a forma esculpida de cada um (expr_<nome>),
+      // que guarda o desenho exato da folha; o relevo da cabeça (rel_*) continua vindo dos parâmetros
+      const mixP = rig.__mix || (rig.__preset ? [[rig.__preset, 1]] : null);
+      if (mixP && d['expr_' + mixP[0][0]] !== undefined) {
+        for (const key in d) inf[d[key]] = key.startsWith('rel_') ? (w[key] ?? 0) : 0;
+        for (const [n, k] of mixP) if (d['expr_' + n] !== undefined) inf[d['expr_' + n]] += k;
+      } else for (const key in d) inf[d[key]] = w[key] ?? 0;
     }
     for (const [lado, s] of [['D', -1], ['E', 1]]) {
       const g = this.iris[lado];
-      if (g) g.position.set((rig.olhar_x || 0) * 0.03, (rig.olhar_y || 0) * 0.03, 0);
+      if (g) g.position.set((rig.olhar_x || 0) * 0.045, (rig.olhar_y || 0) * 0.04, 0);
       const p = this.pup[lado];
       if (p) p.scale.setScalar(0.75 + 0.5 * (rig.pupila_tamanho ?? 0.5));
     }

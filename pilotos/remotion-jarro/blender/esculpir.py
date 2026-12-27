@@ -153,6 +153,12 @@ def kq(y): return 1 + 0.06 * max(0, -y / RY) - 0.02 * max(0, y / RY)
 def zf(x, y, off=0.0):
     k = kq(y); a = 1 - (x / (RX * k)) ** 2 - (y / RY) ** 2
     return RZ * k * sqrt(max(a, 0.0)) + off
+HEAD_BVH = [None]
+def zr(x, y, off=0.0):
+    """superfície REAL da cabeça esculpida (raio na malha), para peças coladas no rosto perto do nariz/bochecha"""
+    if HEAD_BVH[0] is None: return zf(x, y, off)
+    hit = HEAD_BVH[0].ray_cast(Vector((x, y, 2.0)), Vector((0, 0, -1)))
+    return (hit[0].z if hit[0] is not None else zf(x, y)) + off
 def nrm_face(x, y):
     e = 1e-3
     p = Vector((x, y, zf(x, y)))
@@ -174,7 +180,7 @@ def cabeca(nome, pele, parent):
             dz -= 0.014 * (g(EC[0], EC[1], 0.085) + g(-EC[0], EC[1], 0.085))     # órbitas
             z += dz * sstep(0.0, 0.25, z)
         return Vector((x, y, z))
-    V, F = ellipsoid((0, 0, 0), (RX, RY, RZ), 96, 72, fn=f)
+    V, F = ellipsoid((0, 0, 0), (RX, RY, RZ), 160, 120, fn=f)
     ob = mk(nome, V, F, mat('pele', pele, 0.5), parent)
     # relevo de expressão (shape keys da cabeça): bochecha sobe, testa franze (raiva), testa sobe (surpresa)
     def rel(kind):
@@ -187,18 +193,28 @@ def cabeca(nome, pele, parent):
                     w = g(0.22, -0.2, 0.11) + g(-0.22, -0.2, 0.11)
                     d = Vector((0, 0.035, 0.03)) * w
                 elif kind == 'franze':
-                    w = g(0.07, 0.05, 0.06) + g(-0.07, 0.05, 0.06)
-                    d = Vector((-0.012 * (1 if x > 0 else -1), -0.01, 0.02)) * w - Vector((0, 0, 0.012)) * g(0, 0.06, 0.03)
+                    # músculos da testa contraídos: dois montes acima das sobrancelhas internas, sulcos verticais
+                    # entre eles e rugas horizontais na ponte do nariz (célula raiva da folha)
+                    w = g(0.085, 0.07, 0.07) + g(-0.085, 0.07, 0.07)
+                    d = Vector((-0.018 * (1 if x > 0 else -1), -0.012, 0.034)) * w
+                    sulco = exp(-((abs(x) - 0.028) ** 2) / 0.00009) * exp(-((y - 0.06) ** 2) / 0.004)
+                    ponte = exp(-(x * x) / 0.0025) * exp(-((y + 0.035) ** 2) / 0.0012) * (0.5 + 0.5 * cos((y + 0.035) * 140))
+                    d -= Vector((0, 0, 0.016 * sulco + 0.008 * ponte))
                 elif kind == 'testa':
-                    d = Vector((0, 0.012, -0.004)) * g(0, 0.16, 0.18)
+                    # testa sobe com 3 rugas horizontais (surpresa, medo)
+                    t = g(0, 0.2, 0.2)
+                    rug = max(0.0, cos((y - 0.2) * 70)) ** 3 * exp(-(x * x) / 0.05) * sstep(0.1, 0.16, y) * (1 - sstep(0.32, 0.38, y))
+                    d = Vector((0, 0.014, -0.004)) * t - Vector((0, 0, 0.007 * rug))
             out.append(tuple(Vector((x, y, z)) + d))
         return out
     add_keys(ob, None, {'rel_bochecha': rel('bochecha'), 'rel_franze': rel('franze'), 'rel_testa': rel('testa')})
+    from mathutils.bvhtree import BVHTree
+    HEAD_BVH[0] = BVHTree.FromPolygons([Vector(v) for v in V], F)
     return ob
 
 # ---- parâmetros do rosto -> forma (mesmas fórmulas do shader do piloto, agora em geometria)
 def lid_alpha(o):                       # ângulo da borda da pálpebra de cima (0 = topo, 180 = embaixo)
-    return 22 + 156 * clamp((0.47 - o) / 0.45)
+    return 18 + 160 * clamp((0.8 - o) / 0.75) ** 1.4
 
 def olho_pt(s, a_lat, a_pol, esc=1.0, out=0.0, zesc=None):
     """ponto na casca do olho do lado s: a_pol 0 = topo, 180 = base; a_lat ângulo em volta (-90..90 de frente)"""
@@ -262,14 +278,14 @@ def sobr_mesh(s, alt, ang, arch=0.0):
     up = lambda i, p: nrm_face(p[0], p[1])
     return tubo(pts, r, 10, 0.45, up)
 
-MOUTH_Y = -0.30
+MOUTH_Y = -0.325
 def boca_forma(op, wid, cv, asym=0.0, wav=0.0, nu=40):
     """contorno superior/inferior da boca em função dos parâmetros (fórmula do shader)"""
-    hw = 0.05 + 0.135 * wid
+    hw = (0.05 + 0.135 * wid) * 1.22
     oness = 1 - sstep(0.32, 0.5, wid)
     rect = sstep(0.55, 0.8, wid) * sstep(0.3, 0.7, op) * (1 - sstep(0.15, 0.55, cv))
     pw = mix(2.0, 5.0, rect)
-    H = 0.23 * op
+    H = 0.30 * op
     tops, bots = [], []
     for i in range(nu + 1):
         xx = i / nu * 2 - 1
@@ -290,7 +306,7 @@ def boca_meshes(op, wid, cv, asym=0.0, wav=0.0):
             t = j / nv
             for i in range(nu + 1):
                 x = mix(fa[i][0], fb[i][0], t); y = mix(fa[i][1], fb[i][1], t)
-                V.append((x, y, zf(x, y, off)))
+                V.append((x, y, zr(x, y, off)))
         for j in range(nv):
             for i in range(nu):
                 a = j * (nu + 1) + i
@@ -298,13 +314,15 @@ def boca_meshes(op, wid, cv, asym=0.0, wav=0.0):
         return V, F
     H = [t[1] - b[1] for t, b in zip(tops, bots)]
     inner = patch(bots, tops, 0.006)
-    th = 0.30 * clamp((op - 0.25) / 0.2)
-    teeth = patch([(t[0], t[1] - h * th) for t, h in zip(tops, H)], tops, 0.009)
-    tg = 0.42 * clamp((op - 0.12) / 0.3)
-    tongue = patch(bots, [(b[0] * 0.75, b[1] + h * tg) for b, h in zip(bots, H)], 0.0075)
+    th = 0.17 * clamp((op - 0.25) / 0.2) * sstep(0.4, 0.7, wid)
+    tt = [(t[0] * 0.9, t[1] - h * 0.04) for t, h in zip(tops, H)]
+    teeth = patch([(t[0], t[1] - h * th) for t, h in zip(tt, H)], tt, 0.009)
+    tg = 0.3 * clamp((op - 0.12) / 0.3)
+    bb = [(b[0] * 0.62, b[1] + h * 0.05) for b, h in zip(bots, H)]
+    tongue = patch(bb, [(b[0], b[1] + h * tg * (1 - 0.5 * (b[0] / max(abs(bb[0][0]), 1e-4)) ** 2)) for b, h in zip(bb, H)], 0.0075)
     # lábio: anel fino em volta (um tom mais quente), dá o relevo da boca fechada
-    lip_o = [(x * 1.04 + (0.008 if x > 0 else -0.008), y + 0.007) for x, y in tops]
-    lip_b = [(x * 1.04 + (0.008 if x > 0 else -0.008), y - 0.009) for x, y in bots]
+    lip_o = [(x * 1.03 + (0.005 if x > 0 else -0.005), y + 0.0075) for x, y in tops]
+    lip_b = [(x * 1.03 + (0.005 if x > 0 else -0.005), y - 0.0075) for x, y in bots]
     lipT = patch(tops, lip_o, 0.005); lipB = patch(lip_b, bots, 0.005)
     return inner, teeth, tongue, lipT, lipB
 
@@ -338,7 +356,7 @@ def preset_weights(pp, s=1):
     """pesos das chaves de parâmetro para um preset (mesma lógica usada em tempo real no Three.js: rigToKeys)"""
     o, alt, ang, op, wid, cv = pp['o'], pp['alt'], pp['ang'], pp['op'], pp['wid'], pp['cv']
     alt = alt + pp.get('basym', 0) * 0.45 * s; ang = ang - pp.get('basym', 0) * 6 * s
-    cover = clamp((0.47 - o) / 0.45)
+    cover = clamp((0.8 - o) / 0.75) ** 1.4
     happy = clamp((cv - 0.4) / 0.6) * clamp((0.2 - o) / 0.1)
     angry = clamp(-ang / 22)
     w = {
@@ -361,8 +379,9 @@ def forma(par, s=1):
     tilt = -0.9 * p['ang'] * clamp((0.6 - p['o']) / 0.3) if p['ang'] < 0 else 0.6 * p['ang'] * clamp((0.6 - p['o']) / 0.3)
     happy = clamp((p['cv'] - 0.4) / 0.6) * clamp((0.2 - p['o']) / 0.1)
     arco_sup = -30 * happy
-    alpha_inf = mix(176, 95, happy)
-    return dict(alpha=alpha, tilt=tilt, arco=arco_sup, alpha_inf=alpha_inf, arco_inf=-30 * happy,
+    alpha_inf = mix(176, 100, happy)
+    alpha = mix(alpha, 182, happy)
+    return dict(happy=happy, alpha=alpha, tilt=tilt, arco=arco_sup, alpha_inf=alpha_inf, arco_inf=-30 * happy,
                 sob=(p['alt'], p['ang']), boca=(p['op'], p['wid'], p['cv'], p['asym'], p['wav']))
 
 def rosto(nome, ficha, head):
@@ -375,9 +394,9 @@ def rosto(nome, ficha, head):
     cil = mat('cilio', '#1a120e', 0.35)
     sobM = mat('sobrancelha', ficha['sobrancelha'], 0.5, sheen=0.3)
     bocaM = mat('boca_interior', '#4a1416', 0.6)
-    dentM = mat('dentes', '#fbf7f0', 0.25, coat=0.4)
+    dentM = mat('dentes', '#ffffff', 0.2, coat=0.5)
     lingM = mat('lingua', '#e0707c', 0.45)
-    labM = mat('labio', ficha.get('labio', '#ecc7b4'), 0.45, sheen=0.2)
+    labM = mat('labio', ficha.get('labio', '#7a3a30'), 0.45)
     objs = []
     for s, lado in ((-1, 'D'), (1, 'E')):
         cx, cy = s * EC[0], EC[1]
@@ -398,13 +417,22 @@ def rosto(nome, ficha, head):
     def gerar(par):
         fm = forma(par)
         out = {}
+        ba = par.get('basym', 0.0)
         for s, lado in ((-1, 'D'), (1, 'E')):
+            # assimetria por lado: a sobrancelha que sobe abre mais aquele olho (deboche, desprezo, pensando)
+            ps = dict(par); ps['alt'] = par.get('alt', 0.0) + ba * 0.45 * s; ps['ang'] = par.get('ang', 0.0) - ba * 6 * s
+            ps['o'] = par.get('o', NEU['o']) + ba * 0.06 * s
+            fm = forma(ps)
+            hp = fm['happy']
             out['palpS_' + lado] = palpebra(s, None, pele, head, '')(fm['alpha'], fm['tilt'], fm['arco'])
             out['palpI_' + lado] = palpebra(s, None, pele, head, '', inf=True)(fm['alpha_inf'], 0, fm['arco_inf'])
-            cs = cilios(s, fm['alpha'], fm['tilt'], fm['arco'])
-            out['cilio_' + lado] = tubo(cs, lambda t: 0.0085 * (0.55 + 0.45 * sin(pi * t)) + 0.004 * t * (1 if s > 0 else 0) + 0.004 * (1 - t) * (1 if s < 0 else 0), 8, 0.6,
+            # cílio: segue a borda da pálpebra de cima; no olho feliz vira o arco ∩ da pálpebra de baixo
+            cs_a = cilios(s, fm['alpha'], fm['tilt'], fm['arco']); cs_b = cilios(s, fm['alpha_inf'] - 4, 0, fm['arco_inf'])
+            cs = [tuple(mix(a_, b_, hp) for a_, b_ in zip(pa, pb)) for pa, pb in zip(cs_a, cs_b)]
+            out['cilio_' + lado] = tubo(cs, lambda t: (0.011 + 0.004 * hp) * (0.55 + 0.45 * sin(pi * t)) + 0.005 * t * (1 if s > 0 else 0) + 0.005 * (1 - t) * (1 if s < 0 else 0), 8, 0.6,
                                         lambda i, p: Vector((0, 1, 0.3)).normalized())
             out['sobr_' + lado] = sobr_mesh(s, *fm['sob'])
+        fm = forma(par)
         inner, teeth, tongue, lipT, lipB = boca_meshes(*fm['boca'])
         out['boca'] = inner; out['dentes'] = teeth; out['lingua'] = tongue; out['labioS'] = lipT; out['labioI'] = lipB
         return out
@@ -415,7 +443,7 @@ def rosto(nome, ficha, head):
         for k in base: keysets[k][kn] = g[k][0]
     for pn in EXPR:
         pp = preset_params(pn)
-        g = gerar(dict(o=pp['o'], alt=pp['alt'], ang=pp['ang'], op=pp['op'], wid=pp['wid'], cv=pp['cv'], asym=pp['asym'], wav=pp['wav']))
+        g = gerar(dict(o=pp['o'], alt=pp['alt'], ang=pp['ang'], op=pp['op'], wid=pp['wid'], cv=pp['cv'], asym=pp['asym'], wav=pp['wav'], basym=pp['basym']))
         for k in base: keysets[k]['expr_' + pn] = g[k][0]
     mats = {'palpS': pl, 'palpI': pl, 'cilio': cil, 'sobr': sobM, 'boca': bocaM, 'dentes': dentM, 'lingua': lingM, 'labioS': labM, 'labioI': labM}
     for k, (V, F) in base.items():
@@ -832,7 +860,7 @@ FICHAS = {
                      luva='#191216', sapato='#161214', tronco=tronco_hospede2, extras=lambda h: oculos(h, '#5a4232')),
     'Motorista': dict(pele='#f7e4d2', sobrancelha='#3a2016', cabelo=dict(estilo='risca', cor='#4a2a18', args=dict(ph0=-0.5, vol=0.04, frente=1.1), linha=lambda ph: 1.15 + 0.45 * (1 - cos(ph)) * 0.5),
                       luva='#191216', sapato='#100c10', tronco=tronco_motorista, extras=lambda h: quepe(h, '#1f2a4a', '#10141f', '#d8a838')),
-    'Rafael': dict(pele='#f7e4d2', sobrancelha='#4a2a18', cabelo=dict(estilo='risca', cor='#6a3c22', args=dict(ph0=-0.55, franja=0.25),
+    'Rafael': dict(pele='#f8efe6', sobrancelha='#4a2a18', cabelo=dict(estilo='risca', cor='#6a3c22', args=dict(ph0=-0.78, franja=0.3, vol=0.115, frente=1.06),
                    linha=lambda ph: 1.0 + 0.6 * (1 - cos(ph)) * 0.5),
                    luva='#191216', sapato='#191216', tronco=feijao_rafael),
 }

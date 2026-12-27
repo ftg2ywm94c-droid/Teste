@@ -16,24 +16,32 @@ import {useEffect, useState} from 'react';
 const GLB = ['Rafael', 'Rival', 'Prefeito', 'Bruno', 'Dono', 'Hospede', 'Hospede2', 'Motorista', 'Cachorro'];
 
 const H = (x, y, z) => [x, y - 0.3, z];   // alvos medidos no corpo antigo (quadril 0,98): corpo novo 0,3 mais baixo
+// alvos das mãos relativos ao corpo de cada personagem: x, z em unidades de k; y a partir do quadril.
+// queixo(D, dx, dz): ponto logo abaixo do queixo, para mão no queixo / no rosto.
+const R = (D, k) => (x, y, z) => [x * k, D.hipY + y * k, z * k];
+const queixo = (D, dx = 0, dz = 0) => [dx * D.headS, D.headY - 0.66 * D.headS, (0.34 + dz) * D.headS];
+const OUT = (s) => [s * 1, -0.5, 0.15];   // cotovelo para fora e para baixo
+const CRUZA = (D, k) => { const r = R(D, k); return {maoD: r(0.24, 0.46, 0.44), maoE: r(-0.24, 0.52, 0.5), cotoveloD: [-1, -0.7, 0.6], cotoveloE: [1, -0.7, 0.6], punhoD: 0.7, punhoE: 0.7}; };
+const CINTURA = (D, k) => { const r = R(D, k); return {maoD: r(-0.42, 0.06, 0.06), maoE: r(0.42, 0.06, 0.06), cotoveloD: [-1, 0.1, -0.5], cotoveloE: [1, 0.1, -0.5], punhoD: 0.8, punhoE: 0.8}; };
+const APONTA = (D, k) => { const r = R(D, k); return {maoD: r(-0.3, 0.72, 0.85), maoE: r(0.42, 0.06, 0.06), cotoveloD: [-1, -0.6, 0], cotoveloE: [1, 0.1, -0.5], punhoE: 0.8}; };
 export const FOLHA = [
-  {who: 'Rafael', exp: 'confiante', pose: {maoD: H(0.36, 1.4, 0.56), maoE: H(-0.36, 1.48, 0.58), cotoveloD: [-1, -0.9, 0.2], cotoveloE: [1, -0.9, 0.2], punhoD: 0.6, punhoE: 0.6}},
-  {who: 'Rival', exp: 'deboche', pose: {maoD: H(-0.6, 1.8, 0.75), maoE: H(0.36, 1.05, 0.05), cotoveloE: H(1, 0, -0.2)}},
-  {who: 'Prefeito', exp: 'alegria contida', pose: {maoD: H(-0.12, 1.0, -0.36), maoE: H(0.12, 1.0, -0.36), cotoveloD: H(-1, 0, -0.3), cotoveloE: H(1, 0, -0.3)}},
-  {who: 'Bruno', exp: 'feliz', pose: {maoE: H(0.42, 1.5, 0.5), maoD: H(-0.3, 1.05, 0.22)}},
-  {who: 'Dono', exp: 'confiante', pose: {maoD: H(-0.38, 1.05, 0.08), maoE: H(0.38, 1.05, 0.08), cotoveloD: H(-1, 0, -0.2), cotoveloE: H(1, 0, -0.2)}},
-  {who: 'Hospede', exp: 'alegria contida', pose: {maoE: H(0.42, 1.82, 0.28), maoD: H(-0.05, 1.45, 0.38)}},
-  {who: 'Hospede2', exp: 'gratidão', pose: {maoD: H(-0.05, 1.15, 0.36), maoE: H(0.05, 1.15, 0.36)}},
-  {who: 'Motorista', exp: 'feliz', pose: {maoD: H(-0.15, 1.55, 0.6), maoE: H(0.25, 1.5, 0.55)}},
+  {who: 'Rafael', exp: 'confiante', pose: CRUZA},
+  {who: 'Rival', exp: 'deboche', pose: APONTA},
+  {who: 'Prefeito', exp: 'alegria contida', pose: (D, k) => { const r = R(D, k); return {maoD: r(-0.12, 0.12, -0.42), maoE: r(0.12, 0.12, -0.42), cotoveloD: [-1, 0, -0.4], cotoveloE: [1, 0, -0.4]}; }},
+  {who: 'Bruno', exp: 'feliz', pose: (D, k) => { const r = R(D, k); return {maoE: r(0.4, 0.62, 0.55), maoD: r(-0.2, 0.08, 0.4), cotoveloE: OUT(1), cotoveloD: [-1, 0, -0.3], punhoE: 1}; }},
+  {who: 'Dono', exp: 'confiante', pose: CINTURA},
+  {who: 'Hospede', exp: 'alegria contida', pose: (D, k) => { const r = R(D, k); return {maoE: queixo(D, 0.32, 0.05), maoD: r(0.12, 0.42, 0.42), cotoveloE: [0.6, -1, 0.5], cotoveloD: OUT(-1)}; }},
+  {who: 'Hospede2', exp: 'gratidão', pose: (D, k) => { const r = R(D, k); return {maoD: r(-0.03, 0.26, 0.44), maoE: r(0.05, 0.28, 0.46), cotoveloD: OUT(-1), cotoveloE: OUT(1)}; }},
+  {who: 'Motorista', exp: 'feliz', pose: (D, k) => { const r = R(D, k); return {maoD: r(-0.08, 0.5, 0.7), maoE: r(0.26, 0.46, 0.66), cotoveloD: OUT(-1), cotoveloE: OUT(1), punhoD: 0.6}; }},
   {who: 'Cachorro'},
-  {who: 'Rafael', exp: 'raiva', pose: {maoD: H(-0.5, 1.75, 0.3), maoE: H(0.5, 1.75, 0.3), cotoveloD: H(-1, -0.6, 0), cotoveloE: H(1, -0.6, 0)}},
-  {who: 'Rafael', exp: 'deboche', pose: {maoD: H(-0.55, 1.75, 0.75), maoE: H(0.36, 1.05, 0.05), cotoveloE: H(1, 0, -0.2)}},
-  {who: 'Rafael', exp: 'confiante', pose: {maoD: H(0.36, 1.4, 0.56), maoE: H(-0.36, 1.48, 0.58), cotoveloD: [-1, -0.9, 0.2], cotoveloE: [1, -0.9, 0.2], punhoD: 0.6, punhoE: 0.6}},
-  {who: 'Rafael', exp: 'pensando', pose: {maoD: H(-0.12, 1.85, 0.5), maoE: H(0.16, 1.4, 0.55)}},
-  {who: 'Rafael', exp: 'desconfiado', pose: {maoD: H(-0.38, 1.05, 0.08), maoE: H(0.38, 1.05, 0.08), cotoveloD: H(-1, 0, -0.2), cotoveloE: H(1, 0, -0.2)}},
-  {who: 'Rafael', exp: 'gargalhada', pose: {maoD: H(-0.18, 1.2, 0.55), maoE: H(0.18, 1.3, 0.55)}},
-  {who: 'Rafael', exp: 'desprezo', pose: {maoD: H(0.36, 1.4, 0.56), maoE: H(-0.36, 1.48, 0.58), cotoveloD: [-1, -0.9, 0.2], cotoveloE: [1, -0.9, 0.2], punhoD: 0.6, punhoE: 0.6, cabeca: {inclina: 0.18}}},
-  {who: 'Rafael', exp: 'surpreso', pose: {maoD: H(-0.8, 2.3, 0.2), maoE: H(0.8, 2.3, 0.2), cotoveloD: H(-1, -1, 0), cotoveloE: H(1, -1, 0)}},
+  {who: 'Rafael', exp: 'raiva', pose: (D, k) => { const r = R(D, k); return {maoD: r(-0.66, 0.9, 0.25), maoE: r(0.66, 0.9, 0.25), cotoveloD: [-1, -1, 0], cotoveloE: [1, -1, 0], punhoD: 1, punhoE: 1}; }},
+  {who: 'Rafael', exp: 'deboche', pose: APONTA},
+  {who: 'Rafael', exp: 'confiante', pose: CRUZA},
+  {who: 'Rafael', exp: 'pensando', pose: (D, k) => { const r = R(D, k); return {maoD: queixo(D, -0.05, 0.08), maoE: r(0.18, 0.38, 0.46), cotoveloD: [0.2, -1, 0.6], cotoveloE: OUT(1), punhoD: 0.5, punhoE: 0.6}; }},
+  {who: 'Rafael', exp: 'desconfiado', pose: CINTURA},
+  {who: 'Rafael', exp: 'gargalhada', pose: (D, k) => { const r = R(D, k); return {maoD: r(-0.14, 0.2, 0.44), maoE: r(0.16, 0.3, 0.44), cotoveloD: OUT(-1), cotoveloE: OUT(1), punhoD: 0.4, punhoE: 0.4}; }},
+  {who: 'Rafael', exp: 'desprezo', pose: (D, k) => ({...CRUZA(D, k), cabeca: {inclina: 0.18}})},
+  {who: 'Rafael', exp: 'surpreso', pose: (D, k) => { const r = R(D, k); return {maoD: r(-0.8, 1.45, 0.25), maoE: r(0.8, 1.45, 0.25), cotoveloD: [-1, -0.6, 0], cotoveloE: [1, -0.6, 0]}; }},
 ];
 
 const Cena = ({item, gltf}) => {
@@ -56,7 +64,8 @@ const Cena = ({item, gltf}) => {
       g.add(d.group);
     } else {
       const p = gltf ? new PersonagemGLB(ELENCO[item.who], gltf) : new Personagem(ELENCO[item.who]);
-      p.setPose({x: 0, z: 0, giro: 0, ...item.pose}, presetRig(item.exp));
+      const pz = typeof item.pose === 'function' ? item.pose(p.dims, p.k) : item.pose;
+      p.setPose({x: 0, z: 0, giro: 0, ...pz}, presetRig(item.exp));
       g.add(p.group);
     }
     const l = new THREE.DirectionalLight('#fff0dc', 2.8);
