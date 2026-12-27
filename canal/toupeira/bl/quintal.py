@@ -162,13 +162,13 @@ GQ.matrix_world = _org; GQ.data.materials[0] = _cm
 def _sq(p): return max(abs(p.x - MOUND.x), abs(p.y - MOUND.y))
 for v in GQ.data.vertices:
     p = _org @ v.co
-    _vg.add([v.index], sstep(0.55, 1.00, _sq(p)) * (0.0 if abs(v.co.x) < 0.80 and -PV - 0.5 - 9.0 < v.co.y < -PV + 0.2 else 1.0), 'REPLACE')   # sem o buraco redondo do avoid
+    _vg.add([v.index], sstep(0.40, 0.75, _sq(p)) * (0.0 if abs(v.co.x) < 0.80 and -PV - 0.5 - 9.0 < v.co.y < -PV + 0.2 else 1.0), 'REPLACE')   # sem o buraco redondo do avoid
 _vn = GRASS_NEAR.vertex_groups['dens']
 for v in GRASS_NEAR.data.vertices:
     p = GRASS_NEAR.matrix_world @ v.co
     try: w0 = _vn.weight(v.index)
     except RuntimeError: w0 = 1.0
-    _vn.add([v.index], w0 * (1.0 - sstep(0.55, 1.00, _sq(p))), 'REPLACE')
+    _vn.add([v.index], w0 * (1.0 - sstep(0.40, 0.75, _sq(p))), 'REPLACE')
 # céu que a câmera vê: azul claro com nuvens altas (a luz do mundo continua a da manhã nublada aprovada)
 _wn = sc.world.node_tree; _W = _wn.nodes; _out = [n for n in _W if n.type == 'OUTPUT_WORLD'][0]; _old = _out.inputs[0].links[0].from_socket
 _tcs = _W.new('ShaderNodeTexCoord'); _sp = _W.new('ShaderNodeSeparateXYZ'); _wn.links.new(_tcs.outputs['Generated'], _sp.inputs[0])
@@ -191,5 +191,5 @@ def set_world(w):                                                 # o céu azul 
 print('QUINTAL OK', tuple(round(c, 2) for c in _hd), 'objetos', len(QCOL))
 GRASS_NEAR.data.materials[0] = _cm                                 # chão sob a grama fina também verde fora do montinho
 for _o in (GRASS_NEAR, GQ): _o.show_instancer_for_render = False      # só a grama aparece; a malha-base fica invisível (sem quadrado no gramado)
-_st = GRASS_NEAR.particle_systems[0].settings; _st.count = 5200   # mesma densidade de antes perto do montinho (a área com grama fina encolheu de 7,5 para ~2,4 m²)
+_st = GRASS_NEAR.particle_systems[0].settings; _st.count = 1500   # mesma densidade de antes perto do montinho (a área com grama fina encolheu de 7,5 para ~0,7 m²)
 bpy.context.view_layer.update()
