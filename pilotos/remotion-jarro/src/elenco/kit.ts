@@ -3,7 +3,8 @@
 // esculpido com borda dourada, tronco vestido com textura de tecido, braço/perna por IK de 2 ossos, mãos de luva,
 // sapatos. Cada personagem é só uma ficha (src/elenco/<nome>.ts) passada para `new Personagem(ficha)`.
 import * as THREE from 'three';
-import {INK_REF as INK, toonMat} from '../toon';
+import {INK_REF as INK, INK_FINO, toonMat} from '../toon';
+import {mechasGeo} from './mechas';
 
 // ------------------------------------------------------------------------------------------------ texturas
 function weaveCanvas() {
@@ -77,9 +78,21 @@ export function cabeloGeo(o) {
   return g;
 }
 
-export function lathe(perfil, seg = 48, phiStart = 0, phiLen = Math.PI * 2) {
+export function lathe(perfil, seg = 48, phiStart = 0, phiLen = Math.PI * 2, dob = null) {
   const pts = perfil.map(([r, y]) => new THREE.Vector2(Math.max(r, 0.001), y));
-  const g = new THREE.LatheGeometry(pts, seg, phiStart, phiLen);
+  const g = new THREE.LatheGeometry(pts, dob ? 96 : seg, phiStart, phiLen);
+  if (dob) {
+    // dobras/caimento: ondulação radial que cresce para baixo (saia, barra) ou vincos leves (tronco)
+    const p = g.attributes.position, ys = perfil.map((q) => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z);
+      if (r < 1e-3) continue;
+      const ph = Math.atan2(x, z), t = 1 - (y - y0) / (y1 - y0 + 1e-6);
+      const w = dob.amp * Math.pow(t, dob.exp ?? 1.6) * (Math.sin(ph * dob.n + 1.7 * Math.sin(ph * 3 + y * 4)) * 0.8 + 0.2 * Math.sin(ph * dob.n * 2.3 + y * 9));
+      const k = (r + w) / r;
+      p.setXYZ(i, x * k, y, z * k);
+    }
+  }
   g.computeVertexNormals();
   const uv = g.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 6, uv.getY(i) * 3);
@@ -118,7 +131,7 @@ export class Personagem {
     this.dims = {
       // proporção da folha de referência: cabeça ~40 % da altura, corpo ~38 %, pernas ~22 % (sapato incluso)
       headS: (f.cabeca || 0.83) * 1.12 * k, hipY: (f.quadril || 0.66) * k, hipX: 0.13 * k,
-      shX: (f.ombro || 0.3) * k, upper: 0.33 * k, fore: 0.31 * k, thigh: ((f.quadril || 0.66) - 0.08) * 0.52 * k, shin: ((f.quadril || 0.66) - 0.08) * 0.5 * k,
+      shX: (f.ombro || 0.3) * k, upper: (f.bracoL || 0.4) * k, fore: (f.bracoL || 0.4) * 0.95 * k, thigh: ((f.quadril || 0.66) - 0.08) * 0.52 * k, shin: ((f.quadril || 0.66) - 0.08) * 0.5 * k,
       ankleY: 0.08 * k, footX: 0.15 * k, limbR: (f.membroR || 0.034) * k, legR: (f.pernaR || 0.04) * k,
     };
     const D = this.dims;
@@ -161,7 +174,17 @@ export class Personagem {
     // nariz esculpido: bolinha baixa no centro do rosto (sem linha desenhada)
     add(this.head, SPH, pele('nariz' + f.nome, f.pele), false,
       new THREE.Matrix4().compose(new THREE.Vector3(0, -0.15, zRosto(0, -0.15) - 0.018), new THREE.Quaternion(), new THREE.Vector3(0.05, 0.042, 0.04)));
-    if (f.cabelo) add(this.head, cabeloGeo(f.cabelo), liso('cabelo' + f.nome, f.cabelo.cor, true, [0.30, 42], 0.55), true);
+    if (f.cabelo) {
+      // base do cabelo (casca baixa, um tom mais escura: dá profundidade entre as mechas) + mechas esculpidas
+      const base = new THREE.Color(f.cabelo.cor).multiplyScalar(0.72).getStyle();
+      add(this.head, cabeloGeo({...f.cabelo, volume: Math.min(f.cabelo.volume ?? 0.08, 0.04), topo: 0, espeto: 0}), liso('cabeloBase' + f.nome, base, true, [0.2, 30], 0.3), true);
+      if (f.mechas) {
+        const m = new THREE.Mesh(mechasGeo(f.mechas), liso('cabelo' + f.nome, f.cabelo.cor, true, [0.34, 46], 0.6));
+        m.castShadow = m.receiveShadow = true;
+        this.head.add(m);
+        const o = new THREE.Mesh(m.geometry, INK_FINO); this.head.add(o);
+      }
+    }
     // tronco (local ao quadril: y=0 no quadril)
     if (f.tronco) f.tronco(this, D);
     if (f.extrasCabeca) f.extrasCabeca(this, D);
@@ -183,7 +206,7 @@ export class Personagem {
     for (const side of [-1, 1]) {
       this.limbs[side] = {
         up: mk(CYL, bm, ink), fo: mk(CYL, bm, ink), el: mk(SPH, bm), sh: mk(SPH, bm),
-        hand: mk(SPH, hm), thumb: mk(SPH, hm),
+        hand: mk(SPH, hm), thumb: mk(SPH, hm), f1: mk(SPH, hm), f2: mk(SPH, hm), f3: mk(SPH, hm),
         th: mk(CYL, lm, !!f.perna?.calca), sn: mk(CYL, lm, !!f.perna?.calca), kn: mk(SPH, lm), hp: mk(SPH, lm),
         shoe: mk(SPH, sm, true), cuff: f.perna?.barra ? mk(SPH, liso('barra' + f.nome, f.perna.barra)) : null,
       };
@@ -232,6 +255,13 @@ export class Personagem {
       this.put(L.hand, this.M.compose(Hc, q, _c.set(hr, hr * 1.15, hr * 0.85)));
       const th = new THREE.Vector3(-side * 0.7, 0.2, 0.5).transformDirection(rootW).multiplyScalar(hr * 0.9);
       this.put(L.thumb, this.M.compose(Hc.clone().add(th), q, _c.set(hr * 0.42, hr * 0.55, hr * 0.42)));
+      // dedos de luva (3 gordinhos na frente da mão, como na folha); punho fechado = encolhidos
+      const fist = (side < 0 ? P.punhoD : P.punhoE) ?? 0;
+      const side3 = new THREE.Vector3(1, 0, 0).applyQuaternion(q), fwd = fd.clone();
+      for (const [i, key] of [[-1, 'f1'], [0, 'f2'], [1, 'f3']]) {
+        const c = Hc.clone().add(side3.clone().multiplyScalar(i * hr * 0.55)).add(fwd.clone().multiplyScalar(hr * (0.95 - 0.55 * fist - 0.1 * Math.abs(i))));
+        this.put(L[key], this.M.compose(c, q, _c.set(hr * 0.3, hr * (0.55 - 0.25 * fist), hr * 0.3)));
+      }
       L.handW = Hc;
       // pernas: pé plantado no chão (posição do pé no espaço do root), joelho por IK
       const Hp = new THREE.Vector3(side * D.hipX, 0, 0).applyMatrix4(hipW);
@@ -290,16 +320,18 @@ export class Personagem {
 export const roupa = {
   feijao(P, D, cor) {
     const k = P.k;
-    P.add(P.hips, lathe([[0.0, -0.1], [0.22, -0.085], [0.36, 0.0], [0.43, 0.17], [0.445, 0.33], [0.415, 0.55], [0.345, 0.75], [0.22, 0.9], [0.0, 0.97]].map(([r, y]) => [r * k, y * k])), toonMat('Rfeijao' + cor, {tint: cor, kind: 2, ref: true, gloss: [0.08, 20]}), true);
+    P.add(P.hips, lathe([[0.0, -0.1], [0.22, -0.085], [0.36, 0.0], [0.43, 0.17], [0.445, 0.33], [0.415, 0.55], [0.345, 0.75], [0.22, 0.9], [0.0, 0.97]].map(([r, y]) => [r * k, y * k])), toonMat('Rfeijao' + cor, {tint: cor, kind: 2, ref: true, gloss: [0.06, 18], map: weave()}), true);
+    // costura lateral do feijão (folha): pesponto em relevo dos dois lados
+    for (const s of [-1, 1]) roupa.tubo(P.hips, P, '#e2dacd', [[s * 0.43, 0.15, 0.04], [s * 0.445, 0.33, 0.05], [s * 0.41, 0.56, 0.05], [s * 0.33, 0.77, 0.04]], 0.008, 'costura');
   },
-  tronco(P, D, cor, perfil = null, key = 'tronco') {
+  tronco(P, D, cor, perfil = null, key = 'tronco', dob = {n: 7, amp: 0.012, exp: 1.2}) {
     const k = P.k;
     const pr = perfil || [[0.0, -0.1], [0.26, -0.08], [0.31, 0.1], [0.32, 0.4], [0.31, 0.62], [0.27, 0.78], [0.16, 0.86], [0.0, 0.9]];
-    P.add(P.hips, lathe(pr.map(([r, y]) => [r * k, y * k])), pano(key + P.f.nome, cor), true);
+    P.add(P.hips, lathe(pr.map(([r, y]) => [r * k, y * k]), 48, 0, Math.PI * 2, dob), pano(key + P.f.nome, cor), true);
   },
-  saia(P, D, cor, comp = 0.55, abre = 0.42) {
+  saia(P, D, cor, comp = 0.55, abre = 0.42, dob = {n: 9, amp: 0.05, exp: 1.8}) {
     const k = P.k;
-    P.add(P.hips, lathe([[0.0, -comp - 0.02], [abre * 0.97, -comp - 0.02], [abre, -comp], [abre * 0.8, -comp * 0.5], [0.31, 0.0], [0.28, 0.12]].map(([r, y]) => [r * k, y * k])), pano('saia' + P.f.nome, cor), true);
+    P.add(P.hips, lathe([[0.0, -comp - 0.02], [abre * 0.97, -comp - 0.02], [abre, -comp], [abre * 0.8, -comp * 0.5], [0.31, 0.0], [0.28, 0.12]].map(([r, y]) => [r * k, y * k]), 48, 0, Math.PI * 2, dob), pano('saia' + P.f.nome, cor), true);
   },
   frente(P, cor, w, h, y, z = 0.31, key = 'frente', ink = false) {         // placa curva na frente do tronco
     const k = P.k;

@@ -125,9 +125,21 @@ for campo, m in DES.items():
     for n, v in m.items():
         assert n in lib, n
         lib[n][campo] = v
+# Folha do Rafael em 8 expressões (fidelidade total, 26/12/2026): onde a célula do Rafael diverge do preset, vale a célula
+# raiva: grito de boca aberta retangular com dentes de cima | deboche: sorriso de canto fechado, um olho semicerrado
+# confiante: olhos abertos, sorriso fechado | pensando: olhar para cima e para o lado, boquinha
+FOLHA_RAFAEL = {
+  "raiva":     {"boca_abertura": 0.72, "boca_largura": 0.78, "boca_curva": -0.45, "olho_abertura": 0.42},
+  "deboche":   {"boca_abertura": 0.04, "dentes": 0, "olho_abertura": 0.42},
+  "confiante": {"olho_abertura": 0.62, "leitura": 1.0},
+  "pensando":  {"olho_abertura": 0.7, "olhar_x": 0.55, "olhar_y": 0.55, "boca_largura": 0.3, "boca_curva": -0.1},
+  "surpreso":  {"boca_abertura": 0.7, "boca_largura": 0.28},
+}
+for n, m in FOLHA_RAFAEL.items():
+    lib[n].update(m)
 # Divergências entre folha e nome (vale o nome): comendo (célula lê como grito), concentrado (célula lê como raiva),
 # bebendo (célula mostra lábios em bico, sem copo)
-out = {"versao": 3, "referencia_desenho": "folhas 1-4 do Bruno, 26/12/2026 (ordem da lista de 67)", "data": "2026-12-26", "origem": "especificação EXPRESSÕES, CÂMERA E COR do Bruno",
+out = {"versao": 3.1, "referencia_desenho": "folhas 1-4 do Bruno, 26/12/2026 (ordem da lista de 67)", "data": "2026-12-26", "origem": "especificação EXPRESSÕES, CÂMERA E COR do Bruno",
        "parametros": {"olho_abertura": "0 fechado, 0.5 normal, 1 arregalado", "pupila_tamanho": "0.3 pequena .. 0.8 grande",
                       "olhar_x": "-1..1", "olhar_y": "-1..1", "sobrancelha_altura": "-1 franzida .. 1 erguida",
                       "sobrancelha_angulo": "graus; negativo = ponta interna para baixo (raiva), positivo = para cima (medo/tristeza)",

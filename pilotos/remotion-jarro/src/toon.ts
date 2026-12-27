@@ -270,6 +270,17 @@ void main(){
   vec3 col = tint;
   if (hasMap > 0.5) col *= texture2D(map, vUv).rgb;
   if (uRef > 0.5) {
+    if (hasMap > 0.5) {                        // relevo do tecido: normal perturbada pela trama (derivadas de tela)
+      float hgt = dot(texture2D(map, vUv).rgb, vec3(0.333));
+      vec3 dpx = dFdx(vP), dpy = dFdy(vP);
+      float dhx = dFdx(hgt), dhy = dFdy(hgt);
+      vec3 r1 = cross(dpy, n), r2 = cross(n, dpx);
+      float det = dot(dpx, r1);
+      vec3 grad = sign(det) * (dhx * r1 + dhy * r2);
+      n = normalize(abs(det) * n - 0.35 * grad);
+      nl = dot(n, L);
+      col = tint * mix(1.0, texture2D(map, vUv).r, 0.6);
+    }
     // acabamento da referência: vinil/massinha com luz de estúdio macia (difusa envolvente + céu/chão + brilho)
     if (kind == 0 && uRig > 0.5 && vQ.z > -0.02) col = drawFace(col, vQ.xy, 1.0);
     vec3 Hh = normalize(L + V);
@@ -371,6 +382,13 @@ export const INK = new THREE.ShaderMaterial({
 // contorno fino da referência (1,6 px na largura de 1080, marrom-escuro)
 export const INK_REF = new THREE.ShaderMaterial({
   uniforms: {res: {value: new THREE.Vector2(1080, 1920)}, px: {value: 3.6}},
+  vertexShader: inkVert,
+  fragmentShader: 'void main(){ gl_FragColor = vec4(pow(vec3(0.12,0.08,0.07), vec3(2.2)), 1.0); }',
+  side: THREE.BackSide,
+});
+
+export const INK_FINO = new THREE.ShaderMaterial({
+  uniforms: {res: {value: new THREE.Vector2(1080, 1920)}, px: {value: 1.4}},
   vertexShader: inkVert,
   fragmentShader: 'void main(){ gl_FragColor = vec4(pow(vec3(0.12,0.08,0.07), vec3(2.2)), 1.0); }',
   side: THREE.BackSide,

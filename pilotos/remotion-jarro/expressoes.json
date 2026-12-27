@@ -1,5 +1,5 @@
 {
- "versao": 3,
+ "versao": 3.1,
  "referencia_desenho": "folhas 1-4 do Bruno, 26/12/2026 (ordem da lista de 67)",
  "data": "2026-12-26",
  "origem": "especificação EXPRESSÕES, CÂMERA E COR do Bruno",
@@ -88,8 +88,8 @@
    "olhar_y": 0,
    "sobrancelha_altura": 1.0,
    "sobrancelha_angulo": 8,
-   "boca_abertura": 0.8,
-   "boca_largura": 0.3,
+   "boca_abertura": 0.7,
+   "boca_largura": 0.28,
    "boca_curva": 0,
    "cabeca_inclinacao": -4,
    "cabeca_giro": 0,
@@ -134,15 +134,15 @@
    "grupo": "base"
   },
   "raiva": {
-   "olho_abertura": 0.35,
+   "olho_abertura": 0.42,
    "pupila_tamanho": 0.45,
    "olhar_x": 0,
    "olhar_y": 0,
    "sobrancelha_altura": -1.0,
    "sobrancelha_angulo": -22,
-   "boca_abertura": 0.35,
-   "boca_largura": 0.8,
-   "boca_curva": -0.8,
+   "boca_abertura": 0.72,
+   "boca_largura": 0.78,
+   "boca_curva": -0.45,
    "cabeca_inclinacao": 6,
    "cabeca_giro": 0,
    "corpo_squash": 1.03,
@@ -160,13 +160,13 @@
    "grupo": "base"
   },
   "deboche": {
-   "olho_abertura": 0.4,
+   "olho_abertura": 0.42,
    "pupila_tamanho": 0.5,
    "olhar_x": 0,
    "olhar_y": 0,
    "sobrancelha_altura": 0.4,
    "sobrancelha_angulo": -6,
-   "boca_abertura": 0.15,
+   "boca_abertura": 0.04,
    "boca_largura": 0.65,
    "boca_curva": 0.7,
    "cabeca_inclinacao": -8,
@@ -181,7 +181,7 @@
    "pele_verde": 0,
    "olheira": 0,
    "iris": 0,
-   "dentes": 2,
+   "dentes": 0,
    "simbolo": 0,
    "grupo": "base"
   },
@@ -291,15 +291,15 @@
    "grupo": "base"
   },
   "pensando": {
-   "olho_abertura": 0.45,
+   "olho_abertura": 0.7,
    "pupila_tamanho": 0.5,
-   "olhar_x": 0,
-   "olhar_y": 0,
+   "olhar_x": 0.55,
+   "olhar_y": 0.55,
    "sobrancelha_altura": 0.2,
    "sobrancelha_angulo": -8,
    "boca_abertura": 0.05,
-   "boca_largura": 0.4,
-   "boca_curva": 0,
+   "boca_largura": 0.3,
+   "boca_curva": -0.1,
    "cabeca_inclinacao": 11,
    "cabeca_giro": 0,
    "corpo_squash": 1.0,
@@ -493,7 +493,7 @@
    "grupo": "positivas"
   },
   "confiante": {
-   "olho_abertura": 0.45,
+   "olho_abertura": 0.62,
    "pupila_tamanho": 0.5,
    "olhar_x": 0,
    "olhar_y": 0,
@@ -517,7 +517,7 @@
    "dentes": 0,
    "simbolo": 0,
    "grupo": "positivas",
-   "leitura": 1.2
+   "leitura": 1.0
   },
   "vitória": {
    "olho_abertura": 0.9,
