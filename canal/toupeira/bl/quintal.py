@@ -152,7 +152,9 @@ GROUND.data.materials[0] = _cm
 # gramado único e uniforme do montinho até a varanda (sem faixas de densidade diferente), sem grama na calçada.
 # A grama longe do mundo A sai (o gramado novo cobre o fundo dos planos de perto com a mesma grama).
 GRASS_FAR.hide_render = True; PERM.add(GRASS_FAR.name)
-GQ = hair_patch('grama_quintal', 0.0, -(HOUSE_D + PV) / 2 - 1.5, 12.5, (HOUSE_D - PV) / 2 + 4.0, 90000, 0.07, 7, 'grama', rr=0.0013,
+_src = open(os.path.join(HERE, 'mundo_a.py')).read(); _i = _src.index('def hair_patch'); _j = _src.index('\nGRASS_NEAR', _i)
+exec(_src[_i:_j].replace('def hair_patch', 'def hair_patch_fino').replace('int(sx * 8)', 'int(sx * 24)').replace('int(sy * 8)', 'int(sy * 24)'))   # malha 3x mais fina: o buraco do montinho fica redondo
+GQ = hair_patch_fino('grama_quintal', 0.0, -(HOUSE_D + PV) / 2 - 1.5, 12.5, (HOUSE_D - PV) / 2 + 4.0, 90000, 0.07, 7, 'grama', rr=0.0013,
                 avoid=(0.0, -HOUSE_D, 1.42), seed=31)
 _vg = GQ.vertex_groups['dens']
 for v in GQ.data.vertices:                                        # calçada: densidade zero (com 12 cm de borda)
