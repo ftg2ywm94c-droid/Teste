@@ -233,6 +233,7 @@ LA = [light('AREA', 'key', tuple(MID + VD * 0.30 + sd_ * 0.18 + Vector((0, 0, 0.
 LX = [(light('AREA', 'key_x', tuple(P_PALM + NRM * 0.12 + Vector((-0.05, 0, 0.12))), 1.0, 0.12, (1.0, 0.97, 0.92), tuple(P_PALM)), 4.0),
       (light('AREA', 'rim_x', tuple(P_PALM - NRM * 0.06 + Vector((0.05, 0.03, 0.06))), 1.0, 0.08, (1.0, 0.92, 0.85), tuple(P_PALM)), 2.5)]
 L_IN = light('POINT', 'luz_dentro', tuple(HR @ Vector((0, 0.005, 0.0012))), 0.06, 0, (1.0, 0.85, 0.7), (0, 0, 0)); L_IN.data.shadow_soft_size = 0.002
+LA_E = [l.data.energy for l in LA]
 def xr_at(t, end=False):
     if end: return 1.0 - sstep(29.95, 30.75, t)
     return sstep(1.75, 2.75, t)
@@ -245,6 +246,8 @@ def state_A(t, end=False):
     tumble_pose(t)
     x = xr_at(t, end); set_xr(x); set_glow(bone=0.08 * x, amber=amber_at(t, end) * min(1.0, x * 1.5))
     for l, e in LX: l.data.energy = e * x
+    kq = 1.0 if end else sstep(0.9, 1.9, t)                                    # luzes de estúdio da toupeira só acendem quando a câmera chega (no plano aberto do quintal não aparece círculo de luz)
+    for l, e in zip(LA, LA_E): l.data.energy = e * kq
     L_IN.data.energy = 0.06 * x
     bpy.context.view_layer.update()
     loc, tg, lens = (CAM_E if end else CAM_A).at(t)

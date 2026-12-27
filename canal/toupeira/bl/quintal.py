@@ -153,3 +153,6 @@ _mr = _N.new('ShaderNodeMapRange'); _mr.inputs['From Min'].default_value = 1.6; 
 _nt.links.new(_vl.outputs['Value'], _mr.inputs['Value']); _nt.links.new(_mr.outputs['Result'], _mx.inputs['Factor'])
 _nt.links.new(_mx.outputs[2], _pb.inputs['Base Color'])
 GROUND.data.materials[0] = _cm
+for _n in ('grama_longe', 'grama_casa-1', 'grama_casa1'):          # o chão por baixo da grama rala também fica verde longe do montinho
+    _o = bpy.data.objects.get(_n)
+    if _o: _o.data.materials[0] = _cm
