@@ -265,13 +265,15 @@ for o in bpy.data.objects:                                                      
     if o.name not in PERM: o.hide_viewport = False
 R0_D = R_.location.copy(); ROT0_D = R_.rotation_euler.to_matrix().copy()
 # arrays da parede (vetorizado: só a borda de escavação anda)
+def sst(a, b, x): u = np.clip((x - a) / (b - a), 0.0, 1.0); return u * u * (3 - 2 * u)
 _wv = np.array([v.co[:] for v in WALL.data.vertices]); WX = _wv[:, 0] - DX.x; WZ = _wv[:, 2] - DX.z
 _zu = np.unique(np.round(WZ, 7)); _nw = {z: 0.004 * _nz.noise(Vector((0.3, z * 40, 1.0))) for z in _zu}
 WN = np.array([_nw[z] for z in np.round(WZ, 7)])
 _xu = np.unique(np.round(WX, 7)); _z0 = {x: PZ0 + 0.005 * _nz.noise(Vector((x * 35, 0.7, 2.0))) for x in _xu}; _z1 = {x: PZ1 + 0.005 * _nz.noise(Vector((x * 30, 1.9, 3.0))) for x in _xu}
 WZ0 = np.array([_z0[x] for x in np.round(WX, 7)]); WZ1 = np.array([_z1[x] for x in np.round(WX, 7)])
+_win = sst(0.018, 0.026, WX) * (1.0 - sst(0.048, 0.056, WX))                   # o teto do bolsão sobe onde passa a garra de cima (não raspa o teto)
+WZ1 = WZ1 + np.maximum(0.0, 0.0300 - WZ1) * _win
 WR = np.array([0.0018 * _nz.noise(Vector((x * 90, z * 90, 2.0))) + 0.0007 * _nz.noise(Vector((x * 400, z * 400, 5.0))) for x, z in zip(WX, WZ)])
-def sst(a, b, x): u = np.clip((x - a) / (b - a), 0.0, 1.0); return u * u * (3 - 2 * u)
 INZ = sst(WZ0 - 0.007, WZ0 + 0.004, WZ) * (1.0 - sst(WZ1 - 0.004, WZ1 + 0.007, WZ))
 def adv_D(t):
     """avanço da mão (m, +X) e descida (m, -Z) na terra em corte."""
