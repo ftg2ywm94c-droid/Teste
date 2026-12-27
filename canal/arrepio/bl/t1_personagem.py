@@ -169,7 +169,9 @@ def look(loc, tgt, lens, fstop, focus):
     cam.location = loc; cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); cam_d.lens = lens
     cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = fstop; cam_d.dof.focus_distance = (Vector(focus) - Vector(loc)).length
 if CLOSE:                                                                    # zoom no contato mão × antebraço
-    tg = TP + TN * 0.01; look(tg + (TN * 0.7 + Vector((0.25, -0.75, 0.15))).normalized() * 0.26, tg, 85, 8.0, TP)
+    ax = (w1 - w0).normalized(); sd = ax.cross(TN).normalized()
+    if sd.y > 0: sd = -sd                                                      # vista de lado, do lado da câmera: mostra a borda dos dedos apoiada na pele
+    tg = TP + TN * 0.012; look(tg + (TN * 0.45 + sd + Vector((0, -0.2, 0))).normalized() * 0.42, tg, 85, 11.0, TP)
 else:                                                                        # câmera alta, ~25° de cima, peito para cima + antebraço
     tg = W('head') * 0.45 + TP * 0.55 + Vector((0, 0, 0.07)); look(tg + Vector((0.24, -1.15, 0.55)), tg, 45, 4.0, TP * 0.6 + W('head') * 0.4)
 r = sc.render; r.engine = 'CYCLES'; sc.cycles.samples = SPP; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 8
