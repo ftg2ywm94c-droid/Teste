@@ -21,6 +21,13 @@ FOLHAS = {
   'prefeito': dict(src='public/v5/src/prefeito-poses.webp', separa=False, poses={
      1: ('incredulidade_sobrancelha', (0, 470, 460, 1020)), 2: ('neutro', (470, 890, 460, 1020)),
      3: ('surpreso', (890, 1340, 460, 1020)), 4: ('raiva_apontando', (1340, 1792, 460, 1020))}),
+  # pacote v6
+  'rafael6': dict(src='public/v6/src/rafael-transicao-jarro.webp', out='public/v6/rafael', separa=True, poses={
+     1: ('jarro_baixo', (30, 390, 380, 1060)), 2: ('jarro_subindo', (390, 730, 380, 1060)), 3: ('jarro_no_peito', (730, 1050, 380, 1060)),
+     4: ('mao_erguida', (1050, 1410, 380, 1060)), 5: ('mao_no_jarro', (1410, 1760, 380, 1060))}),
+  'prefeito6': dict(src='public/v6/src/prefeito-extras.webp', out='public/v6/prefeito', separa=False, poses={
+     1: ('desconfiado_mao_no_queixo', (0, 495, 460, 1020)), 2: ('incredulo_bracos', (495, 900, 460, 1020)),
+     3: ('neutro', (900, 1320, 460, 1020)), 4: ('surpreso_maos_no_rosto', (1320, 1792, 460, 1020))}),
 }
 def matte(c):
     lum = c.mean(2); sat = c.max(2) - c.min(2)
@@ -62,7 +69,7 @@ def pisca(img, cx, cy, r):
         n += 1
     return pis, n
 def roda(nome, F):
-    A = np.asarray(Image.open(F['src']).convert('RGB')).astype(np.float32); out = f'public/v5/{nome}'; os.makedirs(out, exist_ok=True)
+    A = np.asarray(Image.open(F['src']).convert('RGB')).astype(np.float32); out = F.get('out', f'public/v5/{nome}'); os.makedirs(out, exist_ok=True)
     rig = {'up': UP, 'poses': {}}
     for k, (pn, (x0, x1, y0, y1)) in F['poses'].items():
         c = A[y0:y1, x0:x1]; rgba, fg = matte(c)
