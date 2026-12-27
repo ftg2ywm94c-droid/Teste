@@ -30,83 +30,83 @@
  },
  "cabecas": {
   "furia": {
-   "arq": "recorte/cabecas/00.png",
-   "w": 333,
-   "h": 345,
+   "arq": "recorte/cabecas_n/furia.png",
+   "w": 440,
+   "h": 440,
    "esc": 1.925233644859813,
    "piv": [
-    166.0,
-    334.0
+    219.5,
+    382.0
    ]
   },
   "deboche": {
-   "arq": "recorte/cabecas/01.png",
-   "w": 343,
-   "h": 350,
+   "arq": "recorte/cabecas_n/deboche.png",
+   "w": 440,
+   "h": 440,
    "esc": 1.925233644859813,
    "piv": [
-    171.0,
-    339.0
+    219.5,
+    382.0
    ]
   },
   "confiante": {
-   "arq": "recorte/cabecas/02.png",
-   "w": 332,
-   "h": 346,
+   "arq": "recorte/cabecas_n/confiante.png",
+   "w": 440,
+   "h": 440,
    "esc": 1.925233644859813,
    "piv": [
-    165.5,
-    335.0
+    219.5,
+    382.0
    ]
   },
   "ouvindo": {
-   "arq": "recorte/cabecas/03.png",
-   "w": 337,
-   "h": 347,
+   "arq": "recorte/cabecas_n/ouvindo.png",
+   "w": 440,
+   "h": 440,
    "esc": 1.925233644859813,
    "piv": [
-    168.0,
-    336.0
+    219.5,
+    382.0
    ]
   },
   "superior": {
-   "arq": "recorte/cabecas/04.png",
-   "w": 331,
-   "h": 345,
+   "arq": "recorte/cabecas_n/superior.png",
+   "w": 440,
+   "h": 440,
    "esc": 1.925233644859813,
    "piv": [
-    165.0,
-    334.0
+    219.5,
+    382.0
    ]
   },
   "gargalhada": {
-   "arq": "recorte/cabecas/05.png",
-   "w": 337,
-   "h": 348,
+   "arq": "recorte/cabecas_n/gargalhada.png",
+   "w": 440,
+   "h": 440,
    "esc": 1.925233644859813,
    "piv": [
-    168.0,
-    337.0
+    219.5,
+    382.0
    ]
   },
   "desprezo": {
-   "arq": "recorte/cabecas/06.png",
-   "w": 331,
-   "h": 347,
+   "arq": "recorte/cabecas_n/desprezo.png",
+   "w": 440,
+   "h": 440,
    "esc": 1.925233644859813,
    "piv": [
-    165.0,
-    336.0
+    219.5,
+    382.0
    ]
   },
   "surpreso": {
-   "arq": "recorte/cabecas/07.png",
-   "w": 328,
-   "h": 347,
+   "arq": "recorte/cabecas_n/surpreso.png",
+   "w": 440,
+   "h": 440,
    "esc": 1.925233644859813,
    "piv": [
-    163.5,
-    336.0
+    219.5,
+    382.0
    ]
   }
  },

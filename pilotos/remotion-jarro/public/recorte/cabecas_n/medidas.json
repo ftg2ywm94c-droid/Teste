@@ -1,0 +1,107 @@
+{
+ "tela": 440,
+ "piv": [
+  219.5,
+  382.0
+ ],
+ "ycut": 259.46,
+ "ref": "confiante",
+ "cabecas": {
+  "furia": {
+   "escala": 0.9928,
+   "dx": 51.65,
+   "dy": 50.34,
+   "iou": 0.977,
+   "larg": 318,
+   "alt": 331,
+   "topo": 56,
+   "esq": 58,
+   "dir": 375,
+   "base": 386
+  },
+  "deboche": {
+   "escala": 0.9703,
+   "dx": 43.36,
+   "dy": 54.0,
+   "iou": 0.9374,
+   "larg": 321,
+   "alt": 328,
+   "topo": 60,
+   "esq": 49,
+   "dir": 369,
+   "base": 387
+  },
+  "confiante": {
+   "escala": 1.0,
+   "dx": 0,
+   "dy": 0,
+   "iou": 1.0,
+   "larg": 320,
+   "alt": 334,
+   "topo": 53,
+   "esq": 60,
+   "dir": 379,
+   "base": 386
+  },
+  "ouvindo": {
+   "escala": 0.9975,
+   "dx": 54.08,
+   "dy": 47.36,
+   "iou": 0.9771,
+   "larg": 324,
+   "alt": 335,
+   "topo": 53,
+   "esq": 60,
+   "dir": 383,
+   "base": 387
+  },
+  "superior": {
+   "escala": 1.0108,
+   "dx": 44.52,
+   "dy": 45.03,
+   "iou": 0.9618,
+   "larg": 322,
+   "alt": 337,
+   "topo": 51,
+   "esq": 51,
+   "dir": 372,
+   "base": 387
+  },
+  "gargalhada": {
+   "escala": 0.9973,
+   "dx": 41.47,
+   "dy": 47.0,
+   "iou": 0.9483,
+   "larg": 325,
+   "alt": 335,
+   "topo": 53,
+   "esq": 47,
+   "dir": 371,
+   "base": 387
+  },
+  "desprezo": {
+   "escala": 1.0234,
+   "dx": 53.83,
+   "dy": 38.37,
+   "iou": 0.9592,
+   "larg": 327,
+   "alt": 343,
+   "topo": 44,
+   "esq": 60,
+   "dir": 386,
+   "base": 386
+  },
+  "surpreso": {
+   "escala": 1.0132,
+   "dx": 54.55,
+   "dy": 41.35,
+   "iou": 0.9814,
+   "larg": 320,
+   "alt": 339,
+   "topo": 48,
+   "esq": 61,
+   "dir": 380,
+   "base": 386
+  }
+ }
+}

@@ -115,7 +115,7 @@ export class Boneco25D {
       s.mesh.renderOrder = frente ? 5 : 2; s.mesh.position.z = (frente ? 5 : 2) * 0.004;
       s.mat.opacity = b.opacidade ?? 1;
     }
-    // cabeça: troca com cruzamento curto (A = saindo, B = entrando) e "pop" de 4 % na entrada
+    // cabeça: troca seca no quadro (cabeças normalizadas: mesmo disco do crânio e mesmo pivô de pescoço)
     const hc = P.cabeca || {exp: 'confiante'};
     const n = this.P(...C.pescoco);
     for (const s of [this.cabecaA, this.cabecaB]) {
@@ -127,8 +127,8 @@ export class Boneco25D {
     this.setPeca(this.cabecaB, R.cabecas[hc.expB || hc.exp]);
     this.cabecaA.mat.opacity = 1; this.cabecaB.mat.opacity = hc.expB ? mix : 0;
     this.cabecaB.mesh.visible = !!hc.expB && mix > 0.001;
-    const pop = 1 + (hc.pop || 0);
-    this.cabecaA.holder.scale.setScalar(pop); this.cabecaB.holder.scale.setScalar(pop);
+    // pacote 26/12: trocar expressão nunca muda tamanho nem posição -> escala da cabeça travada em 1 (sem "pop")
+    this.cabecaA.holder.scale.setScalar(1); this.cabecaB.holder.scale.setScalar(1);
     // sombra de contato: segue a pose (com pulo, encolhe e clareia)
     const lev = Math.max(0, P.pulo || 0);
     this.sombra.material.opacity = 0.42 * Math.max(0.3, 1 - lev * 3);

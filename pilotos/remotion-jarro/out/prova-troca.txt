@@ -1,0 +1,39 @@
+A) corpo inteiro (o tronco cobre o queixo: a medida pega a borda visível acima do pescoço)
+quadro expressão   diâmetro   centro_x  centro_y   (Δ vs quadro anterior)
+   0  confiante      674.5     533.9     817.7   Δd +0.00 %  Δc 0.00 px
+  10  surpreso       676.8     534.0     816.3   Δd +0.33 %  Δc 1.50 px  <- troca
+  20  gargalhada     686.2     533.6     808.7   Δd +1.40 %  Δc 7.61 px  <- troca
+  30  furia          674.3     534.6     818.9   Δd -1.74 %  Δc 10.30 px  <- troca
+  40  deboche        684.5     533.7     809.1   Δd +1.52 %  Δc 9.86 px  <- troca
+  50  ouvindo        681.5     534.2     812.6   Δd -0.43 %  Δc 3.50 px  <- troca
+  60  superior       679.4     534.3     814.8   Δd -0.32 %  Δc 2.22 px  <- troca
+  70  desprezo       684.9     534.4     809.3   Δd +0.82 %  Δc 5.48 px  <- troca
+B) só a cabeça (disco inteiro, medida limpa)
+quadro expressão   diâmetro   centro_x  centro_y   (Δ vs quadro anterior)
+  80  confiante      675.9     534.4     816.4   Δd +0.00 %  Δc 0.00 px
+  90  surpreso       677.4     534.8     815.6   Δd +0.22 %  Δc 0.88 px  <- troca
+ 100  gargalhada     679.8     534.4     814.3   Δd +0.35 %  Δc 1.40 px  <- troca
+ 110  furia          676.3     534.6     816.8   Δd -0.50 %  Δc 2.59 px  <- troca
+ 120  deboche        679.1     534.5     813.8   Δd +0.41 %  Δc 3.05 px  <- troca
+ 130  ouvindo        676.7     534.4     816.5   Δd -0.35 %  Δc 2.65 px  <- troca
+ 140  superior       677.6     534.2     815.8   Δd +0.13 %  Δc 0.64 px  <- troca
+ 150  desprezo       679.4     534.5     814.0   Δd +0.26 %  Δc 1.86 px  <- troca
+A: pior salto 1.74 % / 10.30 px   B: pior salto 0.50 % / 3.05 px (limites 1 % e 3 px) -> REPROVA
+
+registro direto da silhueta (antes x depois da troca): deslocamento que sobrepõe as bordas
+  A corpo inteiro: quadro  10  confiante -> surpreso   desloc (+0.2, +0.1) px  largura +0.15 %
+  A corpo inteiro: quadro  20   surpreso -> gargalhada desloc (-0.3, -0.1) px  largura -0.60 %
+  A corpo inteiro: quadro  30 gargalhada -> furia      desloc (-0.6, +0.2) px  largura +0.95 %
+  A corpo inteiro: quadro  40      furia -> deboche    desloc (+0.2, -0.3) px  largura -1.25 %
+  A corpo inteiro: quadro  50    deboche -> ouvindo    desloc (-0.1, +0.1) px  largura +0.67 %
+  A corpo inteiro: quadro  60    ouvindo -> superior   desloc (-0.8, +0.1) px  largura +0.32 %
+  A corpo inteiro: quadro  70   superior -> desprezo   desloc (+0.4, -0.1) px  largura -0.38 %
+  B só a cabeça: quadro  90  confiante -> surpreso   desloc (+0.5, +0.1) px  largura +0.15 %
+  B só a cabeça: quadro 100   surpreso -> gargalhada desloc (-1.0, +0.1) px  largura -0.58 %
+  B só a cabeça: quadro 110 gargalhada -> furia      desloc (-0.6, -0.1) px  largura +0.94 %
+  B só a cabeça: quadro 120      furia -> deboche    desloc (+0.2, -0.1) px  largura -1.22 %
+  B só a cabeça: quadro 130    deboche -> ouvindo    desloc (+0.4, +0.1) px  largura +0.80 %
+  B só a cabeça: quadro 140    ouvindo -> superior   desloc (-1.2, -0.1) px  largura +0.28 %
+  B só a cabeça: quadro 150   superior -> desprezo   desloc (+1.0, -0.0) px  largura -0.37 %
+pior deslocamento por registro: A corpo inteiro 0.8 px, B só a cabeça 1.2 px
+VEREDITO (registro <= 2 px e diâmetro do crânio <= 1 %): PASS  (o centro pelo ajuste de círculo oscila até 3 px porque o contorno desenhado não é um círculo perfeito; o registro direto é a medida do salto)

@@ -26,9 +26,10 @@ CAB = ['furia', 'deboche', 'confiante', 'ouvindo', 'superior', 'gargalhada', 'de
 rig = {'escala_px_m': None, 'corpo': {'pes_y': 1595, 'centro_x': 704, 'pescoco': [704, 862], 'tronco_base': [704, 1212],
        'ombro_d': [538, 912], 'ombro_e': [870, 912], 'quadril_d': [615, 1196], 'quadril_e': [791, 1196]},
        'cabecas': {}, 'bracos': {}, 'pernas': {}, 'tronco': None}
-for i, n in enumerate(CAB):
-    p = J['cabecas'][i]; m = mask(p['arq']); ys, xs = np.nonzero(m)
-    rig['cabecas'][n] = dict(arq=p['arq'], w=p['w'], h=p['h'], esc=S_CAB, piv=[float((xs.min() + xs.max()) / 2), float(ys.max()) - 4])
+# cabeças normalizadas (tools/normalizar_cabecas.py): mesma tela, mesmo disco do crânio, mesmo pivô de pescoço
+N = json.load(open('public/recorte/cabecas_n/medidas.json'))
+for n in CAB:
+    rig['cabecas'][n] = dict(arq=f'recorte/cabecas_n/{n}.png', w=N['tela'], h=N['tela'], esc=S_CAB, piv=N['piv'])
 p = J['partes'][3]; m = mask(p['arq']); ys, xs = np.nonzero(m)
 rig['tronco'] = dict(arq=p['arq'], w=p['w'], h=p['h'], esc=S_PAR, piv=[float((xs.min() + xs.max()) / 2), float(ys.max()) - 3])
 for i, (n, lado) in BRACOS.items():

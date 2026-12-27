@@ -1,6 +1,7 @@
 import React from 'react';
 import {Composition} from 'remotion';
 import {Teste25D} from './Teste25D';
+import {ProvaTroca25D} from './ProvaTroca25D';
 import {Piloto} from './Piloto';
 import {Folha} from './Folha';
 import {Elenco} from './Elenco';
@@ -8,6 +9,7 @@ import {Tunel} from './Tunel';
 export const Root: React.FC = () => (
   <>
     <Composition id="Piloto" component={Piloto} durationInFrames={300} fps={30} width={1080} height={1920} />
+    <Composition id="ProvaTroca25D" component={ProvaTroca25D} durationInFrames={160} fps={30} width={1080} height={1920} />
     <Composition id="Teste25D" component={Teste25D} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="Tunel" component={Tunel} durationInFrames={450} fps={30} width={1080} height={1920} />
     <Composition id="Elenco" component={Elenco} durationInFrames={17} fps={30} width={600} height={800} />

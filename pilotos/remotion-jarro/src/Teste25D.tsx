@@ -65,19 +65,15 @@ export function pose25(t) {
   const bal = 0.012 * Math.sin(t * 2 * Math.PI / 3.6);               // balanço 0,7°
   // cabeça: trocas no quadro da palavra de impacto (1,6 s e 3,3 s), cruzamento de 130 ms, pop com 10 % de overshoot
   const trocas = [[0, 'confiante'], [1.6, 'surpreso'], [3.3, 'gargalhada']];
-  // troca seca no quadro da palavra (recorte não dissolve bem) + pop de escala: 0,97 no corte, pico 1,045 em 90 ms
-  // (overshoot), assenta em 1,00 aos 200 ms (easeOutCubic)
+  // troca seca no quadro da palavra; cabeças normalizadas, sem "pop" de escala (tamanho e posição nunca mudam)
   let exp = 'confiante', pop = 0;
-  for (const [ti, e] of trocas) if (t >= ti) {
-    exp = e;
-    const dt = t - ti;
-    if (ti > 0 && dt < 0.2) pop = dt < 0.09 ? lerp(-0.03, 0.045, eoc(dt / 0.09)) : lerp(0.045, 0, eoc((dt - 0.09) / 0.11));
-  }
+  for (const [ti, e] of trocas) if (t >= ti) exp = e;
   const expB = null, mix = 1;
-  // gargalhada: corpo pula de leve no ritmo do riso (3,5 Hz), cabeça vai para trás
-  const ri = ease01(t, 3.25, 3.45);
-  const pulo = ri * 0.022 * Math.abs(Math.sin(t * Math.PI * 3.5));
-  const inclina = lerp(0.035, -0.025, ease01(t, 1.55, 1.75, eoc)) * (1 - ri) + ri * (-0.05 + 0.03 * Math.sin(t * Math.PI * 7));
+  // gargalhada: sem pulo do corpo (o salto lia como cabeça pulando); a cabeça só inclina para trás no pescoço
+  // (-2,9°) e balança devagar ±0,8° a 2,2 Hz; o pivô do pescoço não sai do lugar
+  const ri = ease01(t, 3.3, 3.55, eoc);
+  const pulo = 0;
+  const inclina = lerp(0.035, -0.025, ease01(t, 1.55, 1.75, eoc)) * (1 - ri) + ri * (-0.05 + 0.014 * Math.sin((t - 3.3) * 2 * Math.PI * 2.2));
   // braço direito da tela: sobe girando no ombro (1,25–1,6 s), troca para a mão aberta acenando, gesticula, desce (3,0–3,4 s)
   const sobe = ease01(t, 1.25, 1.6, CURVA.picoSuave), desce = ease01(t, 3.0, 3.38, CURVA.picoSuave);
   let bracoE;
@@ -86,7 +82,7 @@ export function pose25(t) {
   else bracoE = {peca: 'repouso', rot: 2.6 * (1 - desce)};
   if (t >= 3.0 && t < 3.19) bracoE.rot += -0.9 * ease01(t, 3.0, 3.19, eio);           // começa a descer ainda na mão aberta
   // braço esquerdo da tela: acompanha a respiração; na gargalhada vai para a barriga (palma para cima)
-  const bracoD = {peca: 'repouso', rot: 0.03 * Math.sin(t * 2 * Math.PI / 2.8) + ri * 0.08 * Math.sin(t * Math.PI * 7)};
+  const bracoD = {peca: 'repouso', rot: 0.03 * Math.sin(t * 2 * Math.PI / 2.8) + ri * 0.04 * Math.sin((t - 3.3) * 2 * Math.PI * 2.2)};
   return {respira: resp, balanco: bal, pulo, cabeca: {exp, expB, mix, inclina, pop}, bracoE, bracoD, frente: {E: t >= 1.6 && t < 3.19}};
 }
 
