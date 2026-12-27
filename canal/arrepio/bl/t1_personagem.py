@@ -59,7 +59,7 @@ def dir_(az, el): return Vector((math.cos(el) * math.sin(az), -math.cos(el) * ma
 def pose_L(u_az, u_el, l_az, l_el):
     D.aim(arm, P['upperarm01.L'], dir_(u_az, u_el)); D.aim(arm, P['upperarm02.L'], dir_(u_az, u_el)); D.aim(arm, P['lowerarm01.L'], dir_(l_az, l_el)); upd()
 # alvo de pose: cotovelo junto ao corpo, um pouco à frente; antebraço quase horizontal atravessando a frente do peito
-XL0 = [math.radians(v) for v in (18, -72, -68, 11)]
+XL0 = [math.radians(v) for v in (23, -67, -15, 6)]   # antebraço esquerdo à frente do corpo (ele olha o arrepio no braço), longe do peito
 def cost_L(x):
     pose_L(*x); dv = sum((a - b) ** 2 for a, b in zip(x, XL0))
     return viol_torso('L') * 4e4 + dv * 0.6
@@ -110,7 +110,7 @@ SUB = body.modifiers['Subdivision']; lv = (SUB.levels, SUB.render_levels); SUB.l
 co, selF, faces = eval_pts('antebraco_L')
 fa = [f for f in faces if all(selF[i] for i in f)]
 TREE_F = BVHTree.FromPolygons([Vector(c) for c in co], fa)
-w0, w1 = W('lowerarm01.L'), W('wrist.L'); T = w0.lerp(w1, 0.32)   # perto do cotovelo: braços cruzados, o direito por cima
+w0, w1 = W('lowerarm01.L'), W('wrist.L'); T = w0.lerp(w1, 0.48)   # meio do antebraço, que está à frente do corpo
 hit = TREE_F.ray_cast(T + Vector((0, -0.06, 0.12)), (T - (T + Vector((0, -0.06, 0.12)))).normalized(), 0.5)
 TP, TN = hit[0], hit[1].normalized()                                         # ponto do antebraço onde a palma apoia (lado de cima/fora)
 print('ANTEBRACO alvo', tuple(round(x, 3) for x in TP), 'normal', tuple(round(x, 2) for x in TN))
@@ -149,8 +149,8 @@ def desce(x, step):
             if step < math.radians(0.3): break
     return x, best_c
 cands = []
-for u0 in (-40, -15, 10):
-    for l0 in (25, 55, 85):
+for u0 in (-30, 0):
+    for l0 in (40, 80):
         cands.append(desce([math.radians(v) for v in (u0, -60, l0, 15, -60)], math.radians(10)))
 x, best_c = min(cands, key=lambda c: c[1]); print('MULTI', sorted(round(c[1], 3) for c in cands))
 step = math.radians(2)

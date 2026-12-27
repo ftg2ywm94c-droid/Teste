@@ -1,0 +1,171 @@
+# Cachalote — quadros de teste do personagem fixo na situação (nadando no mar, antes da boca fechar).
+# Personagem fixo assets/personagem-raio-x.blend (MPFB 2, aprovado): só pose, expressão e roupa de banho (calção feito da própria malha do corpo).
+#   blender -b -P personagem_mar.py -- <saida_dir> <nado|rosto|mao_aberta|mao_fechada> [spp] [res_scale]
+import bpy, sys, os, math, json
+import numpy as np
+from mathutils import Vector
+argv = sys.argv[sys.argv.index('--') + 1:]
+OUT, SHOT = argv[0], argv[1]; SPP = int(argv[2]) if len(argv) > 2 else 32; RS = float(argv[3]) if len(argv) > 3 else 0.5
+os.makedirs(OUT, exist_ok=True)
+bpy.ops.wm.open_mainfile(filepath='/home/user/Teste/assets/personagem-raio-x.blend')
+sys.path.insert(0, '/home/user/Teste/.claude/skills/zack-history-short/scripts'); import doc_pose as D
+sc = bpy.context.scene; arm = bpy.data.objects['Raio_rig']; body = bpy.data.objects['Raio_body']; P = arm.pose.bones
+def upd(): bpy.context.view_layer.update()
+def W(b, tail=False): upd(); pb = P[b]; return arm.matrix_world @ (pb.tail if tail else pb.head)
+
+# ---------------- roupa de banho: tira camiseta/calça e sapato; calção de banho feito da própria malha do corpo
+# (cópia da região do quadril, empurrada 5 mm para fora, com o mesmo rig e os mesmos pesos — variação de roupa sem mudar o rig)
+import bmesh
+for n in ('Human.male_casualsuit06', 'Human.shoes05'): bpy.data.objects[n].hide_render = True; bpy.data.objects[n].hide_viewport = True
+for m in body.modifiers:
+    if m.name.startswith('Delete.'): m.show_render = m.show_viewport = False
+def rest_head(b): return arm.matrix_world @ arm.data.bones[b].head_local
+Z_HIP = (rest_head('upperleg01.L').z + rest_head('upperleg01.R').z) / 2; Z_BELT = rest_head('spine01').z + 0.035; Z_CUT = Z_HIP - 0.19
+gi = {g.name: g.index for g in body.vertex_groups}; braco = {gi[n] for n in gi if any(k in n for k in ('arm', 'wrist', 'finger', 'metacarpal', 'hand'))}
+# coordenadas de repouso de verdade (com as shape keys de proporção do MPFB), lidas da malha avaliada com o rig em REST
+_pp = arm.data.pose_position; arm.data.pose_position = 'REST'
+_mods = [(m, m.show_viewport) for m in body.modifiers if m.type in ('MASK', 'SUBSURF', 'NODES')]
+for m, _ in _mods: m.show_viewport = False
+upd(); _e = body.evaluated_get(bpy.context.evaluated_depsgraph_get()); _me = _e.to_mesh()
+assert len(_me.vertices) == len(body.data.vertices)
+REST = [body.matrix_world @ v.co for v in _me.vertices]; _e.to_mesh_clear()
+for m, sv in _mods: m.show_viewport = sv
+arm.data.pose_position = _pp; upd()
+def regiao(v, enc=0.0):
+    co = REST[v.index]
+    if not (Z_CUT + enc < co.z < Z_BELT - enc): return False
+    w = {g.group: g.weight for g in v.groups}
+    if w.get(gi['body'], 0) < 0.5 or sum(w.get(k, 0) for k in braco) > 0.05: return False
+    return True
+cal = body.copy(); cal.data = body.data.copy(); cal.name = 'calcao'; sc.collection.objects.link(cal)
+bm = bmesh.new(); bm.from_mesh(cal.data); bm.verts.ensure_lookup_table()
+keep = {v.index for v in cal.data.vertices if regiao(v)}
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.index not in keep], context='VERTS'); bm.to_mesh(cal.data); bm.free()
+for m in list(cal.modifiers):
+    if m.type not in ('ARMATURE', 'SUBSURF'): cal.modifiers.remove(m)
+dsp = cal.modifiers.new('folga', 'DISPLACE'); dsp.strength = 0.005; dsp.mid_level = 0.0
+while cal.modifiers.find('folga') > cal.modifiers.find('Subdivision'): bpy.context.view_layer.objects.active = cal; bpy.ops.object.modifier_move_up(modifier='folga')
+mc = bpy.data.materials.new('calcao'); ntc = mc.node_tree; Nc = ntc.nodes; bc = Nc['Principled BSDF']
+bc.inputs['Base Color'].default_value = (0.03, 0.09, 0.22, 1); bc.inputs['Roughness'].default_value = 0.55; bc.inputs['Coat Weight'].default_value = 0.4; bc.inputs['Coat Roughness'].default_value = 0.1
+tw = Nc.new('ShaderNodeTexNoise'); tw.inputs['Scale'].default_value = 900; bp_ = Nc.new('ShaderNodeBump'); bp_.inputs['Strength'].default_value = 0.15
+ntc.links.new(tw.outputs['Fac'], bp_.inputs['Height']); ntc.links.new(bp_.outputs['Normal'], bc.inputs['Normal'])
+cal.data.materials.clear(); cal.data.materials.append(mc)
+# o corpo some por baixo do calção (como as roupas do MPFB fazem), um pouco para dentro da borda: nada atravessa o tecido
+dg_ = body.vertex_groups.new(name='Delete.calcao')
+for v in body.data.vertices:
+    if regiao(v, enc=0.012): dg_.add([v.index], 1.0, 'REPLACE')
+mk = body.modifiers.new('Delete.calcao', 'MASK'); mk.vertex_group = 'Delete.calcao'; mk.invert_vertex_group = True
+# pele molhada: verniz fino por cima (gotas/filme d'água)
+skin = body.material_slots[0].material; bs = [n for n in skin.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'][0]
+bs.inputs['Coat Weight'].default_value = 0.55; bs.inputs['Coat Roughness'].default_value = 0.06; bs.inputs['Coat IOR'].default_value = 1.33
+
+# ---------------- rosto: susto (sobrancelhas sobem, olhos arregalados, boca abrindo)
+FACE = {'browInnerUp': 1.3, 'browOuterUpLeft': 0.9, 'browOuterUpRight': 0.9, 'eyeWideLeft': 1.2, 'eyeWideRight': 1.2, 'jawOpen': 0.55,
+        'mouthStretchLeft': 0.45, 'mouthStretchRight': 0.45, 'mouthLowerDownLeft': 0.5, 'mouthLowerDownRight': 0.5, 'mouthUpperUpLeft': 0.25, 'mouthUpperUpRight': 0.25}
+for ob in [o for o in bpy.data.objects if o.type == 'MESH' and o.data.shape_keys]:
+    for kb in ob.data.shape_keys.key_blocks:
+        if kb.name.startswith('!ex-'): kb.value = FACE.get(kb.name[4:], 0.0)
+nd = skin.node_tree.nodes
+if 'wrinkle_fore' in nd: nd['wrinkle_fore'].outputs[0].default_value = 0.9
+
+# ---------------- pose: boiando na vertical (pernadas), braços abertos com as palmas na superfície
+bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='POSE')
+def nrm(*v): return Vector(v).normalized()
+D.rot_world(arm, P['spine02'], Vector((1, 0, 0)), -4); D.rot_world(arm, P['neck01'], Vector((1, 0, 0)), -8)     # peito um pouco para trás, queixo para cima
+D.rot_world(arm, P['head'], Vector((1, 0, 0)), -6); D.rot_world(arm, P['head'], Vector((0, 0, 1)), 10)          # olha para a câmera/para o lado da boca
+for s, sg in (('L', 1), ('R', -1)):
+    D.aim(arm, P['upperarm01.' + s], nrm(0.86 * sg, -0.30, -0.40)); D.aim(arm, P['upperarm02.' + s], nrm(0.86 * sg, -0.30, -0.40))
+    D.aim(arm, P['lowerarm01.' + s], nrm(0.55 * sg, -0.80, 0.0))
+for s, sg, a in (('L', 1, (0.10, -0.40, -0.91)), ('R', -1, (0.10, 0.18, -0.98))):                        # pernadas alternadas
+    D.aim(arm, P['upperleg01.' + s], nrm(a[0] * sg, a[1], a[2])); D.aim(arm, P['upperleg02.' + s], nrm(a[0] * sg, a[1], a[2]))
+D.aim(arm, P['lowerleg01.L'], nrm(0.04, 0.30, -0.95)); D.aim(arm, P['lowerleg01.R'], nrm(-0.04, 0.55, -0.83))
+upd()
+def palm_n(s):                                                                # normal do lado da palma
+    a_, b_, c_ = W('finger2-1.' + s), W('finger5-1.' + s), W('wrist.' + s); n = (b_ - c_).cross(a_ - c_).normalized()
+    return n if s == 'R' else -n
+for s in ('L', 'R'):                                                          # palma virada para baixo (apoia na água)
+    la = P['lowerarm02.' + s]; la.rotation_mode = 'XYZ'
+    best = min(range(-180, 180, 5), key=lambda a: (setattr(la, 'rotation_euler', (0, math.radians(a), 0)), upd(), -palm_n(s).dot(Vector((0, 0, -1))))[2])
+    la.rotation_euler = (0, math.radians(best), 0)
+FECHADA = SHOT == 'mao_fechada'
+OPEN = {'1': (0, 8, 6), '2': (4, 6, 4), '3': (4, 6, 4), '4': (5, 7, 5), '5': (6, 8, 6)}
+FIST = {'1': (18, 30, 28), '2': (62, 80, 42), '3': (66, 82, 44), '4': (68, 84, 46), '5': (70, 86, 48)}
+for s in ('L', 'R'):
+    curls = FIST if (FECHADA and s == 'R') else OPEN
+    for f, angs in curls.items():
+        for j, a in zip((1, 2, 3), angs):
+            pb = P.get('finger%s-%d.%s' % (f, j, s))
+            if pb: pb.rotation_mode = 'XYZ'; pb.rotation_euler = (math.radians(a), 0, math.radians((0 if FECHADA and s == 'R' else 4) * (int(f) - 3) * (1 if j == 1 else 0)))
+upd(); bpy.ops.object.mode_set(mode='OBJECT')
+
+# ---------------- mar: Ocean + espessura (volume fechado) + absorção verde-azulada; reflexo planar no topo (rugosidade 0,02)
+NIVEL = (W('upperarm01.L').z + W('upperarm01.R').z) / 2 - 0.05               # água logo abaixo dos ombros (só cabeça e ombros para fora)
+bpy.ops.object.mode_set(mode='POSE')
+for s, sg in (('L', 1), ('R', -1)):                                           # antebraço sobe até a palma ficar 2 cm dentro d'água
+    lo, hi = -0.6, 0.9
+    for _ in range(22):
+        el = (lo + hi) / 2; D.aim(arm, P['lowerarm01.' + s], nrm(0.55 * sg, -0.80, el)); upd()
+        pz = (W('wrist.' + s) + W('finger3-1.' + s)).z / 2
+        if pz < NIVEL - 0.02: lo = el
+        else: hi = el
+bpy.ops.object.mode_set(mode='OBJECT')
+palm_z = sum((W('wrist.' + s) + W('finger3-1.' + s)).z / 2 for s in ('L', 'R')) / 2                                                        # palmas 1,2 cm abaixo da superfície (apoiadas, não flutuando)
+bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, NIVEL)); sea = bpy.context.object; sea.name = 'mar'
+oc = sea.modifiers.new('ondas', 'OCEAN'); oc.geometry_mode = 'GENERATE'; oc.size = 1.0; oc.spatial_size = 40; oc.resolution = 10
+oc.wave_scale = 0.25; oc.choppiness = 0.0; oc.wind_velocity = 4.0; oc.random_seed = 4; oc.use_normals = True
+so = sea.modifiers.new('fundo', 'SOLIDIFY'); so.thickness = 3.0; so.offset = -1.0
+mw = bpy.data.materials.new('agua'); nt = mw.node_tree; N = nt.nodes; L = nt.links.new; b = N['Principled BSDF']
+b.inputs['Base Color'].default_value = (0.75, 0.92, 0.95, 1); b.inputs['Transmission Weight'].default_value = 1.0; b.inputs['IOR'].default_value = 1.333
+b.inputs['Roughness'].default_value = 0.02
+va = N.new('ShaderNodeVolumeAbsorption'); va.inputs['Color'].default_value = (0.20, 0.62, 0.68, 1); va.inputs['Density'].default_value = 1.4
+vs = N.new('ShaderNodeVolumeScatter'); vs.inputs['Color'].default_value = (0.35, 0.75, 0.80, 1); vs.inputs['Density'].default_value = 0.35
+ad = N.new('ShaderNodeAddShader'); L(va.outputs[0], ad.inputs[0]); L(vs.outputs[0], ad.inputs[1]); L(ad.outputs[0], N['Material Output'].inputs['Volume'])
+sea.data.materials.append(mw)
+# espuma clara em volta do corpo, só onde o corpo cruza a superfície (instâncias de gotas ficam para o beat 1 animado)
+
+# ---------------- céu e sol
+world = bpy.data.worlds.new('Ceu'); sc.world = world; wn = world.node_tree.nodes; wl = world.node_tree.links.new
+sk = wn.new('ShaderNodeTexSky')
+try: sk.sky_type = 'MULTIPLE_SCATTERING'
+except Exception:
+    try: sk.sky_type = 'NISHITA'
+    except Exception: pass
+try: sk.sun_elevation = math.radians(38); sk.sun_rotation = math.radians(200)
+except Exception: pass
+wl(sk.outputs[0], wn['Background'].inputs[0]); wn['Background'].inputs[1].default_value = 0.35
+sun_d = bpy.data.lights.new('Sol', 'SUN'); sun_d.energy = 3.2; sun_d.angle = math.radians(1.5); sun_d.color = (1.0, 0.96, 0.9)
+sun = bpy.data.objects.new('Sol', sun_d); sc.collection.objects.link(sun); sun.rotation_euler = (math.radians(52), 0, math.radians(200))
+fl = bpy.data.lights.new('Fill', 'AREA'); fl.size = 3; fl.energy = 250; fl.color = (0.85, 0.92, 1.0)
+flo = bpy.data.objects.new('Fill', fl); sc.collection.objects.link(flo)
+
+# ---------------- câmera
+cam_d = bpy.data.cameras.new('Cam'); cam = bpy.data.objects.new('Cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam; cam_d.clip_start = 0.01
+cam_d.sensor_fit = 'VERTICAL'; cam_d.sensor_height = 24
+def look(loc, tgt, lens, fstop=None, focus=None):
+    cam.location = loc; cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); cam_d.lens = lens
+    if fstop: cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = fstop; cam_d.dof.focus_distance = (Vector(focus or tgt) - Vector(loc)).length
+H = W('head'); CH = W('spine04') if 'spine04' in P else W('spine03')
+if SHOT == 'nado':        # câmera alta (beat 1): personagem no centro, braços abertos na água
+    tg = CH.lerp(H, 0.5); tg.z = NIVEL + 0.1; look(tg + Vector((0.5, -2.4, 2.6)), tg, 32, 5.6, H)
+elif SHOT == 'rosto':
+    look(H + Vector((0.24, -0.95, 0.16)), H + Vector((0, 0, 0.0)), 48, 4.0, H + Vector((0, -0.09, 0.06)))
+else:                     # mão direita na superfície, vista de cima/frente
+    hp = (W('wrist.R') + W('finger3-1.R')) / 2; look(hp + Vector((-0.10, -0.42, 0.30)), hp, 60, 5.6, hp)
+flo.location = cam.location + Vector((1.2, 0.3, 0.6)); flo.rotation_euler = (CH - flo.location).to_track_quat('-Z', 'Y').to_euler()
+
+r = sc.render; r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SPP; sc.cycles.use_denoising = True
+sc.cycles.max_bounces = 10; sc.cycles.transmission_bounces = 10; sc.cycles.volume_bounces = 1; sc.cycles.volume_step_rate = 4.0
+r.resolution_x, r.resolution_y = int(1080 * RS), int(1920 * RS); r.resolution_percentage = 100; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('THREADS', 4))
+sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
+
+# ---------------- conferência (regra do Bruno 27/12): corpo inteiro sem atravessar nada + câmera fora da geometria
+exec(open('/home/user/Teste/tools/check_corpo.py').read())
+RC = corpo_check(arm, [body, cal], tol_mm=0.3)
+LC, OKC = corpo_relatorio(RC, 'cachalote %s' % SHOT)
+exec(open('/home/user/Teste/tools/check_contact.py').read())
+CK = ContactCheck(fps=30, tol_mm=0.3, unit_mm=1000); CK.camera(cam, [body]); CK.frame(1)
+LC += ['- Câmera: %s' % ('fora da geometria' if not CK.fails else '; '.join(f[3] for f in CK.fails)),
+       '- Palmas: %.1f cm abaixo da superfície (remando na água, sem flutuar)' % ((NIVEL - palm_z) * 100)]
+open(os.path.join(OUT, 'contato_%s.md' % SHOT), 'w').write('\n'.join(LC) + '\n'); print('\n'.join(LC))
+if os.environ.get('NORENDER'): sys.exit(0)
+r.filepath = os.path.join(OUT, '%s.png' % SHOT); bpy.ops.render.render(write_still=True); print('OK', SHOT)
