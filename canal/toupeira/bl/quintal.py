@@ -191,5 +191,5 @@ def set_world(w):                                                 # o céu azul 
 print('QUINTAL OK', tuple(round(c, 2) for c in _hd), 'objetos', len(QCOL))
 GRASS_NEAR.data.materials[0] = _cm                                 # chão sob a grama fina também verde fora do montinho
 for _o in (GRASS_NEAR, GQ): _o.show_instancer_for_render = False      # só a grama aparece; a malha-base fica invisível (sem quadrado no gramado)
-_st = GRASS_NEAR.particle_systems[0].settings; _c = _st.count; _st.count = _c + 1; bpy.context.view_layer.update(); _st.count = _c   # redistribui a grama fina com o peso novo
+_st = GRASS_NEAR.particle_systems[0].settings; _st.count = 5200   # mesma densidade de antes perto do montinho (a área com grama fina encolheu de 7,5 para ~2,4 m²)
 bpy.context.view_layer.update()
