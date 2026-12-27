@@ -9,14 +9,14 @@ def shift(F, dx):
     L, T, N = F; r = (T - L).normalized().cross(UP).normalized(); return (L + r * dx, T + r * dx, N)
 def _H(F): return (F[1] - F[0]).length * 24.0 / F[2]
 # ---------------- mundo A (0–15,30 s): toupeira saindo → mão em raio-X → osso âmbar → dedos dobram
-H0 = 0.105
-F0 = fr(MID - _f * 0.006 - Vector((0, 0, 0.002)), VD + Vector((0, 0, 0.10)), H0, 50)
-M1 = Move(0.00, 1.20, 'freio', 'deriva (entrada da toupeira)', 'mão saindo', scale=1.10, truck=+0.007, lift=-0.010)
+H0 = 0.092
+F0 = shift(fr(MID - _f * 0.006 - Vector((0, 0, 0.002)), VD + Vector((0, 0, 0.10)), H0, 50), +0.014)
+M1 = Move(0.00, 1.20, 'freio', 'deriva (entrada da toupeira)', 'mão saindo', scale=1.08, lift=-0.008)
 EF = Rig(*F0, [M1]).at(1.20)                                     # quadro do fim (loop com a abertura)
 _d2 = (VD * 0.5 + NRM * 0.5).normalized()
 F2 = shift(fr(P_PALM.lerp(P_AMB, 0.55), _d2, _H(EF) / 1.43, 70), -0.006)
 F3 = fr(P_PALM, NRM, _H(F2) / 0.74, 85)
-_pre = [M1, Move(0.25, 3.48, 'pico_suave', '', '', to=F2), Move(2.30, 4.79, 'pico', '', '', to=F3)]
+_pre = [Move(0.00, 3.48, 'freio', '', '', to=F2), Move(2.20, 3.40, 'freio', '', '', scale=1.08, lift=-0.004), Move(2.30, 4.79, 'pico', '', '', to=F3)]
 _L3, _T3, _N3 = Rig(*F0, _pre).at(6.10); _r3 = (_T3 - _L3).normalized().cross(UP).normalized()
 _d4 = (_L3 - _T3).normalized(); _H4 = _H(F3) / 1.40
 F4 = (P_AMB + _d4 * (_H4 * 100 / 24.0) - _r3 * (1.5 * (P_AMB - _T3).dot(_r3)) + Vector((0, 0, -0.010)), P_AMB.copy(), 100.0)   # push-in no âmbar sem deslize lateral
@@ -26,8 +26,8 @@ F5 = fr(P_AMB.lerp(P_PALM, 0.30), _d5, _H(F4) / 0.80, 100)
 F7 = fr(P_PALM + FDIR * 0.004, rot_about(NRM, FDIR, -0.4 * _s5), _H(F5) / 1.14 / 0.88, 100, up=-0.020)
 F8 = fr(P_AMB, rot_about(NRM, FDIR, -0.2 * _s5), _H(F7) / 1.35, 100)
 CAM_A_MOVES = [
-    M1,
-    Move(0.25, 3.48, 'pico_suave', 'push-in na mão (pele vira raio-X)', 'dedo', to=F2),
+    Move(0.00, 3.48, 'freio', 'acompanha a toupeira saindo e entra na mão (pele vira raio-X)', 'dedo', to=F2),
+    Move(2.20, 3.40, 'freio', 'deriva descendo para a mão que acende', 'dedo', scale=1.08, lift=-0.004),
     Move(2.30, 4.79, 'pico_suave', 'reenquadra: mão inteira em raio-X', 'Mas', to=F3),
     Move(3.50, 6.10, 'pico_suave', 'push-in no osso âmbar', 'dedo.', to=F4),
     Move(4.82, 8.75, 'pico_suave', 'abre e gira 30° para o corte de lado', 'foice', to=F5),

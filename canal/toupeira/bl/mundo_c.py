@@ -129,6 +129,8 @@ def build_plate(t):
         L = sum(segs); c = Vector((bx, 0, bz)) + dv * (L * 0.62)
         add('ELLIPSOID', c, (L * 0.42, 0.0012 + 0.0004 * g, 0.0013 + 0.0003 * g), Vector((1, 0, 0)).rotation_difference(dv))
     g = falc_grow(t)
+    if g > 0.01:                                                                # recheio entre o remo e o ossinho (sem furo no tecido fino)
+        add('ELLIPSOID', (-0.0012, 0, -0.0085), (0.0062 * (0.5 + 0.5 * g), 0.0016, 0.0036))
     if g > 0.01:                                                                # o tecido estufa ao longo do ossinho que cresce
         k = max(1, int(round(20 * g)))
         for s0 in range(0, k, 2):                                               # gomos ao longo da curva do ossinho (segue a foice)
