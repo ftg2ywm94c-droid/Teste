@@ -201,4 +201,10 @@ exec(open('/home/user/Teste/tools/check_contact.py').read())
 CK = ContactCheck(fps=30, tol_mm=0.3, unit_mm=1000); CK.camera(cam, [body]); CK.frame(75)
 rep += ['- Câmera: %s' % ('fora da geometria' if not CK.fails else '; '.join(f[3] for f in CK.fails))]
 open(os.path.join(OUT, 'contato_T1%s.md' % ('_close' if CLOSE else '')), 'w').write('\n'.join(rep) + '\n'); print('\n'.join(rep))
+exec(open('/home/user/Teste/tools/check_corpo.py').read())
+ROUPA = [o for o in bpy.data.objects if o.type == 'MESH' and o.parent == arm and o.name.startswith('Human.') and any(k in o.name for k in ('suit', 'shoes', 'short'))]
+RC = corpo_check(arm, [body] + ROUPA, liberado={('mao_R', 'antebraco_L'): 0.3}, tol_mm=0.3)
+LC, OKC = corpo_relatorio(RC, 'T1 (2,50 s)'); print('\n'.join(LC))
+open(os.path.join(OUT, 'contato_T1%s.md' % ('_close' if CLOSE else '')), 'a').write('\n' + '\n'.join(LC) + '\n')
+if os.environ.get('NORENDER'): sys.exit(0)
 r.filepath = os.path.join(OUT, 'T1%s.png' % ('_close' if CLOSE else '')); bpy.ops.render.render(write_still=True); print('OK T1')
