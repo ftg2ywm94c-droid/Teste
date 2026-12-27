@@ -112,7 +112,7 @@ bpy.ops.object.mode_set(mode='OBJECT')
 palm_z = sum((W('wrist.' + s) + W('finger3-1.' + s)).z / 2 for s in ('L', 'R')) / 2                                                        # palmas 1,2 cm abaixo da superfície (apoiadas, não flutuando)
 bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, NIVEL)); sea = bpy.context.object; sea.name = 'mar'
 oc = sea.modifiers.new('ondas', 'OCEAN'); oc.geometry_mode = 'GENERATE'; oc.size = 1.0; oc.spatial_size = 40; oc.resolution = 10
-oc.wave_scale = 0.25; oc.choppiness = 0.0; oc.wind_velocity = 4.0; oc.random_seed = 4; oc.use_normals = True
+oc.wave_scale = 0.05; oc.choppiness = 0.0; oc.wind_velocity = 4.0; oc.random_seed = 4; oc.use_normals = True
 so = sea.modifiers.new('fundo', 'SOLIDIFY'); so.thickness = 3.0; so.offset = -1.0
 mw = bpy.data.materials.new('agua'); nt = mw.node_tree; N = nt.nodes; L = nt.links.new; b = N['Principled BSDF']
 b.inputs['Base Color'].default_value = (0.75, 0.92, 0.95, 1); b.inputs['Transmission Weight'].default_value = 1.0; b.inputs['IOR'].default_value = 1.333
@@ -167,5 +167,14 @@ CK = ContactCheck(fps=30, tol_mm=0.3, unit_mm=1000); CK.camera(cam, [body]); CK.
 LC += ['- Câmera: %s' % ('fora da geometria' if not CK.fails else '; '.join(f[3] for f in CK.fails)),
        '- Palmas: %.1f cm abaixo da superfície (remando na água, sem flutuar)' % ((NIVEL - palm_z) * 100)]
 open(os.path.join(OUT, 'contato_%s.md' % SHOT), 'w').write('\n'.join(LC) + '\n'); print('\n'.join(LC))
+if os.environ.get('DIAGZ'):
+    dg = bpy.context.evaluated_depsgraph_get()
+    e = sea.evaluated_get(dg); m = e.to_mesh(); zs = [(sea.matrix_world @ v.co).z for v in m.vertices]; e.to_mesh_clear()
+    import statistics; print('DIAG NIVEL', round(NIVEL, 3), 'mar z med/max', round(statistics.median(zs), 3), round(max(zs), 3), 'min', round(min(zs), 3))
+    e = body.evaluated_get(dg); m = e.to_mesh(); gi2 = {g.name: g.index for g in body.vertex_groups}
+    def gz(names):
+        ids = {gi2[n] for n in names}; z = [(body.matrix_world @ v.co).z for v in m.vertices if any(g.group in ids and g.weight > 0.5 for g in v.groups)]
+        return round(sum(z) / max(1, len(z)), 3)
+    print('DIAG malha mao_R', gz(['wrist.R']), 'ombro', gz(['clavicle.L', 'clavicle.R']), 'osso wrist', round(W('wrist.R').z, 3), 'osso ombro', round(W('upperarm01.L').z, 3)); e.to_mesh_clear()
 if os.environ.get('NORENDER'): sys.exit(0)
 r.filepath = os.path.join(OUT, '%s.png' % SHOT); bpy.ops.render.render(write_still=True); print('OK', SHOT)
