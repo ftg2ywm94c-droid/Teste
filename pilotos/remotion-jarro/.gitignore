@@ -16,3 +16,7 @@ public/modelos/
 out/camara/*.mp4
 out/camara/*.log
 out/camara/quadros/
+out/camara/*.mp4
+out/camara/partes/
+out/camara/inicio.txt
+out/camara/render.log

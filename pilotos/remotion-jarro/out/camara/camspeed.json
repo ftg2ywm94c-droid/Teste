@@ -1,136 +1,151 @@
 {
- "picos": 19,
- "pares": 18,
+ "lentas": [],
+ "picos": 21,
+ "pares": 20,
  "reprovados": 0,
- "menor_razao_pct": 13.5,
- "maior_razao_pct": 61.2,
+ "menor_razao_pct": 11.6,
+ "maior_razao_pct": 59.8,
  "janelas_1s_quase_paradas": 0,
  "falhas": [],
  "pares_lista": [
   {
-   "pico_a": 2.4,
-   "vale": 2.87,
-   "pico_b": 5.3,
-   "razao_pct": 25.8,
+   "pico_a": 3.83,
+   "vale": 5.13,
+   "pico_b": 5.87,
+   "razao_pct": 19.8,
    "ok": true
   },
   {
-   "pico_a": 5.3,
-   "vale": 7.0,
-   "pico_b": 7.53,
-   "razao_pct": 17.6,
+   "pico_a": 5.87,
+   "vale": 6.5,
+   "pico_b": 7.67,
+   "razao_pct": 44.8,
    "ok": true
   },
   {
-   "pico_a": 7.53,
-   "vale": 8.47,
-   "pico_b": 9.33,
-   "razao_pct": 16.6,
+   "pico_a": 7.67,
+   "vale": 9.0,
+   "pico_b": 9.6,
+   "razao_pct": 57.8,
    "ok": true
   },
   {
-   "pico_a": 9.33,
-   "vale": 10.37,
-   "pico_b": 12.57,
-   "razao_pct": 28.6,
+   "pico_a": 9.6,
+   "vale": 11.0,
+   "pico_b": 11.57,
+   "razao_pct": 25.6,
    "ok": true
   },
   {
-   "pico_a": 12.57,
-   "vale": 14.43,
-   "pico_b": 16.47,
-   "razao_pct": 22.7,
+   "pico_a": 11.57,
+   "vale": 13.5,
+   "pico_b": 14.7,
+   "razao_pct": 15.0,
    "ok": true
   },
   {
-   "pico_a": 16.47,
-   "vale": 18.03,
-   "pico_b": 18.6,
-   "razao_pct": 23.8,
+   "pico_a": 14.7,
+   "vale": 15.7,
+   "pico_b": 17.33,
+   "razao_pct": 21.7,
    "ok": true
   },
   {
-   "pico_a": 18.6,
-   "vale": 19.07,
-   "pico_b": 19.63,
-   "razao_pct": 44.0,
+   "pico_a": 17.33,
+   "vale": 18.07,
+   "pico_b": 18.83,
+   "razao_pct": 38.2,
    "ok": true
   },
   {
-   "pico_a": 19.63,
-   "vale": 21.73,
-   "pico_b": 24.2,
-   "razao_pct": 20.9,
+   "pico_a": 18.83,
+   "vale": 19.5,
+   "pico_b": 20.8,
+   "razao_pct": 13.6,
    "ok": true
   },
   {
-   "pico_a": 24.2,
-   "vale": 25.43,
-   "pico_b": 27.2,
-   "razao_pct": 16.5,
+   "pico_a": 20.8,
+   "vale": 21.5,
+   "pico_b": 22.7,
+   "razao_pct": 20.2,
    "ok": true
   },
   {
-   "pico_a": 27.2,
-   "vale": 28.47,
-   "pico_b": 30.57,
-   "razao_pct": 14.7,
+   "pico_a": 22.7,
+   "vale": 24.2,
+   "pico_b": 25.17,
+   "razao_pct": 11.6,
    "ok": true
   },
   {
-   "pico_a": 30.57,
-   "vale": 32.13,
-   "pico_b": 33.33,
-   "razao_pct": 15.2,
+   "pico_a": 25.17,
+   "vale": 26.03,
+   "pico_b": 26.67,
+   "razao_pct": 50.6,
    "ok": true
   },
   {
-   "pico_a": 33.33,
-   "vale": 34.43,
-   "pico_b": 35.93,
-   "razao_pct": 30.0,
+   "pico_a": 26.67,
+   "vale": 27.83,
+   "pico_b": 29.57,
+   "razao_pct": 18.7,
    "ok": true
   },
   {
-   "pico_a": 35.93,
-   "vale": 38.17,
-   "pico_b": 43.9,
-   "razao_pct": 13.5,
+   "pico_a": 29.57,
+   "vale": 32.9,
+   "pico_b": 34.2,
+   "razao_pct": 19.3,
    "ok": true
   },
   {
-   "pico_a": 43.9,
-   "vale": 44.77,
-   "pico_b": 45.37,
-   "razao_pct": 16.9,
+   "pico_a": 34.2,
+   "vale": 34.97,
+   "pico_b": 36.13,
+   "razao_pct": 19.0,
    "ok": true
   },
   {
-   "pico_a": 45.37,
-   "vale": 45.8,
-   "pico_b": 46.67,
-   "razao_pct": 31.5,
+   "pico_a": 36.13,
+   "vale": 37.73,
+   "pico_b": 39.63,
+   "razao_pct": 16.0,
    "ok": true
   },
   {
-   "pico_a": 46.67,
-   "vale": 47.77,
-   "pico_b": 48.77,
-   "razao_pct": 41.3,
+   "pico_a": 39.63,
+   "vale": 43.5,
+   "pico_b": 45.57,
+   "razao_pct": 15.0,
    "ok": true
   },
   {
-   "pico_a": 48.77,
-   "vale": 49.27,
-   "pico_b": 49.83,
-   "razao_pct": 61.2,
+   "pico_a": 45.57,
+   "vale": 46.3,
+   "pico_b": 47.27,
+   "razao_pct": 27.7,
    "ok": true
   },
   {
-   "pico_a": 49.83,
-   "vale": 52.0,
-   "pico_b": 56.1,
-   "razao_pct": 19.4,
+   "pico_a": 47.27,
+   "vale": 50.33,
+   "pico_b": 51.47,
+   "razao_pct": 14.8,
+   "ok": true
+  },
+  {
+   "pico_a": 51.47,
+   "vale": 51.97,
+   "pico_b": 52.3,
+   "razao_pct": 59.8,
+   "ok": true
+  },
+  {
+   "pico_a": 52.3,
+   "vale": 53.7,
+   "pico_b": 55.43,
+   "razao_pct": 12.8,
    "ok": true
   }
  ]

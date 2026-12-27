@@ -59,3 +59,22 @@ Licença CC0 1.0: domínio público, uso comercial livre, sem atribuição obrig
 
 `src/camara/mundo.ts` monta câmara de testes (5,2 x 5,4 x 3,2 m), corredor (14 x 5,6 x 3,4 m) e rua só com estes módulos.
 Objetos-herói novos: relógio de O₂ e a válvula de alívio escondida atrás do painel.
+
+## Módulos novos da câmara de ar v2 (27/12/2026)
+Todos em `pilotos/remotion-jarro/src/biblioteca/modulos.ts`, escala real em metros, só materiais da tabela acima (PBR CC0) ou cor lisa.
+
+| Módulo | Medidas | Material | Animação (`userData`) |
+|---|---|---|---|
+| manometro({r}) | mostrador Ø 0,44 m, faixas verde/amarela/vermelha | aço escovado + mostrador desenhado em canvas | `pressao(k, t)`: ponteiro; treme acima de 0,75 |
+| sensorPiso({l}) | placa 0,8 x 0,8 m, 12 mm | chapa_xadrez + faixa_alerta, LED emissivo | `pisar(k)`: afunda 6 mm, LED verde → vermelho |
+| saidaAr({w, h}) | grade 0,9 x 0,6 m, 6 venezianas | metal_pintado, plaqueta em canvas | `fechar(k)`: venezianas fecham, "SAÍDA FECHADA" |
+| papelada(n) | folhas A4 no chão | cor lisa | `ar(k, t)`: tremem com a pressão |
+| estante({semente}) | 2,4 x 0,9 x 2,6 m com caixas por semente | metal_pintado azul/laranja | — |
+| empilhadeira() | 2,4 x 1,1 x 2,1 m, garfo com palete | cor lisa + aco_escovado | `rodar(dist, t)`: rodas + giroflex âmbar |
+| jatoVapor({alcance}) | jato de 1,7 m | partículas aditivas | `soprar(k, t, cam)` |
+| fitasVento(n, {r, L}) | fitas de 0,42 m sob o ventilador | cor lisa | `fluxo(k, t)` |
+| particulasAr(n, w, h, d) | poeira no volume da sala | pontos | `mover(t, k)` |
+| relogioBandeira() | relógio O₂ dupla face em braço | caixa + display canvas | `mostrar(seg, estado)` |
+
+### Efeitos de render (`src/camara/fx.ts`, auditoria técnica)
+Instanciamento (automático + folhas procedurais), PBR (mapas da tabela), reflexo planar do piso do galpão, bloom só em emissivos, cones de luz volumétrica e color grading neutro. Cada um liga/desliga por `--props '{"fx":"inst,pbr,refl,bloom,vol,grade"}'`. Valores e custo de render em `docs/auditoria-tecnica-camara.md`.

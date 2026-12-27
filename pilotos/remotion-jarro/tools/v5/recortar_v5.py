@@ -104,4 +104,5 @@ def roda(nome, F):
         rig['poses'][str(k)] = P
         print(nome, k, pn, f'{w}x{h}', 'rosto', [round(v) for v in P['rosto']], 'pés', round(P['pes_y']), 'olhos', P.get('olhos', '-'))
     json.dump(rig, open(f'{out}/rig.json', 'w'), indent=1)
-for nome in (sys.argv[1:] or FOLHAS): roda(nome, FOLHAS[nome])
+if __name__ == '__main__':
+    for nome in (sys.argv[1:] or FOLHAS): roda(nome, FOLHAS[nome])

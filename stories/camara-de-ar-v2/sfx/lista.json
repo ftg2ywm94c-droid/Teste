@@ -1,0 +1,15 @@
+[
+ {"nome": "porta_aco_trava", "texto": "Heavy steel vault door slamming shut with a deep metallic boom, followed by a heavy locking bolt clunk", "dur": 2.2, "inf": 0.55},
+ {"nome": "relogio_apita_acelera", "texto": "Digital countdown timer beeping, the beeps start slow and get faster and faster, clean electronic beeps", "dur": 10.0, "inf": 0.6},
+ {"nome": "vapor_chiado", "texto": "Steady pressurized air hissing into a sealed metal room, constant ventilation air flow with soft steam hiss", "dur": 10.0, "inf": 0.5},
+ {"nome": "ouvido_estala", "texto": "A single muffled ear pop, close up, pressure change in the ears", "dur": 0.8, "inf": 0.6},
+ {"nome": "alarme_grave", "texto": "Low pitched industrial warning alarm, slow deep pulsing horn, inside a metal room", "dur": 6.0, "inf": 0.55},
+ {"nome": "risada_rival", "texto": "Short mocking male chuckle, a quick smug heh heh, cartoon villain, dry", "dur": 0.8, "inf": 0.6},
+ {"nome": "palma_vidro", "texto": "Open palm slapping a thick glass window three times, dull thuds on glass", "dur": 1.5, "inf": 0.55},
+ {"nome": "valvula_range_ar", "texto": "Rusty metal valve wheel creaking and squeaking as it is turned hard, then a loud burst of compressed air escaping all at once", "dur": 3.0, "inf": 0.55},
+ {"nome": "porta_abre_alivio", "texto": "Heavy steel door unlatching and swinging open with a big whoosh of pressure release and a relieved sigh of air", "dur": 2.2, "inf": 0.5},
+ {"nome": "passos_correndo", "texto": "Fast running footsteps on a metal grating floor, sneakers, one person sprinting", "dur": 3.0, "inf": 0.55},
+ {"nome": "sensor_apita", "texto": "Electronic floor sensor triggered, short sharp double beep", "dur": 0.8, "inf": 0.6},
+ {"nome": "risada_rafael", "texto": "Short amused male laugh, a quick satisfied ha, friendly, dry", "dur": 0.6, "inf": 0.6},
+ {"nome": "trilha_tensa", "texto": "Low dark tense ambient drone, soft sub bass pulse, slowly building suspense, no melody", "dur": 22.0, "inf": 0.45}
+]
