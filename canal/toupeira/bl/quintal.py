@@ -145,7 +145,7 @@ _pb = [n for n in _N if n.type == 'BSDF_PRINCIPLED'][0]; _lk = _pb.inputs['Base 
 _mx = _N.new('ShaderNodeMix'); _mx.data_type = 'RGBA'
 if _lk: _nt.links.new(_lk[0].from_socket, _mx.inputs[6])
 else: _mx.inputs[6].default_value = _pb.inputs['Base Color'].default_value
-_mx.inputs[7].default_value = (*L3((0.24, 0.34, 0.12)), 1)
+_mx.inputs[7].default_value = (*L3((0.22, 0.38, 0.10)), 1)
 _tc = _N.new('ShaderNodeTexCoord'); _vl = _N.new('ShaderNodeVectorMath'); _vl.operation = 'LENGTH'
 _sub = _N.new('ShaderNodeVectorMath'); _sub.operation = 'SUBTRACT'; _sub.inputs[1].default_value = tuple(MOUND)
 _nt.links.new(_tc.outputs['Object'], _sub.inputs[0]); _nt.links.new(_sub.outputs[0], _vl.inputs[0])
@@ -156,3 +156,6 @@ GROUND.data.materials[0] = _cm
 for _n in ('grama_longe', 'grama_casa-1', 'grama_casa1'):          # o chão por baixo da grama rala também fica verde longe do montinho
     _o = bpy.data.objects.get(_n)
     if _o: _o.data.materials[0] = _cm
+# grama em volta do montinho até a calçada (coordenadas da casa; o montinho fica em y = −HOUSE_D), sem cobrir o montinho
+hp = hair_patch('grama_entorno', 0.0, -HOUSE_D + 1.0, 9.4, 3.2, 30000, 0.07, 6, 'grama', rr=0.0013, avoid=(0.0, -HOUSE_D, 1.45), seed=31)
+hp.matrix_world = _org; hp.data.materials[0] = _cm
