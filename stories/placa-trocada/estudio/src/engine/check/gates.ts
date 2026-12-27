@@ -29,7 +29,7 @@ const cam = new THREE.PerspectiveCamera(40, ASPECT, 0.05, 80);
 for (let fr = 0; fr < TOTAL; fr++) {
   const rt = fr / 30, f = oldF(rt), st = stage(f), vel = velocities(f, st), c = camAt(rt); applyCam(cam, c);
   st.people.forEach((p, i) => {
-    if (!p.inCar && !p.sit && Math.abs(p.p[1]) > 0.02) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `${p.who} ${p.p[1] > 0 ? 'floating' : 'sunk'} y=${p.p[1].toFixed(2)}`});
+    if (!p.inCar && !p.sit && Math.abs(p.p[1] - (p.on ?? 0)) > 0.02) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `${p.who} ${p.p[1] > 0 ? 'floating' : 'sunk'} y=${p.p[1].toFixed(2)}`});
     if (p.bg && Math.abs(p.p[0] - c.p.x) > 32) return;
     const q = charPts(p, f, c.p, vel[i]);
     if (q.basket && q.basket.y < -0.04) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `${p.who} basket sinks into the floor (bottom y=${q.basket.y.toFixed(2)})`});   // q.basket = basket bottom; <= 4 cm graze is invisible
@@ -41,7 +41,7 @@ for (let fr = 0; fr < TOTAL; fr++) {
 }
 
 // ---- framing (every 2nd real frame) ----
-for (const i of check(2, 0, TOTAL)) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});
+for (const i of check(1, 0, TOTAL)   /* PLACA: todos os quadros */) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});
 
 // ---- report ----
 const waived = (g: G) => GATE_WAIVERS.some((w) => w.key === g.key && w.kind === g.kind);

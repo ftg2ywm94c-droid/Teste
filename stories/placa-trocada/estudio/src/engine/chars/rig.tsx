@@ -24,6 +24,13 @@ export type PersonP = {
   /** FACES: gaze target - a world point (scene partner's position / prop) or 'cam' (addressing the viewer). Drives pupils, a 3/4 face
    *  turn (features slide 10-20 % HW toward it) and a head roll. Explicit `look` / `turn` still win. */
   gaze?: V3 | 'cam';
+  /** PLACA: mao exatamente num ponto do mundo (L/R = lado na tela), k = peso 0..1 */
+  reach?: {L?: V3; R?: V3; kL?: number; kR?: number};
+  /** PLACA: distancia andada (m): a fase da passada sai dela, o pe nao desliza */
+  dist?: number;
+  /** PLACA: altura do apoio (estrado) sob os pés */
+  on?: number;
+  hand?: {L?: HandK; R?: HandK};
 };
 /** pick the action for a local frame from a list of [startFrame, act, expr]; cross-fades over `fade` frames */
 export function seq(lf: number, list: [number, ActName, Expr?][], fade = 6): Pick<PersonP, 'act' | 'expr' | 'from' | 'k' | 'lf'> {
@@ -69,7 +76,7 @@ function blend(a: Pose, b: Pose, k: number): Pose {
   return o;
 }
 
-type Ctx = {f: number; t: number; lf: number; s: number; view: View; pace: number; dir: number; pointUp: boolean; scale: number};
+type Ctx = {f: number; t: number; lf: number; s: number; view: View; pace: number; dir: number; pointUp: boolean; scale: number; dist?: number};
 const blinkAt = (f: number, s: number) => {
   const per = 78 + Math.floor(hash(s * 3.1) * 64), ph = (f + Math.floor(hash(s + 9) * per)) % per, cyc = Math.floor((f + Math.floor(hash(s + 9) * per)) / per);
   return ph < 3 || (hash(cyc * 1.7 + s) > 0.65 && ph >= 6 && ph < 8);
@@ -99,7 +106,19 @@ function idle(c: Ctx): Pose {
   p.blink = blinkAt(c.f, s);
   return p;
 }
+/** PLACA: passada presa ao chão. Apoio = pé recua em linha reta exatamente o que o corpo avança (4A por ciclo). */
+const STEP_A = 0.16, LEG = 0.36;
+function walkDist(c: Ctx): Pose {
+  const p = idle(c), ph = TAU * c.dist! / (4 * STEP_A * c.scale); p.look = 0;
+  const leg = (q: number): Leg => { const u = ((q / TAU) % 1 + 1) % 1; if (u < 0.5) return [Math.asin(STEP_A * (1 - 4 * u) / LEG), 0, 0, 0];
+    const v = (u - 0.5) * 2, e = v * v * (3 - 2 * v), k = Math.sin(Math.PI * v); return [Math.asin(STEP_A * (2 * e - 1) / LEG) + 0.5 * k, -1.0 * k, -0.2 * k, 0]; };
+  if (c.view === 'side') { p.lR = leg(ph); p.lL = leg(ph + Math.PI); p.aR = [-0.5 * Math.cos(ph), 0.35, 0]; p.aL = [0.5 * Math.cos(ph), 0.35, 0]; p.lean = 0.05; }
+  else { const lf = (q: number): Leg => { const u = ((q / TAU) % 1 + 1) % 1, k = u < 0.5 ? 0 : Math.sin(Math.PI * (u - 0.5) * 2); return [0.035, 0, 0, 0.3 * k * k]; }; p.lR = lf(ph); p.lL = lf(ph + Math.PI);
+    p.x = -0.016 * Math.sin(ph); p.tilt = 0.03 * Math.sin(ph); p.aR = [0.12 + 0.07 * Math.sin(ph), 0.25, 0]; p.aL = [0.12 - 0.07 * Math.sin(ph), 0.25, 0]; }
+  return p;
+}
 function walk(c: Ctx, amp = 1, pace = c.pace): Pose {
+  if (c.dist !== undefined) return walkDist(c);
   const p = idle(c), ph = TAU * pace * c.t + c.s * 2;
   p.look = 0;
   if (c.view === 'side') {
@@ -288,6 +307,21 @@ function applyCarry(p: Pose, c: PersonP, view: View, S: number) {
   p.aR = [u, e, 0];
 }
 
+/** PLACA: IK exato de cada mao ate um ponto do mundo (o centro da bola da mao fica no ponto) */
+function applyReach(p: Pose, c: PersonP, view: View, dir: number, cam: THREE.Vector3, S: number) {
+  const yaw = Math.atan2(cam.x - c.p[0], cam.z - c.p[2]), side = view === 'side', sq = Math.sqrt(p.sq), sx = dir * S / sq, sy = S * p.sq;
+  const drop = (l: Leg) => SK.T * (1 - l[3]) * Math.cos(l[0]) + SK.S * Math.cos(l[0] + l[1]) + SK.FH;
+  const hipY = Math.max(drop(p.lL), drop(p.lR)) + p.y, tr = -p.lean + p.tilt, right = [Math.cos(yaw), -Math.sin(yaw)], nx = Math.sin(yaw), nz = Math.cos(yaw);
+  const one = (w0: V3, left: boolean): Arm => {
+    let [wx, wy, wz] = w0; const den = (wx - cam.x) * nx + (wz - cam.z) * nz;
+    if (Math.abs(den) > 1e-4) { const k2 = Math.min(3, Math.max(0.3, ((c.p[0] - cam.x) * nx + (c.p[2] - cam.z) * nz) / den)); wx = cam.x + (wx - cam.x) * k2; wz = cam.z + (wz - cam.z) * k2; wy = cam.y + (wy - cam.y) * k2; }
+    const x = ((wx - c.p[0]) * right[0] + (wz - c.p[2]) * right[1]) / sx - p.x, y = (wy - c.p[1]) / sy - hipY;
+    const tx = x * Math.cos(-tr) - y * Math.sin(-tr), ty = x * Math.sin(-tr) + y * Math.cos(-tr);
+    const s = side ? 1 : left ? -1 : 1, shx = side ? (left ? -0.025 : 0.02) : (left ? -SK.SX : SK.SX);
+    const [u, e] = ik(s * tx, ty, s * shx, SK.SY * p.tsy + p.sh, SK.UA * (left ? p.stL : p.stR), SK.FA * (left ? p.stL : p.stR) + 0.035, side ? -1 : 1); return [u, e, 0]; };
+  const r = c.reach!; if (r.L) p.aL = blendArm(p.aL, one(r.L, true), sm(r.kL ?? 1)); if (r.R) p.aR = blendArm(p.aR, one(r.R, false), sm(r.kR ?? 1));
+}
+
 function viseme(f: number, s: number): Vis {
   const k = Math.floor((f + s * 5) / 3), h = hash(k * 7.13 + s);
   if (Math.floor((f + s * 11) / 3) % 6 === 5) return 'M';
@@ -295,7 +329,7 @@ function viseme(f: number, s: number): Vis {
 }
 export function computePose(c: PersonP, f: number, view: View, dir: number, cam?: THREE.Vector3): Pose {
   const L = LOOKS[c.who], s = c.seed ?? (c.who.length * 1.37 + c.p[0] * 3.1 + c.p[2] * 1.7);
-  const ctx: Ctx = {f, t: f / 30, lf: c.lf ?? f, s, view, pace: c.pace ?? 1.45, dir, pointUp: !!c.pointUp, scale: L.scale ?? 1};
+  const ctx: Ctx = {f, t: f / 30, lf: c.lf ?? f, s, view, pace: c.pace ?? 1.45, dir, pointUp: !!c.pointUp, scale: L.scale ?? 1, dist: c.dist};
   let p = ACTS[c.act ?? 'idle'](ctx); p.expr = c.expr ?? 'neutral';
   if (c.from && (c.k ?? 1) < 1) {
     const q = ACTS[c.from.act]({...ctx, lf: 999}); q.expr = c.from.expr ?? p.expr;
@@ -317,6 +351,8 @@ export function computePose(c: PersonP, f: number, view: View, dir: number, cam?
     if (g !== null) { p.look = lerp(p.look, g, a); p.turn = lerp(p.turn, 0.55 * g, a); p.hd += -0.13 * g + (c.gaze === 'cam' ? 0.05 * (hash(s) - 0.5) : 0); }
     else { const d0 = hash(s * 1.9) > 0.5 ? 1 : -1; p.turn += 0.22 * d0; p.look += 0.35 * d0; p.hd += -0.05 * d0; }   // never dead-front symmetric
   }
+  if (c.reach && cam) applyReach(p, c, view, dir, cam, L.scale ?? 1);
+  if (c.hand?.L) p.hL = c.hand.L; if (c.hand?.R) p.hR = c.hand.R;
   if (c.look !== undefined) p.look = c.look;
   if (c.turn !== undefined) p.turn = c.turn;
   if (c.sweat) p.sweat = 1;

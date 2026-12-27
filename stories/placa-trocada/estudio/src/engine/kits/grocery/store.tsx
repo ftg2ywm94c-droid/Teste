@@ -94,19 +94,19 @@ const useMats = () => useMemo(() => {
     blob: new THREE.MeshBasicMaterial({color: '#000', transparent: true, opacity: 0.28, depthWrite: false}),
     dust: new THREE.MeshBasicMaterial({color: '#f6ead0', transparent: true, opacity: 0.7, depthWrite: false}),
     awning: toon({map: drawAwning(), side: THREE.DoubleSide}), valance: toon({map: drawValance(), side: THREE.DoubleSide, transparent: true, alphaTest: 0.5}),
-    sign: plq([['GROCERY', 3, '#f6e7b4'], ['FRESH  ·  CANNED  ·  DRY GOODS', 0.8, '#e9b64a']], {w: 1024, h: 288, bg: '#27493f', border: '#c8432a', inner: '#e9b64a', rivets: true}),
-    sign2: plq([['OKLAHOMA CITY', 1.2, '#f2e3c0'], ['1937', 1.6, '#f2e3c0']], {w: 512, h: 640, bg: '#2f6f73', border: '#f2e3c0'}),
+    sign: plq([['MERCEARIA', 3, '#f6e7b4'], ['FRESCOS  ·  LATAS  ·  GRÃOS', 0.8, '#e9b64a']], {w: 1024, h: 288, bg: '#27493f', border: '#c8432a', inner: '#e9b64a', rivets: true}),
+    sign2: plq([['HOJE TEM', 1.2, '#f2e3c0'], ['PÃO', 1.6, '#f2e3c0']], {w: 512, h: 640, bg: '#2f6f73', border: '#f2e3c0'}),
     chalk: toon({map: drawChalk()}),
-    open: plq([['OPEN', 1, '#f6e7b4']], {w: 256, h: 128, bg: '#b2391f', border: '#f6e7b4'}),
-    help: toon({map: drawPlaque([['HELP WANTED', 1, '#b2391f'], ['CART PUSHERS', 1, '#b2391f'], ['APPLY WITHIN', 0.6, '#241726']], {w: 1024, h: 512, bg: '#f2e3c0', border: '#b2391f', inner: '#241726'})}),
-    doormat: plq([['WELCOME', 1, '#f2e3c0']], {w: 512, h: 256, bg: '#7a2a22', border: '#f2e3c0'}),
+    open: plq([['ABERTO', 1, '#f6e7b4']], {w: 256, h: 128, bg: '#b2391f', border: '#f6e7b4'}),
+    help: toon({map: drawPlaque([['PRECISA-SE', 1, '#b2391f'], ['AJUDANTE', 1, '#b2391f'], ['TRATAR AQUI', 0.6, '#241726']], {w: 1024, h: 512, bg: '#f2e3c0', border: '#b2391f', inner: '#241726'})}),
+    doormat: plq([['BEM-VINDO', 1, '#f2e3c0']], {w: 512, h: 256, bg: '#7a2a22', border: '#f2e3c0'}),
     ad: [
-      plq([['COFFEE', 2, '#f6e7b4'], ['FRESH ROASTED  25¢ LB', 0.8, '#f6e7b4']], {w: 1024, h: 384, bg: '#b2391f', border: '#f6e7b4', rivets: true}),
-      plq([['FRESH BREAD', 1.6, '#b2391f'], ['BAKED DAILY', 1, '#241726']], {w: 1024, h: 384, bg: '#f2e3c0', border: '#b2391f', inner: '#b2391f'}),
-      plq([['IN GOD WE TRUST', 1, '#f6e7b4'], ['ALL OTHERS PAY CASH', 1, '#e9b64a']], {w: 1024, h: 384, bg: '#27493f', border: '#e9b64a'}),
-      plq([['ICE COLD', 1, '#f6e7b4'], ['SODA  5¢', 1.5, '#f6e7b4']], {w: 1024, h: 384, bg: '#2a5f9a', border: '#f6e7b4', rivets: true}),
-      plq([['FLOUR · SUGAR', 1, '#241726'], ['SALT · LARD', 1, '#b2391f']], {w: 1024, h: 384, bg: '#e9b64a', border: '#241726'}),
-      plq([['TEA', 2, '#f6e7b4'], ['ORANGE PEKOE', 0.8, '#f6e7b4']], {w: 1024, h: 384, bg: '#2f6f73', border: '#f6e7b4'}),
+      plq([['CAFÉ', 2, '#f6e7b4'], ['TORRADO NA HORA', 0.8, '#f6e7b4']], {w: 1024, h: 384, bg: '#b2391f', border: '#f6e7b4', rivets: true}),
+      plq([['PÃO FRESCO', 1.6, '#b2391f'], ['TODO DIA', 1, '#241726']], {w: 1024, h: 384, bg: '#f2e3c0', border: '#b2391f', inner: '#b2391f'}),
+      plq([['FIADO', 1, '#f6e7b4'], ['SÓ AMANHÃ', 1, '#e9b64a']], {w: 1024, h: 384, bg: '#27493f', border: '#e9b64a'}),
+      plq([['BEM GELADO', 1, '#f6e7b4'], ['GUARANÁ', 1.5, '#f6e7b4']], {w: 1024, h: 384, bg: '#2a5f9a', border: '#f6e7b4', rivets: true}),
+      plq([['FARINHA · AÇÚCAR', 1, '#241726'], ['SAL · BANHA', 1, '#b2391f']], {w: 1024, h: 384, bg: '#e9b64a', border: '#241726'}),
+      plq([['CHÁ', 2, '#f6e7b4'], ['DA FAZENDA', 0.8, '#f6e7b4']], {w: 1024, h: 384, bg: '#2f6f73', border: '#f6e7b4'}),
     ],
     day: new THREE.MeshBasicMaterial({map: drawDay(), color: new THREE.Color(1.25, 1.2, 1.1)}),
     disp: new THREE.MeshBasicMaterial({map: drawDisplay(), color: new THREE.Color(0.95, 0.9, 0.85)}),
@@ -283,7 +283,7 @@ const Set: React.FC<{m: Mats; f: number}> = ({m, f}) => {
       <M m={m.ad[3]} p={[-2.2, 0.62, -1.4]} s={[0.5, 0.2, 0.03]} sh={false} r={[0, 0.3, 0]} /><M m={m.ad[0]} p={[2.2, 0.62, -1.4]} s={[0.5, 0.2, 0.03]} sh={false} r={[0, -0.3, 0]} />
       {/* ---- checkout counter + register ---- */}
       <M m={m.counter} p={[-2.4, 0.45, 1.6]} s={[1.6, 0.9, 0.7]} /><M m={m.counterTop} p={[-2.4, 1.015, 1.6]} s={[1.72, 0.07, 0.84]} />
-      <M m={m.woodD} p={[-2.4, 0.04, 1.6]} s={[1.64, 0.08, 0.74]} />
+      <M m={m.woodD} p={[-2.4, 0.04, 1.6]} s={[1.64, 0.08, 0.74]} /><M m={m.wood} p={[-2.1, 0.15, 0.78]} s={[1.1, 0.3, 0.7]} />
       {[0, 1, 2, 3].map((i) => <group key={i}><M m={m.counterP} p={[-2.4 - 0.6 + i * 0.4, 0.46, 1.955]} s={[0.32, 0.62, 0.03]} /><M m={m.woodD} p={[-2.4 - 0.6 + i * 0.4, 0.46, 1.945]} s={[0.36, 0.66, 0.02]} sh={false} /></group>)}
       <Tb a={[-3.15, 0.16, 2.0]} b={[-1.65, 0.16, 2.0]} r={0.018} m={m.brass} />
       <group position={[-2.6, 1.05, 1.6]}>
@@ -292,10 +292,6 @@ const Set: React.FC<{m: Mats; f: number}> = ({m, f}) => {
         <M m={m.brass} p={[0, 0.4, -0.04]} s={[0.34, 0.14, 0.14]} /><M m={m.regTag} g={plane} p={[0, 0.41, 0.032]} s={[0.28, 0.1, 1]} sh={false} /><M m={m.brass} p={[0, 0.49, -0.04]} s={[0.38, 0.035, 0.18]} />
         <mesh geometry={sph} material={m.brass} position={[0, 0.52, -0.04]} scale={0.03} /><Tb a={[0.26, 0.3, 0.0]} b={[0.34, 0.38, 0.0]} r={0.012} m={m.brass} /><mesh geometry={sph} material={m.red} position={[0.34, 0.39, 0]} scale={0.03} />
       </group>
-      <group position={[-1.95, 1.05, 1.62]}>
-        <M m={m.iron} g={cyl} p={[0, 0.02, 0]} s={[0.14, 0.04, 0.14]} /><M m={m.cream} p={[0, 0.2, -0.02]} s={[0.14, 0.34, 0.1]} /><M m={m.dial} g={plane} p={[0, 0.3, 0.04]} s={[0.2, 0.2, 1]} sh={false} /><M m={m.chrome} g={cyl} p={[0, 0.4, 0]} s={[0.14, 0.015, 0.14]} />
-      </group>
-      {[[-1.78, 0], [-1.9, 1], [-1.72, 2]].map(([x, i], j) => <group key={j} position={[x as number, 1.05, 1.95 - (j % 2) * 0.1]}><M m={m.plain} g={cyl16} p={[0, 0.08, 0]} s={[0.11, 0.16, 0.11]} sh={false} /><M m={[m.red, m.green, m.bread][i as number]} g={cyl16} p={[0, 0.17, 0]} s={[0.115, 0.035, 0.115]} sh={false} /></group>)}
       <M m={m.bread} p={[-3.05, 1.12, 1.8]} s={[0.22, 0.14, 0.14]} /><M m={m.bread} p={[-3.05, 1.26, 1.8]} s={[0.2, 0.1, 0.13]} />
       {/* backbar on the left wall */}
       <M m={m.ad[2]} p={[-3.93, 2.7, 1.7]} s={[0.04, 0.4, 1.3]} sh={false} /><M m={m.clock} g={circ} p={[-3.9, 2.35, 0.8]} s={[0.25, 0.25, 1]} r={[0, Math.PI / 2, 0]} sh={false} rc={false} />
@@ -326,7 +322,7 @@ const Set: React.FC<{m: Mats; f: number}> = ({m, f}) => {
       <M m={m.facade} p={[0, 3.6, 4.12]} s={[2.4, 2.0, 0.12]} />
       <Win m={m} p={[-2.4, 1.55, 4.2]} w={2.0} h={1.6} gx={3} gy={1} frame={m.greenD} glass={m.disp} /><Win m={m} p={[2.4, 1.55, 4.2]} w={2.0} h={1.6} gx={3} gy={1} frame={m.greenD} glass={m.disp} />
       {/* front door propped open (people walk in): two leaves swung inward */}
-      {[-1, 1].map((sx) => <group key={sx} position={[sx * 1.17, 0, 4.1]} rotation={[0, sx * -1.35, 0]}><M m={m.greenD} p={[-sx * 0.58, 1.3, 0]} s={[1.16, 2.6, 0.06]} /><M m={m.glass} g={plane} p={[-sx * 0.58, 1.5, 0.035]} s={[0.9, 1.6, 1]} sh={false} rc={false} /></group>)}
+      {/* PLACA: folhas da porta fora (vão aberto): entravam na frente da câmera do balcão */}
       <M m={m.greenD} p={[0, 2.62, 4.2]} s={[2.5, 0.1, 0.12]} />
       <M m={m.stone} p={[0, 0.03, 4.55]} s={[2.7, 0.06, 0.7]} />
       {[-4.0, 4.0].map((x) => <M key={x} m={m.stone} p={[x, 2.2, 4.23]} s={[0.3, 4.2, 0.18]} />)}

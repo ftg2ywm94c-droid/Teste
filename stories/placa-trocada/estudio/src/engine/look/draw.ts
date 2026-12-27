@@ -241,7 +241,7 @@ export function drawSidewalk(base = '#b9b3a8') {   // v18: 2x2 paving slabs, eac
   g.strokeStyle = 'rgba(48,34,24,.5)'; g.lineWidth = 4; g.strokeRect(0, 0, 256, 256); g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 256); g.moveTo(0, 128); g.lineTo(256, 128); g.lineWidth = 3; g.stroke(); return rep(tex(c)); }
 export function drawBurlap() { const [c, g] = mk(128, 128), rnd = R(4); g.fillStyle = '#d6b98a'; g.fillRect(0, 0, 128, 128);
   for (let i = 0; i < 128; i += 4) { g.fillStyle = 'rgba(90,60,30,.16)'; g.fillRect(i, 0, 1.6, 128); g.fillRect(0, i, 128, 1.6); } speck(g, 128, 128, 300, 0.2, rnd, 2);
-  g.fillStyle = 'rgba(90,40,30,.75)'; g.font = `900 30px ${FONT}`; g.textAlign = 'center'; g.fillText('FLOUR', 64, 66); g.font = `900 14px ${FONT}`; g.fillText('50 LBS', 64, 88); return tex(c); }
+  g.fillStyle = 'rgba(90,40,30,.75)'; g.font = `900 30px ${FONT}`; g.textAlign = 'center'; g.fillText('FARINHA', 64, 66); g.font = `900 14px ${FONT}`; g.fillText('50 LBS', 64, 88); return tex(c); }
 export function drawCanLabel() { // light label art; multiplied by per-instance tint
   const [c, g] = mk(256, 128), rnd = R(8); g.fillStyle = '#f6f1e4'; g.fillRect(0, 0, 256, 128);
   g.fillStyle = '#c8c2b4'; g.fillRect(0, 0, 256, 14); g.fillRect(0, 114, 256, 14); g.fillStyle = INK; g.fillRect(0, 14, 256, 3); g.fillRect(0, 111, 256, 3);
@@ -275,8 +275,8 @@ export function drawPlaque(lines: [string, number, string?][], o: {w?: number; h
 }
 export function drawChalk() { const [c, g] = mk(512, 384), rnd = R(6); g.fillStyle = '#2d4036'; g.fillRect(0, 0, 512, 384); speck(g, 512, 384, 900, 0.1, rnd, 5, '255,255,255');
   g.lineWidth = 18; g.strokeStyle = '#8a5a30'; g.strokeRect(9, 9, 494, 366); g.fillStyle = '#f4f1e6'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `900 52px ${FONT}`; g.fillText("TODAY'S SPECIALS", 256, 62); g.font = `900 40px ${FONT}`; g.textAlign = 'left';
-  [['EGGS', '18¢ DOZ'], ['MILK', '10¢ QT'], ['BREAD', '8¢ LOAF'], ['COFFEE', '25¢ LB']].forEach(([a, b], i) => { g.fillText(a, 50, 140 + i * 62); g.textAlign = 'right'; g.fillText(b, 462, 140 + i * 62); g.textAlign = 'left'; });
+  g.font = `900 52px ${FONT}`; g.fillText('OFERTAS DO DIA', 256, 62); g.font = `900 40px ${FONT}`; g.textAlign = 'left';
+  [['OVOS', 'DÚZIA'], ['LEITE', 'LITRO'], ['PÃO', 'QUENTE'], ['CAFÉ', 'MOÍDO']].forEach(([a, b], i) => { g.fillText(a, 50, 140 + i * 62); g.textAlign = 'right'; g.fillText(b, 462, 140 + i * 62); g.textAlign = 'left'; });
   g.strokeStyle = 'rgba(244,241,230,.5)'; g.lineWidth = 3; g.setLineDash([4, 8]); for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(200, 150 + i * 62); g.lineTo(300, 150 + i * 62); g.stroke(); } return tex(c); }
 export function drawDay() { // daylight seen through a window: sky, sun glow, hazy street buildings
   const [c, g] = mk(256, 256), rnd = R(15), sk = g.createLinearGradient(0, 0, 0, 256); sk.addColorStop(0, '#8cc4ee'); sk.addColorStop(0.6, '#d8ecf4'); sk.addColorStop(1, '#fff4d4'); g.fillStyle = sk; g.fillRect(0, 0, 256, 256);
@@ -293,8 +293,8 @@ export function drawDisplay() { // painted shop-window display seen from the str
   const cans = ['#d0532f', '#f2b234', '#3f8a86', '#b2391f', '#5b7fb5'];
   for (let r = 0; r < 4; r++) for (let i = 0; i < 4 - r; i++) { const x = 30 + r * 12 + i * 24, y = 138 - r * 22; g.beginPath(); g.rect(x, y - 22, 22, 22); g.fillStyle = cans[(i + r) % 5]; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x + 3, y - 14, 16, 7); }
   for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(150 + (i % 5) * 18 + (i > 4 ? 9 : 0), 126 - Math.floor(i / 5) * 16, 10, 0, 7); g.fillStyle = i % 3 ? '#e8483a' : '#f2a02a'; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); }
-  g.fillStyle = '#f2e3c0'; g.fillRect(172, 150, 70, 30); g.lineWidth = 3; g.strokeStyle = INK; g.strokeRect(172, 150, 70, 30); g.fillStyle = '#b2391f'; g.font = `900 18px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SALE 5¢', 207, 166);
-  g.fillStyle = '#f2d27a'; g.font = `900 22px ${FONT}`; g.fillText('FRESH FRUITS', 128, 24); g.font = `900 16px ${FONT}`; g.fillText('& VEGETABLES', 128, 46); g.strokeStyle = '#f2d27a'; g.lineWidth = 3; g.beginPath(); g.moveTo(20, 60); g.lineTo(236, 60); g.stroke();
+  g.fillStyle = '#f2e3c0'; g.fillRect(172, 150, 70, 30); g.lineWidth = 3; g.strokeStyle = INK; g.strokeRect(172, 150, 70, 30); g.fillStyle = '#b2391f'; g.font = `900 18px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('OFERTA', 207, 166);
+  g.fillStyle = '#f2d27a'; g.font = `900 22px ${FONT}`; g.fillText('FRUTAS', 128, 24); g.font = `900 16px ${FONT}`; g.fillText('E VERDURAS', 128, 46); g.strokeStyle = '#f2d27a'; g.lineWidth = 3; g.beginPath(); g.moveTo(20, 60); g.lineTo(236, 60); g.stroke();
   const rf = g.createLinearGradient(0, 0, 256, 208); rf.addColorStop(0.3, 'rgba(255,255,255,0)'); rf.addColorStop(0.45, 'rgba(255,255,255,.22)'); rf.addColorStop(0.55, 'rgba(255,255,255,0)'); g.fillStyle = rf; g.fillRect(0, 0, 256, 208); return tex(c);
 }
 export function drawSkyBack() { const [c, g] = mk(512, 256), rnd = R(19), sk = g.createLinearGradient(0, 0, 0, 256); sk.addColorStop(0, '#76a8dc'); sk.addColorStop(0.55, '#f3d29a'); sk.addColorStop(1, '#f6b878'); g.fillStyle = sk; g.fillRect(0, 0, 512, 256);

@@ -14,7 +14,10 @@ import {shotAt, cl, type V3, TOTAL, oldF, realOf, span, shotEndReal, T, SHOT_REA
 import {stage, velocities} from '../core/staging';
 import {computePose, PersonP} from '../chars/rig';
 import {SK, LOOKS, CART_K} from '../chars/charparts';
-import {TAKES, PROPS, KICKS, WHIPS, FLASHES} from '@story/takes';
+import * as STK from '@story/takes';
+import {numPose, numState, type NTake} from './numcam';
+const {TAKES, PROPS, KICKS, WHIPS, FLASHES} = STK;
+const NUM: NTake[] | undefined = (STK as any).NUM;
 import type {Size, Setup, Move, Take} from './takes_api';
 export type {Size, Setup, Move, Take};
 export {TAKES, PROPS, KICKS, WHIPS, FLASHES, oldF, realOf, span, shotEndReal, T};
@@ -186,12 +189,15 @@ export function takeState(rt: number) {
   return {tk, j, moving, u};
 }
 /** current setup (checker / tools): during a move the key it is travelling to (flagged moving) */
+const nk = (rt: number) => { let i = 0; while (i + 1 < NUM!.length && Math.round(NUM![i + 1].t0 * 30) / 30 <= rt + 1e-6) i++; return {tk: NUM![i], t1: i + 1 < NUM!.length ? NUM![i + 1].t0 : END_REAL}; };
+const nset = (tk: NTake, j: number): Setup => { const q = tk.poses[j]; return {at: q.at, sub: q.sub, size: q.size, az: q.az, el: q.el, fov: q.fov ?? 40, push: 1.1}; };
 export function setupAt(rt: number) {
+  if (NUM) { const {tk, t1} = nk(rt), {j, moving} = numState(tk, rt); return {shot: tk.name, k: j, s: nset(tk, j), t0: tk.poses[j].at, t1, moving}; }
   const {tk, j, moving} = takeState(rt), k = tk.ks[j];
   return {shot: tk.name, k: j, s: k.s, t0: k.ts, t1: j + 1 < tk.ks.length ? tk.ks[j + 1].ts : tk.t1, moving};
 }
 /** hard cuts (take starts) and in-take whips (hidden edits), real seconds */
-export const CUTS = TK.slice(1).map((t) => t.t0);
+export const CUTS = NUM ? NUM.slice(1).map((t) => t.t0) : TK.slice(1).map((t) => t.t0);
 export const WHIP_EDITS = TK.flatMap((t) => t.ks.filter((k) => k.s.move === 'whip').map((k) => (k.ts + k.te) / 2));
 /** subject sample smoothed over +-0.2 s (inside the staging beat) -> follows moving subjects without picking up walk bob */
 function smoothed(s: Setup, rt: number, shot: string, cam: THREE.Vector3): Sample {
@@ -269,6 +275,10 @@ function solvedAt(rt: number): Solved & {u: number; moving: boolean; move?: Move
   return {p, fwd, fov: A.fov + (B.fov - A.fov) * ep, anchor: aim, az: angLerp(A.az, B.az, ea), el: A.el + (B.el - A.el) * ea, u, moving, move: mv, j};
 }
 export function camAt(rt: number): Cam {
+  if (NUM) { const {tk, t1} = nk(rt), z = numPose(tk, rt, t1), {j, moving} = numState(tk, rt), s = nset(tk, j), p = V(...z.p), l = V(...z.look), w = whipAmt(rt); let pitch = 0;
+    for (const q of KICKS) { const d = (rt - q.t) * 30; if (d >= 0 && d <= 9) pitch += Math.sin(d * 2.3) * q.a * (8 / 960) * Math.exp(-d / 2.6); }
+    const q0 = tk.poses[Math.max(0, j - 1)], ci = DOF[q0.size] + (DOF[s.size] - DOF[q0.size]) * (moving ? 0.5 : 1);
+    return {p, l, fov: z.fov, roll: 0, yaw: w.ang, pitch, blur: w.blur, key: tk.name + j + (moving ? '~' : ''), focus: z.d, cInf: ci, setup: s, shot: tk.name, anchor: l}; }
   const {tk, j, moving, u} = takeState(rt), s = tk.ks[j].s;
   const n = moving ? (s.smooth ?? 5) : Math.min(s.smooth ?? 5, (j + 1 < tk.ks.length && tk.ks[j + 1].s.move === 'whip') ? 2 : 5);
   let p = V(0, 0, 0), fwd = V(0, 0, 0), fovS = 0, anchor = V(0, 0, 0), ws = 0;
