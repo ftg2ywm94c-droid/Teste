@@ -135,10 +135,6 @@ GCH = bpy.data.materials.new('gramado_chao'); _n = GCH.node_tree.nodes; _b = _n[
 _cr = _n.new('ShaderNodeValToRGB'); _e = _cr.color_ramp.elements; _e[0].color = (*L3((0.20, 0.30, 0.10)), 1); _e[1].color = (*L3((0.30, 0.42, 0.15)), 1)
 GCH.node_tree.links.new(_nz.outputs['Fac'], _cr.inputs[0]); GCH.node_tree.links.new(_cr.outputs[0], _b.inputs['Base Color']); _b.inputs['Roughness'].default_value = 0.9
 _g = grid('gramado_casa', -14, 14, -HOUSE_D - 6, 6, 28, 30, lambda x, y: 0.0, 'gramado_chao'); _g.matrix_world = _org; _g.location.z -= 0.004
-for _sx in (-1, 1):                                               # grama dos dois lados da calçada, do montinho até a varanda
-    hp = hair_patch('grama_casa%d' % _sx, 0.0, 0.0, 4.35, 7.9, 26000, 0.07, 6, 'grama', rr=0.0013, seed=21 + _sx)
-    hp.matrix_world = _org @ Matrix.Translation((_sx * 5.05, -PV - 0.4 - 7.9, 0))
-print('QUINTAL OK', tuple(round(c, 2) for c in _hd), 'objetos', len(QCOL))
 # o chão de terra do mundo A vira gramado longe do montinho (perto dele continua a terra aprovada entre as folhas)
 _cm = matget('terra_gramado').copy(); _cm.name = 'chao_misto'; _nt = _cm.node_tree; _N = _nt.nodes
 _pb = [n for n in _N if n.type == 'BSDF_PRINCIPLED'][0]; _lk = _pb.inputs['Base Color'].links
@@ -153,9 +149,32 @@ _mr = _N.new('ShaderNodeMapRange'); _mr.inputs['From Min'].default_value = 0.9; 
 _nt.links.new(_vl.outputs['Value'], _mr.inputs['Value']); _nt.links.new(_mr.outputs['Result'], _mx.inputs['Factor'])
 _nt.links.new(_mx.outputs[2], _pb.inputs['Base Color'])
 GROUND.data.materials[0] = _cm
-for _n in ('grama_longe', 'grama_casa-1', 'grama_casa1'):          # o chão por baixo da grama rala também fica verde longe do montinho
-    _o = bpy.data.objects.get(_n)
-    if _o: _o.data.materials[0] = _cm
-# grama em volta do montinho até a calçada (coordenadas da casa; o montinho fica em y = −HOUSE_D), sem cobrir o montinho
-hp = hair_patch('grama_entorno', 0.0, -HOUSE_D + 1.5, 12.0, 4.5, 40000, 0.07, 6, 'grama', rr=0.0013, avoid=(0.0, -HOUSE_D, 1.45), seed=31)
-hp.matrix_world = _org; hp.data.materials[0] = _cm
+# gramado único e uniforme do montinho até a varanda (sem faixas de densidade diferente), sem grama na calçada.
+# A grama longe do mundo A sai (o gramado novo cobre o fundo dos planos de perto com a mesma grama).
+GRASS_FAR.hide_render = True; PERM.add(GRASS_FAR.name)
+GQ = hair_patch('grama_quintal', 0.0, -(HOUSE_D + PV) / 2 - 1.5, 12.5, (HOUSE_D - PV) / 2 + 4.0, 90000, 0.07, 7, 'grama', rr=0.0013,
+                avoid=(0.0, -HOUSE_D, 1.42), seed=31)
+_vg = GQ.vertex_groups['dens']
+for v in GQ.data.vertices:                                        # calçada: densidade zero (com 12 cm de borda)
+    if abs(v.co.x) < 0.80 and -PV - 0.5 - 9.0 < v.co.y < -PV + 0.2: _vg.add([v.index], 0.0, 'REPLACE')
+GQ.matrix_world = _org; GQ.data.materials[0] = _cm
+# céu que a câmera vê: azul claro com nuvens altas (a luz do mundo continua a da manhã nublada aprovada)
+_wn = sc.world.node_tree; _W = _wn.nodes; _out = [n for n in _W if n.type == 'OUTPUT_WORLD'][0]; _old = _out.inputs[0].links[0].from_socket
+_tcs = _W.new('ShaderNodeTexCoord'); _sp = _W.new('ShaderNodeSeparateXYZ'); _wn.links.new(_tcs.outputs['Generated'], _sp.inputs[0])
+_ramp = _W.new('ShaderNodeValToRGB'); _re = _ramp.color_ramp.elements
+_re[0].position = 0.50; _re[0].color = (*L3((0.86, 0.89, 0.91)), 1); _re[1].position = 0.80; _re[1].color = (*L3((0.52, 0.68, 0.88)), 1)
+_wn.links.new(_sp.outputs[2], _ramp.inputs[0])
+_cl = _W.new('ShaderNodeTexNoise'); _cl.inputs['Scale'].default_value = 3.5; _cl.inputs['Detail'].default_value = 6.0; _wn.links.new(_tcs.outputs['Generated'], _cl.inputs['Vector'])
+_clr = _W.new('ShaderNodeMapRange'); _clr.inputs['From Min'].default_value = 0.50; _clr.inputs['From Max'].default_value = 0.68; _wn.links.new(_cl.outputs['Fac'], _clr.inputs['Value'])
+_mxs = _W.new('ShaderNodeMix'); _mxs.data_type = 'RGBA'; _wn.links.new(_clr.outputs['Result'], _mxs.inputs['Factor'])
+_wn.links.new(_ramp.outputs[0], _mxs.inputs[6]); _mxs.inputs[7].default_value = (*L3((0.95, 0.96, 0.97)), 1)
+_bgc = _W.new('ShaderNodeBackground'); _bgc.inputs['Strength'].default_value = 1.15; _wn.links.new(_mxs.outputs[2], _bgc.inputs[0])
+_lp = _W.new('ShaderNodeLightPath'); _ms = _W.new('ShaderNodeMixShader')
+_flag = _W.new('ShaderNodeValue'); _flag.name = 'ceu_camera'; _flag.outputs[0].default_value = 1.0
+_fm = _W.new('ShaderNodeMath'); _fm.operation = 'MULTIPLY'; _wn.links.new(_lp.outputs['Is Camera Ray'], _fm.inputs[0]); _wn.links.new(_flag.outputs[0], _fm.inputs[1])
+_wn.links.new(_fm.outputs[0], _ms.inputs[0]); _wn.links.new(_old, _ms.inputs[1]); _wn.links.new(_bgc.outputs[0], _ms.inputs[2])
+_wn.links.new(_ms.outputs[0], _out.inputs[0])
+_set_world0 = set_world
+def set_world(w):                                                 # o céu azul só no mundo A (o quintal); C e D ficam como estavam
+    _set_world0(w); _flag.outputs[0].default_value = 1.0 if w in ('A', 'E') else 0.0
+print('QUINTAL OK', tuple(round(c, 2) for c in _hd), 'objetos', len(QCOL))
