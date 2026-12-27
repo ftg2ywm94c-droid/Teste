@@ -158,11 +158,22 @@ _vg = GQ.vertex_groups['dens']
 for v in GQ.data.vertices:                                        # calçada: densidade zero (com 12 cm de borda)
     if abs(v.co.x) < 0.80 and -PV - 0.5 - 9.0 < v.co.y < -PV + 0.2: _vg.add([v.index], 0.0, 'REPLACE')
 GQ.matrix_world = _org; GQ.data.materials[0] = _cm
+# emenda sem degrau entre a grama densa do montinho (quadrado de 1,4 m) e o gramado: uma some aos poucos enquanto a outra entra
+def _sq(p): return max(abs(p.x - MOUND.x), abs(p.y - MOUND.y))
+for v in GQ.data.vertices:
+    p = _org @ v.co
+    if _sq(p) < 1.45: _vg.add([v.index], sstep(0.85, 1.40, _sq(p)) * (0.0 if abs(v.co.x) < 0.80 and -PV - 0.5 - 9.0 < v.co.y < -PV + 0.2 else 1.0), 'REPLACE')
+_vn = GRASS_NEAR.vertex_groups['dens']
+for v in GRASS_NEAR.data.vertices:
+    p = GRASS_NEAR.matrix_world @ v.co
+    try: w0 = _vn.weight(v.index)
+    except RuntimeError: w0 = 1.0
+    _vn.add([v.index], w0 * (1.0 - sstep(0.85, 1.40, _sq(p))), 'REPLACE')
 # céu que a câmera vê: azul claro com nuvens altas (a luz do mundo continua a da manhã nublada aprovada)
 _wn = sc.world.node_tree; _W = _wn.nodes; _out = [n for n in _W if n.type == 'OUTPUT_WORLD'][0]; _old = _out.inputs[0].links[0].from_socket
 _tcs = _W.new('ShaderNodeTexCoord'); _sp = _W.new('ShaderNodeSeparateXYZ'); _wn.links.new(_tcs.outputs['Generated'], _sp.inputs[0])
 _ramp = _W.new('ShaderNodeValToRGB'); _re = _ramp.color_ramp.elements
-_re[0].position = 0.50; _re[0].color = (*L3((0.86, 0.89, 0.91)), 1); _re[1].position = 0.80; _re[1].color = (*L3((0.52, 0.68, 0.88)), 1)
+_re[0].position = 0.50; _re[0].color = (*L3((0.80, 0.86, 0.92)), 1); _re[1].position = 0.62; _re[1].color = (*L3((0.52, 0.68, 0.88)), 1)
 _wn.links.new(_sp.outputs[2], _ramp.inputs[0])
 _cl = _W.new('ShaderNodeTexNoise'); _cl.inputs['Scale'].default_value = 3.5; _cl.inputs['Detail'].default_value = 6.0; _wn.links.new(_tcs.outputs['Generated'], _cl.inputs['Vector'])
 _clr = _W.new('ShaderNodeMapRange'); _clr.inputs['From Min'].default_value = 0.50; _clr.inputs['From Max'].default_value = 0.68; _wn.links.new(_cl.outputs['Fac'], _clr.inputs['Value'])
