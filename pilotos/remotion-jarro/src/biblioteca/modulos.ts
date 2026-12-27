@@ -434,7 +434,7 @@ export function giroflex() {
   const cup = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({color: 0x550000, emissive: 0xff1010, emissiveIntensity: 0, transparent: true, opacity: 0.9, roughness: 0.2}));
   cup.position.y = 0.05; g.add(cup);
   const L = new THREE.SpotLight(0xff2a1a, 0, 9, 0.5, 0.6, 1.2); L.position.set(0, 0.08, 0); const alvo = new THREE.Object3D(); g.add(alvo); L.target = alvo; g.add(L);
-  g.userData.ligar = (t, k) => { cup.material.emissiveIntensity = k * (1.5 + Math.sin(t * 12)); L.intensity = k * 9; alvo.position.set(Math.cos(t * 6) * 3, -1, Math.sin(t * 6) * 3); };
+  g.userData.ligar = (t, k) => { cup.material.emissiveIntensity = k * (2.8 + 1.2 * Math.sin(t * 12)); L.intensity = k * 9; alvo.position.set(Math.cos(t * 6) * 3, -1, Math.sin(t * 6) * 3); };
   return g;
 }
 // VENTILADOR de teto/duto: grelha redonda com hélice girando; userData.girar(t)
@@ -449,6 +449,138 @@ export function ventilador(r = 0.28) {
   return g;
 }
 
+
+// ---------------------------------------------------------------- módulos novos (câmara v2)
+// MANÔMETRO — mostrador redondo Ø 0,44 m com faixa vermelha, ponteiro e cano de tomada; userData.pressao(k 0–1, t) move o ponteiro
+export function manometro(o: any = {}) {
+  const R = o.r ?? 0.22, g = grupo('manometro', {diametro: 2 * R});
+  g.add(cilindro(R + 0.03, R + 0.03, 0.07, mat('aco_escovado'), [0, 0, 0.035], [Math.PI / 2, 0, 0], 40));
+  const C = document.createElement('canvas'); C.width = C.height = 512; const x = C.getContext('2d');
+  x.fillStyle = '#f4f1e8'; x.beginPath(); x.arc(256, 256, 250, 0, 7); x.fill();
+  const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, ang = (k) => a0 + (a1 - a0) * k;
+  x.lineWidth = 34; x.strokeStyle = '#3aa655'; x.beginPath(); x.arc(256, 256, 200, ang(0), ang(0.62)); x.stroke();
+  x.strokeStyle = '#f2b51c'; x.beginPath(); x.arc(256, 256, 200, ang(0.62), ang(0.78)); x.stroke();
+  x.strokeStyle = '#d4161c'; x.beginPath(); x.arc(256, 256, 200, ang(0.78), ang(1)); x.stroke();
+  x.strokeStyle = '#111'; x.fillStyle = '#111'; x.font = 'bold 40px sans-serif'; x.textAlign = 'center';
+  for (let i = 0; i <= 10; i++) { const a = ang(i / 10); x.lineWidth = i % 5 ? 4 : 8; x.beginPath(); x.moveTo(256 + Math.cos(a) * 168, 256 + Math.sin(a) * 168); x.lineTo(256 + Math.cos(a) * 140, 256 + Math.sin(a) * 140); x.stroke();
+    if (i % 2 === 0) x.fillText(String(i), 256 + Math.cos(a) * 110, 270 + Math.sin(a) * 110); }
+  x.font = 'bold 44px sans-serif'; x.fillText('PRESSÃO', 256, 380); x.font = '30px sans-serif'; x.fillText('bar', 256, 420);
+  const T = new THREE.CanvasTexture(C); T.colorSpace = THREE.SRGBColorSpace;
+  g.add(malha(new THREE.CircleGeometry(R, 48), new THREE.MeshStandardMaterial({map: T, roughness: 0.85, color: 0xdedede, envMapIntensity: 0.4}), [0, 0, 0.071]));
+  const pt = new THREE.Group(); pt.position.z = 0.08; g.add(pt);
+  pt.add(caixa(0.012, R * 0.8, 0.006, liso(0xc0141a, {rug: 0.4}), [0, R * 0.32, 0])); pt.add(cilindro(0.022, 0.022, 0.012, liso(0x111111), [0, 0, 0], [Math.PI / 2, 0, 0], 20));
+  g.add(malha(new THREE.CircleGeometry(R, 48), new THREE.MeshPhysicalMaterial({transmission: 0.0, transparent: true, opacity: 0.06, roughness: 0.35, envMapIntensity: 0.3, color: 0xffffff}), [0, 0, 0.09]));
+  g.userData.pressao = (k, t = 0) => { const tremor = k > 0.75 ? 0.025 * Math.sin(t * 47) : 0; pt.rotation.z = -((Math.PI * 0.75 + Math.PI * 1.5 * Math.min(1.02, k + tremor)) - Math.PI * 1.5); };
+  g.userData.pressao(0);
+  return g;
+}
+// SENSOR DE PISO — placa 0,8 x 0,8 m embutida no piso, borda zebrada e LED; userData.pisar(k) acende e afunda 6 mm
+export function sensorPiso(o: any = {}) {
+  const L = o.l ?? 0.8, g = grupo('sensor_piso', {lado: L, altura: 0.012});
+  g.add(caixa(L + 0.1, 0.008, L + 0.1, mat('faixa_alerta'), [0, 0.004, 0]));
+  const pl = caixa(L, 0.012, L, mat('chapa_xadrez', {cor: 0x9aa3ab}), [0, 0.006, 0]); g.add(pl);
+  const led = caixa(L * 0.6, 0.004, 0.05, luz(0x33ff66, 3.0), [0, 0.014, 0]); g.add(led);
+  const C = document.createElement('canvas'); C.width = 512; C.height = 128; const x = C.getContext('2d'); x.fillStyle = '#111'; x.fillRect(0, 0, 512, 128);
+  x.fillStyle = '#ffd400'; x.font = 'bold 64px sans-serif'; x.textAlign = 'center'; x.fillText('SENSOR', 256, 88);
+  const T = new THREE.CanvasTexture(C); T.colorSpace = THREE.SRGBColorSpace;
+  const et = malha(new THREE.PlaneGeometry(L * 0.7, L * 0.175), new THREE.MeshStandardMaterial({map: T, roughness: 0.7}), [0, 0.0125, L * 0.28], [-Math.PI / 2, 0, 0]); g.add(et);
+  g.userData.pisar = (k) => { pl.position.y = 0.006 - 0.006 * k; led.material.color.setHex(k > 0.5 ? 0xff2a2a : 0x33ff66); led.material.emissive?.setHex(k > 0.5 ? 0xff2a2a : 0x33ff66); };
+  return g;
+}
+// SAÍDA DE AR — grade 0,9 x 0,6 m com venezianas que fecham e plaqueta luminosa; userData.fechar(k 0–1)
+export function saidaAr(o: any = {}) {
+  const w = o.w ?? 0.9, h = o.h ?? 0.6, g = grupo('saida_ar', {w, h});
+  g.add(caixa(w + 0.08, h + 0.08, 0.06, mat('aco_escovado'), [0, 0, 0.03]));
+  g.add(caixa(w, h, 0.02, liso(0x060708), [0, 0, 0.05]));
+  const lam = []; for (let i = 0; i < 6; i++) { const l = caixa(w - 0.04, h / 6 * 0.95, 0.01, mat('aco_escovado', {cor: 0xcfd4d8}), [0, -h / 2 + (i + 0.5) * h / 6, 0.07]); g.add(l); lam.push(l); }
+  for (const sx of [-1, 1]) g.add(caixa(0.02, h, 0.03, mat('aco_escovado'), [sx * w * 0.33, 0, 0.09]));
+  const C = document.createElement('canvas'); C.width = 512; C.height = 96; const x = C.getContext('2d'); const T = new THREE.CanvasTexture(C); T.colorSpace = THREE.SRGBColorSpace;
+  const pq = malha(new THREE.PlaneGeometry(w, w * 96 / 512), new THREE.MeshBasicMaterial({map: T, toneMapped: false}), [0, -h / 2 - 0.13, 0.04]); g.add(pq);
+  let ult = -1;
+  g.userData.fechar = (k) => { lam.forEach((l) => { l.rotation.x = (1 - k) * 1.1; });
+    const f = k > 0.5 ? 1 : 0; if (f === ult) return; ult = f; x.fillStyle = f ? '#3a0606' : '#06240f'; x.fillRect(0, 0, 512, 96);
+    x.fillStyle = f ? '#ff3b30' : '#59e39a'; x.font = 'bold 56px sans-serif'; x.textAlign = 'center'; x.fillText(f ? 'SAÍDA FECHADA' : 'SAÍDA ABERTA', 256, 70); T.needsUpdate = true; };
+  g.userData.fechar(0);
+  return g;
+}
+// PAPELADA — folhas A4 soltas no chão (0,21 x 0,297 m); userData.ar(k, t) faz tremer/levantar a ponta com o vento
+export function papelada(n = 5, o: any = {}) {
+  const g = grupo('papelada', {folhas: n}); const fl = [];
+  const m = liso(0xf7f6f0, {rug: 0.95}); m.side = THREE.DoubleSide;
+  for (let i = 0; i < n; i++) { const p = new THREE.Group(); const a = Math.sin(i * 12.9898) * 43758.5453; const r = a - Math.floor(a);
+    p.position.set((r - 0.5) * 0.8, 0.002 + i * 0.0015, (Math.cos(i * 4.1) - 0) * 0.3); p.rotation.y = r * 6.28;
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.297), m); f.rotation.x = -Math.PI / 2; f.position.z = -0.1485; f.receiveShadow = true; const pv = new THREE.Group(); pv.position.z = 0.1485; pv.add(f); p.add(pv); g.add(p); fl.push(pv); }
+  g.userData.ar = (k, t = 0) => fl.forEach((pv, i) => { pv.rotation.x = -k * (0.18 + 0.12 * Math.sin(t * (13 + i * 3) + i)); });
+  return g;
+}
+// ESTANTE — porta-paletes 2,4 x 0,9 x 2,6 m com 3 níveis e caixas de papelão
+export function estante(o: any = {}) {
+  const g = grupo('estante', {w: 2.4, d: 0.9, h: 2.6}); const az = mat('metal_pintado', {cor: 0x2a5aa8}), lj = mat('metal_pintado', {cor: 0xe5781e}), cx = liso(0xb98a55, {rug: 0.9});
+  for (const x of [-1.2, 1.2]) for (const z of [-0.42, 0.42]) g.add(caixa(0.08, 2.6, 0.08, az, [x, 1.3, z]));
+  for (const y of [0.15, 1.05, 1.95]) for (const z of [-0.42, 0.42]) g.add(caixa(2.4, 0.1, 0.06, lj, [0, y, z]));
+  let s = (o.semente ?? 1) * 7.13;
+  for (const y of [0.2, 1.1, 2.0]) for (let i = 0; i < 3; i++) { s = (s * 9301 + 49297) % 233280; const r = s / 233280; if (r < 0.2) continue;
+    const w = 0.55 + r * 0.2, h = 0.4 + r * 0.35; g.add(caixa(w, h, 0.7, cx, [-0.75 + i * 0.75, y + 0.05 + h / 2, 0])); }
+  g.add(sombraContato(2.7, 1.2, 0.6));
+  return g;
+}
+// EMPILHADEIRA — 2,4 x 1,1 x 2,1 m, garfo com palete, giroflex âmbar e rodas que giram; frente em +x
+export function empilhadeira(o: any = {}) {
+  const g = grupo('empilhadeira', {comprimento: 2.4, largura: 1.1, altura: 2.1}); const am = liso(0xf2b705, {metal: 0.3, rug: 0.4}), pr = liso(0x18191b, {rug: 0.8}), aco = mat('aco_escovado');
+  g.add(caixa(1.6, 0.7, 1.05, am, [-0.2, 0.55, 0])); g.add(caixa(0.6, 0.55, 1.0, pr, [-0.85, 0.75, 0]));
+  for (const x of [-0.75, 0.45]) for (const z of [-0.5, 0.5]) g.add(caixa(0.05, 1.3, 0.05, pr, [x, 1.55, z]));
+  g.add(caixa(1.3, 0.05, 1.1, pr, [-0.15, 2.2, 0])); g.add(caixa(0.3, 0.4, 0.4, pr, [-0.3, 1.1, 0]));
+  for (const z of [-0.3, 0.3]) g.add(caixa(0.08, 2.0, 0.1, aco, [0.65, 1.0, z]));
+  const garfo = new THREE.Group(); g.add(garfo); for (const z of [-0.25, 0.25]) garfo.add(caixa(1.0, 0.05, 0.12, aco, [1.15, 0.12, z]));
+  garfo.add(caixa(1.0, 0.14, 1.0, liso(0xa3794a, {rug: 0.9}), [1.15, 0.22, 0])); garfo.add(caixa(0.8, 0.5, 0.8, liso(0xb98a55, {rug: 0.9}), [1.15, 0.54, 0]));
+  const gf = cilindro(0.06, 0.06, 0.1, luz(0xffa000, 3), [-0.4, 2.28, 0]); g.add(gf);
+  const rodas = []; for (const [x, r] of [[0.35, 0.3], [-0.85, 0.25]]) for (const z of [-0.5, 0.5]) { const rd = new THREE.Group(); rd.position.set(x, r, z); g.add(rd);
+    const pn = cilindro(r, r, 0.2, pr, [0, 0, 0], [Math.PI / 2, 0, 0], 24); rd.add(pn); rd.add(caixa(0.04, r * 1.6, 0.21, aco, [0, 0, 0])); rodas.push([rd, r]); }
+  g.add(sombraContato(2.8, 1.5, 0.75));
+  g.userData.rodar = (dist, t = 0) => { rodas.forEach(([rd, r]) => { rd.rotation.z = -dist / r; }); gf.material.color.setScalar(0.4 + 0.6 * (Math.sin(t * 9) > 0 ? 1 : 0)); };
+  return g;
+}
+
+
+// JATO DE VAPOR — sopro de ar/névoa saindo em +x local (puffs aditivos); userData.soprar(k 0–1, t)
+export function jatoVapor(o: any = {}) {
+  const g = grupo('jato_vapor', {alcance: o.alcance ?? 1.6}); const L = o.alcance ?? 1.6, n = 22;
+  const vm = new THREE.MeshBasicMaterial({map: texSombra(), color: 0xf2f6f8, transparent: true, opacity: 0, depthWrite: false});
+  const ps = []; for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), vm.clone()); m.userData.i = i; m.renderOrder = 30; g.add(m); ps.push(m); }
+  g.userData.soprar = (k, t = 0, cam = null) => ps.forEach((m) => { const i = m.userData.i, f = ((t * 1.9 + i / n) % 1), a = i * 2.39996;
+    m.position.set(f * L, Math.sin(a) * f * 0.25 + f * f * 0.25, Math.cos(a) * f * 0.25); const sc = 0.06 + f * 0.75; m.scale.set(sc, sc, 1);
+    m.material.opacity = k * 0.6 * Math.sin(Math.PI * Math.min(1, f * 1.15)); if (cam) m.quaternion.copy(cam.quaternion); });
+  return g;
+}
+// FITAS DE VENTO — tiras leves presas a uma borda (mostram o ar empurrado pelo ventilador); userData.fluxo(k, t)
+export function fitasVento(n = 6, o: any = {}) {
+  const g = grupo('fitas_vento', {n, comprimento: o.L ?? 0.45}); const L = o.L ?? 0.45, R = o.r ?? 0.3; const fs = [];
+  const m = liso(o.cor ?? 0xff4a2a, {rug: 0.8}); m.side = THREE.DoubleSide;
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, pv = new THREE.Group(); pv.position.set(Math.cos(a) * R, 0, Math.sin(a) * R); pv.rotation.y = -a;
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(0.035, L), m); f.position.y = -L / 2; f.castShadow = false; pv.add(f); g.add(pv); fs.push(pv); }
+  g.userData.fluxo = (k, t = 0) => fs.forEach((pv, i) => { pv.rotation.z = k * (0.55 + 0.25 * Math.sin(t * 17 + i * 1.7)); pv.rotation.x = k * 0.15 * Math.sin(t * 23 + i); });
+  return g;
+}
+// PARTÍCULAS DE AR — poeira fina iluminada descendo do ventilador e girando na sala (caixa w x h x d); userData.mover(t, k)
+export function particulasAr(n = 400, w = 4.6, h = 3.0, d = 4.8) {
+  const g = grupo('particulas_ar', {n}); const pos = new Float32Array(n * 3), base = [];
+  for (let i = 0; i < n; i++) { const r = (k) => { const a = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return a - Math.floor(a); }; base.push([r(1), r(2), r(3), r(4)]); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({color: 0xffffff, size: 0.012, transparent: true, opacity: 0.55, depthWrite: false})); g.add(pts);
+  g.userData.mover = (t, k = 1) => { for (let i = 0; i < n; i++) { const [a, b, c, e] = base[i]; const y = h - ((b * h + t * (0.25 + 0.5 * k) * (0.6 + e)) % h);
+    const ang = a * 6.283 + t * 0.4 * k, rr = (0.15 + c * 0.85) * Math.min(w, d) / 2 * (1 - 0.5 * y / h);
+    pos[i * 3] = Math.cos(ang) * rr; pos[i * 3 + 1] = y; pos[i * 3 + 2] = Math.sin(ang) * rr; } geo.attributes.position.needsUpdate = true; pts.material.opacity = 0.35 + 0.3 * k; };
+  return g;
+}
+// RELÓGIO BANDEIRA — relógio de O2 dupla face em suporte saindo da parede (lê de lado no corredor)
+export function relogioBandeira() {
+  const g = grupo('relogio_bandeira', {w: 0.6, h: 0.28, braco: 0.45}); const a = relogioO2(), b = relogioO2();
+  a.position.set(0, 0, 0.0); b.rotation.y = Math.PI; b.position.set(0, 0, -0.005); g.add(a, b);
+  g.add(caixa(0.05, 0.05, 0.5, mat('aco_escovado'), [0.33, 0.12, -0.02], [0, Math.PI / 2, 0]));
+  g.userData.mostrar = (s, e) => { a.userData.mostrar(s, e); b.userData.mostrar(s, e); };
+  return g;
+}
+
 // ---------------------------------------------------------------- catálogo (nome -> fábrica + medidas padrão), usado na folha da biblioteca
 export const CATALOGO = [
   ['parede', () => parede(3, 3.2, {led: 0xffe2b8})], ['piso', () => piso(3, 3)], ['porta', () => porta()], ['janela', () => janela()],
@@ -456,4 +588,7 @@ export const CATALOGO = [
   ['valvula', () => valvula()], ['veiculo', () => veiculo()], ['arvore', () => arvore()], ['poste', () => poste()],
   ['trilho', () => trilho(6)], ['plataforma', () => plataforma(4, 2)], ['relogio_o2', () => relogioO2()], ['dinheiro', () => dinheiro()],
   ['giroflex', () => giroflex()], ['ventilador', () => ventilador()],
+  ['manometro', () => manometro()], ['sensor_piso', () => sensorPiso()], ['saida_ar', () => saidaAr()], ['papelada', () => papelada()],
+  ['estante', () => estante()], ['empilhadeira', () => empilhadeira()], ['jato_vapor', () => jatoVapor()], ['fitas_vento', () => fitasVento()],
+  ['particulas_ar', () => particulasAr(200, 1, 1, 1)], ['relogio_bandeira', () => relogioBandeira()],
 ];

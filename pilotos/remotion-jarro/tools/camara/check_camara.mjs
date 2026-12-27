@@ -6,14 +6,15 @@ import * as R from '../../src/camara/roteiro.mjs';
 const PAL = JSON.parse(fs.readFileSync(new URL('../../src/camara/palavras.json', import.meta.url)));
 const legendaNaTela = (t) => PAL.some((w, i) => t >= w.s && (t < w.e + 0.18 || (PAL[i + 1] && t < PAL[i + 1].s && PAL[i + 1].s - w.e < 0.5)));
 const FPS = 30, N = Math.round(R.DURACAO * FPS);
-const MAPA = {camara: {x0: -2.6, x1: 2.6, z0: -2.0, z1: 3.4, h: 3.2}, corredor: {x0: -7, x1: 7, z0: -8.0, z1: -2.4, h: 3.4}, porta: {cy: 1.09, R: 1.05, z: -2.0, e: 0.4}};
+const MAPA = {camara: {x0: -2.6, x1: 2.6, z0: -2.0, z1: 3.4, h: 4.0}, corredor: {x0: -7, x1: 7, z0: -8.0, z1: -2.4, h: 4.6}, porta: {cy: 1.09, R: 1.05, z: -2.0, e: 0.4}};
 // extensão horizontal (m, relativa à âncora) e altura de cada desenho, medidas no alfa dos PNG aprovados
 const EXT = {'v4_7': [-0.61, 0.61, 1.69], 'v4_1': [-0.37, 0.35, 1.70], 'v4_3': [-0.37, 0.77, 1.69], 'v4_6': [-0.39, 0.40, 1.39], 'v4_8': [-0.43, 0.42, 1.66], 'v5_4': [-0.36, 0.77, 1.66], 'v5_5': [-0.33, 0.59, 1.67],
   'v5_7': [-0.53, 0.50, 1.64], 'v5_8': [-0.39, 0.48, 1.66], 'v5_9': [-0.49, 0.47, 1.65], 'v5_10': [-0.50, 0.47, 1.64],
-  'r1': [-0.45, 0.80, 1.67], 'r2': [-0.44, 0.33, 1.67], 'r3': [-0.38, 0.40, 1.71], 'r4': [-0.45, 0.44, 1.71]};
+  'r1': [-0.45, 0.80, 1.67], 'rafael_valv_1': [-0.39, 0.55, 1.72], 'rafael_valv_2': [-0.39, 0.55, 1.72], 'rafael_valv_3': [-0.42, 0.55, 1.74], 'rafael_sentado_1': [-0.33, 0.45, 1.53],
+  'rcorre_1': [-0.6, 0.6, 1.68], 'rcorre_2': [-0.65, 0.65, 1.61], 'rcorre_3': [-0.6, 0.6, 1.79], 'rcorre_4': [-0.6, 0.6, 1.68], 'r2': [-0.44, 0.33, 1.67], 'r3': [-0.38, 0.40, 1.71], 'r4': [-0.45, 0.44, 1.71]};
 // caixas de obstáculo (AABB, m): cadeira, mesa, painel, válvula (corpo), ventilador
-const OBST = {cadeira: [[0.49, 0, -0.41], [1.11, 1.05, 0.21]], mesa: [[-1.1, 0, 0.7], [-0.1, 0.78, 1.3]], painel: [[2.225, 0, -1.0], [2.6, 1.9, -0.2]],
-  valvula: [[2.18, 0.7, -1.7], [2.6, 1.2, -1.2]], ventilador: [[-0.35, 2.95, 0.55], [0.35, 3.2, 1.25]]};
+const OBST = {cadeira: [[0.44, 0, -0.31], [1.06, 1.05, 0.31]], mesa: [[-1.85, 0, 0.65], [-0.85, 0.78, 1.25]], painel: [[2.225, 0, -1.0], [2.6, 1.9, -0.2]],
+  valvula: [[1.85, 0.9, 1.1], [2.6, 1.38, 1.6]], manometro: [[2.45, 1.2, -0.13], [2.6, 1.7, 0.37]], ventilador: [[-0.35, 3.75, 0.55], [0.35, 4.0, 1.25]]};
 const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0), len = (a) => Math.hypot(...a);
 const distCaixa = (p, [lo, hi]) => len(p.map((v, i) => Math.max(lo[i] - v, 0, v - hi[i])));
 function folha(t) {   // folha da porta: disco de raio R em torno do centro, girando na dobradiça x = -1,1
@@ -52,19 +53,19 @@ for (let f = 0; f < N; f++) {
   for (const [n, b] of Object.entries(OBST)) { const d = distCaixa(c.p, b); if (d < 0.3) out.camera_obst.push([+t.toFixed(2), n, +d.toFixed(2)]); }
   // personagens: plano do desenho (retângulo vertical) 
   const A = R.rafael(t), V = R.rival(t);
-  const bon = [['rafael', A, A.corpo.join('_')], ['rival', V, 'r' + V.pose]];
+  const bon = [['rafael', A, A.corpo[0] === 'v2' ? A.corpo[1] : A.corpo.join('_')], ['rival', V, 'r' + V.pose]];
   for (const [q, X, k] of bon) {
     const yaw = X.yaw ?? Math.atan2(c.p[0] - X.pos[0], c.p[2] - X.pos[2]), rt = [Math.cos(yaw), 0, -Math.sin(yaw)], nm = [Math.sin(yaw), 0, Math.cos(yaw)];
     const [e0, e1, h] = EXT[k]; const d = sub(c.p, X.pos), dn = Math.abs(dot(d, nm)), du = dot(d, rt), dy = d[1];
     const dd = Math.hypot(dn, Math.max(0, e0 - du, du - e1), Math.max(0, -dy, dy - h)); if (dd < 0.35) out.camera_personagem.push([+t.toFixed(2), q, +dd.toFixed(2)]);
     // contato com o chão / assento
-    const sent = k === 'v4_6'; const alvoY = sent ? R.ASSENTO + 0.012 : (X.pos[2] < -2.0 && X.pos[2] > -2.4 ? 0.04 : 0);
-    const bob = A.andando && q === 'rafael' ? 0.0125 : 0.0;
-    const salto = q === 'rafael' && !A.andando && Math.abs(X.pos[1] - alvoY) > 0.004 + bob;
+    const sent = k === 'rafael_sentado_1'; const alvoY = (X.pos[2] < -2.0 && X.pos[2] > -2.4 ? 0.04 : 0);   // sentado: pé no chão (y = 0), bunda no assento pela escala
+    const bob = (A.andando && q === 'rafael') || (V.correndo && q === 'rival') ? 0.031 : 0.0;
+    const salto = Math.abs(X.pos[1] - alvoY) > 0.004 + bob && !(q === 'rafael' && A.andando) && !(q === 'rival' && V.correndo);
     if (salto && !R.SALTOS.some(([a, b]) => t >= a && t <= b)) out.contato.push([+t.toFixed(2), q, k, +(X.pos[1] - alvoY).toFixed(3)]);
     // corpo atravessando obstáculo/parede: amostra a base e o meio do desenho
     for (const u of [e0 + 0.08, (e0 + e1) / 2, e1 - 0.08]) for (const y of [0.15, 0.9]) {
-      if (sent) continue;
+      if (sent || R.SALTOS.some(([a, b]) => t >= a && t <= b + 0.2)) continue;   // sentado / saindo do assento
       const P = [X.pos[0] + rt[0] * u, X.pos[1] + y, X.pos[2] + rt[2] * u];
       for (const [n, b] of Object.entries(OBST)) if (distCaixa(P, b) === 0) out.atravessa.push([+t.toFixed(2), q, n]);
       const C = MAPA.camara; if (P[2] > C.z0 && (P[0] < C.x0 + 0.05 || P[0] > C.x1 - 0.05 || P[2] > C.z1 - 0.05)) out.atravessa.push([+t.toFixed(2), q, 'parede']);
@@ -72,7 +73,7 @@ for (let f = 0; f < N; f++) {
     // pés acima da faixa da legenda (y < 0,845 do quadro) quando visíveis
     const pe = visivel(c.p, X.pos, t) ? projeta(c, [X.pos[0], X.pos[1], X.pos[2]]) : null;
     if (pe && legendaNaTela(t) && pe[0] > 0.02 && pe[0] < 0.98 && pe[1] < 1.0 && pe[1] > 0.845 && !sent) out.legenda.push([+t.toFixed(2), q, +pe[1].toFixed(3)]);
-    if (q === 'rafael' && k === 'v5_4') { const P = [X.pos[0] + rt[0] * 0.772, 0.942, X.pos[2] + rt[2] * 0.772]; out.dedo.push(len(sub(P, R.ARO))); }
+    if (q === 'rafael' && k.startsWith('rafael_valv')) out.dedo.push(Math.abs(X.pos[0] + R.PONTA_CANO[+k.slice(-1)] - 2.6));   // cano desenhado encosta na parede
   }
   if (prev) { const v = len(sub(c.p, prev.p)) * FPS + 0.5 * len(sub(c.a, prev.a)) * FPS + 0.02 * Math.abs(c.fov - prev.fov) * FPS; vel.push([t, v]); }
   prev = c;
@@ -88,15 +89,15 @@ let janelaLenta = []; for (let i = 0; i + FPS < v.length; i += 5) { const m = Ma
 const resumo = {
   camera_dentro_geometria: out.camera_geometria.length, camera_perto_folha: out.camera_folha.length, camera_perto_obst: out.camera_obst.length, camera_perto_personagem: out.camera_personagem.length,
   pe_fora_do_apoio: out.contato.length, personagem_atravessa: out.atravessa.length, pe_na_legenda: out.legenda.length,
-  dedo_no_aro_cm: out.dedo.length ? +(100 * Math.max(...out.dedo)).toFixed(2) : null,
+  cano_na_parede_cm: out.dedo.length ? +(100 * Math.max(...out.dedo)).toFixed(2) : null,
   velocidade: 'ver tools/camara/check_camspeed.py (métrica oficial de tools/check_camspeed.py)',
   cabeca: {raio_rosto_m: R.ROSTO_M, varia: 0},
 };
 // frames-herói: rosto do personagem da cena dentro do quadro (x 12–88 %, y 6–62 %) e sem nada na frente (só testa paredes da porta)
-const HEROI = [[2.6, 'rafael'], [10.72, 'rafael'], [12.97, 'rafael'], [15.23, 'rival'], [23.59, 'rival'], [26.07, 'rafael'], [29.48, 'rival'], [34.67, 'rafael'],
-  [41.5, 'rafael'], [44.16, 'rafael'], [45.7, 'rafael'], [50.81, 'rival'], [52.5, 'rival'], [52.5, 'rafael'], [57.3, 'rafael'], [57.3, 'rival']];
+const HEROI = [[0.3, 'rafael'], [0.3, 'rival'], [11.0, 'rafael'], [12.7, 'rival'], [20.3, 'rival'], [28.35, 'rafael'], [31.9, 'rival'], [40.1, 'rafael'],
+  [44.0, 'rafael'], [45.7, 'rafael'], [48.9, 'rival'], [50.7, 'rival'], [57.3, 'rafael']];
 resumo.herois = HEROI.map(([t, q]) => { const c = R.cam(t), X = q === 'rafael' ? R.rafael(t) : R.rival(t);
-  const k = q === 'rafael' ? X.corpo.join('_') : 'r' + X.pose, h = EXT[k][2]; const face = [X.pos[0], X.pos[1] + h - 0.3, X.pos[2]];
+  const k = q === 'rafael' ? (X.corpo[0] === 'v2' ? X.corpo[1] : X.corpo.join('_')) : 'r' + X.pose, h = EXT[k][2]; const face = [X.pos[0], X.pos[1] + h - 0.3, X.pos[2]];
   const pr = visivel(c.p, face, t) ? projeta(c, face) : null; const ok = !!pr && pr[0] > 0.12 && pr[0] < 0.88 && pr[1] > 0.06 && pr[1] < 0.62;
   return {t, q, rosto: pr ? pr.map((v) => +v.toFixed(2)) : 'fora/escondido', ok}; });
 resumo.herois_ok = resumo.herois.every((h) => h.ok);

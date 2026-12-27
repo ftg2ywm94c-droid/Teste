@@ -20,7 +20,7 @@ for a, b in zip(peaks[:-1], peaks[1:]):
     pares.append(dict(pico_a=round(T[a], 2), vale=round(T[j], 2), pico_b=round(T[b], 2), razao_pct=round(100 * r, 1), ok=bool(0.10 <= r <= 0.85)))
 lentas = [round(T[i], 2) for i in range(0, len(vs) - FPS, 5) if vs[i:i + FPS].max() < 0.1 * np.median(vs[peaks])]
 falhas = [p for p in pares if not p['ok']]
-res = dict(picos=len(peaks), pares=len(pares), reprovados=len(falhas), menor_razao_pct=min(p['razao_pct'] for p in pares), maior_razao_pct=max(p['razao_pct'] for p in pares), janelas_1s_quase_paradas=len(lentas), falhas=falhas, pares_lista=pares)
+res = dict(lentas=lentas, picos=len(peaks), pares=len(pares), reprovados=len(falhas), menor_razao_pct=min(p['razao_pct'] for p in pares), maior_razao_pct=max(p['razao_pct'] for p in pares), janelas_1s_quase_paradas=len(lentas), falhas=falhas, pares_lista=pares)
 json.dump(res, open('out/camara/camspeed.json', 'w'), indent=1)
 print({k: v for k, v in res.items() if k != 'pares_lista'})
 sys.exit(1 if falhas or lentas else 0)
