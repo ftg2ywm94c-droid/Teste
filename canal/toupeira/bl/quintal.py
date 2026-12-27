@@ -200,6 +200,6 @@ GRASS_NEAR.hide_render = True; PERM.add(GRASS_NEAR.name)          # a grama fina
 GM = hair_patch_fino('grama_montinho', 0.0, -HOUSE_D, 3.0, 3.0, 20000, 0.07, 7, 'grama', rr=0.0013, avoid=(0.0, -HOUSE_D, 0.3), seed=41)
 _vm = GM.vertex_groups['dens']
 for v in GM.data.vertices:
-    r = math.hypot(v.co.x, v.co.y + HOUSE_D); _vm.add([v.index], sstep(0.28, 0.36, r) * (1.0 - sstep(1.2, 2.8, r)), 'REPLACE')
+    r = math.hypot(v.co.x, v.co.y + HOUSE_D); _vm.add([v.index], sstep(0.28, 0.36, r) * (1.0 - sstep(0.7, 1.7, r)), 'REPLACE')
 GM.matrix_world = _org; GM.data.materials[0] = _cm; GM.show_instancer_for_render = False
 _mr.inputs['From Min'].default_value = 0.33; _mr.inputs['From Max'].default_value = 0.55   # terra solta só colada no montinho
