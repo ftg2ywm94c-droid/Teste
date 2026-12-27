@@ -396,6 +396,7 @@ def set_world(w):
 def fr(tgt, dirv, H, lens, up=0.0):
     """enquadramento: alvo, direção da câmera (do alvo para a câmera), altura do quadro H (m) e lente (mm)."""
     d = H * lens / 24.0; return (Vector(tgt) + Vector(dirv).normalized() * d + Vector((0, 0, up)), Vector(tgt), float(lens))
+exec(open(os.path.join(HERE, 'quintal.py')).read())        # casa americana e quintal (abertura, pedido do Bruno)
 exec(open(os.path.join(HERE, 'camplan.py')).read())
 
 def state(t, w):

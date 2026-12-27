@@ -25,8 +25,12 @@ _d5 = rot_about(NRM, FDIR, _s5); _d5.z = max(_d5.z, 0.38); _d5.normalize()      
 F5 = fr(P_AMB.lerp(P_PALM, 0.30), _d5, _H(F4) / 0.80, 100)
 F7 = fr(P_PALM + FDIR * 0.004, rot_about(NRM, FDIR, -0.4 * _s5), _H(F5) / 1.14 / 0.88, 100, up=-0.020)
 F8 = fr(P_AMB, rot_about(NRM, FDIR, -0.2 * _s5), _H(F7) / 1.35, 100)
+# abertura (pedido do Bruno): a casa e o quintal vistos de fora; a câmera desce dando zoom na grama até o montinho
+_sdw = _hd.cross(UP).normalized()
+FW = (MOUND - _hd * 2.8 - _sdw * 0.5 + Vector((0, 0, 1.75)), MOUND + _hd * 9.0 + Vector((0, 0, 2.6)), 22.0)
 CAM_A_MOVES = [
-    Move(0.00, 3.48, 'freio', 'acompanha a toupeira saindo e entra na mão (pele vira raio-X)', 'dedo', to=F2),
+    Move(0.00, 2.05, 'pico', 'mergulho: casa e quintal → zoom na grama → montinho com a toupeira saindo', 'toupeira', to=F0),
+    Move(1.45, 3.48, 'freio', 'acompanha a toupeira saindo e entra na mão (pele vira raio-X)', 'dedo', to=F2),
     Move(2.20, 3.40, 'freio', 'deriva descendo para a mão que acende', 'dedo', scale=1.08, lift=-0.004),
     Move(2.30, 4.79, 'pico_suave', 'reenquadra: mão inteira em raio-X', 'Mas', to=F3),
     Move(3.50, 6.10, 'pico_suave', 'push-in no osso âmbar', 'dedo.', to=F4),
@@ -35,7 +39,7 @@ CAM_A_MOVES = [
     Move(8.95, 13.69, 'pico_suave', 'órbita acompanhando os dedos dobrando', 'dobra', to=F7),
     Move(12.40, 15.30, 'pico_suave', 'push-in pela textura do osso (fusão para o embrião)', 'embrião (fim)', to=F8),
 ]
-CAM_A = Rig(*F0, CAM_A_MOVES)
+CAM_A = Rig(*FW, CAM_A_MOVES)
 # ---------------- mundo C (14,70–21,95 s): embrião
 _ct = CX + Vector((0.0030, 0.0, 0.0)); _dc = Vector((0.0, -1.0, 0.12))
 CF1 = fr(_ct, _dc, 0.050, 100)
