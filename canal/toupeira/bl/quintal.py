@@ -136,7 +136,7 @@ _cr = _n.new('ShaderNodeValToRGB'); _e = _cr.color_ramp.elements; _e[0].color = 
 GCH.node_tree.links.new(_nz.outputs['Fac'], _cr.inputs[0]); GCH.node_tree.links.new(_cr.outputs[0], _b.inputs['Base Color']); _b.inputs['Roughness'].default_value = 0.9
 _g = grid('gramado_casa', -14, 14, -HOUSE_D - 6, 6, 28, 30, lambda x, y: 0.0, 'gramado_chao'); _g.matrix_world = _org; _g.location.z -= 0.004
 for _sx in (-1, 1):                                               # grama dos dois lados da calçada, do montinho até a varanda
-    hp = hair_patch('grama_casa%d' % _sx, 0.0, 0.0, 4.35, 7.9, 60000, 0.07, 8, 'grama', rr=0.0013, seed=21 + _sx)
+    hp = hair_patch('grama_casa%d' % _sx, 0.0, 0.0, 4.35, 7.9, 26000, 0.07, 6, 'grama', rr=0.0013, seed=21 + _sx)
     hp.matrix_world = _org @ Matrix.Translation((_sx * 5.05, -PV - 0.4 - 7.9, 0))
 print('QUINTAL OK', tuple(round(c, 2) for c in _hd), 'objetos', len(QCOL))
 # o chão de terra do mundo A vira gramado longe do montinho (perto dele continua a terra aprovada entre as folhas)
