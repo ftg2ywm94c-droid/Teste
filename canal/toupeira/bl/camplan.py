@@ -27,7 +27,7 @@ F7 = fr(P_PALM + FDIR * 0.004, rot_about(NRM, FDIR, -0.4 * _s5), _H(F5) / 1.14 /
 F8 = fr(P_AMB, rot_about(NRM, FDIR, -0.2 * _s5), _H(F7) / 1.35, 100)
 # abertura (pedido do Bruno): a casa e o quintal vistos de fora; a câmera desce dando zoom na grama até o montinho
 _sdw = _hd.cross(UP).normalized()
-FW = (MOUND - _hd * 2.8 - _sdw * 0.5 + Vector((0, 0, 1.75)), MOUND + _hd * 9.0 + Vector((0, 0, 2.6)), 22.0)
+FW = (MOUND - _hd * 2.8 - _sdw * 0.4 + Vector((0, 0, 1.75)), MOUND + _hd * 6.0 + Vector((0, 0, 0.40)), 20.0)
 CAM_A_MOVES = [
     Move(0.00, 2.05, 'pico', 'mergulho: casa e quintal → zoom na grama → montinho com a toupeira saindo', 'toupeira', to=F0),
     Move(1.45, 3.48, 'freio', 'acompanha a toupeira saindo e entra na mão (pele vira raio-X)', 'dedo', to=F2),

@@ -131,6 +131,25 @@ for i, (x, y, r) in enumerate(((-7.6, -3.0, 2.2), (7.8, 1.5, 2.6))):
     p = _loc(x, y); _box('tronco%d' % i, (x, y, 1.6), (0.32, 0.32, 3.2), plain('casca', (0.30, 0.23, 0.17), 0.9, nsc=60, nstr=0.6))
     bush('copa%d' % i, tuple(p + Vector((0, 0, 3.4))), r, 'folha_clara', 900, 0.20)
 # gramado até a casa (chão + grama em pelo mais rala longe da câmera)
-_g = grid('gramado_casa', -12, 12, -HOUSE_D - 2, 6, 24, 30, lambda x, y: 0.0, 'terra_gramado'); _g.matrix_world = _org; _g.location.z -= 0.004
-hp = hair_patch('grama_casa', 0.0, 0.0, 9.4, 6.0, 90000, 0.07, 8, 'grama', rr=0.0013, seed=21); hp.matrix_world = _org @ Matrix.Translation((0, -7.0, 0))
+GCH = bpy.data.materials.new('gramado_chao'); _n = GCH.node_tree.nodes; _b = _n['Principled BSDF']; _nz = _n.new('ShaderNodeTexNoise'); _nz.inputs['Scale'].default_value = 6.0
+_cr = _n.new('ShaderNodeValToRGB'); _e = _cr.color_ramp.elements; _e[0].color = (*L3((0.20, 0.30, 0.10)), 1); _e[1].color = (*L3((0.30, 0.42, 0.15)), 1)
+GCH.node_tree.links.new(_nz.outputs['Fac'], _cr.inputs[0]); GCH.node_tree.links.new(_cr.outputs[0], _b.inputs['Base Color']); _b.inputs['Roughness'].default_value = 0.9
+_g = grid('gramado_casa', -14, 14, -HOUSE_D - 6, 6, 28, 30, lambda x, y: 0.0, 'gramado_chao'); _g.matrix_world = _org; _g.location.z -= 0.004
+for _sx in (-1, 1):                                               # grama dos dois lados da calçada, do montinho até a varanda
+    hp = hair_patch('grama_casa%d' % _sx, 0.0, 0.0, 4.35, 7.9, 60000, 0.07, 8, 'grama', rr=0.0013, seed=21 + _sx)
+    hp.matrix_world = _org @ Matrix.Translation((_sx * 5.05, -PV - 0.4 - 7.9, 0))
 print('QUINTAL OK', tuple(round(c, 2) for c in _hd), 'objetos', len(QCOL))
+# o chão de terra do mundo A vira gramado longe do montinho (perto dele continua a terra aprovada entre as folhas)
+_cm = matget('terra_gramado').copy(); _cm.name = 'chao_misto'; _nt = _cm.node_tree; _N = _nt.nodes
+_pb = [n for n in _N if n.type == 'BSDF_PRINCIPLED'][0]; _lk = _pb.inputs['Base Color'].links
+_mx = _N.new('ShaderNodeMix'); _mx.data_type = 'RGBA'
+if _lk: _nt.links.new(_lk[0].from_socket, _mx.inputs[6])
+else: _mx.inputs[6].default_value = _pb.inputs['Base Color'].default_value
+_mx.inputs[7].default_value = (*L3((0.24, 0.34, 0.12)), 1)
+_tc = _N.new('ShaderNodeTexCoord'); _vl = _N.new('ShaderNodeVectorMath'); _vl.operation = 'LENGTH'
+_sub = _N.new('ShaderNodeVectorMath'); _sub.operation = 'SUBTRACT'; _sub.inputs[1].default_value = tuple(MOUND)
+_nt.links.new(_tc.outputs['Object'], _sub.inputs[0]); _nt.links.new(_sub.outputs[0], _vl.inputs[0])
+_mr = _N.new('ShaderNodeMapRange'); _mr.inputs['From Min'].default_value = 1.6; _mr.inputs['From Max'].default_value = 3.0; _mr.interpolation_type = 'SMOOTHSTEP'
+_nt.links.new(_vl.outputs['Value'], _mr.inputs['Value']); _nt.links.new(_mr.outputs['Result'], _mx.inputs['Factor'])
+_nt.links.new(_mx.outputs[2], _pb.inputs['Base Color'])
+GROUND.data.materials[0] = _cm
