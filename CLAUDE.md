@@ -153,3 +153,12 @@ geometria. Contato que falhar e não tiver correção: parar e mostrar o quadro 
 - CÂMERA POR BEAT: declarar altura_m, distancia_m, fov_graus (40–50), movimento (tipo + velocidade 0,15–0,35 m/s lateral ou
   0,10–0,25 m/s aproximação), personagem, expressão, intensidade, entrada na palavra e duração do pico; push-in de reação
   8–12 % da distância em 400 ms e segura; nenhum trecho de 1 s com a câmera quase parada.
+
+## BIBLIOTECA DE ASSETS APROVADOS (regra permanente, Bruno, 27/12/2026)
+- Fonte única: `assets/aprovados/` + `assets/aprovados/MANIFESTO.md` (quem, pose, pacote, vídeo). Só o traço simples aprovado:
+  rosto branco, contorno preto grosso, tronco cápsula, membros palito. Pacote inicial 3D/esculpido, folhas de olhos/bocas e
+  cenários fotorrealistas ficam fora: não catalogar, não usar.
+- Vídeo novo puxa da biblioteca; nunca pedir de novo o que já existe. Pose que não existir: parar e pedir só aquela pose,
+  nomeando o arquivo esperado. Nunca inventar desenho fora do traço aprovado.
+- Asset novo recebido entra na biblioteca e no manifesto no mesmo commit do vídeo (`tools/aprovados/montar_biblioteca.py`,
+  que só acrescenta). Nunca apagar nem sobrescrever asset aprovado sem ok do Bruno.

@@ -1,0 +1,922 @@
+[
+ {
+  "arquivo": "folhas/rafael-folha-poses-simples.webp",
+  "origem": "docs/pacote-aprovado-v4/imagens-aprovadas/poses-simples.webp",
+  "quem": "Rafael",
+  "pose": "8 poses (folha)",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "folhas/rafael-folha-poses-extras.webp",
+  "origem": "docs/pacote-aprovado-v5/imagens-aprovadas/rafael-poses-extras.webp",
+  "quem": "Rafael",
+  "pose": "10 poses (folha)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "folhas/rival-folha-poses.webp",
+  "origem": "docs/pacote-aprovado-v5/imagens-aprovadas/rival-poses.webp",
+  "quem": "Rival",
+  "pose": "6 poses (folha)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "folhas/prefeito-folha-poses.webp",
+  "origem": "docs/pacote-aprovado-v5/imagens-aprovadas/prefeito-poses.webp",
+  "quem": "Prefeito",
+  "pose": "4 poses (folha)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "folhas/rafael-folha-transicao-jarro.webp",
+  "origem": "docs/pacote-aprovado-v6/imagens-aprovadas/rafael-transicao-jarro.webp",
+  "quem": "Rafael",
+  "pose": "5 poses com jarro (folha)",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "folhas/prefeito-folha-extras.webp",
+  "origem": "docs/pacote-aprovado-v6/imagens-aprovadas/prefeito-extras.webp",
+  "quem": "Prefeito",
+  "pose": "4 poses (folha)",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "folhas/rafael-folha-sentado.webp",
+  "origem": "docs/pacote-camara-v2/imagens-aprovadas/rafael-sentado.webp",
+  "quem": "Rafael",
+  "pose": "sentado olhando o manômetro (folha)",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "folhas/rafael-folha-valvula.webp",
+  "origem": "docs/pacote-camara-v2/imagens-aprovadas/rafael-valvula.webp",
+  "quem": "Rafael",
+  "pose": "3 poses na válvula (folha)",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "folhas/rival-folha-correndo.webp",
+  "origem": "docs/pacote-camara-v2/imagens-aprovadas/rival-correndo.webp",
+  "quem": "Rival",
+  "pose": "ciclo de corrida, 4 quadros (folha)",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/rafael-parado.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/pose_1.png",
+  "quem": "Rafael",
+  "pose": "parado",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-parado-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/corpo_1.png",
+  "quem": "Rafael",
+  "pose": "parado, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-parado-cabeca.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/cab_1.png",
+  "quem": "Rafael",
+  "pose": "cabeça da pose parado",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-parado-cabeca-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/cab_1_pisca.png",
+  "quem": "Rafael",
+  "pose": "cabeça piscando da pose parado",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/rafael-andando.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/pose_2.png",
+  "quem": "Rafael",
+  "pose": "andando",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-andando-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/corpo_2.png",
+  "quem": "Rafael",
+  "pose": "andando, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-andando-cabeca.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/cab_2.png",
+  "quem": "Rafael",
+  "pose": "cabeça da pose andando",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-andando-cabeca-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/cab_2_pisca.png",
+  "quem": "Rafael",
+  "pose": "cabeça piscando da pose andando",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/rafael-apontando.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/pose_3.png",
+  "quem": "Rafael",
+  "pose": "apontando",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-apontando-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/corpo_3.png",
+  "quem": "Rafael",
+  "pose": "apontando, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-apontando-cabeca.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/cab_3.png",
+  "quem": "Rafael",
+  "pose": "cabeça da pose apontando",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-apontando-cabeca-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/cab_3_pisca.png",
+  "quem": "Rafael",
+  "pose": "cabeça piscando da pose apontando",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/rafael-segurando-jarro.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/pose_4.png",
+  "quem": "Rafael",
+  "pose": "segurando jarro",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-segurando-jarro-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/corpo_4.png",
+  "quem": "Rafael",
+  "pose": "segurando jarro, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-segurando-jarro-cabeca.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/cab_4.png",
+  "quem": "Rafael",
+  "pose": "cabeça da pose segurando jarro",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-segurando-jarro-cabeca-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/cab_4_pisca.png",
+  "quem": "Rafael",
+  "pose": "cabeça piscando da pose segurando jarro",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/rafael-ouvindo-jarro.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/pose_5.png",
+  "quem": "Rafael",
+  "pose": "ouvindo jarro",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/rafael-sentado.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/pose_6.png",
+  "quem": "Rafael",
+  "pose": "sentado",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-sentado-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/corpo_6.png",
+  "quem": "Rafael",
+  "pose": "sentado, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-sentado-cabeca.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/cab_6.png",
+  "quem": "Rafael",
+  "pose": "cabeça da pose sentado",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-sentado-cabeca-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/cab_6_pisca.png",
+  "quem": "Rafael",
+  "pose": "cabeça piscando da pose sentado",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1"
+ },
+ {
+  "arquivo": "rafael/rafael-surpreso-maos.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/pose_7.png",
+  "quem": "Rafael",
+  "pose": "surpreso maos",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-surpreso-maos-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/corpo_7.png",
+  "quem": "Rafael",
+  "pose": "surpreso maos, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-surpreso-maos-cabeca.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/cab_7.png",
+  "quem": "Rafael",
+  "pose": "cabeça da pose surpreso maos",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-surpreso-maos-cabeca-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/cab_7_pisca.png",
+  "quem": "Rafael",
+  "pose": "cabeça piscando da pose surpreso maos",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/rafael-gargalhada.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/pose_8.png",
+  "quem": "Rafael",
+  "pose": "gargalhada",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-gargalhada-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/corpo_8.png",
+  "quem": "Rafael",
+  "pose": "gargalhada, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-gargalhada-cabeca.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/cab_8.png",
+  "quem": "Rafael",
+  "pose": "cabeça da pose gargalhada",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-gargalhada-cabeca-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v4/rafael/cab_8_pisca.png",
+  "quem": "Rafael",
+  "pose": "cabeça piscando da pose gargalhada",
+  "pacote": "v4",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/rafael-batendo-mao-erguida.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/pose_1.png",
+  "quem": "Rafael",
+  "pose": "batendo mao erguida",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-batendo-mao-erguida-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/corpo_1.png",
+  "quem": "Rafael",
+  "pose": "batendo mao erguida, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/rafael-batendo-mao-no-jarro.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/pose_2.png",
+  "quem": "Rafael",
+  "pose": "batendo mao no jarro",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-batendo-mao-no-jarro-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/corpo_2.png",
+  "quem": "Rafael",
+  "pose": "batendo mao no jarro, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/rafael-baixando-jarro.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/pose_3.png",
+  "quem": "Rafael",
+  "pose": "baixando jarro",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-baixando-jarro-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/corpo_3.png",
+  "quem": "Rafael",
+  "pose": "baixando jarro, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/rafael-apontando-v5.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/pose_4.png",
+  "quem": "Rafael",
+  "pose": "apontando",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-apontando-v5-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/corpo_4.png",
+  "quem": "Rafael",
+  "pose": "apontando, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1"
+ },
+ {
+  "arquivo": "rafael/rafael-acenando.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/pose_5.png",
+  "quem": "Rafael",
+  "pose": "acenando",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-acenando-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/corpo_5.png",
+  "quem": "Rafael",
+  "pose": "acenando, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/rafael-segurando.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/pose_6.png",
+  "quem": "Rafael",
+  "pose": "segurando",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-segurando-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/corpo_6.png",
+  "quem": "Rafael",
+  "pose": "segurando, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/rafael-andando-1.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/pose_7.png",
+  "quem": "Rafael",
+  "pose": "andando 1",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-andando-1-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/corpo_7.png",
+  "quem": "Rafael",
+  "pose": "andando 1, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/rafael-andando-2.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/pose_8.png",
+  "quem": "Rafael",
+  "pose": "andando 2",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-andando-2-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/corpo_8.png",
+  "quem": "Rafael",
+  "pose": "andando 2, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/rafael-andando-3.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/pose_9.png",
+  "quem": "Rafael",
+  "pose": "andando 3",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-andando-3-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/corpo_9.png",
+  "quem": "Rafael",
+  "pose": "andando 3, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/rafael-andando-4.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/pose_10.png",
+  "quem": "Rafael",
+  "pose": "andando 4",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-andando-4-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rafael/corpo_10.png",
+  "quem": "Rafael",
+  "pose": "andando 4, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-deboche-apontando.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rival/pose_1.png",
+  "quem": "Rival",
+  "pose": "deboche apontando",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-deboche-apontando-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rival/pose_1_pisca.png",
+  "quem": "Rival",
+  "pose": "deboche apontando, olhos fechados (piscada)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-superioridade-bracos-cruzados.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rival/pose_2.png",
+  "quem": "Rival",
+  "pose": "superioridade bracos cruzados",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-superioridade-bracos-cruzados-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rival/pose_2_pisca.png",
+  "quem": "Rival",
+  "pose": "superioridade bracos cruzados, olhos fechados (piscada)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-apontando-frente.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rival/pose_3.png",
+  "quem": "Rival",
+  "pose": "apontando frente",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-apontando-frente-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rival/pose_3_pisca.png",
+  "quem": "Rival",
+  "pose": "apontando frente, olhos fechados (piscada)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-choque-maos-no-rosto.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rival/pose_4.png",
+  "quem": "Rival",
+  "pose": "choque maos no rosto",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-choque-maos-no-rosto-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rival/pose_4_pisca.png",
+  "quem": "Rival",
+  "pose": "choque maos no rosto, olhos fechados (piscada)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7); Câmara de ar v1; Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-humilhado-cabeca-baixa.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rival/pose_5.png",
+  "quem": "Rival",
+  "pose": "humilhado cabeca baixa",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rival/rival-humilhado-cabeca-baixa-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rival/pose_5_pisca.png",
+  "quem": "Rival",
+  "pose": "humilhado cabeca baixa, olhos fechados (piscada)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rival/rival-raiva-gritando.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rival/pose_6.png",
+  "quem": "Rival",
+  "pose": "raiva gritando",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rival/rival-raiva-gritando-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/rival/pose_6_pisca.png",
+  "quem": "Rival",
+  "pose": "raiva gritando, olhos fechados (piscada)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-incredulidade-sobrancelha.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/prefeito/pose_1.png",
+  "quem": "Prefeito",
+  "pose": "incredulidade sobrancelha",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-incredulidade-sobrancelha-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/prefeito/pose_1_pisca.png",
+  "quem": "Prefeito",
+  "pose": "incredulidade sobrancelha, olhos fechados (piscada)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-neutro.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/prefeito/pose_2.png",
+  "quem": "Prefeito",
+  "pose": "neutro",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-neutro-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/prefeito/pose_2_pisca.png",
+  "quem": "Prefeito",
+  "pose": "neutro, olhos fechados (piscada)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-surpreso.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/prefeito/pose_3.png",
+  "quem": "Prefeito",
+  "pose": "surpreso",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-surpreso-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/prefeito/pose_3_pisca.png",
+  "quem": "Prefeito",
+  "pose": "surpreso, olhos fechados (piscada)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-raiva-apontando.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/prefeito/pose_4.png",
+  "quem": "Prefeito",
+  "pose": "raiva apontando",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-raiva-apontando-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v5/prefeito/pose_4_pisca.png",
+  "quem": "Prefeito",
+  "pose": "raiva apontando, olhos fechados (piscada)",
+  "pacote": "v5",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/rafael-jarro-baixo.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/rafael/pose_1.png",
+  "quem": "Rafael",
+  "pose": "jarro baixo",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-jarro-baixo-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/rafael/corpo_1.png",
+  "quem": "Rafael",
+  "pose": "jarro baixo, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/rafael-jarro-subindo.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/rafael/pose_2.png",
+  "quem": "Rafael",
+  "pose": "jarro subindo",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-jarro-subindo-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/rafael/corpo_2.png",
+  "quem": "Rafael",
+  "pose": "jarro subindo, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/rafael-jarro-no-peito.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/rafael/pose_3.png",
+  "quem": "Rafael",
+  "pose": "jarro no peito",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-jarro-no-peito-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/rafael/corpo_3.png",
+  "quem": "Rafael",
+  "pose": "jarro no peito, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/rafael-mao-erguida.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/rafael/pose_4.png",
+  "quem": "Rafael",
+  "pose": "mao erguida",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-mao-erguida-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/rafael/corpo_4.png",
+  "quem": "Rafael",
+  "pose": "mao erguida, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/rafael-mao-no-jarro.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/rafael/pose_5.png",
+  "quem": "Rafael",
+  "pose": "mao no jarro",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-mao-no-jarro-corpo.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/rafael/corpo_5.png",
+  "quem": "Rafael",
+  "pose": "mao no jarro, corpo sem cabeça (montagem 2.5D)",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-desconfiado-mao-no-queixo.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/prefeito/pose_1.png",
+  "quem": "Prefeito",
+  "pose": "desconfiado mao no queixo",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-desconfiado-mao-no-queixo-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/prefeito/pose_1_pisca.png",
+  "quem": "Prefeito",
+  "pose": "desconfiado mao no queixo, olhos fechados (piscada)",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-incredulo-bracos.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/prefeito/pose_2.png",
+  "quem": "Prefeito",
+  "pose": "incredulo bracos",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-incredulo-bracos-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/prefeito/pose_2_pisca.png",
+  "quem": "Prefeito",
+  "pose": "incredulo bracos, olhos fechados (piscada)",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-neutro-v6.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/prefeito/pose_3.png",
+  "quem": "Prefeito",
+  "pose": "neutro",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-neutro-v6-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/prefeito/pose_3_pisca.png",
+  "quem": "Prefeito",
+  "pose": "neutro, olhos fechados (piscada)",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-surpreso-maos-no-rosto.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/prefeito/pose_4.png",
+  "quem": "Prefeito",
+  "pose": "surpreso maos no rosto",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "prefeito/prefeito-surpreso-maos-no-rosto-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v6/prefeito/pose_4_pisca.png",
+  "quem": "Prefeito",
+  "pose": "surpreso maos no rosto, olhos fechados (piscada)",
+  "pacote": "v6",
+  "videos": "Piloto Jarro 15 s (v4–v7)"
+ },
+ {
+  "arquivo": "rafael/rafael-sentado-manometro.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rafael_sentado_1.png",
+  "quem": "Rafael",
+  "pose": "sentado na cadeira, mão no ouvido, olhando o manômetro",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/rafael-sentado-manometro-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rafael_sentado_1_pisca.png",
+  "quem": "Rafael",
+  "pose": "sentado, olhos fechados (piscada)",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/rafael-valvula-alcancando.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rafael_valv_1.png + volante",
+  "quem": "Rafael",
+  "pose": "alcançando a válvula",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/rafael-valvula-segurando.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rafael_valv_2.png + volante",
+  "quem": "Rafael",
+  "pose": "as duas mãos no volante da válvula",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/rafael-valvula-girando-esforco.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rafael_valv_3.png + volante",
+  "quem": "Rafael",
+  "pose": "girando a válvula com esforço",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-valvula-alcancando-sem-volante.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rafael_valv_1.png",
+  "quem": "Rafael",
+  "pose": "pose alcançando sem o volante (camada de baixo)",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-valvula-segurando-sem-volante.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rafael_valv_2.png",
+  "quem": "Rafael",
+  "pose": "pose segurando sem o volante (camada de baixo)",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-valvula-girando-esforco-sem-volante.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rafael_valv_3.png",
+  "quem": "Rafael",
+  "pose": "pose girando sem o volante (camada de baixo)",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-valvula-alcancando-volante.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rafael_valv_1_volante.png",
+  "quem": "Rafael",
+  "pose": "camada do volante da pose alcançando",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-valvula-segurando-volante.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rafael_valv_2_volante.png",
+  "quem": "Rafael",
+  "pose": "camada do volante da pose segurando",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rafael/pecas/rafael-valvula-girando-esforco-volante.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rafael_valv_3_volante.png",
+  "quem": "Rafael",
+  "pose": "camada do volante da pose girando",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-correndo-1.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rival_corre_1.png",
+  "quem": "Rival",
+  "pose": "corrida, quadro 1 de 4",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-correndo-1-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rival_corre_1_pisca.png",
+  "quem": "Rival",
+  "pose": "corrida, quadro 1 de 4, piscada",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-correndo-2.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rival_corre_2.png",
+  "quem": "Rival",
+  "pose": "corrida, quadro 2 de 4",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-correndo-2-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rival_corre_2_pisca.png",
+  "quem": "Rival",
+  "pose": "corrida, quadro 2 de 4, piscada",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-correndo-3.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rival_corre_3.png",
+  "quem": "Rival",
+  "pose": "corrida, quadro 3 de 4",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-correndo-3-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rival_corre_3_pisca.png",
+  "quem": "Rival",
+  "pose": "corrida, quadro 3 de 4, piscada",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-correndo-4.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rival_corre_4.png",
+  "quem": "Rival",
+  "pose": "corrida, quadro 4 de 4",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ },
+ {
+  "arquivo": "rival/rival-correndo-4-pisca.webp",
+  "origem": "pilotos/remotion-jarro/public/v2camara/rival_corre_4_pisca.png",
+  "quem": "Rival",
+  "pose": "corrida, quadro 4 de 4, piscada",
+  "pacote": "câmara v2",
+  "videos": "Câmara de ar v2"
+ }
+]
