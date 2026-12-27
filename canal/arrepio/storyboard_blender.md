@@ -1,0 +1,47 @@
+# Storyboard Blender — Arrepio (36,0 s, voz Mark, narração cortada aprovada)
+
+Blender 5.2.6 LTS, Cycles, sem animation-engine. Vídeo = voz + 0,20 s (o "Mas" cai aos 4,99 s). 36,0 s = 1080 quadros a 30 fps.
+Rótulos: 0. Número exato: 0. Legendas 1–2 palavras na faixa inferior segura (y ≈ 1640 de 1920), nunca sobre o músculo nem o corte.
+
+**Três lugares de um mundo só, sem corte seco** (a passagem é uma fusão de 0,6 s durante o push-in, a câmera nunca para — mesmo esquema aprovado na toupeira):
+- **A — personagem:** personagem fixo `assets/personagem-raio-x.blend` (MPFB 2, aprovado), camiseta de manga curta (antebraço descoberto), fundo simples desfocado azul-acinzentado frio, luz clara de dia nublado. Sem cenário detalhado.
+- **B — macro da pele por fora:** pedaço do antebraço em escala macro (1 unidade = 1 mm): pele com poros e SSS, um pelo central inclinado ~25° + 14 vizinhos desfocados (referência de escala).
+- **C — corte em cunha:** o mesmo pedaço de pele de B aberto em cunha no ponto do pelo central: epiderme (bege-rosada), derme (rosa firme), folículo inclinado com bainha clara, fio de queratina, **músculo eretor** (objeto-herói), terminação nervosa amarelada. B e C são o mesmo modelo: a cunha abre na frente da câmera (as bordas se afastam antes de a lente chegar).
+
+**Cena do gancho:** 1. **Cena mais escura:** 4 (interior com o nervo) — teste no celular a 50%.
+
+## Objeto-herói: músculo eretor do pelo
+- Faixa diagonal de músculo liso (rosa-avermelhado, estrias ao longo da faixa, leve brilho úmido), exagerada para ler em miniatura: ~0,25 mm de espessura em repouso numa derme de ~1,6 mm.
+- Inserções fixas: embaixo na bainha do folículo (abaixo da metade), em cima na derme logo sob a epiderme, do lado para onde o pelo inclina (lado obtuso).
+- Contração (shape key + ossos): comprimento −35%, espessura central +45%, as duas inserções coladas (vértices travados nas âncoras). O folículo gira em torno da própria base até o fio ficar quase vertical; a epiderme em volta da saída do fio é puxada para dentro e depois sobe em cúpula.
+
+## Beats palavra por palavra (tempo no vídeo)
+
+| # | Tempo | Narração | Lugar / imagem | Câmera (números) | Frame-herói | Contato e física | Som |
+|---|---|---|---|---|---|---|---|
+| 1 | 0,00–2,95 | "Você (0,20) sai no frio e o braço arrepia (2,01)." | A. Personagem do peito para cima e antebraço em primeiro plano: rajada fria, ele encolhe os ombros (antecipação: inspira e sobe os ombros 0,2 s antes) e a mão direita esfrega o antebraço esquerdo. Rosto: olhos apertados, boca fechada contraída. | M1 0,00→2,01 **Pico**: escala 1,00→1,18, desliza 45 cm → e desce 30 cm, câmera alta (≈25° de cima), lente 50. M2 deriva 1,60→3,40 **Pico suave**: escala 1,00→1,10, desce 8 cm (sobreposição 0,41 s). | 2,50 s: ombros encolhidos, mão sobre o antebraço, personagem ~50% da altura. | Palma e pontas dos dedos afundam a pele do antebraço ~0,6 mm (deformação local), sem atravessar; manga curta para antes do cotovelo; os pés não aparecem (enquadramento do peito para cima); barra da camiseta com vento leve. | rajada de vento curta + atrito da mão na pele |
+| 2 | 2,95–4,95 | "Cada (2,95) pelo ganha uma bolinha (4,02)." | B. Macro do antebraço: pelo central inclinado; a pele em volta da base é puxada para dentro (0,15 s) e sobe em cúpula; o fio começa a erguer. Vizinhos desfocados. | Fusão A→B 2,80–3,40 durante o push-in. M3 2,80→4,02 **Pico suave**: escala 1,18→1,45 (relativo), desliza 12 cm ← e desce 4 cm (escala de cena). Sobreposição com M2: 0,60 s. | 4,40 s: pelo + cúpula ~55% da altura. | O fio sai pelo próprio poro, sem furar pele nova; a pele cede e tensiona antes de subir; vizinhos não se tocam; sombra de contato na base. | vento recua + microestalo abafado na subida da bolinha |
+| 3 | 4,95–7,05 | "Mas (4,99) quem levanta não é o pelo (6,31)." | B→C. Sem corte: a câmera avança para a base do fio e a pele abre em cunha no caminho dela, revelando folículo inclinado + músculo diagonal. | M4 3,72→6,31 **Freio longo**: avança 16 cm para dentro da cunha e sobe 5 cm, com pull-out de revelação 1,45→1,08 (lente 100→60). Começa 0,30 s antes de M3 terminar. | 6,90 s: folículo + músculo ~55% da altura, contraste músculo × derme. | As bordas da cunha se afastam 0,4 s antes da lente passar e terminam a ≥3 mm do near plane; folículo e músculo nunca cruzam as faces do corte; superfície cortada firme, sem líquido. | whoosh curto de travessia no "Mas" + quase silêncio |
+| 4 | 7,05–15,30 | "É um músculo (7,23) minúsculo preso ao folículo (9,20), dentro da pele (10,67). Com o frio, um nervo (12,59) libera noradrenalina (13,47) nele (14,51)." | C. Corte interno, folículo no centro. Uma terminação nervosa amarelada (tubo curvo) chega pela derme e encosta no músculo; partículas luminosas de noradrenalina saem dela e grudam na superfície do músculo, onde somem. | M5 5,91→9,20 **Pico suave**: escala 1,08→1,18, desliza 6 cm → (do folículo ao músculo). M6 8,60→12,59 **Pico suave**: escala 1,00→1,08, sobe 3 cm (deriva). M7 11,90→14,51 **Pico suave**: escala 1,00→1,10, desliza 4 cm → até o nervo (total do beat 1,08→1,28, 10 cm → e 3 cm ↑). Sobreposições 0,40 / 0,60 / 0,69 s. | 13,80 s: nervo + partículas + músculo ~50% da altura. | Nervo encosta sem penetrar (folga 0,05 mm); partículas aderem e somem na superfície, nunca atravessam folículo nem derme; inserções do músculo presas, com sombra de contato. | pulso elétrico suave no nervo + brilho discreto das partículas |
+| 5 | 15,30–23,55 | "O músculo encurta (15,73), puxa (16,73) o folículo e gira o fio para cima (19,05). A pele ao redor sobe (20,85) junto: essa é a bolinha (22,76)." | C. O músculo encurta e engrossa, puxa a base do folículo; o folículo gira e o fio fica quase vertical; a epiderme em volta da saída do fio é repuxada e sobe em cúpula. | M8 14,11→19,05 **Pico**: push-in 1,28→1,45, desliza 7 cm ← e sobe 3 cm (acompanha o giro). M9 18,30→22,76 **Pico suave**: pull-out 1,45→1,38, desliza 3 cm →. Sobreposições 0,40 / 0,75 s. | **22,80 s (thumb-1):** músculo encurtado puxando o folículo, fio quase vertical, cúpula formada, conjunto ~60% da altura. | Encurta sem soltar as inserções; engrossa sem entrar no folículo; o fio gira dentro do canal, sem rasgar a borda do poro; a pele cede e tensiona antes da cúpula; sombra de contato acompanha a cúpula. | tensão de corda curta na contração + pop abafado quando a cúpula termina |
+| 6 | 23,55–36,00 | "Em animal peludo (23,62), isso prende ar quente (25,55). Em você (26,58), quase não aquece nada (28,50). E milhares (29,55) desses músculos também disparam com medo (32,47) ou música intensa, sem você mandar (35,22)." | C, mesmo corte se abrindo. Uma camada translúcida azulada de ar tenta ficar presa entre os fios levantados e escapa por cima entre os pelos curtos e esparsos (não prende nada); depois os folículos vizinhos (instâncias simplificadas do herói) contraem em onda a partir do central, cada um com a sua bolinha. | M10 22,06→28,50 **Pico**: pull-out de revelação 1,38→1,10, desliza 12 cm → e desce 3 cm. M11 27,80→35,22 **Pico suave**: 1,10→1,00 em escala relativa, desliza 8 cm ← e desce 3 cm (o deslize alterna). M12 34,60→36,00 deriva **Pico suave** 1,00→1,08. Sobreposições 0,70 / 0,70 / 0,62 s. | **32,80 s (thumb-2):** folículo central + vizinhos contraídos, onda de bolinhas na superfície, ~55% da altura. | Cada músculo vizinho mantém as próprias inserções; fios levantados não se atravessam; a camada de ar desliza entre eles e sai por cima sem entrar na pele; cada cúpula com sombra de contato; nenhum líquido. | pops abafados em onda (cada um diferente) + acorde mínimo no fim |
+
+Nenhum movimento linear; o deslize alterna entre vizinhos (→ ← → … ou só escala/subida). Teste de velocidade (`camtest.py`, vale entre picos 10–85%) roda antes do render e entra no relatório.
+
+## Thumbnails (Seção 15)
+- **thumb-1** (interior) — beat 5, 22,80 s: músculo encurtado + folículo + cúpula, ~60% da altura.
+- **thumb-2** (interior) — beat 6, 32,80 s: onda de folículos contraídos com bolinhas, ~55%.
+- **thumb-3** (externo) — beat 2, 4,40 s: pelo central com a bolinha na base, ~55%.
+Extraídos do render limpo (sem legenda), margem de 8%, conferidos a 120 px.
+
+## Reaproveitado × novo
+- **Reutiliza:** personagem fixo (só pose de frio e expressão; mão com unhas e digitais aprovadas); render por cena, camtest, check_contact, caps/overlay/montar e mixagem da toupeira.
+- **Adapta:** pele em corte do mosquito (`mosquito/bl/corte_mosq.py`) → cunha com epiderme/derme e poros; tubo curvo + partículas → nervo e noradrenalina; instâncias simplificadas do herói → vizinhos da onda; plano deformável translúcido → camada de ar.
+- **Novo:** músculo eretor + folículo inclinado + fio + cúpula animáveis (único objeto novo).
+- **Cortado de propósito:** animal peludo, cérebro/caminho do nervo, glândula sebácea, vasos, gordura (as camadas que a história não usa).
+
+## Ordem de produção
+1. Quadros de teste (baixa → 1080x1920): T1 personagem no frio (rosto + mão no antebraço, zoom no contato), T2 macro da bolinha, T3 entrada pela cunha, T4 músculo encurtado puxando o folículo. Zoom em cada contato + check_contact. **Espera o ok do Bruno.**
+2. Animação, câmera numérica + camtest, check_contact a cada 3 quadros.
+3. Rascunho 540x960 por cena (só depois de terminar o rascunho da toupeira — fila de máquina), legendas, efeitos, mix −14 LUFS, contact sheet, brilho 50%, ffprobe.
+4. Final 1080x1920 + thumb-1/2/3 só com o ok do Bruno.
