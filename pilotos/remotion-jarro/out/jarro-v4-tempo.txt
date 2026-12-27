@@ -1,1 +1,0 @@
-render 71 s (450 quadros 1080x1920, swangle, 4 abas), encode 21 s
