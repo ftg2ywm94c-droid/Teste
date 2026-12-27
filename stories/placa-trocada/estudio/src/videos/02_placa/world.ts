@@ -9,7 +9,7 @@ export const CAR_ELE: V3 = [20.3, 0, 2.5], CAR_VIZ: V3 = [24.5, 0, -2.7], NOSE =
 export const BOX_ELE: V3 = [21.3, 0, 7.6], BOX_VIZ: V3 = [23.4, 0, 7.6];
 export const TV: V3 = [26.5, 0, 0.5], TVY = 1.13;             // televisor sobre a mesinha
 export const CCTV: V3 = [25.75, 2.12, -3.6];                    // câmera no fundo da garagem
-export const RADARS = [-14.0, 0.9, 15.4], RADAR_Z = 7.75;
+export const RADARS = [-13.2, -1.7, 9.5], RADAR_T = [16.92, 18.27, 19.59], RADAR_Z = 7.75;
 export const PILE: V3 = [16.85, 0, 1.4];
 export const LANE = 11.7;
 export function houseSolids(): Box[] {
@@ -22,7 +22,7 @@ export function houseSolids(): Box[] {
   }
   for (const m of [BOX_ELE, BOX_VIZ]) o.push([m[0] - 0.22, m[0] + 0.22, 0, 1.35, m[2] - 0.3, m[2] + 0.3, 'caixa de correio']);
   o.push([TV[0] - 0.5, TV[0] + 0.5, 0, 1.65, TV[2] - 0.32, TV[2] + 0.32, 'televisor']);
-  RADARS.forEach((x) => o.push([x - 0.1, x + 0.1, 0, 3.2, RADAR_Z - 0.1, RADAR_Z + 0.1, 'radar poste'], [x - 0.35, x + 0.35, 2.6, 3.3, RADAR_Z - 0.3, RADAR_Z + 0.4, 'radar']));
+  RADARS.forEach((x) => o.push([x - 0.1, x + 0.1, 0, 3.2, RADAR_Z - 0.1, RADAR_Z + 0.1, 'radar poste'], [x - 0.76, x + 0.76, 2.0, 3.35, RADAR_Z - 0.3, RADAR_Z + 0.4, 'radar']));
   return o;
 }
 export const storeSolids = (): Box[] => [

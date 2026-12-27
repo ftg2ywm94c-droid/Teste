@@ -34,11 +34,14 @@ export function plateTex(t: string, assina = 0) {
 }
 const PM = new Map<string, THREE.MeshToonMaterial>();
 const plateMat = (t: string, a = 0) => { const k = t + Math.round(a * 24); if (!PM.has(k)) PM.set(k, lookToon({map: plateTex(t, a), emissive: '#ffffff', emissiveMap: plateTex(t, a), emissiveIntensity: 0.16} as any) as any); return PM.get(k)!; };
+import {Layers} from 'three';
+import {NOINK} from '../../engine/look/ink';
+const SEMTINTA = (() => { const l = new Layers(); l.set(NOINK); return l; })();
 export const PW = 0.92, PHH = 0.33;
 /** placa; frente = +z local */
 export const Plate: React.FC<{t: string; p: V3; ry?: number; rz?: number; k?: number; assina?: number}> = ({t, p, ry = 0, rz = 0, k = 1, assina = 0}) => (
   <group position={p} rotation={[0, ry, rz]} scale={k}>
-    <mesh geometry={box} material={mat('#d8dde4')} scale={[PW, PHH, 0.02]} castShadow /><mesh geometry={plane} material={plateMat(t, assina)} position={[0, 0, 0.0115]} scale={[PW, PHH, 1]} />
+    <mesh geometry={box} material={mat('#d8dde4')} scale={[PW, PHH, 0.02]} castShadow layers={SEMTINTA} /><mesh geometry={plane} material={plateMat(t, assina)} position={[0, 0, 0.0115]} scale={[PW, PHH, 1]} layers={SEMTINTA} />
   </group>);
 
 // ---------- carro conversível (frente = +x local) ----------
@@ -81,7 +84,7 @@ export const Roadster: React.FC<{c: RoadP}> = ({c}) => { const q = G(), col = ma
     {[-2.18, 2.18].map((x) => <B key={x} c={chrome} p={[x, 0.42, 0]} s={[0.08, 0.1, 1.64]} />)}
     <B c={chrome} p={[2.12, 0.84, 0]} s={[0.05, 0.16, 0.8]} />{[-3, -2, -1, 0, 1, 2, 3].map((i) => <B key={i} c={dark} p={[2.148, 0.84, i * 0.1]} s={[0.012, 0.13, 0.03]} sh={false} />)}
     {[-0.55, 0.55].map((z) => <group key={z}><B c={chrome} g={sph} p={[2.0, 1.0, z]} s={[0.14, 0.14, 0.14]} /><mesh geometry={circ} material={q.lamp} position={[2.143, 1.0, z]} rotation={[0, Math.PI / 2, 0]} scale={0.1} /></group>)}
-    <B c={dark} p={[2.2, 0.6, 0]} s={[0.04, 0.24, 0.5]} />
+    <mesh geometry={box} material={mat(dark)} position={[2.2, 0.6, 0]} scale={[0.04, 0.24, 0.5]} layers={SEMTINTA} />
     {c.plate && <Plate t={c.plate} p={PLATE_L} ry={Math.PI / 2} />}
   </group>; };
 export const PLATE_L: V3 = [2.245, 0.6, 0];
@@ -151,9 +154,10 @@ export const Envelopes: React.FC<{e: Env[]}> = ({e}) => { const m = envT(); retu
 // ---------- radar ----------
 const rdT = once(() => { const c = cv(256, 256), g = c.getContext('2d')!; g.fillStyle = '#f2b234'; g.fillRect(0, 0, 256, 256); g.lineWidth = 16; g.strokeStyle = INK; g.strokeRect(8, 8, 240, 240); g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 58px ${FONT}`; g.fillText('RADAR', 128, 70); g.beginPath(); g.arc(128, 160, 52, 0, 7); g.fillStyle = '#1c1612'; g.fill(); g.beginPath(); g.arc(128, 160, 34, 0, 7); g.fillStyle = '#4a7f9a'; g.fill(); g.beginPath(); g.arc(114, 146, 10, 0, 7); g.fillStyle = '#e8f4fa'; g.fill(); return lookToon({map: tex(c)}); });
 const glow = once(() => { const c = cv(256, 256), g = c.getContext('2d')!, r = g.createRadialGradient(128, 128, 4, 128, 128, 126); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,250,225,.75)'); r.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return tex(c); });
-export const Radar: React.FC<{x: number; z: number; flash: number; cam: THREE.Vector3}> = ({x, z, flash, cam}) => { const gm = useMemo(() => new THREE.MeshBasicMaterial({map: glow(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false}), []); gm.opacity = flash;
+export const Radar: React.FC<{x: number; z: number; flash: number; visto: boolean; cam: THREE.Vector3}> = ({x, z, flash, visto, cam}) => { const gm = useMemo(() => new THREE.MeshBasicMaterial({map: glow(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false}), []); gm.opacity = flash;
   return <group position={[x, 0, z]}><B c="#5a5048" g={cyl} p={[0, 1.35, 0]} s={[0.075, 2.7, 0.075]} /><B c="#5a5048" g={cyl} p={[0, 0.05, 0]} s={[0.2, 0.1, 0.2]} /><B c="#3a322c" p={[0, 2.95, 0]} s={[0.66, 0.66, 0.44]} /><mesh geometry={plane} material={rdT()} position={[0, 2.95, 0.225]} scale={[0.62, 0.62, 1]} /><B c="#b2391f" p={[0, 3.32, 0.06]} s={[0.74, 0.07, 0.62]} />
-    {flash > 0.02 && <mesh geometry={plane} material={gm} position={[0, 2.85, 0.32]} rotation={[0, Math.atan2(cam.x - x, cam.z - z), 0]} scale={4.6} renderOrder={5} />}</group>; };
+    <B c="#3a322c" p={[0, 2.3, 0.1]} s={[1.5, 0.6, 0.12]} /><B c="#1c1612" p={[0, 2.3, 0.165]} s={[1.4, 0.5, 0.02]} />{visto && <Plate t={P_VIZ} p={[0, 2.3, 0.2]} k={1.42} />}
+    {flash > 0.02 && <mesh geometry={plane} material={gm} position={[0, 2.85, 0.75]} rotation={[0, Math.atan2(cam.x - x, cam.z - z), 0]} scale={6.4} renderOrder={5} />}</group>; };
 
 // ---------- televisor da câmera de segurança ----------
 const offT = once(() => { const c = cv(320, 240), g = c.getContext('2d')!, r = g.createRadialGradient(120, 90, 10, 160, 120, 210); r.addColorStop(0, '#4a5a52'); r.addColorStop(1, '#18201c'); g.fillStyle = r; g.fillRect(0, 0, 320, 240); return new THREE.MeshBasicMaterial({map: tex(c)}); });

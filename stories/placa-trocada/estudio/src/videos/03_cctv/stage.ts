@@ -11,6 +11,6 @@ export function stage(f: number): Stage {
     reach: {L: [x + 0.48, L(0.75 + work, 1.05, ch), z], R: [x - 0.14, L(0.5, 0.68, tem), z - 0.05]}}],
     carts: [], extra: [], meters: [], things: {}, clock: 2, nStoryCars: 2,
     cars: [{p: CAR_ELE, ry: -Math.PI / 2, col: RED, spin: 0}, {p: CAR_VIZ, ry: -Math.PI / 2, col: TEAL, spin: 0}],
-    w: {open: 1, doorV: 0, doorE: 0, night: 1, boxE: 0, boxV: 0, env: [], flash: [0, 0, 0], tv: -1, cash: 0, assina: 0,
+    w: {open: 1, doorV: 0, doorE: 0, night: 1, boxE: 0, boxV: 0, env: [], flash: [0, 0, 0], visto: [], tv: -1, cash: 0, assina: 0,
       held: [{who: 'youngman', hand: 'L', kind: 'chave', rz: -0.35 * ch}, ...(t > 2.7 ? [{who: 'youngman' as const, hand: 'R' as const, kind: 'placa' as const, txt: P_VIZ}] : [])]}};
 }

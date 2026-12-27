@@ -32,17 +32,17 @@ for i,f in enumerate([170,230,280,200,330]): P(5.35+i*.09,risada(f,1.5 if i else
 P(9.95,whoosh(.35),.10); P(13.2,sino(1900,.7),.09)
 # 4 motor + radares
 P(13.8,whoosh(.55),.22); d=6.35; t=t_(d); fr=78+16*np.sin(2*np.pi*.35*t)+10*t/d; ph=2*np.pi*np.cumsum(fr)/SR; m=bp(sum(np.sin(ph*k)/k for k in range(1,14)),60,1400)*(1+.25*np.sin(ph/2)); P(14.0,m/np.abs(m).max()*np.minimum(1,np.minimum(t/.3,(d-t)/.3)),.09)
-for r in (-14.,.9,15.4):
-    q=14.045+(r+45.6)/11; P(q,nz(.09,2500,9000)*env(.09,.001,50),.24); P(q+.03,tone(2600,.35,.002,9,(1,.2)),.05); P(q-.12,whoosh(.4),.12)
+for q in (16.92,18.27,19.59):
+    P(q,nz(.09,2500,9000)*env(.09,.001,50),.24); P(q+.03,tone(2600,.35,.002,9,(1,.2)),.05); P(q-.12,whoosh(.4),.12)
 # 5 caixas de correio
 P(20.2,whoosh(.5),.2); P(20.75,batida(520,.15),.13)
 for i in range(11): P(23.45+i*.17+.35,papel(),.13)
 # 6 batida na porta, porta, pilha
-for i in range(3): P(26.70+i*.23,batida(125,.2),.36)
+for i in range(3): P(26.64+.115/2+i*.23,batida(125,.2),.36)
 rg=t_(.55); P(27.4,bp(np.sign(np.sin(2*np.pi*np.cumsum(np.linspace(90,150,len(rg)))/SR)),300,1500)*np.sin(np.pi*rg/.55),.035)
 P(28.05,papel(.2),.16)
 # 7 portão de enrolar, 8 virada
-for i in range(14): P(32.8+i*.066,batida(260+i*8,.09),.09)
+for i in range(14): P(33.06+i*.066,batida(260+i*8,.09),.09)
 P(36.3,whoosh(.6),.16); P(36.94,sino(330,1.4),.13); P(36.94,batida(70,.35),.30); P(38.9,whoosh(.8),.2); P(39.7,sino(247,1.2),.10)
 # 9 televisor
 P(40.46,nz(.25,900,5000)*env(.25,.004,14),.10); h=t_(6.2); P(40.5,np.sin(2*np.pi*120*h)+.4*np.sin(2*np.pi*240*h),.012)
@@ -74,6 +74,6 @@ mix=voz+fx*.75+bed+amb; f=np.linspace(1,0,int(.12*SR)); mix[-len(f):]*=f
 wav=lambda p,x:(lambda w:(w.setnchannels(1),w.setsampwidth(2),w.setframerate(SR),w.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes()),w.close()))(wave.open(p,'wb'))
 wav('audio/mix_bruto.wav',mix*.7/np.abs(mix).max()*1.2)
 A='loudnorm=I=-14:TP=-1.5:LRA=11'; j=subprocess.run(['ffmpeg','-hide_banner','-i','audio/mix_bruto.wav','-af',A+':print_format=json','-f','null','-'],capture_output=True,text=True).stderr; j=json.loads(j[j.rindex('{'):])
-subprocess.run(['ffmpeg','-v','error','-y','-i','audio/mix_bruto.wav','-af',f"{A}:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}",'-ar',str(SR),'-ac','2','audio/mix_v1.wav'],check=True)
-subprocess.run('ffmpeg -v error -y -i audio/mix_v1.wav -af volume=1.1dB audio/m2.wav && mv audio/m2.wav audio/mix_v1.wav && rm audio/mix_bruto.wav',shell=True,check=True)
+subprocess.run(['ffmpeg','-v','error','-y','-i','audio/mix_bruto.wav','-af',f"{A}:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}",'-ar',str(SR),'-ac','2','audio/mix_v2.wav'],check=True)
+subprocess.run('ffmpeg -v error -y -i audio/mix_v2.wav -af volume=1.1dB audio/m2.wav && mv audio/m2.wav audio/mix_v2.wav && rm audio/mix_bruto.wav',shell=True,check=True)
 print('cama vs voz %.1f dB | efeitos vs voz %.1f dB'%(db(rms(bed)/rms(voz)),db(rms(fx*.75)/rms(voz))))

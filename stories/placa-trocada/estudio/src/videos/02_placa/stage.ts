@@ -6,13 +6,13 @@ import type {Who, Expr} from '../../engine/chars/charparts';
 import type {CarP, MeterP, Things} from '../../engine/kits/downtown/street';
 import type {CartP} from '../../engine/kits/grocery/store';
 import {SHOT_REAL as R} from './timeline';
-import {CAR_ELE, CAR_VIZ, RED, TEAL, P_ELE, P_VIZ, LANE, BOX_ELE, BOX_VIZ, RADARS, PILE, type V3 as W3} from './world';
+import {CAR_ELE, CAR_VIZ, RED, TEAL, P_ELE, P_VIZ, LANE, BOX_ELE, BOX_VIZ, RADARS, RADAR_T, PILE, type V3 as W3} from './world';
 export {TOTAL, shotAt};
 type RCar = CarP & {plate?: string; grip?: number[]};
 type Env = {p: W3; r: W3; s?: number};
 export type Held = {who: Who; hand: 'L' | 'R' | 'LR'; kind: 'placa' | 'pilha' | 'saco' | 'chave' | 'nota'; txt?: string; n?: number; assina?: number; rz?: number};
 export type Fixed = {txt: string; p: W3; ry: number; k: number};
-export type World = {open: number; doorV: number; doorE: number; night: number; boxE: number; boxV: number; env: Env[]; flash: number[]; tv: number; held: Held[]; cash: number; assina: number; mount?: {u: number; txt: string}};
+export type World = {open: number; doorV: number; doorE: number; night: number; boxE: number; boxV: number; env: Env[]; flash: number[]; visto: boolean[]; tv: number; held: Held[]; cash: number; assina: number; mount?: {u: number; txt: string}};
 export type Stage = {people: PersonP[]; carts: CartP[]; extra: string[]; cars: RCar[]; meters: MeterP[]; things: Things; clock: number; nStoryCars: number; w: World};
 const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (u: number) => { u = cl(u); return u * u * (3 - 2 * u); }, L = (a: number, b: number, u: number) => a + (b - a) * u;
 const ramp = (t: number, a: number, b: number) => sm((t - a) / (b - a));
@@ -37,12 +37,12 @@ function fall(a: W3, q: {p: W3; r: W3}, t: number, i: number): Env | null {
   return {p: [L(a[0], q.p[0], u), u >= 1 ? q.p[1] : a[1] - 0.5 * 7.5 * t * t, L(a[2], q.p[2], u)], r: [(1 - u) * (H(i + 7) - 0.5) * 5, q.r[1] + (1 - u) * 2, (1 - u) * (H(i + 17) - 0.5) * 5]};
 }
 /** 47 multas empilhadas na mão / no balcão */
-export const CARX = (t: number) => -44 + 11 * (t - 14.045);
+export const CARX = (t: number) => -36 + 8.5 * (t - 14.045);
 const TW = {placa: T('troca', 'placa'), multa: T('troca', 'multa')};
 const CROWD: [Who, number, number][] = [['baker', -0.78, -0.05], ['grandma', 0.8, 0.0], ['woman', -0.42, -0.95], ['shopper2', 0.45, -1.05], ['mechanic', 1.15, -1.0], ['kid', -0.98, 0.95 - 0.35], ['man', -1.1, -1.05]];
 export function stage(f: number): Stage {
   const s = shotAt(f), n = s.name, t = f / 30, P: PersonP[] = [], K: RCar[] = [];
-  const w: World = {open: 0, doorV: 0, doorE: 0, night: 0, boxE: 0, boxV: 0, env: [], flash: [0, 0, 0], tv: -1, held: [], cash: 0, assina: 0};
+  const w: World = {open: 0, doorV: 0, doorE: 0, night: 0, boxE: 0, boxV: 0, env: [], flash: [0, 0, 0], visto: [false, false, false], tv: -1, held: [], cash: 0, assina: 0};
   const out = t < R.riso || t >= R.radares, golden = t >= R.virada;
   let carE: RCar | null = {p: CAR_ELE, ry: -Math.PI / 2, col: RED, spin: 0, plate: golden ? undefined : P_VIZ}, carV: RCar | null = {p: CAR_VIZ, ry: -Math.PI / 2, col: TEAL, spin: 0, plate: golden ? undefined : P_ELE};
   if (n === 'troca') {
@@ -60,11 +60,11 @@ export function stage(f: number): Stage {
       P.push({who, p: [x, 0, z], ...act(t, who === 'baker' ? [[0, 'idle', 'grin'], [T('riso', '"Isso') - 0.15, 'point', 'grin'], [o + 0.4, 'proud', 'smirk']] : [[0, i % 2 ? 'cheer' : 'bounce', 'grin'], [o + 0.2 + i * 0.06, i % 3 ? 'idle' : 'cross', i % 2 ? 'grin' : 'happy']]), seed: 1.3 * i + 2, talk: sp, dir: who === 'baker' ? 1 : undefined, gaze: [0, 1, 0.55]}); });
   }
   if (n === 'radares') {
-    const x = CARX(t); carE = {p: [x, 0, LANE], ry: 0, col: RED, spin: (x + 44) / 0.36, plate: P_VIZ, grip: [-0.6, 0.75]};
+    const x = CARX(t); carE = {p: [x, 0, LANE], ry: 0, col: RED, spin: (x + 36) / 0.36, plate: P_VIZ, grip: [-0.6, 0.75]};
     const jolt = 0.004 * Math.sin(t * 31), hp: V3 = [x - 0.52, 0.245 + jolt, LANE];
     const wh = (a: number): V3 => [x - 0.13 - 0.17 * Math.cos(a) * 0.48, 1.03 + 0.17 * Math.cos(a) * 0.88, LANE + 0.17 * Math.sin(a)];
     P.push({who: 'youngman', p: hp, sit: true, inCar: true, view: 'side', dir: 1, act: 'idle', expr: t > T('radares', 'primeiro') - 0.4 ? 'grin' : 'smirk', reach: {L: wh(-0.6), R: wh(0.75)}, look: 0.5});
-    RADARS.forEach((r, i) => { const t0 = 14.045 + (r + 1.6 + 44) / 11, d = t - t0; w.flash[i] = d < 0 ? 0 : Math.exp(-d * 7); });
+    RADARS.forEach((r, i) => { const d = t - RADAR_T[i]; void r; w.visto[i] = d >= 0; w.flash[i] = d < 0 ? 0 : Math.exp(-d * 9); });
   }
   if (n === 'correio') {
     const a = T('correio', 'dele,'), c = T('correio', 'nenhuma'), v = T('correio', 'vizinho,'); w.boxE = ramp(t, a - 0.75, a - 0.2); w.boxV = 0.75;
@@ -78,14 +78,14 @@ export function stage(f: number): Stage {
   }
   const nd: Expr = 'worried';
   if (n === 'policia' || n === 'garagem' || n === 'placa') {
-    const kn = T('policia', 'bateu'), op = kn + 0.72, q1 = T('policia', '"Quarenta'), g = R.garagem, pl = R.placa, u = path(t, [[g + 0.1, 27.52, 0.48], [g + 0.8, 27.25, 1.4], [g + 2.4, 25.75, 1.5]]), v = path(t, [[op + 0.25, 28.3, -1.55], [op + 1.45, 28.36, 0.72], [g + 0.75, 28.36, 0.72], [g + 1.35, 28.1, 1.45], [g + 2.9, 26.5, 1.6]]);
-    w.doorV = ramp(t, op, op + 0.55); w.open = ramp(t, T('garagem', 'sai') - 0.1, T('garagem', 'garagem') + 0.55);
+    const kn = T('policia', 'bateu'), op = kn + 0.72, q1 = T('policia', '"Quarenta'), g = R.garagem, pl = R.placa, u = path(t, [[g + 1.0, 27.6, 0.48], [g + 1.5, 27.45, 1.25], [g + 2.95, 26.4, 1.5]]), v = path(t, [[op + 0.25, 28.3, -1.55], [op + 1.45, 28.36, 0.72], [g + 0.1, 28.36, 0.72], [g + 0.85, 27.9, 1.75], [g + 2.45, 25.72, 1.6]]);
+    w.doorV = ramp(t, op, op + 0.55); w.open = ramp(t, T('garagem', 'garagem') - 0.1, T('garagem', 'garagem') + 0.85);
     const hit = t < kn + 0.7 ? 0.09 * Math.max(0, Math.sin((t - kn) * Math.PI * 2 / 0.23)) : 0, kk = ramp(t, kn - 0.45, kn - 0.1) * (1 - ramp(t, kn + 0.7, kn + 0.95)), pk = T('placa', 'homem') - 0.2;
     const st: V3 = [u.p[0], 0.5, u.p[2] + 0.1], both = ramp(t, kn + 0.8, kn + 1.15), away = ramp(t, pl + 0.1, pl + 0.5);
-    P.push({who: 'cop', p: u.p, dist: u.dist, ...act(t, [[0, 'idle', 'neutral'], [q1 - 0.1, 'idle', 'angry'], [g + 0.1, 'walk', 'neutral'], [g + 2.4, 'idle', 'neutral'], [pl + 0.5, 'think', 'surprised'], [pk, 'point', 'angry']]), dir: t > pk ? -1 : undefined, talk: t > q1 && t < T('policia', 'seu?"') + 0.3,
-      gaze: t < g ? [28.4, 1, 0.7] : t < pk ? [24.5, 0.6, -0.4] : [16.5, 1, 0.4], reach: t < pl + 0.5 ? {L: [st[0] - 0.13, st[1], st[2]], kL: 1 - away, R: t < kn + 0.8 ? [27.87 - hit * 0.5, 1.02, 0.02 + hit] : [st[0] + 0.13, st[1], st[2]], kR: t < kn + 0.8 ? kk : both * (1 - away)} : undefined});
+    P.push({who: 'cop', p: u.p, dist: u.dist, ...act(t, [[0, 'idle', 'neutral'], [q1 - 0.1, 'idle', 'angry'], [g + 1.0, 'walk', 'neutral'], [g + 2.95, 'idle', 'neutral'], [pl + 0.5, 'think', 'surprised'], [pk, 'point', 'angry']]), dir: t > pk ? -1 : undefined, talk: t > q1 && t < T('policia', 'seu?"') + 0.3,
+      gaze: t < g ? [28.4, 1, 0.7] : t < pk ? [24.5, 0.6, -0.4] : [16.5, 1, 0.4], reach: t < pl + 0.5 ? {L: [st[0] - 0.13, st[1], st[2]], kL: 1 - away, R: t < kn + 0.8 ? [28.03 - hit, 0.8, 0.03 + hit] : [st[0] + 0.13, st[1], st[2]], kR: t < kn + 0.8 ? kk : both * (1 - away)} : undefined});
     if (t < pl + 0.3) w.held.push({who: 'cop', hand: t < kn + 0.8 ? 'L' : 'LR', kind: 'pilha', n: 47});
-    if (t > op - 0.1) P.push({who: 'oldman', p: v.p, dist: v.dist, ...act(t, [[0, 'idle', 'neutral'], [op + 0.25, 'walk', 'neutral'], [op + 1.45, 'idle', 'surprised'], [q1 + 1.6, 'shrug', nd], [g, 'talk', nd], [g + 0.75, 'walk', nd], [g + 2.9, 'idle', nd], [T('placa', 'não'), 'idle', 'shock']]), talk: t > g && t < T('garagem', 'meses."') + 0.35, gaze: t < g + 0.7 ? [27.45, 1, 0.6] : [24.5, 0.6, -0.4]});
+    if (t > op - 0.1) P.push({who: 'oldman', p: v.p, dist: v.dist, ...act(t, [[0, 'idle', 'neutral'], [op + 0.25, 'walk', 'neutral'], [op + 1.45, 'idle', 'surprised'], [q1 + 1.6, 'shrug', nd], [g + 0.1, 'walk', nd], [g + 2.45, 'talk', nd], [T('garagem', 'meses."') + 0.4, 'idle', nd], [T('placa', 'não'), 'idle', 'shock']]), talk: t > g && t < T('garagem', 'meses."') + 0.35, gaze: t < g + 0.2 ? [27.45, 1, 0.6] : [24.5, 0.6, -0.4]});
     if (n === 'placa') { w.doorE = 1; P.push({who: 'youngman', p: [16.42, 0, 0.3], ...act(t, [[0, 'idle', 'worried'], [T('placa', 'ao'), 'idle', 'shock']]), gaze: [23, 1, 1.5]}); }
   }
   if (n === 'camera') {

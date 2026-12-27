@@ -12,9 +12,9 @@ export const TAKES: Take[] = [];
 export const N0: NTake[] = [
   {name: 'troca', t0: 0, poses: [
     {at: 0, dur: 0, look: [22.3, 0.58, 5.25], az: 2, el: 12, d: 6.1, fov: 40, sub: ['youngman'], size: 'FS'},
-    {at: 0.95, dur: 1.6, curve: 'suave', look: [22.3, 0.6, 5.25], az: -2, el: 12, d: 5.7, sub: ['youngman'], size: 'FS'},
-    {at: 2.75, dur: 2.2, curve: 'suave', look: [20.8, 0.62, 5.0], az: -10, el: 13, d: 5.6, sub: ['youngman', 'prop:placaE'], size: 'FS'},
-    {at: T('troca', 'multa') + 0.1, dur: 1.91, curve: 'suave', look: [20.8, 0.68, 5.0], az: -7, el: 12, d: 5.0, sub: ['youngman', 'prop:placaE'], size: 'FS'}]},
+    {at: 1.7, dur: 2.2, curve: 'suave', look: [22.3, 0.6, 5.25], az: -2, el: 12, d: 5.7, sub: ['youngman'], size: 'FS'},
+    {at: 3.1, dur: 2.3, curve: 'suave', look: [20.8, 0.62, 5.0], az: -10, el: 13, d: 6.3, sub: ['youngman', 'prop:placaE'], size: 'FS'},
+    {at: T('troca', 'multa') + 0.1, dur: 1.91, curve: 'suave', look: [20.8, 0.68, 5.0], az: -7, el: 12, d: 5.7, sub: ['youngman', 'prop:placaE'], size: 'FS'}]},
   {name: 'riso', t0: R.riso, poses: [
     {at: R.riso, dur: 0, look: [0, 0.78, 0.2], az: -11, el: 14, d: 3.23, fov: 39, sub: ['youngman'], size: 'MS'},
     {at: T('riso', 'risada.'), dur: 1.61, curve: 'pico', look: [0, 0.62, -0.25], az: 13, el: 9, d: 4.31, fov: 58, sub: ['youngman', 'baker', 'grandma'], size: 'FS'},
@@ -33,15 +33,16 @@ export const N0: NTake[] = [
     {at: T('correio', 'vizinho,'), dur: 2.61, curve: 'suave', look: [22.95, 0.66, 7.8], az: 3, el: 11, d: 5.46, sub: ['prop:cartaV'], size: 'FS'},
     {at: T('correio', 'nenhuma', 2), dur: 2.81, curve: 'suave', look: [23.4, 0.72, 7.85], az: -12, el: 19, d: 3.25, sub: ['prop:cartaV'], size: 'FS'}]},
   {name: 'policia', t0: R.policia, poses: [
-    {at: R.policia, dur: 0, look: [27.75, 0.64, 0.6], az: -11, el: 13, d: 6.2, fov: 40, sub: ['cop'], size: 'FS'},
-    {at: T('policia', 'bateu') + 0.05, dur: 1.41, curve: 'suave', look: [27.85, 0.66, 0.6], az: -14, el: 12, d: 5.43, sub: ['cop'], size: 'FS'},
-    {at: T('policia', '"Quarenta') + 0.3, dur: 3.27, curve: 'suave', look: [27.92, 0.7, 0.65], az: 8, el: 13, d: 4.22, sub: ['cop', 'oldman'], size: 'FS'},
-    {at: T('policia', 'seu?"'), dur: 2.8, curve: 'suave', look: [27.93, 0.76, 0.65], az: 4, el: 15, d: 4.08, sub: ['cop', 'oldman'], size: 'FS'},
-    {at: T('garagem', 'garagem') + 0.6, dur: 4.2, curve: 'suave', look: [25.55, 0.74, 0.9], az: 11, el: 15, d: 6.32, sub: ['prop:placaV'], size: 'WS'},
-    {at: T('placa', 'olhou') + 0.3, dur: 3.25, curve: 'suave', look: [25.2, 0.7, 0.7], az: 11, el: 9, d: 6.22, sub: ['cop', 'prop:placaV'], size: 'WS'},
-    {at: T('placa', 'placa') + 0.1, dur: 1.63, curve: 'suave', look: [24.5, 0.55, -0.45], az: -9, el: 15, d: 4.13, sub: ['prop:placaV'], size: 'FS'},
-    {at: T('placa', 'homem') - 0.1, dur: 3.08, curve: 'suave', look: [24.6, 0.7, 1.0], az: -11, el: 18, d: 7.22, sub: ['cop'], size: 'WS'},
-    {at: T('placa', 'lado.') + 0.2, dur: 2.38, curve: 'suave', arc: 0.8, look: [16.7, 0.72, 0.3], az: 3, el: 11, d: 4.81, sub: ['youngman'], size: 'FS'}]},
+    {at: R.policia, dur: 0, look: [27.75, 0.64, 0.6], az: -14, el: 13, d: 5.97, fov: 40, sub: ['cop'], size: 'FS'},
+    {at: T('policia', 'bateu') + 0.05, dur: 2.15, curve: 'suave', look: [27.85, 0.66, 0.6], az: -9, el: 11, d: 5.92, sub: ['cop'], size: 'FS'},
+    {at: T('policia', '"Quarenta') + 0.3, dur: 2.64, curve: 'suave', look: [27.92, 0.7, 0.65], az: 2, el: 12, d: 4.17, sub: ['cop', 'oldman'], size: 'FS'},
+    {at: T('policia', 'seu?"') + 0.5, dur: 2.88, curve: 'suave', look: [27.93, 0.76, 0.65], az: 6, el: 15, d: 4.51, sub: ['cop', 'oldman'], size: 'FS'},
+    {at: T('garagem', 'sai') + 0.15, dur: 2.03, curve: 'suave', look: [27.1, 0.74, 1.2], az: 7, el: 15, d: 5.49, sub: ['oldman'], size: 'FS'},
+    {at: T('garagem', 'garagem') + 1.0, dur: 2.08, curve: 'suave', look: [25.5, 0.74, 1.0], az: 13, el: 17, d: 6.01, sub: ['prop:placaV'], size: 'WS'},
+    {at: T('placa', 'olhou') + 0.3, dur: 2.85, curve: 'suave', look: [25.6, 0.7, 0.8], az: 11, el: 8, d: 5.95, sub: ['cop', 'prop:placaV'], size: 'WS'},
+    {at: T('placa', 'placa') + 0.1, dur: 2.32, curve: 'suave', look: [24.5, 0.55, -0.45], az: -11, el: 14, d: 4.38, sub: ['prop:placaV'], size: 'FS'},
+    {at: T('placa', 'homem') - 0.1, dur: 3.05, curve: 'suave', look: [24.6, 0.7, 1.0], az: -17, el: 19, d: 7, sub: ['cop'], size: 'WS'},
+    {at: T('placa', 'lado.') + 0.2, dur: 2.24, curve: 'suave', arc: 0.8, look: [16.7, 0.72, 0.3], az: 2, el: 10, d: 4.95, sub: ['youngman'], size: 'FS'}]},
   {name: 'camera', t0: R.camera, poses: [
     {at: R.camera, dur: 0, look: [TV[0], TVY - 0.06, 0.75], az: 11, el: 1, d: 2.3, fov: 40, sub: ['prop:tela'], size: 'FS'},
     {at: T('camera', 'câmera'), dur: 2.12, curve: 'pico', look: [26.5, 0.72, 1.0], az: 1, el: 12, d: 6.09, sub: ['cop', 'oldman'], size: 'FS'},

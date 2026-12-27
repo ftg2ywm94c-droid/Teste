@@ -22,7 +22,7 @@ export const SetBefore: React.FC<P> = ({d, f, st, tod, cam}) => { const w = st.w
     <Houses open={w.open} doorV={w.doorV} doorE={w.doorE} night={w.night} />
     {st.cars.map((c, i) => <Roadster key={i} c={c as RoadP} />)}
     {(w.night < 0.5 || process.env.VIDEO === '03_cctv') && <MailBoxes items={[{p: BOX_ELE, k: 'ele', open: w.boxE}, {p: BOX_VIZ, k: 'viz', open: w.boxV}]} />}
-    {RADARS.map((x, i) => <Radar key={i} x={x} z={RADAR_Z} flash={w.flash[i]} cam={cam} />)}
+    {RADARS.map((x, i) => <Radar key={i} x={x} z={RADAR_Z} flash={w.flash[i]} visto={w.visto[i]} cam={cam} />)}
     <Televisor map={w.tv >= 0 ? tv : null} /><Envelopes e={w.env} />{w.cash > 0 && <Cash p={[-1.67, 1.05, 1.7]} n={w.cash} />}
     {!dentro && w.night > 0 && <><pointLight position={[GAR.viz, 2.2, -0.9]} intensity={16} distance={8} decay={1.4} color="#ffc27a" /><spotLight position={[22.4, 3.6, 8.6]} intensity={46} distance={13} decay={1.3} angle={0.75} penumbra={0.9} color="#ffd9a0" target-position={[22, 0.6, 4.6]} /><pointLight position={[DOOR.viz - 0.9, 2.0, 0.8]} intensity={6} distance={6} color="#ffb35e" /></>}
     {dentro && st.clock > 5 && st.clock < 6 && <pointLight position={[-0.9, 2.3, 3.1]} intensity={9} distance={6} decay={1.4} color="#ffe0b4" />}

@@ -34,7 +34,7 @@ first = min(shot_real.values()) if shot_real else 0
 caps, i = [], 0
 while i < len(W):
     j = i
-    while j + 1 < len(W) and j - i < 2 and not re.search(r'[,.?!;:]$', W[j][0]) and W[j + 1][1] - W[j][2] <= 0.25: j += 1
+    while j + 1 < len(W) and j - i < 2 and not re.search(r'[,.?!;:]["”]*$', W[j][0]) and W[j + 1][1] - W[j][2] <= 0.25: j += 1
     caps.append([i, j]); i = j + 1
 J = lambda o: json.dumps(o)
 words = [[w, s, e] for w, s, e in W]
