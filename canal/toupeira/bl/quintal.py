@@ -164,7 +164,7 @@ GQ.matrix_world = _org; GQ.data.materials[0] = _cm
 def _sq(p): return math.hypot(p.x - MOUND.x, p.y - MOUND.y)   # redondo (sem quadrado)
 for v in GQ.data.vertices:
     p = _org @ v.co
-    _vg.add([v.index], sstep(0.40, 0.75, _sq(p)) * (0.0 if abs(v.co.x) < 0.80 and -PV - 0.5 - 9.0 < v.co.y < -PV + 0.2 else 1.0), 'REPLACE')   # sem o buraco redondo do avoid
+    _vg.add([v.index], sstep(0.30, 0.45, _sq(p)) * (0.0 if abs(v.co.x) < 0.80 and -PV - 0.5 - 9.0 < v.co.y < -PV + 0.2 else 1.0), 'REPLACE')   # sem o buraco redondo do avoid
 _vn = GRASS_NEAR.vertex_groups['dens']
 for v in GRASS_NEAR.data.vertices:
     p = GRASS_NEAR.matrix_world @ v.co
@@ -195,3 +195,4 @@ GRASS_NEAR.data.materials[0] = _cm                                 # chão sob a
 for _o in (GRASS_NEAR, GQ): _o.show_instancer_for_render = False      # só a grama aparece; a malha-base fica invisível (sem quadrado no gramado)
 _st = GRASS_NEAR.particle_systems[0].settings; _st.count = 1000   # mesma densidade de antes perto do montinho (a área com grama fina encolheu de 7,5 para ~0,7 m²)
 bpy.context.view_layer.update()
+GRASS_NEAR.hide_render = True; PERM.add(GRASS_NEAR.name)          # a grama fina do montinho sai: o gramado único chega até a terra (sem mancha quadrada)
