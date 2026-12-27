@@ -162,7 +162,7 @@ GQ.matrix_world = _org; GQ.data.materials[0] = _cm
 def _sq(p): return max(abs(p.x - MOUND.x), abs(p.y - MOUND.y))
 for v in GQ.data.vertices:
     p = _org @ v.co
-    if _sq(p) < 1.05: _vg.add([v.index], sstep(0.55, 1.00, _sq(p)) * (0.0 if abs(v.co.x) < 0.80 and -PV - 0.5 - 9.0 < v.co.y < -PV + 0.2 else 1.0), 'REPLACE')
+    _vg.add([v.index], sstep(0.55, 1.00, _sq(p)) * (0.0 if abs(v.co.x) < 0.80 and -PV - 0.5 - 9.0 < v.co.y < -PV + 0.2 else 1.0), 'REPLACE')   # sem o buraco redondo do avoid
 _vn = GRASS_NEAR.vertex_groups['dens']
 for v in GRASS_NEAR.data.vertices:
     p = GRASS_NEAR.matrix_world @ v.co
