@@ -145,7 +145,7 @@ _mx.inputs[7].default_value = (*L3((0.22, 0.38, 0.10)), 1)
 _tc = _N.new('ShaderNodeTexCoord'); _vl = _N.new('ShaderNodeVectorMath'); _vl.operation = 'LENGTH'
 _sub = _N.new('ShaderNodeVectorMath'); _sub.operation = 'SUBTRACT'; _sub.inputs[1].default_value = tuple(MOUND)
 _nt.links.new(_tc.outputs['Object'], _sub.inputs[0]); _nt.links.new(_sub.outputs[0], _vl.inputs[0])
-_mr = _N.new('ShaderNodeMapRange'); _mr.inputs['From Min'].default_value = 0.9; _mr.inputs['From Max'].default_value = 1.4; _mr.interpolation_type = 'SMOOTHSTEP'
+_mr = _N.new('ShaderNodeMapRange'); _mr.inputs['From Min'].default_value = 0.45; _mr.inputs['From Max'].default_value = 0.85; _mr.interpolation_type = 'SMOOTHSTEP'
 _nt.links.new(_vl.outputs['Value'], _mr.inputs['Value']); _nt.links.new(_mr.outputs['Result'], _mx.inputs['Factor'])
 _nt.links.new(_mx.outputs[2], _pb.inputs['Base Color'])
 GROUND.data.materials[0] = _cm
@@ -189,3 +189,4 @@ _set_world0 = set_world
 def set_world(w):                                                 # o céu azul só no mundo A (o quintal); C e D ficam como estavam
     _set_world0(w); _flag.outputs[0].default_value = 1.0 if w in ('A', 'E') else 0.0
 print('QUINTAL OK', tuple(round(c, 2) for c in _hd), 'objetos', len(QCOL))
+GRASS_NEAR.data.materials[0] = _cm                                 # chão sob a grama fina também verde fora do montinho
