@@ -13,3 +13,6 @@ out/r5/
 out/r6/
 out/folha/
 public/modelos/
+out/camara/*.mp4
+out/camara/*.log
+out/camara/quadros/
