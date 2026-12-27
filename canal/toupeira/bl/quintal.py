@@ -190,3 +190,4 @@ def set_world(w):                                                 # o céu azul 
     _set_world0(w); _flag.outputs[0].default_value = 1.0 if w in ('A', 'E') else 0.0
 print('QUINTAL OK', tuple(round(c, 2) for c in _hd), 'objetos', len(QCOL))
 GRASS_NEAR.data.materials[0] = _cm                                 # chão sob a grama fina também verde fora do montinho
+for _o in (GRASS_NEAR, GQ): _o.show_instancer_for_render = False      # só a grama aparece; a malha-base fica invisível (sem quadrado no gramado)
