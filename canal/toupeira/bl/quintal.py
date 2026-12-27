@@ -159,7 +159,7 @@ for v in GQ.data.vertices:                                        # calçada: de
     if abs(v.co.x) < 0.80 and -PV - 0.5 - 9.0 < v.co.y < -PV + 0.2: _vg.add([v.index], 0.0, 'REPLACE')
 GQ.matrix_world = _org; GQ.data.materials[0] = _cm
 # emenda sem degrau entre a grama densa do montinho (quadrado de 1,4 m) e o gramado: uma some aos poucos enquanto a outra entra
-def _sq(p): return max(abs(p.x - MOUND.x), abs(p.y - MOUND.y))
+def _sq(p): return math.hypot(p.x - MOUND.x, p.y - MOUND.y)   # redondo (sem quadrado)
 for v in GQ.data.vertices:
     p = _org @ v.co
     _vg.add([v.index], sstep(0.40, 0.75, _sq(p)) * (0.0 if abs(v.co.x) < 0.80 and -PV - 0.5 - 9.0 < v.co.y < -PV + 0.2 else 1.0), 'REPLACE')   # sem o buraco redondo do avoid
@@ -191,5 +191,5 @@ def set_world(w):                                                 # o céu azul 
 print('QUINTAL OK', tuple(round(c, 2) for c in _hd), 'objetos', len(QCOL))
 GRASS_NEAR.data.materials[0] = _cm                                 # chão sob a grama fina também verde fora do montinho
 for _o in (GRASS_NEAR, GQ): _o.show_instancer_for_render = False      # só a grama aparece; a malha-base fica invisível (sem quadrado no gramado)
-_st = GRASS_NEAR.particle_systems[0].settings; _st.count = 1500   # mesma densidade de antes perto do montinho (a área com grama fina encolheu de 7,5 para ~0,7 m²)
+_st = GRASS_NEAR.particle_systems[0].settings; _st.count = 1000   # mesma densidade de antes perto do montinho (a área com grama fina encolheu de 7,5 para ~0,7 m²)
 bpy.context.view_layer.update()
