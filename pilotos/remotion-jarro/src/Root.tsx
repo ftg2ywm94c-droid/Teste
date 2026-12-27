@@ -5,6 +5,7 @@ import {ProvaTroca25D} from './ProvaTroca25D';
 import {JarroV4} from './v4/JarroV4';
 import {JarroV5} from './v5/JarroV5';
 import {JarroV6} from './v6/JarroV6';
+import {JarroV7} from './v7/JarroV7';
 import {Piloto} from './Piloto';
 import {Folha} from './Folha';
 import {Elenco} from './Elenco';
@@ -12,6 +13,7 @@ import {Tunel} from './Tunel';
 export const Root: React.FC = () => (
   <>
     <Composition id="Piloto" component={Piloto} durationInFrames={300} fps={30} width={1080} height={1920} />
+    <Composition id="JarroV7" component={JarroV7} durationInFrames={450} fps={30} width={1080} height={1920} />
     <Composition id="JarroV6" component={JarroV6} durationInFrames={450} fps={30} width={1080} height={1920} />
     <Composition id="JarroV5" component={JarroV5} durationInFrames={450} fps={30} width={1080} height={1920} />
     <Composition id="JarroV4" component={JarroV4} durationInFrames={450} fps={30} width={1080} height={1920} />
