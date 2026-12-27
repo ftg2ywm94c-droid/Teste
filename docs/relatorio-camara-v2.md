@@ -16,10 +16,38 @@ Também entregues:
 - Quadros de teste: `docs/auditoria/quadros-teste-v2-32.jpg` (32 quadros, antes dos últimos ajustes) e `docs/auditoria/quadros-teste-v2-corrigidos.jpg`.
 
 ## ffprobe e loudness
-@@FFPROBE@@
+| Medida | Valor |
+|---|---|
+| Vídeo | h264 1080x1920, 30/1, yuv420p |
+| Quadros e duração | 1722 quadros, 57,40 s |
+| Áudio | AAC, 57,39 s |
+| Arquivo mestre | 168,9 MB |
+| Arquivo leve | 74,9 MB |
+| Loudness integrado | **-14,1 LUFS** |
+| LRA | 2,1 LU |
+| Pico da mix antes do encode | -1,0 dBFS |
 
 ## Tempo de render
-@@TEMPO@@
+- Prévia completa: **84 min 59 s** (5099 s).
+- Feita em 12 partes retomáveis, com os 6 recursos ligados, swangle sem GPU e 4 processos; cerca de 2,96 s por quadro.
+
+| Beat | Tempo de render |
+|---|---|
+| B1 | 310 s |
+| B2 | 677 s |
+| B3 | 363 s |
+| B4 | 457 s |
+| B5 | 291 s |
+| B6 | 555 s |
+| B7 | 291 s |
+| B8 | 401 s |
+| B9 | 440 s |
+| B10 | 401 s |
+| B11 | 564 s |
+| B12 | 346 s |
+
+- Pós-processamento (encode, cópia leve, grade, quadros e loudness): 5 min.
+- A v1 levou 59 min. A diferença vem dos recursos da auditoria, sobretudo o PBR (ver `docs/auditoria-tecnica-camara.md`).
 
 ## Roteiro
 - Roteiro v2 do Bruno: `stories/camara-de-ar-v2/script.txt`, 163 palavras, 57,4 s.
@@ -188,3 +216,14 @@ geometria ou o teste de velocidade nas tentativas desta rodada.
 | Render completo antes da aprovação dos quadros de teste | O documento do pacote diz "sem aprovação dos quadros, sem render completo", mas o pedido do Bruno foi a prévia completa. Os quadros de teste foram enviados antes. |
 | Câmera | Mira interpolada por ângulo e zoom contínuo entre beats, para evitar chicote de câmera e salto de escala. |
 | Feixes de luz mais fracos dentro da câmara | Opacidade × 0,6, para não lavar o rosto no close (ver a auditoria). |
+
+## O que eu vi na grade de 2 fps (para o pente fino)
+
+| Tempo | O que acontece | Situação |
+|---|---|---|
+| 51,0–51,3 s | O Rival entra pelo vão perto da câmera: o rosto fica grande e é cortado pela borda, e depois metade do corpo some atrás da folha da porta que começa a fechar. A oclusão está certa (a folha passa entre a câmera e ele), mas o quadro fica feio. | não fechado |
+| 51,5–52,0 s | O quadro fica quase todo na folha da porta, com o Rival quase fora. É um quadro fraco. | não fechado |
+| 45,5–46,5 s | Rafael em close rindo, com o Rival preso na janela ao fundo. Lê bem. | ok |
+
+Para corrigir esses dois trechos de 51 a 52 s basta re-renderizar só a parte B11
+(`tools/camara/render_partes.sh` depois de apagar `partes/b10.mp4`), cerca de 10 min.
