@@ -110,7 +110,7 @@ SUB = body.modifiers['Subdivision']; lv = (SUB.levels, SUB.render_levels); SUB.l
 co, selF, faces = eval_pts('antebraco_L')
 fa = [f for f in faces if all(selF[i] for i in f)]
 TREE_F = BVHTree.FromPolygons([Vector(c) for c in co], fa)
-w0, w1 = W('lowerarm01.L'), W('wrist.L'); T = w0.lerp(w1, 0.55)
+w0, w1 = W('lowerarm01.L'), W('wrist.L'); T = w0.lerp(w1, 0.32)   # perto do cotovelo: braços cruzados, o direito por cima
 hit = TREE_F.ray_cast(T + Vector((0, -0.06, 0.12)), (T - (T + Vector((0, -0.06, 0.12)))).normalized(), 0.5)
 TP, TN = hit[0], hit[1].normalized()                                         # ponto do antebraço onde a palma apoia (lado de cima/fora)
 print('ANTEBRACO alvo', tuple(round(x, 3) for x in TP), 'normal', tuple(round(x, 2) for x in TN))
@@ -131,13 +131,30 @@ def cost(x):
     fd = (W('finger3-1.R') - W('wrist.R')).normalized(); ad = (w1 - w0).normalized()
     base = (pc - (TP + TN * 0.004)).length * 10 + (1 + palm_back('R').dot(-TN)) * 0.6 + abs(fd.dot(ad)) * 0.25 + max(0, -fd.dot(Vector((0, 0, 1)))) * 0.1
     # nada atravessa: antebraço e mão D na frente da camiseta; antebraço D nunca dentro do antebraço E (a mão pode apoiar)
-    cR = capsula('R'); cL = capsula('L')[:9]
+    cR = capsula('R'); cL = capsula('L')
     v = sum(max(0.0, r + 0.010 - sd_torso(p)) ** 2 for p, r in cR)
     for p, r in cR[:9]:
         for q, rq in cL: v += max(0.0, r + rq + 0.006 - (p - q).length) ** 2
     return base + v * 4e4
-x = [math.radians(v) for v in (-25, -55, 40, 10, 0)]; step = math.radians(12); best_c = cost(x)
-for it in range(140):
+def desce(x, step):
+    best_c = cost(x)
+    for it in range(140):
+        imp = False
+        for k in range(5):
+            for sg in (1, -1):
+                y = list(x); y[k] += sg * step; c = cost(y)
+                if c < best_c: x, best_c, imp = y, c, True
+        if not imp:
+            step *= 0.6
+            if step < math.radians(0.3): break
+    return x, best_c
+cands = []
+for u0 in (-40, -15, 10):
+    for l0 in (25, 55, 85):
+        cands.append(desce([math.radians(v) for v in (u0, -60, l0, 15, -60)], math.radians(10)))
+x, best_c = min(cands, key=lambda c: c[1]); print('MULTI', sorted(round(c[1], 3) for c in cands))
+step = math.radians(2)
+for it in range(0):
     imp = False
     for k in range(5):
         for sg in (1, -1):
