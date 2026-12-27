@@ -8,5 +8,5 @@
 [placa] O policial olhou o carro parado. A placa não era do vizinho. Era do homem da casa ao lado.
 [camera] Aí o vizinho mostrou a câmera da garagem. Duas da manhã, chave de fenda na mão, e ele ainda sorrindo.
 [virada] Sabe, pra roubar uma placa, ele precisou deixar a dele. Foi como assinar o próprio crime.
-[multas] As quarenta e sete multas chegaram todas de uma vez. E trocar placa dá até seis anos de prisão.
-[fim] Na mercearia, ninguém riu. Só a padeira perguntou: "Errado pra quem, mesmo?"
+[multas] As multas chegaram todas de uma vez. E trocar placa dá até seis anos de prisão.
+[fim] Ele pagou uma por uma, na frente de quem riu. Silêncio. Só a padeira perguntou: "Errado pra quem?"
