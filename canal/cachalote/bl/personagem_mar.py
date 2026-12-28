@@ -112,15 +112,45 @@ bpy.ops.object.mode_set(mode='OBJECT')
 palm_z = sum((W('wrist.' + s) + W('finger3-1.' + s)).z / 2 for s in ('L', 'R')) / 2                                                        # palmas 1,2 cm abaixo da superfície (apoiadas, não flutuando)
 bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, NIVEL)); sea = bpy.context.object; sea.name = 'mar'
 oc = sea.modifiers.new('ondas', 'OCEAN'); oc.geometry_mode = 'GENERATE'; oc.size = 1.0; oc.spatial_size = 40; oc.resolution = 16
-oc.wave_scale = 0.09; oc.choppiness = 0.0; oc.wind_velocity = 4.0; oc.random_seed = 4; oc.use_normals = True
+oc.wave_scale = 0.16; oc.choppiness = 0.8; oc.wind_velocity = 5.5; oc.random_seed = 4; oc.use_normals = True
+oc.use_foam = True; oc.foam_layer_name = 'espuma_oc'; oc.foam_coverage = 0.25; oc.wave_alignment = 0.3   # marola de mar aberto com cristas
 so = sea.modifiers.new('fundo', 'SOLIDIFY'); so.thickness = 3.0; so.offset = -1.0
 mw = bpy.data.materials.new('agua'); nt = mw.node_tree; N = nt.nodes; L = nt.links.new; b = N['Principled BSDF']
 b.inputs['Base Color'].default_value = (0.75, 0.92, 0.95, 1); b.inputs['Transmission Weight'].default_value = 1.0; b.inputs['IOR'].default_value = 1.333
-b.inputs['Roughness'].default_value = 0.05
-_nz = N.new('ShaderNodeTexNoise'); _nz.inputs['Scale'].default_value = 32; _nz.inputs['Detail'].default_value = 6
-_bw = N.new('ShaderNodeBump'); _bw.inputs['Strength'].default_value = 0.45; L(_nz.outputs['Fac'], _bw.inputs['Height']); L(_bw.outputs['Normal'], b.inputs['Normal'])   # marolinhas finas
-va = N.new('ShaderNodeVolumeAbsorption'); va.inputs['Color'].default_value = (0.20, 0.62, 0.68, 1); va.inputs['Density'].default_value = 4.0      # água do mar aberto: o corpo some em ~0,5 m
-vs = N.new('ShaderNodeVolumeScatter'); vs.inputs['Color'].default_value = (0.35, 0.75, 0.80, 1); vs.inputs['Density'].default_value = 1.6
+b.inputs['Roughness'].default_value = 0.03
+_tc = N.new('ShaderNodeTexCoord')
+_nz = N.new('ShaderNodeTexNoise'); _nz.inputs['Scale'].default_value = 32; _nz.inputs['Detail'].default_value = 6; L(_tc.outputs['Object'], _nz.inputs['Vector'])
+_nz2 = N.new('ShaderNodeTexNoise'); _nz2.inputs['Scale'].default_value = 7; _nz2.inputs['Detail'].default_value = 4; _nz2.inputs['Distortion'].default_value = 0.6; L(_tc.outputs['Object'], _nz2.inputs['Vector'])
+# esteira: anéis de marola saindo do corpo (atributo 'perto' = distância até o corpo/cachalote, do Geometry Nodes)
+_pa = N.new('ShaderNodeAttribute'); _pa.attribute_name = 'perto'
+_rk = N.new('ShaderNodeMath'); _rk.operation = 'MULTIPLY'; L(_pa.outputs['Fac'], _rk.inputs[0]); _rk.inputs[1].default_value = 38.0
+_rs = N.new('ShaderNodeMath'); _rs.operation = 'SINE'; L(_rk.outputs[0], _rs.inputs[0])
+_rf = N.new('ShaderNodeMapRange'); _rf.inputs['From Min'].default_value = 0.05; _rf.inputs['From Max'].default_value = 1.6; _rf.inputs['To Min'].default_value = 1.0; _rf.inputs['To Max'].default_value = 0.0; L(_pa.outputs['Fac'], _rf.inputs['Value'])
+_ra = N.new('ShaderNodeMath'); _ra.operation = 'MULTIPLY'; L(_rs.outputs[0], _ra.inputs[0]); L(_rf.outputs['Result'], _ra.inputs[1])
+_h1 = N.new('ShaderNodeMath'); _h1.operation = 'MULTIPLY_ADD'; L(_nz2.outputs['Fac'], _h1.inputs[0]); _h1.inputs[1].default_value = 2.5; L(_nz.outputs['Fac'], _h1.inputs[2])
+_h2 = N.new('ShaderNodeMath'); _h2.operation = 'MULTIPLY_ADD'; L(_ra.outputs[0], _h2.inputs[0]); _h2.inputs[1].default_value = 0.35; L(_h1.outputs[0], _h2.inputs[2])
+_bw = N.new('ShaderNodeBump'); _bw.inputs['Strength'].default_value = 0.30; _bw.inputs['Distance'].default_value = 0.02; L(_h2.outputs[0], _bw.inputs['Height']); L(_bw.outputs['Normal'], b.inputs['Normal'])
+va = N.new('ShaderNodeVolumeAbsorption'); va.inputs['Color'].default_value = (0.07, 0.36, 0.52, 1); va.inputs['Density'].default_value = 3.0      # mar aberto azul-profundo: o corpo some em ~0,6 m
+vs = N.new('ShaderNodeVolumeScatter'); vs.inputs['Color'].default_value = (0.12, 0.48, 0.62, 1); vs.inputs['Density'].default_value = 0.9
+# espuma: cristas (Ocean) + espuma rendada colada onde o corpo/cachalote cruza a água
+_fo = N.new('ShaderNodeAttribute'); _fo.attribute_name = 'espuma_oc'
+_fd = N.new('ShaderNodeTexNoise'); _fd.inputs['Scale'].default_value = 9; _fd.inputs['Detail'].default_value = 3; L(_tc.outputs['Object'], _fd.inputs['Vector'])
+_fdv = N.new('ShaderNodeVectorMath'); _fdv.operation = 'MULTIPLY_ADD'; L(_fd.outputs['Color'], _fdv.inputs[0]); _fdv.inputs[1].default_value = (0.08, 0.08, 0.08); L(_tc.outputs['Object'], _fdv.inputs[2])
+_fv = N.new('ShaderNodeTexVoronoi'); _fv.feature = 'DISTANCE_TO_EDGE'; _fv.inputs['Scale'].default_value = 150; L(_fdv.outputs['Vector'], _fv.inputs['Vector'])   # bolhas pequenas e tortas
+_fl0 = N.new('ShaderNodeMapRange'); _fl0.inputs['From Min'].default_value = 0.0; _fl0.inputs['From Max'].default_value = 0.05; _fl0.inputs['To Min'].default_value = 1.0; _fl0.inputs['To Max'].default_value = 0.0; L(_fv.outputs['Distance'], _fl0.inputs['Value'])
+_fmk = N.new('ShaderNodeTexNoise'); _fmk.inputs['Scale'].default_value = 14; _fmk.inputs['Detail'].default_value = 6; L(_tc.outputs['Object'], _fmk.inputs['Vector'])
+_fmr = N.new('ShaderNodeMapRange'); _fmr.inputs['From Min'].default_value = 0.50; _fmr.inputs['From Max'].default_value = 0.66; L(_fmk.outputs['Fac'], _fmr.inputs['Value'])   # manchas (rendado, não rede)
+_fsol = N.new('ShaderNodeMapRange'); _fsol.inputs['From Min'].default_value = 0.58; _fsol.inputs['From Max'].default_value = 0.70; L(_fmk.outputs['Fac'], _fsol.inputs['Value'])   # miolo das manchas: espuma cheia
+_fl1 = N.new('ShaderNodeMath'); _fl1.operation = 'MULTIPLY'; L(_fl0.outputs['Result'], _fl1.inputs[0]); L(_fmr.outputs['Result'], _fl1.inputs[1])
+_fl = N.new('ShaderNodeMath'); _fl.operation = 'MAXIMUM'; L(_fl1.outputs[0], _fl.inputs[0]); L(_fsol.outputs['Result'], _fl.inputs[1])
+_fp = N.new('ShaderNodeMapRange'); _fp.inputs['From Min'].default_value = 0.01; _fp.inputs['From Max'].default_value = 0.16; _fp.inputs['To Min'].default_value = 1.0; _fp.inputs['To Max'].default_value = 0.0; L(_pa.outputs['Fac'], _fp.inputs['Value'])
+_fc = N.new('ShaderNodeMapRange'); _fc.inputs['From Min'].default_value = 0.75; _fc.inputs['From Max'].default_value = 1.0; L(_fo.outputs['Fac'], _fc.inputs['Value'])
+_fm = N.new('ShaderNodeMath'); _fm.operation = 'MAXIMUM'; L(_fp.outputs['Result'], _fm.inputs[0]); L(_fc.outputs['Result'], _fm.inputs[1])
+_fr = N.new('ShaderNodeMath'); _fr.operation = 'MULTIPLY'; L(_fm.outputs[0], _fr.inputs[0]); L(_fl.outputs[0], _fr.inputs[1])
+_fx = N.new('ShaderNodeMath'); _fx.operation = 'MULTIPLY'; _fx.use_clamp = True; L(_fr.outputs[0], _fx.inputs[0]); _fx.inputs[1].default_value = 0.85
+_fb = N.new('ShaderNodeBsdfPrincipled'); _fb.inputs['Base Color'].default_value = (0.88, 0.92, 0.93, 1); _fb.inputs['Roughness'].default_value = 0.6
+_fb.inputs['Subsurface Weight'].default_value = 0.3
+_ms = N.new('ShaderNodeMixShader'); L(_fx.outputs[0], _ms.inputs[0]); L(b.outputs[0], _ms.inputs[1]); L(_fb.outputs[0], _ms.inputs[2]); L(_ms.outputs[0], N['Material Output'].inputs['Surface'])
 ad = N.new('ShaderNodeAddShader'); L(va.outputs[0], ad.inputs[0]); L(vs.outputs[0], ad.inputs[1]); L(ad.outputs[0], N['Material Output'].inputs['Volume'])
 sea.data.materials.append(mw)
 # espuma clara em volta do corpo, só onde o corpo cruza a superfície (instâncias de gotas ficam para o beat 1 animado)
@@ -164,8 +194,8 @@ try: sk.sun_elevation = math.radians(38); sk.sun_rotation = math.radians(200); s
 except Exception: pass
 wl(sk.outputs[0], wn['Background'].inputs[0]); wn['Background'].inputs[1].default_value = 0.10
 sun_d = bpy.data.lights.new('Sol', 'SUN'); sun_d.energy = 3.2; sun_d.angle = math.radians(3.0); sun_d.color = (1.0, 0.96, 0.9)
-sun = bpy.data.objects.new('Sol', sun_d); sc.collection.objects.link(sun); sun.rotation_euler = (math.radians(52), 0, math.radians(20))   # sol por trás da câmera: rosto iluminado, reflexo do sol fora do quadro
-fl = bpy.data.lights.new('Fill', 'AREA'); fl.size = 3; fl.energy = 250; fl.color = (0.85, 0.92, 1.0)
+sun = bpy.data.objects.new('Sol', sun_d); sc.collection.objects.link(sun); sun.rotation_euler = (math.radians(50), 0, math.radians(55))   # sol por trás da câmera: rosto iluminado, reflexo do sol fora do quadro
+fl = bpy.data.lights.new('Fill', 'AREA'); fl.size = 3; fl.energy = 110; fl.color = (0.85, 0.92, 1.0)
 flo = bpy.data.objects.new('Fill', fl); sc.collection.objects.link(flo); flo.visible_glossy = False
 
 # ---------------- menisco: fina borda de água/espuma onde a pele cruza a superfície (corpo e braços) — sem fresta escura
@@ -195,6 +225,61 @@ def menisco(obs, z, nome='menisco'):
     b_.inputs['Transmission Weight'].default_value = 0.55; b_.inputs['Roughness'].default_value = 0.15; b_.inputs['IOR'].default_value = 1.33
     ob.data.materials.append(mm); return ob
 MEN = menisco([body, cal], NIVEL + 0.004) if os.environ.get('MENISCO') else None   # testado: o anel fica acima da água nas cavas das ondas; desligado
+
+# ---------------- esteira: atributo 'perto' no mar = distância até o que cruza a superfície (corpo, calção, cachalote)
+def esteira(objs):
+    ng = bpy.data.node_groups.new('esteira', 'GeometryNodeTree')
+    ng.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); ng.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
+    n = ng.nodes; l = ng.links.new; gi_ = n.new('NodeGroupInput'); go_ = n.new('NodeGroupOutput'); jn = n.new('GeometryNodeJoinGeometry')
+    for o in objs:
+        oi = n.new('GeometryNodeObjectInfo'); oi.transform_space = 'RELATIVE'; oi.inputs['Object'].default_value = o; l(oi.outputs['Geometry'], jn.inputs['Geometry'])
+    pr = n.new('GeometryNodeProximity'); l(jn.outputs['Geometry'], pr.inputs[0])
+    st = n.new('GeometryNodeStoreNamedAttribute'); st.data_type = 'FLOAT'; st.domain = 'POINT'; st.inputs['Name'].default_value = 'perto'
+    l(gi_.outputs[0], st.inputs['Geometry']); l(pr.outputs['Distance'], st.inputs['Value']); l(st.outputs['Geometry'], go_.inputs[0])
+    md = sea.modifiers.new('esteira', 'NODES'); md.node_group = ng
+    bpy.context.view_layer.objects.active = sea
+    while sea.modifiers.find('esteira') > sea.modifiers.find('fundo'): bpy.ops.object.modifier_move_up(modifier='esteira')
+esteira([body, cal] + ([WH['corpo'], WH['mandibula']] if WH else []))
+oc.resolution = 20 if SHOT in ('rosto', 'mao_aberta', 'mao_fechada') else 16
+
+# ---------------- personagem molhado (só material/gotas desta cena; o personagem e o rig não mudam)
+# pele: filme d'água irregular (verniz com escorridos), um pouco mais escura e brilhante onde está molhada
+_sn = skin.node_tree.nodes; _sl = skin.node_tree.links.new
+_wt = _sn.new('ShaderNodeTexCoord'); _wm = _sn.new('ShaderNodeMapping'); _wm.inputs['Scale'].default_value = (1.0, 1.0, 0.25); _sl(_wt.outputs['Object'], _wm.inputs['Vector'])
+_wn = _sn.new('ShaderNodeTexNoise'); _wn.inputs['Scale'].default_value = 40; _wn.inputs['Detail'].default_value = 5; _sl(_wm.outputs['Vector'], _wn.inputs['Vector'])   # escorridos verticais
+_wr = _sn.new('ShaderNodeMapRange'); _wr.inputs['From Min'].default_value = 0.35; _wr.inputs['From Max'].default_value = 0.65; _wr.inputs['To Min'].default_value = 0.25; _wr.inputs['To Max'].default_value = 0.85; _sl(_wn.outputs['Fac'], _wr.inputs['Value'])
+_sl(_wr.outputs['Result'], bs.inputs['Coat Weight']); bs.inputs['Coat Roughness'].default_value = 0.03
+bs.inputs['Subsurface Weight'].default_value = 0.45; bs.inputs['Subsurface Scale'].default_value = 0.008   # luz atravessando a pele (orelha, nariz, dedos): menos plástico
+# cabelo e barba molhados: mais escuros, fios brilhantes e juntos
+for _hm in ('CabeloRaio', 'BarbaRaio'):
+    _m = bpy.data.materials.get(_hm)
+    if not _m: continue
+    for _n in _m.node_tree.nodes:
+        if _n.type == 'BSDF_HAIR_PRINCIPLED':
+            for k, v in (('Roughness', 0.18), ('Coat', 0.35), ('Radial Roughness', 0.25)):
+                if k in _n.inputs: _n.inputs[k].default_value = v
+            if 'Melanin' in _n.inputs: _n.inputs['Melanin'].default_value = min(1.0, _n.inputs['Melanin'].default_value + 0.08)
+# gotas d'água na pele acima da água (rosto, pescoço, ombros, braços): gotinhas achatadas de vidro presas à pele
+def gotas():
+    vgg = body.vertex_groups.new(name='gotas'); dg = bpy.context.evaluated_depsgraph_get()
+    e = body.evaluated_get(dg); me = e.to_mesh(); zs = [(body.matrix_world @ v.co).z for v in me.vertices]; e.to_mesh_clear()
+    if len(zs) != len(body.data.vertices): return None
+    for i, z in enumerate(zs):
+        if z > NIVEL + 0.02: vgg.add([i], min(1.0, (z - NIVEL - 0.02) / 0.10), 'REPLACE')
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=12, ring_count=6, location=(0, 0, -50)); gd = bpy.context.object; gd.name = 'gota'
+    gd.scale = (1.0, 1.0, 0.45); bpy.ops.object.transform_apply(scale=True)
+    for p in gd.data.polygons: p.use_smooth = True
+    mg = bpy.data.materials.new('gota'); bg = mg.node_tree.nodes['Principled BSDF']; bg.inputs['Transmission Weight'].default_value = 1.0; bg.inputs['IOR'].default_value = 1.333; bg.inputs['Roughness'].default_value = 0.0
+    gd.data.materials.append(mg); gd.hide_render = False; gd.visible_shadow = False
+    ps = body.modifiers.new('gotas', 'PARTICLE_SYSTEM'); pset = ps.particle_system.settings
+    ps.particle_system.vertex_group_density = 'gotas'; ps.particle_system.seed = 11
+    pset.type = 'HAIR'; pset.count = 2600; pset.hair_length = 0.002; pset.render_type = 'OBJECT'; pset.instance_object = gd
+    pset.particle_size = 0.0024; pset.size_random = 0.75; pset.use_rotations = True; pset.rotation_mode = 'NOR'; pset.use_emit_random = True; pset.emit_from = 'FACE'
+    pset.use_rotation_instance = True; pset.show_unborn = True
+    gd.location = (0, 0, -50)                                                # o original fica escondido no fundo do mar; só as instâncias aparecem
+    pset.use_render_emitter = True
+    return ps
+GOTAS = gotas()
 
 # ---------------- câmera
 cam_d = bpy.data.cameras.new('Cam'); cam = bpy.data.objects.new('Cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam; cam_d.clip_start = 0.01
