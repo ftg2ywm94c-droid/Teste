@@ -31,17 +31,17 @@ export const FILA: Who[] = (() => { const o: Who[] = ['man', 'oldman', 'woman'],
 /** cheque na mesa no plano do gato: de cabeça para cima para ele (câmera do lado dele) */
 export const CQ: V3 = [MESA[0] + 0.02, MESA[1] + 0.006, MESA[2] - 0.32], CQK = 1.0;
 const naMesa = (u: number, v: number): V3 => [CQ[0] - (u - 0.5) * 0.46 * CQK, CQ[1], CQ[2] - (v - 0.5) * 0.23 * CQK];
-const CO = T('tempestade', 'correu') - 0.25, V1 = T('fila', 'viu.', 1), V2 = T('fila', 'viu.', 2), P0 = lugar(0).p, P1 = lugar(1).p, P2 = lugar(2).p;
-const dono = (t: number) => rota(t, CO, CO + 6.0, [[2.35, FZ + 0.72], [4.2, 6.4], [25.2, 6.4], [P0[0], P0[2]]]);
-const alf = (t: number) => rota(t, V1 + 0.35, V1 + 4.6, [[7.35, FZ + 0.75], [8.8, 7.1], [26.4, 7.1], [P1[0], P1[2]]]);
-const loja = (t: number) => rota(t, V2 + 0.3, V2 + 3.0, [[15.35, FZ + 0.75], [16.6, 7.1], [27.0, 7.1], [P2[0], P2[2]]]);
+const CO = T('tempestade', 'correu') - 0.45, V1 = T('fila', 'viu.', 1) - 0.65, V2 = T('fila', 'viu.', 2) - 0.37, P0 = lugar(0).p, P1 = lugar(1).p, P2 = lugar(2).p;
+const dono = (t: number) => rota(t, CO, CO + 5.4, [[2.35, FZ + 0.72], [4.2, 6.4], [25.2, 6.4], [P0[0], P0[2]]]);
+const alf = (t: number) => rota(t, V1, V1 + 3.75, [[7.35, FZ + 0.75], [8.8, 6.2], [19, 6.2], [23, 7.1], [26.4, 7.1], [P1[0], P1[2]]]);
+const loja = (t: number) => rota(t, V2, V2 + 3.0, [[15.35, FZ + 0.75], [16.6, 6.2], [20, 6.2], [23, 7.1], [27.0, 7.1], [P2[0], P2[2]]]);
 const TV = T('tempestade', 'levou'), QB = T('tempestade', 'quebrou') + 0.1;
 /** telhado: treme, solta e vai embora girando para trás e para cima */
 const telhado = (t: number): World['tel'] => { const u = t - TV; if (u < -0.5) return null; if (u < 0) { const s = Math.sin(t * 55) * 0.02 * (u + 0.5) * 2; return {p: [s, PAR + Math.abs(s) * 1.5, 0], r: [0, 0, s * 0.4]}; } const e = u * u; return {p: [0.9 * e + 0.3 * u, PAR + 0.9 * u + 1.5 * e, -0.8 * e], r: [-0.16 * u - 0.1 * e, 0.12 * e, 0.1 * u + 0.16 * e]}; };
 export function stage(f: number): Stage {
   const n = shotAt(f).name, t = f / 30, P: PersonP[] = [], cars: Stage['cars'] = [];
   const w: World = {dentro: ['padeira', 'talao', 'fim'].includes(n), tel: null, semTelhado: false, chuva: t >= R.tempestade && t < R.queda, mR: 0, mA: 0, mC: 0, vazias: false, qt: ['molduras', 'luxo'].includes(n) ? 0 : 47, quebra: null, soltos: [], caneta: null, held: []};
-  const pos = t >= R.tempestade, fila = t >= R.fila; w.mR = t > T('molduras', 'emoldurou.') - 0.3 ? (pos && t >= QB - 0.62 ? 0 : 1) : 0; w.mA = t >= R.molduras ? (t > V1 + 0.2 ? 2 : 1) : 0; w.mC = t >= R.molduras ? (t > V2 + 0.15 ? 2 : 1) : 0; w.vazias = fila;
+  const pos = t >= R.tempestade, fila = t >= R.fila; w.mR = t > T('molduras', 'emoldurou.') - 0.3 ? (pos && t >= QB - 0.62 ? 0 : 1) : 0; w.mA = t >= R.molduras ? (alf(t).p[0] > 8.0 ? 2 : 1) : 0; w.mC = t >= R.molduras ? (loja(t).p[0] > 15.85 ? 2 : 1) : 0; w.vazias = fila;
   if (n === 'almoco' || n === 'gato') {
     const pg = T('almoco', 'pagou'), un = T('almoco', 'não'), g = n === 'gato';
     if (!g) { const u = ramp(t, pg - 0.1, pg + 0.75), d: V3 = [MESA[0] + 0.45, MESA[1] + 0.02, MESA[2] - 0.38], a: V3 = [MESA[0] + 0.24, MESA[1] + 0.02, MESA[2] - 0.44];
@@ -72,16 +72,16 @@ export function stage(f: number): Stage {
     w.tel = telhado(t); w.semTelhado = t >= TV; const cx = CO, u = t > CO ? dono(t) : path(t, [[QB - 1.15, 1.35, FZ + 0.72], [QB - 0.7, 2.35, FZ + 0.72]]), tira = t >= QB - 0.62 && t < QB, ch = t >= QB;
     P.push({who: 'man', p: u.p, dist: u.dist, ...(t > CO ? {corre: dono(t).h} : {}), ...act(t, [[0, 'idle', 'worried'], [TV - 0.1, 'idle', 'shock'], [QB - 1.15, 'walk', 'worried'], [QB - 0.7, 'idle', 'worried'], [QB, 'idle', 'angry'], [cx, 'walk', 'shock']]), gaze: t < QB - 1.2 ? [2, 5, 2] : 'cam', reach: tira ? {L: [u.p[0] - 0.36, 0.5, u.p[2] + 0.12], R: [u.p[0] + 0.36, 0.5, u.p[2] + 0.12]} : ch ? {R: [u.p[0] + 0.38, 0.62, u.p[2] + 0.1]} : undefined} as PersonP);
     if (tira) w.held.push({who: 'man', hand: 'LR', kind: 'moldura', k: 1.5}); if (ch) { w.held.push({who: 'man', hand: 'R', kind: 'cheque', k: 1.15}); w.quebra = {p: [2.35, 0.55, FZ + 0.95], u: t - QB}; }
-    P.push({who: 'oldman', p: [7.35, 0, FZ + 0.75], act: 'idle', lf: 99, expr: 'worried', seed: 5, gaze: u.p} as PersonP);
+    P.push({who: 'oldman', p: [7.35, 0, FZ + 0.75], act: 'idle', lf: 99, expr: t > V1 - 0.35 ? 'shock' : 'worried', seed: 5, gaze: u.p} as PersonP);
     ([['grandma', 0.3, 2.3], ['magee', -2.3, 1.6]] as [Who, number, number][]).forEach(([who, x, z], i) => P.push({who, p: [x, 0, z], act: 'idle', lf: 99, expr: t > TV - 0.1 ? 'shock' : 'worried', seed: i, gaze: [0, 5, 2]} as PersonP));
   }
   if (n === 'fila' || n === 'virada') {
     w.semTelhado = true; const v = n === 'virada';
     FILA.forEach((who, i) => { const q = lugar(i), esq = q.dir[1] === 1, mx = esq ? 0.36 : -0.36, fim = T('fila', 'esquina.') + 0.4;
       // os três donos correm até a porta; os últimos da rua lateral ainda estão chegando; o resto já está na fila
-      const c = v ? null : i === 0 ? dono(t) : i === 1 ? alf(t) : i === 2 ? loja(t) : i > 36 ? rota(t, fim - 2.6, fim + (i - 46) * 0.06, [[q.p[0], q.p[2] - 4.2], [q.p[0], q.p[2]]]) : null, u = c ?? {p: q.p, dist: 0, anda: false, h: [1, 0] as [number, number]}, naLoja = !v && (i === 1 ? t < V1 + 0.35 : i === 2 ? t < V2 + 0.3 : false), tem = !naLoja || (i === 1 ? t > V1 + 0.2 : t > V2 + 0.15), lado = u.anda ? 0.3 : mx;
-      const vira = naLoja && t > (i === 1 ? V1 : V2) - 0.25;
-      P.push({who, p: u.p, ...(u.anda || naLoja ? {dist: u.dist} : {}), ...(u.anda ? {act: 'walk', ...(i < 3 ? {corre: u.h} : {})} : {act: 'idle', lf: 99}), expr: naLoja ? (vira ? 'shock' : 'worried') : (['angry', 'worried', 'shock', 'rage', 'neutral'] as Expr[])[i % 5], seed: i * 1.7, gaze: naLoja ? (vira ? [u.p[0] + 6, 1, u.p[2] + 1.5] : 'cam') : [q.p[0] + q.dir[0] * 3, 1, q.p[2] + q.dir[1] * 3], reach: tem ? {[lado > 0 ? 'R' : 'L']: [u.p[0] + lado, 0.56 + 0.04 * Math.sin(i * 2.3), u.p[2] + 0.1]} : undefined} as PersonP); if (tem) w.held.push({who, hand: lado > 0 ? 'R' : 'L', kind: 'cheque'}); });
+      const c = v ? null : i === 0 ? dono(t) : i === 1 ? alf(t) : i === 2 ? loja(t) : i > 36 ? rota(t, fim - 2.6, fim + (i - 46) * 0.06, [[q.p[0], q.p[2] - 4.2], [q.p[0], q.p[2]]]) : null, u = c ?? {p: q.p, dist: 0, anda: false, h: [1, 0] as [number, number]}, naLoja = !v && (i === 1 ? t < V1 : i === 2 ? t < V2 : false), tem = v || (i === 1 ? alf(t).p[0] > 8.0 : i === 2 ? loja(t).p[0] > 15.85 : true), lado = u.anda ? 0.3 : mx;
+      const vira = naLoja && t > (i === 1 ? V1 : V2) - 0.35;
+      P.push({who, p: u.p, ...(u.anda || naLoja ? {dist: u.dist} : {}), ...(u.anda ? {act: 'walk', ...(i < 3 ? {corre: u.h} : {})} : {act: 'idle', lf: 99}), expr: naLoja ? (vira ? 'shock' : 'worried') : u.anda && i < 3 ? 'shock' : (['angry', 'worried', 'shock', 'rage', 'neutral'] as Expr[])[i % 5], seed: i * 1.7, gaze: naLoja ? (vira ? [u.p[0] + 6, 1, u.p[2] + 1.5] : 'cam') : [q.p[0] + q.dir[0] * 3, 1, q.p[2] + q.dir[1] * 3], reach: tem ? {[lado > 0 ? 'R' : 'L']: [u.p[0] + lado, 0.56 + 0.04 * Math.sin(i * 2.3), u.p[2] + 0.1]} : undefined} as PersonP); if (tem) w.held.push({who, hand: lado > 0 ? 'R' : 'L', kind: 'cheque'}); });
     // ele chega de carro depois que a fila se formou e para na frente dela
     const TC = T('fila', 'esquina.') + 0.3, cu = v ? 1 : cl((t - TC) / 2.35), xc = 11 + 16.2 * (1 - (1 - cu) ** 2), c = {p: [xc, 0, 10.0] as V3, ry: 0, col: '#b23c28', spin: xc / 0.36, incl: -0.5, grip: [-0.7, 0.7]}; const wh = (a: number): V3 => [c.p[0] - 0.13 + 0.17 * Math.cos(a) * 0.48, 1.03 + 0.17 * Math.cos(a) * 0.88, c.p[2] + 0.17 * Math.sin(a)];
     if (cu > 0) { cars.push(c as any);

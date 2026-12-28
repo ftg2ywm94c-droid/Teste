@@ -47,9 +47,9 @@ P(25.0,whoosh(1.6),.13)
 for i in range(10): P(25.6+i*.17,tone(330*2**(i*2/12),.25,.002,12,(1,.4,.2)),.045)
 # 7 tempestade
 P(28.70,E('trovao',0,3.6,35),.34); F('chuva',10.,28.70,.075,.1,.6); F('chuva',10.,38.1,.065,.6,.6); F('chuva',2.4,47.0,.06,.6,.9,2.)
-P(Tw('levou')-.45,E('telhado',0),.36); P(32.43-.62,E('moldurapend'),.16); P(32.43-.02,E('vidro'),.34); F('corrida',2.6,33.0,.17,.05,.5)
+P(Tw('levou')-.45,E('telhado',0),.36); P(32.43-.62,E('moldurapend'),.16); P(32.43-.02,E('vidro'),.34); F('corrida',2.0,32.8,.17,.05,.5)
 # 8 os outros veem e correm; grua; ele chega de carro
-P(35.72,E('chequepuxa',.05),.18); F('corrida',1.6,35.95,.14,.05,.5); P(37.2,E('chequepuxa',.05),.18); F('corrida',1.8,37.35,.14,.05,.5)
+P(35.25,E('chequepuxa',.05),.18); F('corrida',1.7,34.95,.14,.05,.5); P(36.95,E('chequepuxa',.05),.18); F('corrida',1.8,36.65,.14,.05,.5)
 P(37.6,whoosh(1.6),.12); F('multidao',7.,37.9,.12,.8,.8); F('multidao',4.6,44.0,.10,.6,.6,1.); P(40.2,E('carro',0,2.4,60,7000),.24)
 P(Tw('conta.'),batida(70,.4),.24)
 # 9 virada
