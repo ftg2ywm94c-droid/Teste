@@ -112,13 +112,15 @@ bpy.ops.object.mode_set(mode='OBJECT')
 palm_z = sum((W('wrist.' + s) + W('finger3-1.' + s)).z / 2 for s in ('L', 'R')) / 2                                                        # palmas 1,2 cm abaixo da superfície (apoiadas, não flutuando)
 bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, NIVEL)); sea = bpy.context.object; sea.name = 'mar'
 oc = sea.modifiers.new('ondas', 'OCEAN'); oc.geometry_mode = 'GENERATE'; oc.size = 1.0; oc.spatial_size = 40; oc.resolution = 10
-oc.wave_scale = 0.05; oc.choppiness = 0.0; oc.wind_velocity = 4.0; oc.random_seed = 4; oc.use_normals = True
+oc.wave_scale = 0.09; oc.choppiness = 0.0; oc.wind_velocity = 4.0; oc.random_seed = 4; oc.use_normals = True
 so = sea.modifiers.new('fundo', 'SOLIDIFY'); so.thickness = 3.0; so.offset = -1.0
 mw = bpy.data.materials.new('agua'); nt = mw.node_tree; N = nt.nodes; L = nt.links.new; b = N['Principled BSDF']
 b.inputs['Base Color'].default_value = (0.75, 0.92, 0.95, 1); b.inputs['Transmission Weight'].default_value = 1.0; b.inputs['IOR'].default_value = 1.333
-b.inputs['Roughness'].default_value = 0.02
-va = N.new('ShaderNodeVolumeAbsorption'); va.inputs['Color'].default_value = (0.20, 0.62, 0.68, 1); va.inputs['Density'].default_value = 1.4
-vs = N.new('ShaderNodeVolumeScatter'); vs.inputs['Color'].default_value = (0.35, 0.75, 0.80, 1); vs.inputs['Density'].default_value = 0.35
+b.inputs['Roughness'].default_value = 0.05
+_nz = N.new('ShaderNodeTexNoise'); _nz.inputs['Scale'].default_value = 32; _nz.inputs['Detail'].default_value = 6
+_bw = N.new('ShaderNodeBump'); _bw.inputs['Strength'].default_value = 0.45; L(_nz.outputs['Fac'], _bw.inputs['Height']); L(_bw.outputs['Normal'], b.inputs['Normal'])   # marolinhas finas
+va = N.new('ShaderNodeVolumeAbsorption'); va.inputs['Color'].default_value = (0.20, 0.62, 0.68, 1); va.inputs['Density'].default_value = 4.0      # água do mar aberto: o corpo some em ~0,5 m
+vs = N.new('ShaderNodeVolumeScatter'); vs.inputs['Color'].default_value = (0.35, 0.75, 0.80, 1); vs.inputs['Density'].default_value = 1.6
 ad = N.new('ShaderNodeAddShader'); L(va.outputs[0], ad.inputs[0]); L(vs.outputs[0], ad.inputs[1]); L(ad.outputs[0], N['Material Output'].inputs['Volume'])
 sea.data.materials.append(mw)
 # espuma clara em volta do corpo, só onde o corpo cruza a superfície (instâncias de gotas ficam para o beat 1 animado)
@@ -148,7 +150,7 @@ H = W('head'); CH = W('spine04') if 'spine04' in P else W('spine03')
 if SHOT == 'nado':        # câmera alta (beat 1): personagem no centro, braços abertos na água
     tg = CH.lerp(H, 0.5); tg.z = NIVEL + 0.1; look(tg + Vector((0.5, -2.4, 2.6)), tg, 32, 5.6, H)
 elif SHOT == 'rosto':
-    look(H + Vector((0.24, -0.95, 0.16)), H + Vector((0, 0, 0.0)), 48, 4.0, H + Vector((0, -0.09, 0.06)))
+    _c = Vector((H.x + 0.25, H.y - 1.0, NIVEL + 0.62)); look(_c, Vector((H.x, H.y, NIVEL + 0.10)), 38, 4.0, H + Vector((0, -0.09, 0.06)))   # um pouco acima d'água, olhando de leve para baixo: a água com marola na frente, linha d'água no peito
 else:                     # mão direita na superfície, vista de cima/frente
     hp = (W('wrist.R') + W('finger3-1.R')) / 2; look(hp + Vector((-0.10, -0.42, 0.30)), hp, 60, 5.6, hp)
 flo.location = cam.location + Vector((1.2, 0.3, 0.6)); flo.rotation_euler = (CH - flo.location).to_track_quat('-Z', 'Y').to_euler()
