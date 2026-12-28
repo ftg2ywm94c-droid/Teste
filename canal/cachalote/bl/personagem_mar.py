@@ -20,7 +20,7 @@ for n in ('Human.male_casualsuit06', 'Human.shoes05'): bpy.data.objects[n].hide_
 for m in body.modifiers:
     if m.name.startswith('Delete.'): m.show_render = m.show_viewport = False
 def rest_head(b): return arm.matrix_world @ arm.data.bones[b].head_local
-Z_HIP = (rest_head('upperleg01.L').z + rest_head('upperleg01.R').z) / 2; Z_BELT = rest_head('spine01').z + 0.035; Z_CUT = Z_HIP - 0.19
+Z_HIP = (rest_head('upperleg01.L').z + rest_head('upperleg01.R').z) / 2; Z_BELT = rest_head('spine04').z + 0.025; Z_CUT = Z_HIP - 0.19   # cintura: no MPFB a spine01 é a do peito
 gi = {g.name: g.index for g in body.vertex_groups}; braco = {gi[n] for n in gi if any(k in n for k in ('arm', 'wrist', 'finger', 'metacarpal', 'hand'))}
 # coordenadas de repouso de verdade (com as shape keys de proporção do MPFB), lidas da malha avaliada com o rig em REST
 _pp = arm.data.pose_position; arm.data.pose_position = 'REST'
