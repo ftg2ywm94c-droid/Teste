@@ -1,7 +1,7 @@
 # Cachalote — quadros de teste do personagem fixo na situação (nadando no mar, antes da boca fechar).
 # Personagem fixo assets/personagem-raio-x.blend (MPFB 2, aprovado): só pose, expressão e roupa de banho (calção feito da própria malha do corpo).
 #   blender -b -P personagem_mar.py -- <saida_dir> <nado|rosto|mao_aberta|mao_fechada> [spp] [res_scale]
-import bpy, sys, os, math, json
+import bpy, bmesh, sys, os, math, json
 import numpy as np
 from mathutils import Vector
 argv = sys.argv[sys.argv.index('--') + 1:]
@@ -111,7 +111,7 @@ for s, sg in (('L', 1), ('R', -1)):                                           # 
 bpy.ops.object.mode_set(mode='OBJECT')
 palm_z = sum((W('wrist.' + s) + W('finger3-1.' + s)).z / 2 for s in ('L', 'R')) / 2                                                        # palmas 1,2 cm abaixo da superfície (apoiadas, não flutuando)
 bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, NIVEL)); sea = bpy.context.object; sea.name = 'mar'
-oc = sea.modifiers.new('ondas', 'OCEAN'); oc.geometry_mode = 'GENERATE'; oc.size = 1.0; oc.spatial_size = 40; oc.resolution = 10
+oc = sea.modifiers.new('ondas', 'OCEAN'); oc.geometry_mode = 'GENERATE'; oc.size = 1.0; oc.spatial_size = 40; oc.resolution = 16
 oc.wave_scale = 0.09; oc.choppiness = 0.0; oc.wind_velocity = 4.0; oc.random_seed = 4; oc.use_normals = True
 so = sea.modifiers.new('fundo', 'SOLIDIFY'); so.thickness = 3.0; so.offset = -1.0
 mw = bpy.data.materials.new('agua'); nt = mw.node_tree; N = nt.nodes; L = nt.links.new; b = N['Principled BSDF']
@@ -163,10 +163,38 @@ except Exception:
 try: sk.sun_elevation = math.radians(38); sk.sun_rotation = math.radians(200); sk.sun_disc = False   # o sol é só a lâmpada Sol (sem luz dobrada)
 except Exception: pass
 wl(sk.outputs[0], wn['Background'].inputs[0]); wn['Background'].inputs[1].default_value = 0.10
-sun_d = bpy.data.lights.new('Sol', 'SUN'); sun_d.energy = 3.2; sun_d.angle = math.radians(1.5); sun_d.color = (1.0, 0.96, 0.9)
-sun = bpy.data.objects.new('Sol', sun_d); sc.collection.objects.link(sun); sun.rotation_euler = (math.radians(52), 0, math.radians(200))
+sun_d = bpy.data.lights.new('Sol', 'SUN'); sun_d.energy = 3.2; sun_d.angle = math.radians(3.0); sun_d.color = (1.0, 0.96, 0.9)
+sun = bpy.data.objects.new('Sol', sun_d); sc.collection.objects.link(sun); sun.rotation_euler = (math.radians(52), 0, math.radians(20))   # sol por trás da câmera: rosto iluminado, reflexo do sol fora do quadro
 fl = bpy.data.lights.new('Fill', 'AREA'); fl.size = 3; fl.energy = 250; fl.color = (0.85, 0.92, 1.0)
 flo = bpy.data.objects.new('Fill', fl); sc.collection.objects.link(flo); flo.visible_glossy = False
+
+# ---------------- menisco: fina borda de água/espuma onde a pele cruza a superfície (corpo e braços) — sem fresta escura
+def menisco(obs, z, nome='menisco'):
+    dg = bpy.context.evaluated_depsgraph_get(); bm = bmesh.new()
+    for o in obs:
+        e = o.evaluated_get(dg); m = e.to_mesh(); tmp = bmesh.new(); tmp.from_mesh(m); e.to_mesh_clear()
+        tmp.transform(o.matrix_world)
+        r_ = bmesh.ops.bisect_plane(tmp, geom=tmp.verts[:] + tmp.edges[:] + tmp.faces[:], plane_co=(0, 0, z), plane_no=(0, 0, 1))
+        cut = [g for g in r_['geom_cut'] if isinstance(g, bmesh.types.BMEdge)]
+        vm = {}
+        for ed in cut:
+            vv = []
+            for v in ed.verts:
+                k = tuple(round(c, 5) for c in v.co)
+                if k not in vm: vm[k] = bm.verts.new(v.co)
+                vv.append(vm[k])
+            if vv[0] is not vv[1]:
+                try: bm.edges.new(vv)
+                except ValueError: pass
+        tmp.free()
+    me = bpy.data.meshes.new(nome); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(nome, me); sc.collection.objects.link(ob)
+    bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.convert(target='CURVE'); ob.data.bevel_depth = 0.007; ob.data.bevel_resolution = 2
+    mm = bpy.data.materials.new('menisco'); b_ = mm.node_tree.nodes['Principled BSDF']; b_.inputs['Base Color'].default_value = (0.85, 0.93, 0.97, 1)
+    b_.inputs['Transmission Weight'].default_value = 0.55; b_.inputs['Roughness'].default_value = 0.15; b_.inputs['IOR'].default_value = 1.33
+    ob.data.materials.append(mm); return ob
+MEN = menisco([body, cal], NIVEL + 0.004) if os.environ.get('MENISCO') else None   # testado: o anel fica acima da água nas cavas das ondas; desligado
 
 # ---------------- câmera
 cam_d = bpy.data.cameras.new('Cam'); cam = bpy.data.objects.new('Cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam; cam_d.clip_start = 0.01
