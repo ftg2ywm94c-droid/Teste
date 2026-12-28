@@ -29,6 +29,8 @@ export type PersonP = {
   reach?: {L?: V3; R?: V3; kL?: number; kR?: number};
   /** PLACA: distancia andada (m): a fase da passada sai dela, o pe nao desliza */
   dist?: number;
+  /** corrida: direção no chão (x, z). Passada larga com fase de voo; o apoio recua o que o corpo avança no plano do boneco */
+  corre?: [number, number];
   /** PLACA: altura do apoio (estrado) sob os pés */
   on?: number;
   hand?: {L?: HandK; R?: HandK};
@@ -77,7 +79,7 @@ function blend(a: Pose, b: Pose, k: number): Pose {
   return o;
 }
 
-type Ctx = {f: number; t: number; lf: number; s: number; view: View; pace: number; dir: number; pointUp: boolean; scale: number; dist?: number};
+type Ctx = {f: number; t: number; lf: number; s: number; view: View; pace: number; dir: number; pointUp: boolean; scale: number; dist?: number; corre?: number};
 const blinkAt = (f: number, s: number) => {
   const per = 78 + Math.floor(hash(s * 3.1) * 64), ph = (f + Math.floor(hash(s + 9) * per)) % per, cyc = Math.floor((f + Math.floor(hash(s + 9) * per)) / per);
   return ph < 3 || (hash(cyc * 1.7 + s) > 0.65 && ph >= 6 && ph < 8);
@@ -109,6 +111,17 @@ function idle(c: Ctx): Pose {
 }
 /** PLACA: passada presa ao chão. Apoio = pé recua em linha reta exatamente o que o corpo avança (4A por ciclo). */
 const STEP_A = 0.16, LEG = 0.36;
+const RUN_A = 0.2, APOIO = 0.27;   // meia passada de apoio (m) e fração do ciclo com o pé no chão
+function runDist(c: Ctx): Pose {
+  const p = idle(c), cs = c.corre!, ph = c.dist! / (2 * RUN_A / APOIO * c.scale); p.look = 0;
+  const leg = (q: number): Leg => { const u = (q % 1 + 1) % 1; if (u < APOIO) return [Math.asin(RUN_A * cs * (1 - 2 * u / APOIO) / LEG), 0, 0, 0];
+    const v = (u - APOIO) / (1 - APOIO), e = v * v * (3 - 2 * v), k = Math.sin(Math.PI * v); return [Math.asin(RUN_A * cs * (2 * e - 1) / LEG) + 0.6 * k, -1.5 * k, -0.2 * k, 0]; };
+  const ar = Math.cos(2 * Math.PI * ph); p.lean = 0.14; p.lR = leg(ph); p.lL = leg(ph + 0.5);
+  if (c.view === 'side') { p.aR = [-0.8 * ar, 1.0, 0]; p.aL = [0.8 * ar, 1.0, 0]; }
+  else { const lf = (q: number): Leg => { const u = (q % 1 + 1) % 1, k = u < APOIO ? 0 : Math.sin(Math.PI * (u - APOIO) / (1 - APOIO)); return [0.035, 0, 0, 0.4 * k * k]; }; p.lean = 0; p.lR = lf(ph); p.lL = lf(ph + 0.5); p.tilt = 0.05 * Math.sin(2 * Math.PI * ph); }
+  const w = ((ph * 2) % 1 + 1) % 1, ap = 2 * APOIO; if (w > ap) p.y = 0.05 * Math.sin(Math.PI * (w - ap) / (1 - ap));   // salto só enquanto os dois pés estão no ar
+  return p;
+}
 function walkDist(c: Ctx): Pose {
   const p = idle(c), ph = TAU * c.dist! / (4 * STEP_A * c.scale); p.look = 0;
   const leg = (q: number): Leg => { const u = ((q / TAU) % 1 + 1) % 1; if (u < 0.5) return [Math.asin(STEP_A * (1 - 4 * u) / LEG), 0, 0, 0];
@@ -119,7 +132,7 @@ function walkDist(c: Ctx): Pose {
   return p;
 }
 function walk(c: Ctx, amp = 1, pace = c.pace): Pose {
-  if (c.dist !== undefined) return walkDist(c);
+  if (c.dist !== undefined) return c.corre !== undefined ? runDist(c) : walkDist(c);
   const p = idle(c), ph = TAU * pace * c.t + c.s * 2;
   p.look = 0;
   if (c.view === 'side') {
@@ -330,7 +343,7 @@ function viseme(f: number, s: number): Vis {
 }
 export function computePose(c: PersonP, f: number, view: View, dir: number, cam?: THREE.Vector3): Pose {
   const L = LOOKS[c.who], s = c.seed ?? (c.who.length * 1.37 + c.p[0] * 3.1 + c.p[2] * 1.7);
-  const ctx: Ctx = {f, t: f / 30, lf: c.lf ?? f, s, view, pace: c.pace ?? 1.45, dir, pointUp: !!c.pointUp, scale: L.scale ?? 1, dist: c.dist};
+  const ctx: Ctx = {f, t: f / 30, lf: c.lf ?? f, s, view, pace: c.pace ?? 1.45, dir, pointUp: !!c.pointUp, scale: L.scale ?? 1, dist: c.dist, corre: c.corre && (cam ? Math.abs(c.corre[0] * Math.cos(Math.atan2(cam.x - c.p[0], cam.z - c.p[2])) - c.corre[1] * Math.sin(Math.atan2(cam.x - c.p[0], cam.z - c.p[2]))) : 1)};
   let p = ACTS[c.act ?? 'idle'](ctx); p.expr = c.expr ?? 'neutral';
   if (c.from && (c.k ?? 1) < 1) {
     const q = ACTS[c.from.act]({...ctx, lf: 999}); q.expr = c.from.expr ?? p.expr;

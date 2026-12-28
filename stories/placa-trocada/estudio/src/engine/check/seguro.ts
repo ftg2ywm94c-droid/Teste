@@ -4,7 +4,7 @@ import {TOTAL, oldF} from '../core/clock';
 import {stage, velocities} from '../core/staging';
 import {camAt, charPts} from '../camera/camera';
 const cam = new THREE.PerspectiveCamera(), R: Record<string, [number, number, number]> = {}; let n = 0;
-const ALT: Record<string, number[]> = {chave: [0, 0.09, 0.18, 0.28, 0.36], dinheiro: [0, 0.08, 0.16], caneca: [0.03], cartaz: [0.1, 0.4], livro: [0]};
+const ALT: Record<string, number[]> = {chave: [0, 0.09, 0.18, 0.28, 0.36], dinheiro: [0, 0.08, 0.16], caneca: [0.03], cartaz: [0.1, 0.4], livro: [0], cheque: [0, 0.1, 0.2], moldura: [-0.1, 0.05, 0.2], talao: [0, 0.1, 0.2], carteira: [0, 0.13]};
 for (let f = 0; f < TOTAL; f++) { const c = camAt(f / 30), o = oldF(f / 30), st = stage(o) as any, vel = velocities(o, st); cam.position.copy(c.p); cam.lookAt(c.l); cam.fov = c.fov; cam.aspect = 540 / 960; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const Q = st.people.map((p: any, i: number) => charPts(p, o, c.p, vel[i])), px = (v: THREE.Vector3) => { const q = v.clone().project(cam); return [q.x * 270, q.y * 480, q.z]; };
   for (const h of st.w?.held ?? []) { const i = st.people.findIndex((p: any) => p.who === h.who); if (i < 0 || !ALT[h.kind]) continue; const a = h.hand === 'LR' ? Q[i].handL.clone().lerp(Q[i].handR, 0.5) : h.hand === 'L' ? Q[i].handL : Q[i].handR;
