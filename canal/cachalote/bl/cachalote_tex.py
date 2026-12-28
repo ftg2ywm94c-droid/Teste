@@ -30,7 +30,7 @@ def _fbm(rng, H, W, cells_v, cells_u, oct=5, gain=0.5):
 def _sstep(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
-def pinta_texturas(outdir, L_body=16.0, C_body=7.2, W=4096, H=1024, seed=7, x_of_u=None):
+def pinta_texturas(outdir, L_body=16.0, C_body=7.2, W=4096, H=1024, seed=7, x_of_u=None, alveolos=()):
     """L_body: comprimento (m) coberto por u; C_body: perímetro médio (m) coberto por v. x_of_u(u) -> x local (m)."""
     os.makedirs(outdir, exist_ok=True); rng = np.random.default_rng(seed)
     u = np.linspace(0, 1, W)[None, :].repeat(H, 0); v = np.linspace(0, 1, H, endpoint=False)[:, None].repeat(W, 1)
@@ -75,8 +75,11 @@ def pinta_texturas(outdir, L_body=16.0, C_body=7.2, W=4096, H=1024, seed=7, x_of
         cu_, cv_ = int(u0 * W), int(v0 * H); ru = rad_m / L_body * W; rv = rad_m / C_body * H
         y0, y1 = cv_ - int(rv) - 3, cv_ + int(rv) + 4; x0, x1 = max(0, cu_ - int(ru) - 3), min(W, cu_ + int(ru) + 4)
         yy = np.arange(y0, y1)[:, None]; xx = np.arange(x0, x1)[None, :]
-        d = np.sqrt(((xx - cu_) / ru) ** 2 + ((yy - cv_) / rv) ** 2)
-        ring = np.clip(1 - np.abs(d - 1) * rad_m / esp_m, 0, 1) * (0.5 + 0.5 * rng.random())
+        th_ = np.arctan2((yy - cv_) / rv, (xx - cu_) / ru); f1, f2, f3 = rng.uniform(0, 2 * math.pi, 3)
+        rr_ = 1 + 0.14 * np.sin(3 * th_ + f1) + 0.07 * np.sin(5 * th_ + f2)          # contorno torto, não círculo perfeito
+        d = np.sqrt(((xx - cu_) / ru) ** 2 + ((yy - cv_) / rv) ** 2) / rr_
+        arco = np.clip(0.4 + 1.4 * np.sin(th_ + f3), 0, 1)                            # anel incompleto (falha num lado)
+        ring = np.clip(1 - np.abs(d - 1) * rad_m / esp_m, 0, 1) * arco * (0.5 + 0.5 * rng.random())
         scar[yy % H, xx] = np.maximum(scar[yy % H, xx], ring)
     u_head0 = (0.3 + 10.8) / L_body
     for _ in range(45):                                             # cabeça: muitos grupos de riscos
@@ -106,18 +109,38 @@ def pinta_texturas(outdir, L_body=16.0, C_body=7.2, W=4096, H=1024, seed=7, x_of
     col = col * (1 - scar[..., None] * 0.5) + np.array([0.21, 0.20, 0.19]) * scar[..., None] * 0.5
     col *= (0.9 + 0.2 * mot2[..., None])
     rough = np.clip(0.35 + 0.30 * (1 - alt) * peso + 0.10 * mot2 - 0.10 * _sstep(1.0, 4.0, X) + 0.1 * scar, 0.2, 0.85)
-    return dict(cor=np.clip(col, 0, 1).astype(np.float32), alt=alt.astype(np.float32), rug=rough.astype(np.float32))
+    # alvéolos: covas ovais no céu da boca onde os dentes de baixo encaixam (alveolos = [(u, v, raio_m)])
+    alv = np.zeros((H, W), np.float32)
+    for (ua, va, ra) in alveolos:
+        cu_, cv_ = ua * W, va * H; ru = ra * 1.3 / L_body * W; rv = ra / C_body * H
+        y0, y1 = int(cv_ - rv) - 3, int(cv_ + rv) + 4; x0, x1 = max(0, int(cu_ - ru) - 3), min(W, int(cu_ + ru) + 4)
+        yy = np.arange(y0, y1)[:, None]; xx = np.arange(x0, x1)[None, :]
+        d = np.sqrt(((xx - cu_) / ru) ** 2 + ((yy - cv_) / rv) ** 2)
+        alv[yy % H, xx] = np.maximum(alv[yy % H, xx], _sstep(1.0, 0.55, d))
+    out = dict(cor=np.clip(col, 0, 1).astype(np.float32), alt=alt.astype(np.float32), rug=rough.astype(np.float32), alv=alv)
+    # recorte do meio do corpo (sem cicatrizes da cabeça) para mandíbula, nadadeiras e pálpebra: ~2,2 x 2,2 m, 1024 px
+    u0, u1 = int(0.30 * W), int(0.4375 * W); v0, v1 = int(0.30 * H), int(0.60 * H)
+    def _rs(a2):
+        a2 = a2[v0:v1, u0:u1]; hh, ww = a2.shape[:2]
+        yi = np.linspace(0, hh - 1, 1024); xi = np.linspace(0, ww - 1, 1024)
+        y0_ = np.floor(yi).astype(int); y1_ = np.minimum(y0_ + 1, hh - 1); fy = (yi - y0_)[:, None]
+        x0_ = np.floor(xi).astype(int); x1_ = np.minimum(x0_ + 1, ww - 1); fx = (xi - x0_)[None, :]
+        if a2.ndim == 3: fy, fx = fy[..., None], fx[..., None]
+        return ((a2[y0_][:, x0_] * (1 - fx) + a2[y0_][:, x1_] * fx) * (1 - fy) + (a2[y1_][:, x0_] * (1 - fx) + a2[y1_][:, x1_] * fx) * fy).astype(np.float32)
+    for k in ('cor', 'alt', 'rug'): out[k + '_tile'] = _rs(out[k])
+    return out
 
 def salva_blender(maps, outdir):
     import bpy
-    H, W = maps['alt'].shape; paths = {}
+    paths = {}
     for k, arr in maps.items():
+        H, W = arr.shape[:2]
         name = 'cachalote_' + k; im = bpy.data.images.get(name)
         if im: bpy.data.images.remove(im)
         im = bpy.data.images.new(name, W, H, alpha=False)
         if arr.ndim == 2: rgba = np.dstack([arr, arr, arr, np.ones_like(arr)])
         else: rgba = np.dstack([arr, np.ones(arr.shape[:2], np.float32)])
-        if k == 'cor': rgba[..., :3] = np.where(rgba[..., :3] <= 0.0031308, rgba[..., :3] * 12.92, 1.055 * rgba[..., :3] ** (1 / 2.4) - 0.055)   # sRGB
+        if k.startswith('cor'): rgba[..., :3] = np.where(rgba[..., :3] <= 0.0031308, rgba[..., :3] * 12.92, 1.055 * rgba[..., :3] ** (1 / 2.4) - 0.055)   # sRGB
         im.pixels.foreach_set(rgba.astype(np.float32).ravel())
         p = os.path.join(outdir, name + '.png')
         im.filepath_raw = p; im.file_format = 'PNG'; im.save(); paths[k] = p

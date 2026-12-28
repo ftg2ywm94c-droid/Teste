@@ -138,7 +138,7 @@ if SHOT.startswith('boca'):
     from mathutils.bvhtree import BVHTree
     _dg = bpy.context.evaluated_depsgraph_get(); _eb = body.evaluated_get(_dg); _mb = _eb.to_mesh(); _VB = [body.matrix_world @ v.co for v in _mb.vertices][::6]; _eb.to_mesh_clear()
     _loc = []
-    for o in [WH['corpo'], WH['mandibula']] + WH['dentes']:
+    for o in [WH['corpo'], WH['mandibula']] + WH['dentes'] + WH['extras']:
         e = o.evaluated_get(_dg); m = e.to_mesh(); _loc.append((o, [v.co.copy() for v in m.vertices], [p.vertices[:] for p in m.polygons])); e.to_mesh_clear()
     def _folga(xs, dy, yaw):
         WH['root'].matrix_world = _Mw(xs, dy, yaw); upd(); best = 1e9
@@ -229,7 +229,7 @@ CK = ContactCheck(fps=30, tol_mm=0.3, unit_mm=1000); CK.camera(cam, [body]); CK.
 if WH:
     from mathutils.bvhtree import BVHTree
     _dg = bpy.context.evaluated_depsgraph_get(); _eb = body.evaluated_get(_dg); _mb = _eb.to_mesh(); _vb = [body.matrix_world @ v.co for v in _mb.vertices]; _eb.to_mesh_clear()
-    _wobs = [WH['corpo'], WH['mandibula']] + WH['dentes']; CK.pair('corpo x cachalote', body, _wobs, mode='ray'); CK.camera(cam, [body] + _wobs); CK.frame(1)
+    _wobs = [WH['corpo'], WH['mandibula']] + WH['dentes'] + [o for o in WH['extras'] if o.type == 'MESH']; CK.pair('corpo x cachalote', body, _wobs, mode='ray'); CK.camera(cam, [body] + _wobs); CK.frame(1)
     _best = (1e9, '')
     for o in _wobs:
         e = o.evaluated_get(_dg); m = e.to_mesh(); bv = BVHTree.FromPolygons([o.matrix_world @ v.co for v in m.vertices], [p.vertices[:] for p in m.polygons]); e.to_mesh_clear()

@@ -146,14 +146,42 @@ def _mat_pele():
     b.inputs['Coat Weight'].default_value = 0.45; b.inputs['Coat Roughness'].default_value = 0.10; b.inputs['Specular IOR Level'].default_value = 0.45
     return m
 
+def _alveolos():
+    out = []
+    for k in range(24):
+        x = HINGE_X + 0.55 + k * (JAW_TIP - HINGE_X - 0.75) / 23; t = (x - HINGE_X) / (JAW_TIP - HINGE_X)
+        y = 0.5 * _lerp(0.22, 0.10, t ** 0.8); z = _prof(2, x) + 0.10 * _gauss(y, 0.0, 0.28)
+        zc = (_prof(1, x) + _prof(2, x)) / 2
+        for side in (-1, 1):
+            out.append(((x - TAIL_X) / (SNOUT_X - TAIL_X), (math.atan2(z - zc, side * y) / (2 * math.pi)) % 1.0, _lerp(0.055, 0.04, t)))
+    return out
+
+def _mat_pele_tile():
+    """Mesma pele do corpo (recorte do meio, sem cicatrizes) em projeção de caixa: mandíbula, nadadeiras, pálpebras."""
+    m = bpy.data.materials.get('cachalote_pele_tile')
+    if m: return m
+    _mat_pele_uv()
+    m = bpy.data.materials.new('cachalote_pele_tile'); nt = m.node_tree; N = nt.nodes; L = nt.links.new; b = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1 / 2.2, 1 / 2.2, 1 / 2.2); L(tc.outputs['Object'], mp.inputs['Vector'])
+    col = _img(N, 'cachalote_cor_tile.png'); alt = _img(N, 'cachalote_alt_tile.png', True); rug = _img(N, 'cachalote_rug_tile.png', True)
+    for t in (col, alt, rug):
+        t.projection = 'BOX'; t.projection_blend = 0.35; t.extension = 'MIRROR'; t.interpolation = 'Cubic'; L(mp.outputs['Vector'], t.inputs['Vector'])
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 140; nz.inputs['Detail'].default_value = 8; L(tc.outputs['Object'], nz.inputs['Vector'])
+    h = N.new('ShaderNodeMath'); h.operation = 'MULTIPLY_ADD'; L(nz.outputs['Fac'], h.inputs[0]); h.inputs[1].default_value = 0.06; L(alt.outputs['Color'], h.inputs[2])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.7; bp.inputs['Distance'].default_value = 0.010; L(h.outputs[0], bp.inputs['Height'])
+    L(col.outputs['Color'], b.inputs['Base Color']); L(rug.outputs['Color'], b.inputs['Roughness']); L(bp.outputs['Normal'], b.inputs['Normal'])
+    b.inputs['Coat Weight'].default_value = 0.5; b.inputs['Coat Roughness'].default_value = 0.08; b.inputs['Specular IOR Level'].default_value = 0.45
+    L(bp.outputs['Normal'], b.inputs['Coat Normal'])
+    return m
+
 def _mat_pele_uv():
     """Pele do corpo pintada (cachalote_tex.py): cor, altura (bump) e rugosidade em UV; + poros procedurais."""
     m = bpy.data.materials.get('cachalote_pele_uv')
     if m: return m
-    need = [os.path.join(_TEXDIR, 'cachalote_%s.png' % k) for k in ('cor', 'alt', 'rug')]
+    need = [os.path.join(_TEXDIR, 'cachalote_%s.png' % k) for k in ('cor', 'alt', 'rug', 'alv', 'cor_tile', 'alt_tile', 'rug_tile')]
     if not all(os.path.exists(f) for f in need):
         exec(open(os.path.join(os.path.dirname(_TEXDIR), 'cachalote_tex.py')).read(), globals())
-        salva_blender(pinta_texturas(_TEXDIR), _TEXDIR)
+        salva_blender(pinta_texturas(_TEXDIR, alveolos=_alveolos()), _TEXDIR)
     m = bpy.data.materials.new('cachalote_pele_uv'); nt = m.node_tree; N = nt.nodes; L = nt.links.new; b = N['Principled BSDF']
     uv = N.new('ShaderNodeUVMap'); uv.uv_map = 'UVMap'
     col = _img(N, 'cachalote_cor.png'); alt = _img(N, 'cachalote_alt.png', True); rug = _img(N, 'cachalote_rug.png', True)
@@ -183,7 +211,7 @@ def _mat_mucosa(name, tint):
     m = bpy.data.materials.get(name)
     if m: return m
     m = bpy.data.materials.new(name); nt = m.node_tree; N = nt.nodes; L = nt.links.new; b = N['Principled BSDF']
-    tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.4, 1.4, 1.4); L(tc.outputs['Object'], mp.inputs['Vector'])
+    tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (5.0, 5.0, 5.0) if name == 'cachalote_gengiva' else (1.4, 1.4, 1.4); L(tc.outputs['Object'], mp.inputs['Vector'])
     col = _img(N, 'mucosa_cor.png'); nrm = _img(N, 'mucosa_normal.png', True); rgh = _img(N, 'mucosa_rugosidade.png', True)
     if col:
         for t in (col, nrm, rgh):
@@ -194,6 +222,17 @@ def _mat_mucosa(name, tint):
         if rgh: L(rgh.outputs['Color'], b.inputs['Roughness'])
     else:
         b.inputs['Base Color'].default_value = tint
+    if name == 'cachalote_boca':
+        av = _img(N, 'cachalote_alv.png', True)
+        if av:
+            uvn = N.new('ShaderNodeUVMap'); uvn.uv_map = 'UVMap'; L(uvn.outputs['UV'], av.inputs['Vector']); av.interpolation = 'Cubic'
+            dk = N.new('ShaderNodeMix'); dk.data_type = 'RGBA'; L(av.outputs['Color'], dk.inputs[0])
+            if b.inputs['Base Color'].links: L(b.inputs['Base Color'].links[0].from_socket, dk.inputs[6])
+            else: dk.inputs[6].default_value = tint
+            dk.inputs[7].default_value = (0.28, 0.16, 0.15, 1); L(dk.outputs[2], b.inputs['Base Color'])
+            bpa = N.new('ShaderNodeBump'); bpa.invert = True; bpa.inputs['Strength'].default_value = 0.9; bpa.inputs['Distance'].default_value = 0.02; L(av.outputs['Color'], bpa.inputs['Height'])
+            if b.inputs['Normal'].links: L(b.inputs['Normal'].links[0].from_socket, bpa.inputs['Normal'])
+            L(bpa.outputs['Normal'], b.inputs['Normal'])
     b.inputs['Coat Weight'].default_value = 0.5; b.inputs['Coat Roughness'].default_value = 0.08
     b.inputs['Subsurface Weight'].default_value = 0.2; b.inputs['Subsurface Radius'].default_value = (0.3, 0.12, 0.1)
     return m
@@ -204,6 +243,35 @@ def _mat(name, col, rough=0.4, coat=0.0, sss=0.0, sss_col=None):
     m = bpy.data.materials.new(name); b = m.node_tree.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value = col; b.inputs['Roughness'].default_value = rough; b.inputs['Coat Weight'].default_value = coat
     if sss: b.inputs['Subsurface Weight'].default_value = sss; b.inputs['Subsurface Radius'].default_value = sss_col or (0.3, 0.1, 0.08)
+    return m
+
+def _dente_mesh(name, r1, ht, nseg=20):
+    """Dente de cachalote por revolução: base larga, corpo bojudo, cone rombudo com ponta arredondada (gasta). Origem no centro."""
+    prof = [(1.00, 0.0), (1.08, 0.18), (1.04, 0.38), (0.90, 0.58), (0.68, 0.76), (0.46, 0.88), (0.28, 0.955), (0.12, 0.99)]
+    bm = bmesh.new(); rings = []
+    for rr, zz in prof:
+        rings.append([bm.verts.new((rr * r1 * math.cos(2 * math.pi * i / nseg), rr * r1 * math.sin(2 * math.pi * i / nseg), (zz - 0.5) * ht)) for i in range(nseg)])
+    for a, b in zip(rings, rings[1:]):
+        for i in range(nseg): j = (i + 1) % nseg; bm.faces.new((a[i], a[j], b[j], b[i]))
+    tip = bm.verts.new((0, 0, 0.5 * ht + 0.004))
+    for i in range(nseg): bm.faces.new((rings[-1][i], rings[-1][(i + 1) % nseg], tip))
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+def _mat_dente(name, col):
+    """Marfim: base mais escura/amarelada na gengiva, ponta gasta mais clara e lisa, estrias finas."""
+    m = bpy.data.materials.get(name)
+    if m: return m
+    m = bpy.data.materials.new(name); nt = m.node_tree; N = nt.nodes; L = nt.links.new; b = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord'); sx = N.new('ShaderNodeSeparateXYZ'); L(tc.outputs['Generated'], sx.inputs['Vector'])
+    gr = N.new('ShaderNodeMix'); gr.data_type = 'RGBA'; L(sx.outputs['Z'], gr.inputs[0])
+    gr.inputs[6].default_value = (col[0] * 0.75, col[1] * 0.68, col[2] * 0.55, 1); gr.inputs[7].default_value = (min(1, col[0] * 1.15), min(1, col[1] * 1.15), min(1, col[2] * 1.2), 1)
+    wv = N.new('ShaderNodeTexWave'); wv.bands_direction = 'Z'; wv.inputs['Scale'].default_value = 18; wv.inputs['Distortion'].default_value = 3; L(tc.outputs['Generated'], wv.inputs['Vector'])
+    st = N.new('ShaderNodeMix'); st.data_type = 'RGBA'; st.blend_type = 'MULTIPLY'; L(gr.outputs[2], st.inputs[6]); st.inputs[0].default_value = 0.12; L(wv.outputs['Color'], st.inputs[7])
+    L(st.outputs[2], b.inputs['Base Color'])
+    rg = N.new('ShaderNodeMapRange'); rg.inputs['To Min'].default_value = 0.45; rg.inputs['To Max'].default_value = 0.18; L(sx.outputs['Z'], rg.inputs['Value']); L(rg.outputs['Result'], b.inputs['Roughness'])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.15; L(wv.outputs['Fac'], bp.inputs['Height']); L(bp.outputs['Normal'], b.inputs['Normal'])
+    b.inputs['Subsurface Weight'].default_value = 0.15; b.inputs['Subsurface Radius'].default_value = (0.4, 0.35, 0.25); b.inputs['Coat Weight'].default_value = 0.4
     return m
 
 def _flat(name, outline, thick, mat, parent):
@@ -240,7 +308,7 @@ def build_whale(Mw=Matrix(), jaw_deg=30.0, name='cachalote'):
     body.data.update(); _uv_corpo(body)
     # rugas grossas de verdade (geometria) atrás da cabeça: textura de ondas num Displace, peso pela posição
     vg = body.vertex_groups.new(name='rugas')
-    for v in body.data.vertices: vg.add([v.index], 1.0 - 0.7 * _sstep(-8.5, -10.5, v.co.x), 'REPLACE')   # o peso fino já está na pintura
+    for v in body.data.vertices: vg.add([v.index], (1.0 - 0.7 * _sstep(-8.5, -10.5, v.co.x)) * (0.0 if (HINGE_X - 0.2 < v.co.x < JAW_TIP + 0.2 and abs(v.co.y) < 0.45 and v.co.z < _prof(2, v.co.x) + 0.3) else 1.0), 'REPLACE')   # céu da boca liso   # o peso fino já está na pintura
     sb = body.modifiers.new('sub', 'SUBSURF'); sb.levels = 1; sb.render_levels = 2
     pele_uv = _mat_pele_uv()                                      # pintura das rugas/cicatrizes (gera tex/ na 1ª vez)
     tx = bpy.data.textures.new(name + '_rugas', 'IMAGE'); tx.image = bpy.data.images.load(os.path.join(_TEXDIR, 'cachalote_alt.png'), check_existing=True)
@@ -260,28 +328,32 @@ def build_whale(Mw=Matrix(), jaw_deg=30.0, name='cachalote'):
     jx = [HINGE_X + (JAW_TIP - HINGE_X) * i / 60 for i in range(61)]
     jaw = _loft(name + '_mandibula', [x - HINGE_X for x in jx], lambda x: sec_jaw(x + HINGE_X)); jaw.parent = root
     sj = jaw.modifiers.new('sub', 'SUBSURF'); sj.levels = 1; sj.render_levels = 2
-    labio = _mat('cachalote_labio', (0.62, 0.60, 0.57, 1), 0.38, 0.4)                # lábio/gengiva claros (cachalote tem a boca branca)
-    jaw.data.materials.append(pele); jaw.data.materials.append(labio)
+    labio = _mat_mucosa('cachalote_gengiva', (0.80, 0.70, 0.66, 1))                # gengiva clara rosada e úmida (cachalote tem a boca branca)
+    pt = _mat_pele_tile(); jaw.data.materials.append(pt); jaw.data.materials.append(labio)
     for p in jaw.data.polygons:
         _hh = sec_jaw(p.center.x + HINGE_X)[1]
         if p.center.z > 0.80 * _hh: p.material_index = 1
     # ---- dentes: só embaixo, 24 de cada lado, cônicos, rombudos, curvados para trás
-    dente = _mat('cachalote_dente', (0.74, 0.65, 0.47, 1), 0.32, 0.3, 0.15, (0.4, 0.35, 0.25))   # marfim amarelado
-    teeth = []
+    dentes_m = [_mat_dente('cachalote_dente_%d' % i, c) for i, c in enumerate(((0.74, 0.65, 0.47, 1), (0.68, 0.58, 0.40, 1), (0.80, 0.72, 0.55, 1)))]   # marfim amarelado, 3 tons
+    teeth = []; gengivas = []
     for side in (-1, 1):
         for k in range(24):
             x = HINGE_X + 0.55 + k * (JAW_TIP - HINGE_X - 0.75) / 23; t = (x - HINGE_X) / (JAW_TIP - HINGE_X)
             hw, hh = sec_jaw(x)[:2]; ht = _lerp(0.16, 0.08, t) * (0.85 + 0.3 * ((k * 37 + (side > 0) * 11) % 7) / 7)
-            bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=_lerp(0.050, 0.034, t), radius2=0.005, depth=ht, end_fill_type='NOTHING')
-            th = bpy.context.object; th.name = '%s_dente_%s%02d' % (name, 'E' if side < 0 else 'D', k)
+            r1 = _lerp(0.052, 0.036, t); th = _dente_mesh('%s_dente_%s%02d' % (name, 'E' if side < 0 else 'D', k), r1, ht)
             bd = th.modifiers.new('curva', 'SIMPLE_DEFORM'); bd.deform_method = 'BEND'; bd.deform_axis = 'Y'; bd.angle = math.radians(-22)   # curvado para trás
-            sbt = th.modifiers.new('sub', 'SUBSURF'); sbt.levels = sbt.render_levels = 1
-            th.data.materials.append(dente)
+            sbt = th.modifiers.new('sub', 'SUBSURF'); sbt.levels = sbt.render_levels = 2
+            th.data.materials.append(dentes_m[(k * 7 + (side > 0) * 3) % 3])
             for p in th.data.polygons: p.use_smooth = True
             th.parent = jaw; th.matrix_parent_inverse = Matrix()
             th.location = (x - HINGE_X, side * hw * 0.50, hh * 0.78 + ht * 0.42)
             th.rotation_euler = (side * math.radians(-6), math.radians(-16), 0)
             teeth.append(th)
+            bpy.ops.mesh.primitive_torus_add(major_radius=r1 * 1.0, minor_radius=0.011, major_segments=20, minor_segments=8); cg = bpy.context.object
+            cg.name = th.name.replace('dente', 'gengiva'); cg.data.materials.append(labio); cg.parent = jaw; cg.matrix_parent_inverse = Matrix()
+            cg.location = (x - HINGE_X, side * hw * 0.50, hh * 0.80); cg.rotation_euler = th.rotation_euler; cg.scale = (1.0, 1.0, 0.45)
+            for p in cg.data.polygons: p.use_smooth = True
+            gengivas.append(cg)
     # mandíbula fechada = encostada no sulco (segue a rampa de baixo da cabeça); jaw_deg abre a partir daí
     z_h = _prof(2, HINGE_X) + 0.10 - sec_jaw(HINGE_X)[1] - 0.015; z_t = _prof(2, JAW_TIP) + 0.10 - sec_jaw(JAW_TIP)[1] - 0.015   # topo da mandíbula 1,5 cm abaixo do sulco
     rest = math.degrees(math.atan2(z_t - z_h, JAW_TIP - HINGE_X))
@@ -295,7 +367,7 @@ def build_whale(Mw=Matrix(), jaw_deg=30.0, name='cachalote'):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.065, segments=24, ring_count=12); e = bpy.context.object; e.name = '%s_olho_%d' % (name, side)
         e.data.materials.append(olho); e.parent = root; e.location = (0.05, ey, ez); e.scale = (1.3, 0.8, 0.8); extras.append(e)
         bpy.ops.mesh.primitive_torus_add(major_radius=0.085, minor_radius=0.03, major_segments=24, minor_segments=8); pl = bpy.context.object
-        pl.name = '%s_palpebra_%d' % (name, side); pl.data.materials.append(pele); pl.parent = root
+        pl.name = '%s_palpebra_%d' % (name, side); pl.data.materials.append(_mat_pele_tile()); pl.parent = root
         pl.location = (0.05, ey + side * 0.005, ez); pl.rotation_euler = (math.radians(90), 0, 0); pl.scale = (1.3, 0.8, 0.8); extras.append(pl)
     # ---- respiradouro em S, na frente e à ESQUERDA do topo da cabeça
     cv = bpy.data.curves.new(name + '_resp', 'CURVE'); cv.dimensions = '3D'; cv.bevel_depth = 0.035; cv.bevel_resolution = 3
@@ -308,12 +380,12 @@ def build_whale(Mw=Matrix(), jaw_deg=30.0, name='cachalote'):
     # ---- nadadeiras peitorais: pequenas, arredondadas, atrás do olho, para trás e para baixo
     for side in (-1, 1):
         ol = [(0.0, 0.0), (-0.30, 0.36), (-0.90, 0.50), (-1.55, 0.38), (-1.85, 0.12), (-1.60, -0.14), (-0.85, -0.22), (-0.18, -0.16)]
-        fp = _flat('%s_peitoral_%d' % (name, side), ol, 0.10, pele, root)
+        fp = _flat('%s_peitoral_%d' % (name, side), ol, 0.10, _mat_pele_tile(), root)
         w, h, zc, n = _sec(-0.45); fz = _prof(2, -0.45) + 0.45
         fp.location = (-0.35, side * (w - 0.06), fz); fp.rotation_euler = (side * math.radians(-32), math.radians(-10), side * math.radians(30)); extras.append(fp)
     # ---- caudal: larga e triangular, bordas varridas, entalhe no meio
     span = 2.25
     ol = [(0.0, 0.0), (-0.55, 0.45), (-1.25, 1.35), (-1.75, span), (-1.95, span - 0.10), (-1.80, 1.55), (-1.55, 0.70), (-1.62, 0.12), (-1.48, 0.0)]
     ol = ol + [(x, -y) for x, y in reversed(ol[1:-1])]
-    fl = _flat(name + '_caudal', ol, 0.14, pele, root); fl.location = (TAIL_X + 0.30, 0.0, 0.04); extras.append(fl)
-    return dict(root=root, corpo=body, mandibula=jaw, dentes=teeth, extras=extras)
+    fl = _flat(name + '_caudal', ol, 0.14, _mat_pele_tile(), root); fl.location = (TAIL_X + 0.30, 0.0, 0.04); extras.append(fl)
+    return dict(root=root, corpo=body, mandibula=jaw, dentes=teeth, extras=extras + gengivas)
