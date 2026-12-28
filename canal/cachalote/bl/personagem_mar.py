@@ -125,6 +125,34 @@ ad = N.new('ShaderNodeAddShader'); L(va.outputs[0], ad.inputs[0]); L(vs.outputs[
 sea.data.materials.append(mw)
 # espuma clara em volta do corpo, só onde o corpo cruza a superfície (instâncias de gotas ficam para o beat 1 animado)
 
+# ---------------- cachalote (beat 1): de lado (como caça), a boca abre na horizontal e o personagem fica no vão entre a cabeça e a mandíbula
+WH = None
+if SHOT.startswith('boca'):
+    from mathutils import Matrix
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cachalote_modelo.py')).read())
+    JAW = float(os.environ.get('JAW', 24)); XS = 3.9                                   # o personagem fica a 3,2 m da dobradiça
+    _h0 = W('spine03'); _zc = -1.47 - ((XS - HINGE_X) * math.tan(math.radians(JAW))) / 2   # meio do vão, no eixo local z
+    def _Mw(xs, dy, yaw=0.0): return Matrix.Translation((_h0.x, _h0.y, NIVEL - 0.05)) @ Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Rotation(math.radians(-7), 4, 'Y') @ Matrix.Translation((-xs, -_zc + dy, 0)) @ Matrix.Rotation(math.radians(-90), 4, 'X')
+    WH = build_whale(_Mw(XS, 0.0), JAW)
+    # busca a posição do personagem no vão com a MAIOR folga até cabeça, mandíbula e dentes (nada encosta no beat 1)
+    from mathutils.bvhtree import BVHTree
+    _dg = bpy.context.evaluated_depsgraph_get(); _eb = body.evaluated_get(_dg); _mb = _eb.to_mesh(); _VB = [body.matrix_world @ v.co for v in _mb.vertices][::6]; _eb.to_mesh_clear()
+    _loc = []
+    for o in [WH['corpo'], WH['mandibula']] + WH['dentes']:
+        e = o.evaluated_get(_dg); m = e.to_mesh(); _loc.append((o, [v.co.copy() for v in m.vertices], [p.vertices[:] for p in m.polygons])); e.to_mesh_clear()
+    def _folga(xs, dy, yaw):
+        WH['root'].matrix_world = _Mw(xs, dy, yaw); upd(); best = 1e9
+        for o, V, F in _loc:
+            M = o.matrix_world; bv = BVHTree.FromPolygons([M @ v for v in V], F)
+            for v in _VB:
+                r_ = bv.find_nearest(v, 2.0)
+                if r_[0] is not None: best = min(best, r_[3])
+        return best
+    _cands = [(_folga(xs, dy, yw), xs, dy, yw) for yw in (-30, -15, 0, 15, 30) for xs in (2.6, 3.0, 3.4, 3.8) for dy in (-0.6, -0.4, -0.2, 0.0, 0.2, 0.4)]
+    _ok = [c for c in _cands if c[0] >= 0.12]; _f, XS, _dy, _yw = min(_ok, key=lambda c: (c[1], -c[0])) if _ok else max(_cands)   # o mais fundo na boca com folga >= 12 cm
+    print('BUSCA folga %.0f mm em XS=%.1f dy=%.1f yaw=%d' % (_f * 1000, XS, _dy, _yw))
+    WH['root'].matrix_world = _Mw(XS, _dy, _yw); upd()
+
 # ---------------- céu e sol
 world = bpy.data.worlds.new('Ceu'); sc.world = world; wn = world.node_tree.nodes; wl = world.node_tree.links.new
 sk = wn.new('ShaderNodeTexSky')
@@ -132,13 +160,13 @@ try: sk.sky_type = 'MULTIPLE_SCATTERING'
 except Exception:
     try: sk.sky_type = 'NISHITA'
     except Exception: pass
-try: sk.sun_elevation = math.radians(38); sk.sun_rotation = math.radians(200)
+try: sk.sun_elevation = math.radians(38); sk.sun_rotation = math.radians(200); sk.sun_disc = False   # o sol é só a lâmpada Sol (sem luz dobrada)
 except Exception: pass
-wl(sk.outputs[0], wn['Background'].inputs[0]); wn['Background'].inputs[1].default_value = 0.35
+wl(sk.outputs[0], wn['Background'].inputs[0]); wn['Background'].inputs[1].default_value = 0.10
 sun_d = bpy.data.lights.new('Sol', 'SUN'); sun_d.energy = 3.2; sun_d.angle = math.radians(1.5); sun_d.color = (1.0, 0.96, 0.9)
 sun = bpy.data.objects.new('Sol', sun_d); sc.collection.objects.link(sun); sun.rotation_euler = (math.radians(52), 0, math.radians(200))
 fl = bpy.data.lights.new('Fill', 'AREA'); fl.size = 3; fl.energy = 250; fl.color = (0.85, 0.92, 1.0)
-flo = bpy.data.objects.new('Fill', fl); sc.collection.objects.link(flo)
+flo = bpy.data.objects.new('Fill', fl); sc.collection.objects.link(flo); flo.visible_glossy = False
 
 # ---------------- câmera
 cam_d = bpy.data.cameras.new('Cam'); cam = bpy.data.objects.new('Cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam; cam_d.clip_start = 0.01
@@ -151,6 +179,10 @@ if SHOT == 'nado':        # câmera alta (beat 1): personagem no centro, braços
     tg = CH.lerp(H, 0.5); tg.z = NIVEL + 0.1; look(tg + Vector((0.5, -2.4, 2.6)), tg, 32, 5.6, H)
 elif SHOT == 'rosto':
     _c = Vector((H.x + 0.25, H.y - 1.0, NIVEL + 0.62)); look(_c, Vector((H.x, H.y, NIVEL + 0.10)), 38, 4.0, H + Vector((0, -0.09, 0.06)))   # um pouco acima d'água, olhando de leve para baixo: a água com marola na frente, linha d'água no peito
+elif SHOT == 'boca':      # beat 1: câmera alta, personagem no centro do vão, cabeça atrás e mandíbula com dentes na frente
+    tg = CH.lerp(H, 0.5); tg.z = NIVEL; look(tg + Vector((0.4, -3.2, 6.8)), tg + Vector((-0.6, 0.2, 0)), 20, 8.0, H)
+elif SHOT == 'boca_lado': # vista baixa, da altura da água: a mandíbula aberta e os dentes em volta do personagem
+    tg = CH.lerp(H, 0.5); look(Vector((tg.x + 5.5, tg.y - 6.5, NIVEL + 0.9)), Vector((tg.x + 0.4, tg.y + 0.3, NIVEL + 0.2)), 26, 8.0, H)
 else:                     # mão direita na superfície, vista de cima/frente
     hp = (W('wrist.R') + W('finger3-1.R')) / 2; look(hp + Vector((-0.10, -0.42, 0.30)), hp, 60, 5.6, hp)
 flo.location = cam.location + Vector((1.2, 0.3, 0.6)); flo.rotation_euler = (CH - flo.location).to_track_quat('-Z', 'Y').to_euler()
@@ -166,7 +198,20 @@ RC = corpo_check(arm, [body, cal], tol_mm=0.3)
 LC, OKC = corpo_relatorio(RC, 'cachalote %s' % SHOT)
 exec(open('/home/user/Teste/tools/check_contact.py').read())
 CK = ContactCheck(fps=30, tol_mm=0.3, unit_mm=1000); CK.camera(cam, [body]); CK.frame(1)
-LC += ['- Câmera: %s' % ('fora da geometria' if not CK.fails else '; '.join(f[3] for f in CK.fails)),
+if WH:
+    from mathutils.bvhtree import BVHTree
+    _dg = bpy.context.evaluated_depsgraph_get(); _eb = body.evaluated_get(_dg); _mb = _eb.to_mesh(); _vb = [body.matrix_world @ v.co for v in _mb.vertices]; _eb.to_mesh_clear()
+    _wobs = [WH['corpo'], WH['mandibula']] + WH['dentes']; CK.pair('corpo x cachalote', body, _wobs, mode='ray'); CK.camera(cam, [body] + _wobs); CK.frame(1)
+    _best = (1e9, '')
+    for o in _wobs:
+        e = o.evaluated_get(_dg); m = e.to_mesh(); bv = BVHTree.FromPolygons([o.matrix_world @ v.co for v in m.vertices], [p.vertices[:] for p in m.polygons]); e.to_mesh_clear()
+        for v in _vb[::3]:
+            r_ = bv.find_nearest(v, 3.0)
+            if r_[0] is not None and r_[3] < _best[0]: _best = (r_[3], o.name)
+            if r_[0] is not None and r_[3] < 0.08: print('DIAGHIT', o.name, tuple(round(c - n_, 2) for c, n_ in zip(v, _h0)))
+    LC += ['- Folga mínima corpo ↔ cachalote: %.0f mm (%s) — não encostam no beat 1' % (_best[0] * 1000, _best[1])]
+LC += ['- Câmera: %s' % ('fora da geometria' if not [f for f in CK.fails if f[2] == 'câmera'] else '; '.join(f[3] for f in CK.fails if f[2] == 'câmera')),
+       '- Corpo × cachalote: %s' % ('nada atravessa' if not [f for f in CK.fails if f[2] != 'câmera'] else '; '.join(f[3] for f in CK.fails if f[2] != 'câmera')),
        '- Palmas: %.1f cm abaixo da superfície (remando na água, sem flutuar)' % ((NIVEL - palm_z) * 100)]
 open(os.path.join(OUT, 'contato_%s.md' % SHOT), 'w').write('\n'.join(LC) + '\n'); print('\n'.join(LC))
 if os.environ.get('DIAGZ'):
