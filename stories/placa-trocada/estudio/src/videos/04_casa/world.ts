@@ -8,3 +8,7 @@ export const CORES = ['#c8432a', '#2f6f73', '#e0a030', '#5a3a7a', '#3f6a4a', '#d
 export const CAIS: [number, number, number, number] = [9.6, 11.0, 8.6, 12.4], BARCO: V3 = [8.42, AGUA, 11.2];
 export const SEATT: V3 = [0.98, 0.98, 0], VOLT: V3 = [1.25, 1.24, 0];   // quadril e volante no caminhão
 export const COMPRADORES = ['goldman', 'woman', 'rancher', 'youngwoman', 'magee', 'florista', 'man', 'shopper', 'pescador', 'oldman', 'professora', 'preacher'] as const;
+
+/** barco: chega pelo rio e assenta (t em segundos); proa em três quartos para a margem */
+const BA = 2.61, BT = 25.0;
+export const barcoPose = (t: number) => { const u = Math.min(1, Math.max(0, (t - BT) / 2.1)), s = 1.7 * Math.pow(1 - u, 2); return {p: [6.9 - s * Math.cos(BA), AGUA + 0.025 * Math.sin(t * 1.5), 14.6 + s * Math.sin(BA)] as V3, ry: BA}; };

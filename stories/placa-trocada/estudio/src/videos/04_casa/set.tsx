@@ -8,7 +8,7 @@ import {charPts} from '../../engine/camera/camera';
 import {Houses, Roadster, Cash, type RoadP} from '../02_placa/props';
 import type {Stage, Held} from './stage';
 import {Rio, Terreno, Ponte, Caminhao, Barco, Cais, Chave, VendeSe, Livro, Mala, Caneca, Cartaz, Fechadura, Lacre} from './props';
-import {BARCO, type V3} from './world';
+import {barcoPose, type V3} from './world';
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: null, bed: null};
 export const useSetData = () => useMats();
 type P = {d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
@@ -16,7 +16,7 @@ const Ceu: React.FC<{tod: Tod}> = ({tod}) => { const m = useMemo(() => { const T
     return {day: k(T.day), golden: k(T.golden), cd: c(LOOK_SKY.day.cap), cg: c(LOOK_SKY.golden.cap), g: new THREE.CylinderGeometry(190, 190, 150, 48, 1, true), d: new THREE.CircleGeometry(190, 32)}; }, []);
   const g = tod === 'golden'; return <group position={[16, 55, 10]}><mesh geometry={m.g} material={g ? m.golden : m.day} renderOrder={-5} /><mesh geometry={m.d} material={g ? m.cg : m.cd} rotation={[Math.PI / 2, 0, 0]} position={[0, 74.5, 0]} /></group>; };
 export const SetBefore: React.FC<P> = ({d, f, st, tod, cam}) => { const w = st.w, t = f / 30, dentro = ['mercearia', 'ombros', 'fim'].includes(shotAt(f).name);
-  return <><Ceu tod={tod} />{dentro ? <Set m={d} f={f} /> : <><Terreno /><Rio t={t} /><Houses open={0} doorV={0} doorE={w.porta} night={0} /><Ponte feitos={w.ponte} acende={w.acende} numeros={w.numeros} t={t} /><Cais t={t} />{w.barco && <Barco p={BARCO} t={t} />}
+  return <><Ceu tod={tod} />{dentro ? <Set m={d} f={f} /> : <><Terreno /><Rio t={t} /><Houses open={0} doorV={0} doorE={w.porta} night={0} /><Ponte feitos={w.ponte} acende={w.acende} numeros={w.numeros} t={t} /><Cais t={t} />{w.barco && <Barco {...barcoPose(t)} t={t} />}
     {st.cars.map((c, i) => <Roadster key={i} c={c as RoadP} />)}{w.caminhoes.map((c, i) => <Caminhao key={i} c={c} />)}{w.vende && <VendeSe p={w.vende} />}{w.porta < 0.02 && <Fechadura />}{w.lacre > 0 && <Lacre k={w.lacre} />}</>}</>; };
 export const SetAfter: React.FC<P> = ({f, st, cam, vel}) => { const w = st.w;
   const pt = (who: string, hand: string) => { const i = st.people.findIndex((p) => p.who === who); if (i < 0) return null; const p = st.people[i], q = charPts(p, f, cam, vel[i]), yaw = Math.atan2(cam.x - p.p[0], cam.z - p.p[2]); return {a: hand === 'LR' ? q.handL.clone().lerp(q.handR, 0.5) : hand === 'L' ? q.handL : q.handR, yaw}; };

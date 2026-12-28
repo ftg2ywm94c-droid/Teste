@@ -6,7 +6,7 @@ import type {Who, Expr} from '../../engine/chars/charparts';
 import type {CarP, MeterP, Things} from '../../engine/kits/downtown/street';
 import type {CartP} from '../../engine/kits/grocery/store';
 import {SHOT_REAL as R} from './timeline';
-import {PX, CORES, COMPRADORES as CP, SEATT, VOLT, type V3} from './world';
+import {PX, barcoPose, CORES, COMPRADORES as CP, SEATT, VOLT, type V3} from './world';
 export {TOTAL, shotAt};
 type Mao = 'L' | 'R' | 'LR';
 export type Held = {who: Who; hand: Mao; kind: 'chave' | 'dinheiro' | 'livro' | 'mala' | 'caneca' | 'cartaz'; n?: number; rz?: number; k?: number; ab?: number; /** passa de mão em mão: u 0..1, arco em m */ para?: {who: Who; hand: Mao; u: number; arco: number}};
@@ -72,7 +72,7 @@ export function stage(f: number): Stage {
     const x = carX(t), naBarca = t >= TROCA_BARCO, c = {p: [x, 0, 6.65] as V3, ry: Math.PI, col: '#b23c28', spin: (CX + 14 - x) / 0.36, incl: -0.5, grip: naBarca ? [] : [-0.7, 0.7]}; cars.push(c);
     const wh = (a: number): V3 => [x + 0.13 - 0.17 * Math.cos(a) * 0.48, 1.03 + 0.17 * Math.cos(a) * 0.88, 6.65 - 0.17 * Math.sin(a)];
     if (!naBarca) P.push({who: 'youngman', p: [x + 0.49, 0.245, 6.65], sit: true, inCar: true, view: 'side', dir: 1, act: 'idle', expr: t > C1 - 0.3 ? 'grin' : 'smirk', reach: {L: wh(-0.7), R: wh(0.7)}, look: 0.5} as PersonP);
-    else P.push({who: 'youngman', p: [10.3, 0.05, 11.1], on: 0.05, act: 'proud', lf: 99, expr: 'smug', gaze: 'cam'} as PersonP);
+    else { const b = barcoPose(t), y = b.p[1] + 0.05, lx = 0.2; P.push({who: 'youngman', p: [b.p[0] + lx * Math.cos(b.ry), y, b.p[2] - lx * Math.sin(b.ry)], on: y, view: 'front', act: 'proud', lf: 99, expr: 'smug', gaze: 'cam'} as PersonP); }
   }
   if (n === 'buzinas' || n === 'caminhoes') {
     const bz = T('buzinas', 'buzinas.'), fam = T('caminhoes', 'famílias.'), chv = T('caminhoes', 'chaves.'), fe = T('caminhoes', 'fechadura.'), gr = T('caminhoes', '"Essa'), u = path(t, [[27.35, 16.5, -0.75], [28.45, 16.5, 0.62]]);

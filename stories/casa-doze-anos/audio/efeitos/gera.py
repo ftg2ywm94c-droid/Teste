@@ -8,6 +8,7 @@ S=dict(
  rio=("Calm river water flowing under a wooden bridge, gentle lapping, daytime birds far away, no music",8),
  martelo=("Hammer hitting a wooden plank, three quick solid knocks outdoors, close, dry, no music",1.3),
  carro=("Vintage convertible car arriving and braking to a stop, engine purr, short soft tire squeak, no music",2.5),
+ lancha=("Small vintage motorboat approaching slowly and idling down, soft outboard putter with water lapping, no music",2.5),
  barco=("Small wooden boat knocking gently against a dock with water lapping, close, no music",2),
  buzina1=("Vintage truck horn, two short honks, outdoors, no music",1.5),
  buzina2=("Several old trucks honking impatiently in a queue, different horn pitches, outdoors, no music",2.5),

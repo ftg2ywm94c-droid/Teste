@@ -4,7 +4,7 @@ import type {NTake} from '../../engine/camera/numcam';
 import {T} from '../../engine/core/clock';
 import {SHOT_REAL as R} from './timeline';
 import {PX} from './world';
-export const PROPS: Props = {ponte: [[PX, 0.35, 14], [1.2, 0.3, 1]], fila: [[PX, 0.8, 22], [1.0, 0.6, 0.3]], porta: [[PX, 1, 0], [0.45, 0.8, 0.05]], tranca: [[PX - 0.36, 0.98, 0.05], [0.1, 0.15, 0.02]], barco: [[8.42, -0.4, 11.2], [0.6, 0.4, 1.4]], caminhao: [[PX, 1.3, 15], [0.8, 1, 2]], livro: [[PX, 0.62, 4.2], [0.3, 0.2, 0.05]]};
+export const PROPS: Props = {ponte: [[PX, 0.35, 14], [1.2, 0.3, 1]], fila: [[PX, 0.8, 22], [1.0, 0.6, 0.3]], porta: [[PX, 1, 0], [0.45, 0.8, 0.05]], tranca: [[PX - 0.36, 0.98, 0.05], [0.1, 0.15, 0.02]], barco: [[7.0, -0.5, 14.6], [1.3, 0.3, 0.6]], caminhao: [[PX, 1.3, 15], [0.8, 1, 2]], livro: [[PX, 0.62, 4.2], [0.3, 0.2, 0.05]]};
 export const TAKES: Take[] = [];
 export const N0: NTake[] = [
   {name: 'venda', t0: 0, poses: [
@@ -26,8 +26,8 @@ export const N0: NTake[] = [
     {at: T('chaves', 'chave') + 0.4, dur: 2.6, curve: 'suave', look: [PX - 0.8, 0.5, 21.8], az: 184, el: 13, d: 7.82, fov: 44, sub: ['prop:fila'], size: 'WS'},
     {at: T('riqueza', 'comprou') + 0.1, dur: 4.48, curve: 'suave', look: [14.3, 0.95, 6.65], az: 190, el: 14, d: 6.27, fov: 46, sub: ['youngman'], size: 'FS'}]},
   {name: 'barco', t0: T('riqueza', 'No', 2), poses: [
-    {at: T('riqueza', 'No', 2), dur: 0, look: [9.75, 0.4, 11.1], az: 178, el: 22, d: 7.8, fov: 48, sub: ['youngman', 'prop:barco'], size: 'FS'},
-    {at: T('riqueza', 'barco.') + 0.25, dur: 1.4, curve: 'suave', look: [9.85, 0.45, 11.1], az: 171, el: 17, d: 6.5, fov: 48, sub: ['youngman', 'prop:barco'], size: 'FS'}]},
+    {at: T('riqueza', 'No', 2), dur: 0, look: [7.75, -0.4, 14.9], az: 187, el: 21, d: 8.0, fov: 48, sub: ['youngman', 'prop:barco'], size: 'FS'},
+    {at: T('riqueza', 'barco.') + 0.25, dur: 1.4, curve: 'suave', look: [7.0, -0.35, 14.6], az: 178, el: 17, d: 7.5, fov: 48, sub: ['youngman', 'prop:barco'], size: 'FS'}]},
   {name: 'buzinas', t0: R.buzinas, poses: [
     {at: R.buzinas, dur: 0, look: [PX, 0.82, 0.2], az: 1, el: 13, d: 4.46, fov: 40, sub: ['prop:porta'], size: 'FS'},
     {at: T('buzinas', 'buzinas.') + 0.1, dur: 2.25, curve: 'suave', look: [PX + 0.05, 0.84, 0.65], az: 3, el: 11, d: 4.27, sub: ['youngman'], size: 'MS'},
