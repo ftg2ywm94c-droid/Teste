@@ -1,0 +1,23 @@
+import React, {useMemo} from 'react';
+import * as THREE from 'three';
+import {LOOK_SKY, type Tod} from '../../engine/look/look';
+import {useMats, Set, type Mats} from '../../engine/kits/grocery/store';
+import {paintSky} from '../../engine/kits/downtown/town';
+import {charPts} from '../../engine/camera/camera';
+import {Houses, Roadster, Cash, type RoadP} from '../02_placa/props';
+import type {Stage, Held} from './stage';
+import {Rio, Terreno, Ponte, Caminhao, Barco, Cais, Chave, VendeSe, Livro, Mala} from './props';
+import {BARCO, type V3} from './world';
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: null, bed: null};
+export const useSetData = () => useMats();
+type P = {d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
+const Ceu: React.FC<{tod: Tod}> = ({tod}) => { const m = useMemo(() => { const T = {day: paintSky(LOOK_SKY.day), golden: paintSky(LOOK_SKY.golden)}; T.day.repeat.set(2, 1); T.golden.repeat.set(2, 1); const k = (t: THREE.Texture) => new THREE.MeshBasicMaterial({map: t, side: THREE.BackSide, fog: false, depthWrite: false}), c = (h: string) => new THREE.MeshBasicMaterial({color: h, side: THREE.DoubleSide, fog: false});
+    return {day: k(T.day), golden: k(T.golden), cd: c(LOOK_SKY.day.cap), cg: c(LOOK_SKY.golden.cap), g: new THREE.CylinderGeometry(190, 190, 150, 48, 1, true), d: new THREE.CircleGeometry(190, 32)}; }, []);
+  const g = tod === 'golden'; return <group position={[16, 55, 10]}><mesh geometry={m.g} material={g ? m.golden : m.day} renderOrder={-5} /><mesh geometry={m.d} material={g ? m.cg : m.cd} rotation={[Math.PI / 2, 0, 0]} position={[0, 74.5, 0]} /></group>; };
+export const SetBefore: React.FC<P> = ({d, f, st, tod, cam}) => { const w = st.w, t = f / 30, dentro = cam.x < 6 && cam.z < 4.1 && cam.x > -4.2;
+  return <><Ceu tod={tod} />{dentro ? <Set m={d} f={f} /> : <><Terreno /><Rio t={t} /><Houses open={0} doorV={0} doorE={w.porta} night={0} /><Ponte feitos={w.ponte} acende={w.acende} numeros={w.numeros} t={t} /><Cais t={t} />{w.barco && <Barco p={BARCO} t={t} />}
+    {st.cars.map((c, i) => <Roadster key={i} c={c as RoadP} />)}{w.caminhoes.map((c, i) => <Caminhao key={i} c={c} />)}{w.vende && <VendeSe p={w.vende} />}</>}</>; };
+export const SetAfter: React.FC<P> = ({f, st, cam, vel}) => { const w = st.w;
+  const at = (h: Held) => { const i = st.people.findIndex((p) => p.who === h.who); if (i < 0) return null; const q = charPts(st.people[i], f, cam, vel[i]), p = st.people[i], yaw = Math.atan2(cam.x - p.p[0], cam.z - p.p[2]), a = h.hand === 'LR' ? q.handL.clone().add(q.handR).multiplyScalar(0.5) : h.hand === 'L' ? q.handL : q.handR; return {a, yaw, n: {x: Math.sin(yaw), z: Math.cos(yaw)}}; };
+  return <>{w.held.map((h, i) => { const q = at(h); if (!q) return null; const o = (dy: number, dn: number): V3 => [q.a.x + q.n.x * dn, q.a.y + dy, q.a.z + q.n.z * dn];
+    switch (h.kind) { case 'chave': return <Chave key={i} p={o(0.075, -0.012)} ry={q.yaw} rz={h.rz ?? 0} k={h.k ?? 1} n={h.n} />; case 'dinheiro': return <Cash key={i} p={o(0.02, 0.05)} n={h.n ?? 6} />; case 'livro': return <Livro key={i} p={o(-0.06, 0.1)} ry={q.yaw} n={h.n ?? 12} k={h.k ?? 1} />; case 'mala': return <Mala key={i} p={o(0, 0.02)} ry={q.yaw} />; } })}</>; };

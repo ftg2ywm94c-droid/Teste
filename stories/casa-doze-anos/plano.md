@@ -37,6 +37,8 @@ de o anterior terminar; velocidade mínima entre picos acima de 10 %. Cortes sec
 
 Frames-herói (thumb): 1 (chave, dinheiro e VENDE-SE), 8 (ele na porta diante de 12 chaves), 10 (ponte terminando na porta).
 
+O estúdio (código) fica em `stories/placa-trocada/estudio/src/videos/04_casa`, junto do motor compartilhado.
+
 ## Etapas
 1. Peças novas e quadros de teste (ponte e rio, caminhão com motorista de frente e de lado, chave na mão, barco) — mostrar ao Bruno.
 2. Encenação, câmera e checks em todos os quadros. Item grave falhando não renderiza.
