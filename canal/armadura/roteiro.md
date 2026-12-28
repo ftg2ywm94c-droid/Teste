@@ -1,11 +1,11 @@
 # Armadura — roteiro.md (para aprovação; nenhuma cena antes do ok)
 
-Voz Mark (2,47 palavras/s). **86 palavras** (contadas uma a uma) → ~35 s com as pausas. "Mas" cai em ~4,1 s. **Nenhum número exato.** Nenhum rótulo planejado.
+Voz Mark (2,47 palavras/s). **86 palavras** (contadas uma a uma) → ~35 s com as pausas. "Mas" cai em ~4,6 s. **Nenhum número exato.** Nenhum rótulo planejado.
 
 | # | Tempo (estim.) | Narração | Imagem (uma por frase) |
 |---|---|---|---|
-| 1 | 0,0–4,0 s | Isso é o que acontece quando uma espada acerta uma armadura. (11) | GANCHO: macro do peitoral, a lâmina já descendo e tocando o aço |
-| 2 | 4,1–5,8 s | Mas ela não corta. (4) | a lâmina desliza pela curva sem abrir o aço |
+| 1 | 0,0–4,4 s | Isso é o que acontece quando uma espada acerta uma armadura. (11) | GANCHO: macro do peitoral, a lâmina já descendo e tocando o aço |
+| 2 | 4,6–6,2 s | Mas ela não corta. (4) | a lâmina desliza pela curva sem abrir o aço |
 | 3 | 6,1–11,4 s | A placa de aço é curva, e a lâmina escorrega para o lado. (13) | CORTE TRANSVERSAL do peito: placa curva, a lâmina desviando pela tangente |
 | 4 | 11,7–16,2 s | Por baixo do aço vem um casaco grosso de tecido acolchoado. (11) | a câmera desce no corte: camada acolchoada com costuras entre placa e pele |
 | 5 | 16,5–21,0 s | Ele amortece o resto da pancada antes de chegar nas costelas. (11) | onda de impacto afundando no acolchoado e parando antes das costelas intactas |
