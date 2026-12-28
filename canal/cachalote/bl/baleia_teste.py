@@ -21,13 +21,14 @@ cd = bpy.data.cameras.new('Cam'); cam = bpy.data.objects.new('Cam', cd); sc.coll
 def look(loc, tgt, lens):
     cam.location = loc; cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); cd.lens = lens
 if SHOT == 'lado': look((-2.6, -21.0, 0.2), (-2.6, 0, 0.3), 30)
+elif SHOT == 'pele': look((0.2, -3.2, 0.9), (-0.6, 0, 0.6), 30)          # pele de perto atrás da cabeça
 elif SHOT == 'cima': look((-2.8, -0.01, 24.0), (-2.8, 0, 0), 30)
 elif SHOT == 'tres4': look((9.0, -12.0, 3.0), (-1.5, 0, 0.2), 30)           # corpo inteiro de lado (16 m)
 elif SHOT == 'cabeca': look((2.6, -9.5, 0.6), (2.4, 0, -0.1), 30)          # cabeça de lado: frente rombuda, olho, mandíbula
 elif SHOT == 'dentes': look((3.0, -1.7, -1.6), (2.7, 0, -2.3), 30)         # boca aberta de perto: dentes só embaixo
 elif SHOT == 'topo': look((6.5, -3.0, 6.5), (3.2, 0.2, 0.6), 30)           # topo da cabeça: respiradouro em S à esquerda
 else: look((10.0, -7.5, 1.4), (2.0, 0, -0.4), 26)                          # 3/4 de frente
-fo.location = cam.location + Vector((0, 0, 3)); fo.rotation_euler = (Vector((2, 0, 0)) - fo.location).to_track_quat('-Z', 'Y').to_euler()
+fl.energy = max(60.0, 1500 * ((cam.location - Vector((-1, 0, 0.3))).length / 14.0) ** 2) if SHOT in ('pele', 'dentes') else 1500; fo.location = cam.location + Vector((0, 0, 3)); fo.rotation_euler = (Vector((2, 0, 0)) - fo.location).to_track_quat('-Z', 'Y').to_euler()
 r = sc.render; r.engine = 'CYCLES'; sc.cycles.samples = SPP; sc.cycles.use_denoising = True; r.resolution_x, r.resolution_y = (int(1920 * RS), int(1080 * RS)) if SHOT in ('lado', 'tres4', 'cima') else (int(1080 * RS), int(1920 * RS))
 r.threads_mode = 'FIXED'; r.threads = 4; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
 exec(open('/tmp/claude-0/-home-user-Teste/75ff0b99-2c2f-5544-a27b-445f0a9300f0/scratchpad/cach/dbg.py').read()) if os.environ.get('DBG') else None

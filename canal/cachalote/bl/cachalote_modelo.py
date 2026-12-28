@@ -146,6 +146,39 @@ def _mat_pele():
     b.inputs['Coat Weight'].default_value = 0.45; b.inputs['Coat Roughness'].default_value = 0.10; b.inputs['Specular IOR Level'].default_value = 0.45
     return m
 
+def _mat_pele_uv():
+    """Pele do corpo pintada (cachalote_tex.py): cor, altura (bump) e rugosidade em UV; + poros procedurais."""
+    m = bpy.data.materials.get('cachalote_pele_uv')
+    if m: return m
+    need = [os.path.join(_TEXDIR, 'cachalote_%s.png' % k) for k in ('cor', 'alt', 'rug')]
+    if not all(os.path.exists(f) for f in need):
+        exec(open(os.path.join(os.path.dirname(_TEXDIR), 'cachalote_tex.py')).read(), globals())
+        salva_blender(pinta_texturas(_TEXDIR), _TEXDIR)
+    m = bpy.data.materials.new('cachalote_pele_uv'); nt = m.node_tree; N = nt.nodes; L = nt.links.new; b = N['Principled BSDF']
+    uv = N.new('ShaderNodeUVMap'); uv.uv_map = 'UVMap'
+    col = _img(N, 'cachalote_cor.png'); alt = _img(N, 'cachalote_alt.png', True); rug = _img(N, 'cachalote_rug.png', True)
+    for t in (col, alt, rug): t.interpolation = 'Cubic'; t.extension = 'EXTEND'; L(uv.outputs['UV'], t.inputs['Vector'])
+    tc = N.new('ShaderNodeTexCoord')
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 140; nz.inputs['Detail'].default_value = 8; L(tc.outputs['Object'], nz.inputs['Vector'])
+    h = N.new('ShaderNodeMath'); h.operation = 'MULTIPLY_ADD'; L(nz.outputs['Fac'], h.inputs[0]); h.inputs[1].default_value = 0.06; L(alt.outputs['Color'], h.inputs[2])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.8; bp.inputs['Distance'].default_value = 0.012; L(h.outputs[0], bp.inputs['Height'])
+    L(col.outputs['Color'], b.inputs['Base Color']); L(rug.outputs['Color'], b.inputs['Roughness']); L(bp.outputs['Normal'], b.inputs['Normal'])
+    b.inputs['Coat Weight'].default_value = 0.5; b.inputs['Coat Roughness'].default_value = 0.08; b.inputs['Specular IOR Level'].default_value = 0.45
+    L(bp.outputs['Normal'], b.inputs['Coat Normal'])
+    return m
+
+def _uv_corpo(ob):
+    """UV cilíndrico do corpo: u = posição ao longo (rabo 0 → focinho 1), v = ângulo na seção (0,75 = barriga)."""
+    me = ob.data; uvl = me.uv_layers.new(name='UVMap')
+    for p in me.polygons:
+        us, vs = [], []
+        for li in p.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            zc = (_prof(1, min(max(co.x, TAIL_X), SNOUT_X)) + _prof(2, min(max(co.x, TAIL_X), SNOUT_X))) / 2
+            us.append((co.x - TAIL_X) / (SNOUT_X - TAIL_X)); vs.append((math.atan2(co.z - zc, co.y) / (2 * math.pi)) % 1.0)
+        if max(vs) - min(vs) > 0.5: vs = [v + 1.0 if v < 0.5 else v for v in vs]
+        for li, uu, vv in zip(p.loop_indices, us, vs): uvl.data[li].uv = (min(max(uu, 0.0), 1.0), vv)
+
 def _mat_mucosa(name, tint):
     m = bpy.data.materials.get(name)
     if m: return m
@@ -204,14 +237,17 @@ def build_whale(Mw=Matrix(), jaw_deg=30.0, name='cachalote'):
     for v in body.data.vertices:
         if HINGE_X - 0.3 < v.co.x < JAW_TIP + 0.25 and v.co.z < _prof(2, v.co.x) + 0.25:
             v.co.z += 0.10 * _gauss(v.co.y, 0.0, 0.28) * _sstep(HINGE_X - 0.3, HINGE_X + 0.4, v.co.x) * (1 - _sstep(JAW_TIP, JAW_TIP + 0.25, v.co.x))
-    body.data.update()
+    body.data.update(); _uv_corpo(body)
     # rugas grossas de verdade (geometria) atrás da cabeça: textura de ondas num Displace, peso pela posição
     vg = body.vertex_groups.new(name='rugas')
-    for v in body.data.vertices: vg.add([v.index], _sstep(1.2, -0.8, v.co.x) * (1 - _sstep(-6.5, -9.5, v.co.x)) * 0.9 + 0.1, 'REPLACE')
+    for v in body.data.vertices: vg.add([v.index], 1.0 - 0.7 * _sstep(-8.5, -10.5, v.co.x), 'REPLACE')   # o peso fino já está na pintura
     sb = body.modifiers.new('sub', 'SUBSURF'); sb.levels = 1; sb.render_levels = 2
-    tx = bpy.data.textures.new(name + '_rugas', 'WOOD'); tx.wood_type = 'BANDNOISE'; tx.noise_basis_2 = 'SIN'; tx.noise_scale = 0.55; tx.turbulence = 5.0
-    dp = body.modifiers.new('rugas', 'DISPLACE'); dp.texture = tx; dp.texture_coords = 'LOCAL'; dp.strength = 0.014; dp.mid_level = 0.5; dp.vertex_group = 'rugas'
-    body.data.materials.append(pele)
+    pele_uv = _mat_pele_uv()                                      # pintura das rugas/cicatrizes (gera tex/ na 1ª vez)
+    tx = bpy.data.textures.new(name + '_rugas', 'IMAGE'); tx.image = bpy.data.images.load(os.path.join(_TEXDIR, 'cachalote_alt.png'), check_existing=True)
+    tx.image.colorspace_settings.name = 'Non-Color'; tx.extension = 'EXTEND'
+    sb.render_levels = 3                                          # malha densa o bastante para as rugas pintadas virarem relevo de verdade
+    dp = body.modifiers.new('rugas', 'DISPLACE'); dp.texture = tx; dp.texture_coords = 'UV'; dp.uv_layer = 'UVMap'; dp.strength = 0.045; dp.mid_level = 0.6; dp.vertex_group = 'rugas'
+    body.data.materials.append(pele_uv)
     boca = _mat_mucosa('cachalote_boca', (0.92, 0.84, 0.80, 1)); body.data.materials.append(boca)   # boca por dentro: clara
     for p in body.data.polygons:                          # céu da boca: só a faixa do sulco, entre a dobradiça e a ponta
         c = p.center
