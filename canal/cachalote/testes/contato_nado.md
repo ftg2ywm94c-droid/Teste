@@ -4,4 +4,5 @@
 - Atravessando: **0**
 - Resultado: **PASSOU**
 - Câmera: fora da geometria
+- Corpo × cachalote: nada atravessa
 - Palmas: 2.0 cm abaixo da superfície (remando na água, sem flutuar)
