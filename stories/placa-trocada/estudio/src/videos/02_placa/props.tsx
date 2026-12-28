@@ -45,7 +45,7 @@ export const Plate: React.FC<{t: string; p: V3; ry?: number; rz?: number; k?: nu
   </group>);
 
 // ---------- carro conversível (frente = +x local) ----------
-export type RoadP = {p: V3; ry: number; col: string; spin: number; plate?: string; parked?: boolean; grip?: number[]};
+export type RoadP = {p: V3; ry: number; col: string; spin: number; plate?: string; parked?: boolean; grip?: number[]; incl?: number};
 const ext = (P: [number, number][], w: number, z0: number) => { const s = new THREE.Shape(); s.moveTo(...P[0]); P.slice(1).forEach((q) => s.lineTo(...q)); s.closePath(); const g = new THREE.ExtrudeGeometry(s, {depth: w, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 3}); g.translate(0, 0, z0); return g; };
 const G = once(() => ({
   hood: ext([[0.62, 0.42], [0.62, 1.04], [1.2, 1.05], [1.72, 0.99], [2.02, 0.84], [2.08, 0.6], [2.0, 0.42]], 1.36, -0.68),
@@ -67,7 +67,7 @@ export const Roadster: React.FC<{c: RoadP}> = ({c}) => { const q = G(), col = ma
     <B c={lea} p={[-0.62, 0.61, 0]} s={[0.62, 0.22, 1.24]} /><B c={lea} p={[-0.93, 0.92, 0]} s={[0.17, 0.56, 1.24]} r={[0, 0, 0.12]} />
     {[-0.36, 0, 0.36].map((z) => <B key={z} c="#6e3820" p={[-0.835, 0.92, z]} s={[0.02, 0.44, 0.02]} r={[0, 0, 0.12]} sh={false} />)}
     <B c="#7a3b22" p={[0.5, 0.92, 0]} s={[0.2, 0.24, 1.3]} />{[-0.36, 0, 0.36].map((z) => <mesh key={z} geometry={circ} material={q.gauge} position={[0.396, 0.95, z]} rotation={[0, -Math.PI / 2, 0]} scale={0.075} />)}
-    <group position={WHEEL_L} rotation={[0, 0, 0.5]}><mesh geometry={q.wheel} material={mat(dark)} rotation={[0, Math.PI / 2, 0]} castShadow /><B c={chrome} g={cyl} p={[0.01, 0, 0]} s={[0.035, 0.04, 0.035]} r={[0, 0, Math.PI / 2]} /><B c={chrome} p={[0, 0, 0]} s={[0.015, 0.02, 0.32]} /><B c={chrome} p={[0, 0, 0]} s={[0.015, 0.32, 0.02]} />
+    <group position={WHEEL_L} rotation={[0, 0, c.incl ?? 0.5]}><mesh geometry={q.wheel} material={mat(dark)} rotation={[0, Math.PI / 2, 0]} castShadow /><B c={chrome} g={cyl} p={[0.01, 0, 0]} s={[0.035, 0.04, 0.035]} r={[0, 0, Math.PI / 2]} /><B c={chrome} p={[0, 0, 0]} s={[0.015, 0.02, 0.32]} /><B c={chrome} p={[0, 0, 0]} s={[0.015, 0.32, 0.02]} />
       <B c={dark} g={cyl} p={[0.24, 0, 0]} s={[0.022, 0.46, 0.022]} r={[0, 0, Math.PI / 2]} />
       {/* punhos fechados no aro: o braço do boneco termina exatamente neles */}
       {(c.grip ?? []).map((a) => <B key={a} c="#4a2018" g={sph} p={[-0.012, 0.17 * Math.cos(a), 0.17 * Math.sin(a)]} s={[0.044, 0.04, 0.044]} />)}</group>
@@ -129,7 +129,7 @@ export const Houses: React.FC<{open: number; doorV: number; doorE: number; night
     <B c="#59624a" {...X(14.4, 30.4, -0.2, -0.012, -14, 4.2)} sh={false} />
     {[GAR.ele, GAR.viz].map((x) => <B key={x} c="#b9ab98" {...X(x - 1.45, x + 1.45, -0.05, 0.002, 0, 4.24)} sh={false} />)}{[DOOR.ele, DOOR.viz].map((x) => <B key={x} c="#c8b8a0" {...X(x - 0.5, x + 0.5, -0.05, 0.002, 1.0, 4.24)} sh={false} />)}
     {[0.9, 1.7, 2.5, 3.3].map((z, i) => <B key={z} c={i % 2 ? '#5a8a3c' : '#4f7c34'} g={sph} p={[22.4, 0.24, z]} s={[0.24, 0.32, 0.46]} />)}
-    {[14.95, 30.0].map((x) => [1.2, 2.3, 3.4].map((z) => <B key={x + '_' + z} c="#4f7c34" g={sph} p={[x, 0.3, z]} s={[0.36, 0.42, 0.5]} />))}
+    {(process.env.VIDEO === '04_casa' ? [30.0] : [14.95, 30.0]).map((x) => [1.2, 2.3, 3.4].map((z) => <B key={x + '_' + z} c="#4f7c34" g={sph} p={[x, 0.3, z]} s={[0.36, 0.42, 0.5]} />))}
     {/* câmera da garagem do vizinho, prateleira e ferramentas */}
     {process.env.VIDEO !== '03_cctv' && <group position={CCTV} rotation={[0.42, -0.25, 0]}><B c="#e8e2d4" p={[0, 0, 0]} s={[0.16, 0.14, 0.3]} /><B c="#2a2420" g={cyl} p={[0, 0, 0.17]} s={[0.055, 0.08, 0.055]} r={[Math.PI / 2, 0, 0]} /><mesh geometry={sph} material={m.led} position={[0.05, 0.045, 0.155]} scale={0.018} /></group>}<B c="#8a8478" p={[25.92, 2.12, -3.66]} s={[0.24, 0.05, 0.05]} />
     <B c="#7a4a28" p={[24.5, 1.5, HZ + 0.3]} s={[2.4, 0.06, 0.3]} />{['#c8432a', '#2f6f73', '#f2b234', '#5a8a3c', '#c8432a'].map((c, i) => <B key={i} c={c} g={i % 2 ? box : cyl} p={[23.6 + i * 0.44, 1.65, HZ + 0.3]} s={i % 2 ? [0.26, 0.24, 0.2] : [0.1, 0.24, 0.1]} />)}

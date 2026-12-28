@@ -20,7 +20,7 @@ export function logic(): LogicIssue[] {
   const res: LogicIssue[] = [];
   const note = (k: string, f: number, d: string) => res.push({kind: k, f, shot: shotAt(f).name, msg: `${k} ${d}`});
 for (let f = 0; f < TOTAL; f++) {
-  const st = stage(f), P = st.people, K = st.cars.map(carB), R = (w: string) => 0.2 * ((LOOKS as any)[w]?.scale ?? 1);
+  const st = stage(f), P = st.people, K = [...st.cars.map(carB), ...((st as any).w?.caminhoes ?? []).map((c: any) => ({...carB(c), hl: 2.5, hw: 0.9}))], R = (w: string) => 0.2 * ((LOOKS as any)[w]?.scale ?? 1);
   P.forEach((a, j) => {
     for (let k = j + 1; k < P.length; k++) if (!a.inCar && !P[k].inCar && Math.hypot(a.p[0] - P[k].p[0], a.p[2] - P[k].p[2]) < R(a.who) + R(P[k].who)) note('PP', f, `${a.who}/${P[k].who}${a.bg || P[k].bg ? ' (bg)' : ''}`);
     if (!a.inCar) K.forEach((b, k) => { if (circB(a.p[0], a.p[2], R(a.who), b)) note('PCAR', f, `${a.who}${a.bg ? '(bg)' : ''}/car${k}`); });
