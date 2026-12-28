@@ -1,0 +1,10 @@
+[almoco] Ele almoçou fora por um ano, pagou todas as contas e não gastou um centavo.
+[gato] Em cada cheque, ele assinava e desenhava um gato.
+[padeira] "Um dia alguém desconta!", avisou a padeira. Ele piscou: "Ninguém desconta uma obra de arte."
+[molduras] E ninguém descontava. O restaurante emoldurou. O alfaiate também. A loja de carros pendurou o dela na vitrine.
+[luxo] Terno novo. Carro novo. [parede] No fim do ano, a cidade tinha quarenta e sete gatos na parede.
+[tempestade] Até que uma tempestade levou o telhado do restaurante. O dono quebrou a moldura e correu para o banco.
+[fila] O alfaiate viu. A loja de carros viu. Em dez minutos, a fila dobrava a esquina. Quarenta e sete cheques. Uma conta.
+[virada] Sabe, ele nunca comeu de graça. Só deixou um ano inteiro de contas para o mesmo dia.
+[queda] Perdeu o carro e o terno.
+[talao] Com fome, entrou na padaria e puxou o talão. "Aceita cheque?" [fim] Silêncio. A padeira sorriu: "Aceito. Mas sem o gato."

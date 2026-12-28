@@ -36,6 +36,11 @@ export const UNITS: Unit[] = [
   U(28, 35, -1, 4, '#d8cdb4', '#8a8070', 'SEGUROS', '#3a4a5a', '#f2e3c0', {disp: 7, tank: true}),
   U(35, 42, -1, 2, 'brickD', '#e8d8b0', 'OFICINA', '#c8432a', '#fbf3e0', {disp: 5, blade: 'POSTO'}),
 ];
+// CHEQUE: na quadra deste vídeo, 9,6..36 fica livre para parede dos gatos, loja de carros, banco e rua lateral
+const V5C = process.env.VIDEO === '05_cheque';
+if (V5C) { const del = ['JORNAL DA CIDADE', 'CAFÉ', 'BARBEARIA']; for (let i = UNITS.length - 1; i >= 0; i--) if (UNITS[i].side === 1 && del.includes(UNITS[i].sign) && UNITS[i].x0 > 0) UNITS.splice(i, 1);
+  UNITS.forEach((u) => { if (u.sign === 'CHAPÉUS E TECIDOS') Object.assign(u, {sign: 'ALFAIATE', wall: '#8fb0c0', signBg: '#2a4f86', awn: undefined, disp: 2, door: -1.2}); else if (u.sign === 'ALFAIATE') u.sign = 'CAMISARIA'; else if (u.sign === 'LANCHONETE') u.sign = 'SORVETES';
+    if (u.sign === 'PADARIA') Object.assign(u, {wall: '#a9c4cc'}); if (u.wall === 'brickY') u.wall = '#9db8c4'; }); }
 export const GF = 4.6, FLH = 3.4;   // ground floor height, upper floor height
 export const unitH = (u: Unit) => GF + (u.floors - 1) * FLH + 0.7;
 export const DEPTH = 6;
@@ -46,12 +51,12 @@ export const TOWERS: [number, number, number, number, number][] = [
   [-24, -10, 30, 44, 24], [4, 18, 32, 46, 30], [26, 40, 30, 44, 20], [-46, -32, 30, 42, 26],
 ];
 // street furniture
-export const LAMPS_N: number[] = [-33.75, -24.75, -15.75, -6.75, 14.2, 31.0];
+export const LAMPS_N: number[] = V5C ? [-33.75, -24.75, -15.75, 37.2] : [-33.75, -24.75, -15.75, -6.75, 14.2, 31.0];
 export const LAMPS_F: number[] = [-38.25, -29.25, -20.25, -11.25, -2.25, 6.75, 15.75, 24.75, 33.75];
-export const CLOCK: V3 = [10.6, 0, 7.75];
+export const CLOCK: V3 = V5C ? [-12.8, 0, 7.75] : [10.6, 0, 7.75];
 export const HYDRANTS: V3[] = [[-11.6, 0, 7.6], [-18.6, 0, 7.6], [-8.6, 0, 18.75], [12.4, 0, 18.75]];
 export const MAILBOX: V3 = [-12.5, 0, 7.55];
-export const BINS: V3[] = [[13.1, 0, 7.6], [-27.6, 0, 7.6], [2.6, 0, 18.75], [-23.5, 0, 18.75]];
+export const BINS: V3[] = [[V5C ? -17 : 13.1, 0, 7.6], [-27.6, 0, 7.6], [2.6, 0, 18.75], [-23.5, 0, 18.75]];
 /** far-side parked cars (static) */
 export const FAR_CARS: {x: number; col: string}[] = [35.5].map((x, i) => ({x, col: ['#5a3a5a', '#2f4f6a', '#c9a24a', '#3f6a4a', '#7a2f2a', '#2b2a33', '#a8443a', '#2f4f6a', '#3f6a4a', '#c9a24a'][i]}));
 /** near-side parked cars outside the four story spaces (x of space centres) */

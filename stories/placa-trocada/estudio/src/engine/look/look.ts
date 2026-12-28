@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'storm';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -80,7 +80,10 @@ const GOLDEN_C2 = {
   bounce: '#ffc8a0', bounceI: 0.26,
   shadowRadius: XV('shr', 12),
 };
+/** CHEQUE: tempestade. Sol fraco e frio atrás das nuvens, sombra larga e escura; cor vem do céu, sem véu leitoso */
+const STORM = {sun: '#cfdcec', sunI: 2.5, sunOff: [8, 8.2, 7.8] as [number, number, number], skyFill: '#8ba3c0', groundFill: '#7c7f84', hemiI: 0.95, amb: '#aeb8c6', ambI: 0.13, rim: '#cfe0f4', rimI: 0.75, bounce: '#b8c4d0', bounceI: 0.1, shadowRadius: XV('shr', 12)};
 export const LOOK_LIGHT = {
+  storm: STORM,
   day: V4 ? DAY_V4 : V5 ? DAY_PREM : DAY_C2,
   golden: V5 ? GOLDEN_V4 : GOLDEN_C2,
   indoor: V4 ? DAY_V4 : V5 ? DAY_PREM : DAY_C2,
@@ -197,6 +200,11 @@ export const LOOK_BG: Record<Tod, string> = <any>{day: '#c3d6ec', golden: '#f2c6
 
 // ---- ENGINE v1.1 'indoor' = day everywhere except colour: grocery v8 frames had highlight saturation p90 0.92 vs v6 0.78 (Mahdi: "colours overdone")
 (LOOK_FOG as any).indoor = (LOOK_FOG as any).day;
+(LOOK_FOG as any).storm = {color: '#5d7086', near: 18, far: 120};
+LOOK_SKY.storm = {stops: [[0, '#26334a'], [0.4, '#3d5069'], [0.7, '#5d738c'], [0.86, '#8095a8'], [1, '#6f8396']], cap: '#26334a', skyline: ['rgba(70,88,112,.8)', 'rgba(56,72,96,.85)'], cloud: 'rgba(66,82,106,.96)', cloudShade: 'rgba(34,44,62,.6)'};
+LOOK_CHAR_TINT.storm = '#f1f5fa'; LOOK_HALO.storm = {color: '#a9c4e6', opacity: 0.1}; LOOK_BG.storm = '#5d7086';
+LOOK_GRADE.storm = {...LOOK_GRADE.day, sat: [1.0, 1.15, 1.05]};
+if (LOOK_COLOUR) LOOK_COLOUR.storm = LOOK_COLOUR.day;
 LOOK_SKY.indoor = LOOK_SKY.day;
 LOOK_CHAR_TINT.indoor = LOOK_CHAR_TINT.day;
 LOOK_HALO.indoor = LOOK_HALO.day;

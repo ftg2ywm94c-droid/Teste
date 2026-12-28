@@ -23,6 +23,7 @@ export const FACE_LIGHT: Record<Tod | 'night', {lit: M3; rim: M3; cast: M3; cast
   day: {lit: [1.02, 1.02, 0.92], rim: [0.68, 0.62, 0.6], cast: [0.78, 0.73, 0.71], castRim: [0.66, 0.6, 0.58], shape: [-0.7, 0.5, 0.5, 0.5]},   // v16: warm-neutral shade (no purple), form 0.6. v15: wide soft ramp (v13 [-0.4, 0.2] read as a white half + purple half)
   // golden (estimated): warm-peach core, violet rim (RC golden shadows a* +19 b* -6)
   golden: {lit: [1.018, 0.944, 0.864], rim: [0.74, 0.6, 0.56], cast: [0.76, 0.64, 0.6], castRim: [0.62, 0.5, 0.48], shape: [-0.45, 0.05, 0.5, 0.5]},
+  storm: {lit: [0.98, 1.0, 1.0], rim: [0.66, 0.68, 0.73], cast: [0.8, 0.82, 0.86], castRim: [0.6, 0.62, 0.67], shape: [-0.7, 0.5, 0.5, 0.5]},
   // RC practical-lamp interiors (rc6 / rc4_055 / rc7_021): whole face warm cream L ~90 b* +14, broader falloff (dL 11-19)
   workshop: {lit: [1.0, 0.96, 0.88], rim: [0.84, 0.74, 0.72], cast: [0.74, 0.66, 0.66], castRim: [0.6, 0.52, 0.55], shape: [-0.6, 0.35, 0.45, 0.5]},   // v14: lighter cream (v13 values read pink-grey / dirty)
   // RC night (rc2_035 / rc2_045): lilac-pink face L ~84-90 a* +17..22

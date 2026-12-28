@@ -25,7 +25,7 @@ const INK_DX = 0.005, INK_DY = 0.007;   // SHAPE: brush weight - ink is heavier 
 const LIMB = '#3a2a2c';                 // stick limbs (reference: dark sticks + ball hands)
 const LIMB_INK = 0.0105;                // limb/hand/foot outline (was 9 mm)
 
-export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop' | 'oldman' | 'baker' | 'mechanic' | 'florista' | 'pescador' | 'professora';
+export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop' | 'oldman' | 'baker' | 'mechanic' | 'florista' | 'pescador' | 'professora' | 'youngterno' | `${string}_b` | `${string}_c`;
 export type View = 'front' | 'side' | 'back';
 type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave';
 type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater';
@@ -36,12 +36,13 @@ export type Look = {
   glasses?: boolean; mustache?: boolean; bigArms?: boolean; scale?: number; headK?: number; wide?: number; shoe?: string;
 };
 // 1930s Oklahoma cast, palette kept to the set's oranges / teals / creams
-export const LOOKS: Record<Who, Look> = {
+export const LOOKS: Record<Who, Look> = <any>{
   goldman: {skin: '#f7e4d2', hair: '#3a2a22', hairStyle: 'part', hat: 'fedora', hatCol: '#6b5240', hatBand: '#2a1f1a', outfit: 'suit', main: '#3d4a66', second: '#f4ead6', accent: '#d0532f', pants: '#2c3449', apron: true, glasses: true, shoe: '#2a1d1a'},
   woman: {skin: '#f8e6d6', hair: '#7a3b22', hairStyle: 'bob', hat: 'cloche', hatCol: '#2f6f73', hatBand: '#f2e3c0', outfit: 'dress', main: '#d0532f', second: '#f4ead6', accent: '#7a2f1c', dots: '#f2e3c0', shoe: '#4a2418'},
   man: {skin: '#f2d6bd', hair: '#2a1f1a', hairStyle: 'part', hat: 'cap', hatCol: '#5a5866', outfit: 'overalls', main: '#ece0c6', second: '#4f7fa0', accent: '#f2b234', bigArms: true, mustache: true, wide: 1.18, shoe: '#3a2620'},
   grandma: {skin: '#f8e9dc', hair: '#dedbe4', hairStyle: 'bun', outfit: 'dress', main: '#6f8a5c', second: '#f7f0e2', accent: '#f2b234', lace: true, glasses: true, scale: 0.95, shoe: '#2a1d1a'},
   youngman: {skin: '#f0d2b6', hair: '#2a1f1a', hairStyle: 'slick', hat: 'boater', hatCol: '#e8c878', hatBand: '#d0532f', outfit: 'vest', main: '#f2b234', second: '#f4ead6', accent: '#2f6f73', pants: '#384a6b', shoe: '#3a2620'},
+  youngterno: {skin: '#f0d2b6', hair: '#2a1f1a', hairStyle: 'slick', hat: 'boater', hatCol: '#e8c878', hatBand: '#d0532f', outfit: 'suit', main: '#2a4f86', second: '#fbf5ea', accent: '#d0532f', pants: '#223f6c', shoe: '#1c1612'},
   youngwoman: {skin: '#fbeadb', hair: '#e0a040', hairStyle: 'wave', outfit: 'dress', main: '#3f9a8c', second: '#f4ead6', accent: '#2f6f73', dots: '#bfe3d8', scale: 0.97, shoe: '#7a3b22'},
   shopper: {skin: '#f7e4d2', hair: '#4a2a1e', hairStyle: 'bob', hat: 'cloche', hatCol: '#d0532f', hatBand: '#f2b234', outfit: 'dress', main: '#5b7fb5', second: '#f4ead6', accent: '#2c3449', dots: '#e9dcc0', shoe: '#2a1d1a'},
   shopper2: {skin: '#dcae8c', hair: '#1e1612', hairStyle: 'part', hat: 'fedora', hatCol: '#4a4a58', hatBand: '#d0532f', outfit: 'suit', main: '#a8443a', second: '#f4ead6', accent: '#2f6f73', pants: '#3a3a48', mustache: true, shoe: '#2a1d1a'},
@@ -63,12 +64,13 @@ export const LOOKS: Record<Who, Look> = {
  *  >2 = squarer jaw), sk = shear (head leans, asymmetry). body: lean = top shift (front view), belly = front bulge (side view).
  *  hat: tilt (rad, front view; + = clockwise on screen). */
 type Shape = {w: number; h: number; jaw: number; sq: number; sk: number; lean: number; tilt: number};
-export const SHAPES: Record<Who, Shape> = {   // FACES: all heads are balls now (h:w 0.95-1.0, sq 2.0-2.45, widest at the cheeks)
+export const SHAPES: Record<Who, Shape> = <any>{   // FACES: all heads are balls now (h:w 0.95-1.0, sq 2.0-2.45, widest at the cheeks)
   goldman:    {w: 1.03, h: 0.97, jaw: 0.1, sq: 2.2, sk: 0.03, lean: 0.018, tilt: 0.1},       // dumpling, proud
   woman:      {w: 1.0, h: 0.98, jaw: -0.04, sq: 2.05, sk: -0.03, lean: -0.014, tilt: 0.18},  // round egg, pert cloche
   man:        {w: 1.05, h: 0.97, jaw: 0.12, sq: 2.45, sk: 0.02, lean: 0.0, tilt: -0.13},     // squarish ball, strong
   grandma:    {w: 1.02, h: 0.96, jaw: 0.14, sq: 2.05, sk: -0.02, lean: 0.022, tilt: 0.0},    // soft pear
   youngman:   {w: 1.0, h: 1.0, jaw: -0.03, sq: 2.2, sk: 0.04, lean: -0.022, tilt: -0.2},     // ball, rakish boater
+  youngterno: {w: 1.0, h: 1.0, jaw: -0.03, sq: 2.2, sk: 0.04, lean: -0.022, tilt: -0.2},
   youngwoman: {w: 1.0, h: 0.99, jaw: -0.06, sq: 2.0, sk: -0.03, lean: 0.018, tilt: 0.0},     // round egg
   shopper:    {w: 1.02, h: 0.98, jaw: 0.03, sq: 2.1, sk: 0.025, lean: 0.014, tilt: -0.16},   // round
   shopper2:   {w: 1.03, h: 0.98, jaw: 0.08, sq: 2.35, sk: -0.03, lean: -0.018, tilt: 0.14},  // squarish
@@ -84,6 +86,10 @@ export const SHAPES: Record<Who, Shape> = {   // FACES: all heads are balls now 
   baker:      {w: 1.02, h: 0.98, jaw: 0.04, sq: 2.05, sk: 0.02, lean: -0.012, tilt: 0.0},
   mechanic:   {w: 1.05, h: 0.97, jaw: 0.13, sq: 2.45, sk: 0.02, lean: 0.0, tilt: -0.1},
 };
+/** CHEQUE: mesmas pessoas do kit com outra roupa (_b, _c), só para multidões; os 19 originais não mudam */
+export const BASE_WHO = ['man', 'oldman', 'woman', 'goldman', 'shopper', 'magee', 'youngwoman', 'mechanic', 'florista', 'shopper2', 'professora', 'rancher', 'grandma', 'pescador', 'preacher', 'cop'] as Who[];
+const RB = ['#2f6f73', '#a8443a', '#5b7fb5', '#c8862a', '#6f8a5c', '#5a3a7a', '#8a5a32', '#3d4a66'], CB = ['#4a5a7a', '#c89a5a', '#7a2f2a', '#2e5a4a', '#8a6a48', '#26242c', '#d0532f', '#2f6f73'], HB = ['#7a3b22', '#2a1f1a', '#c8a060', '#b8b4b0', '#4a2a1e'];
+BASE_WHO.forEach((w, i) => ['_b', '_c'].forEach((x, k) => { const L = LOOKS[w], n = i * 3 + k * 5 + 1; LOOKS[(w + x) as Who] = {...L, main: L.outfit === 'overalls' ? L.main : RB[n % 8], second: L.outfit === 'overalls' ? RB[(n + 3) % 8] : L.second, hair: HB[(n + k) % 5], ...(L.hat ? {hatCol: CB[(n + 2) % 8]} : {}), ...(L.pants ? {pants: CB[(n + 5) % 8]} : {})}; SHAPES[(w + x) as Who] = SHAPES[w]; }));
 type Pt = [number, number];
 /** filled brush stroke along a quadratic curve p0-c-p1 with width w0 -> wm (middle) -> w1 (pointed or blunt ends) */
 function brush(g: G, p0: Pt, c: Pt, p1: Pt, w0: number, wm: number, w1: number, col = INK) {
