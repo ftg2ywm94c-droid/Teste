@@ -26,8 +26,8 @@ export const N0: NTake[] = [
     {at: R.parede, dur: 0, look: [12.0, 2.95, 4.2], az: 4, el: 8, d: 1.9, fov: 40, sub: ['prop:mural'], size: 'CU'},
     {at: T('parede', 'gatos'), dur: 3.0, curve: 'pico', look: [12.0, 3.0, 4.2], az: -4, el: 8, d: 11.2, fov: 46, sub: ['prop:mural'], size: 'WS'}]},
   {name: 'tempestade', t0: R.tempestade, poses: [   // um só plano: restaurante -> dono -> alfaiate -> loja de carros -> grua sobre a fila -> ele no carro
-    {at: R.tempestade, dur: 0, look: [-0.2, 2.5, 4.0], az: 4, el: 10, d: 11.4, fov: 48, sub: ['prop:casa'], size: 'WS'},
-    {at: T('tempestade', 'telhado') + 0.6, dur: 3.1, curve: 'suave', look: [0.3, 3.1, 4.0], az: 0, el: 8, d: 11.6, fov: 50, sub: ['prop:casa'], size: 'WS'},
+    {at: R.tempestade, dur: 0, look: [-0.2, 3.2, 4.0], az: 4, el: 10, d: 11.4, fov: 48, sub: ['prop:casa'], size: 'WS'},
+    {at: T('tempestade', 'telhado') + 0.6, dur: 3.1, curve: 'suave', look: [0.3, 3.75, 4.0], az: 0, el: 8, d: 11.6, fov: 50, sub: ['prop:casa'], size: 'WS'},
     {at: T('tempestade', 'moldura'), dur: 2.4, curve: 'suave', look: [2.6, 0.9, 4.8], az: -7, el: 9, d: 4.34, fov: 44, sub: ['man'], size: 'FS'},
     {at: T('fila', 'viu.') - 0.1, dur: 3.8, curve: 'suave', look: [7.6, 1.05, 4.9], az: -3, el: 10, d: 4.37, fov: 44, sub: ['oldman'], size: 'FS'},
     {at: T('fila', 'viu.', 2) + 0.05, dur: 2.5, curve: 'suave', look: [15.6, 1.1, 4.9], az: 3, el: 13, d: 4.37, fov: 44, sub: ['woman'], size: 'FS'},
