@@ -33,7 +33,7 @@ const Casinha: React.FC<{p: V3; c: string; t: string; ry?: number}> = ({p, c, t,
   return <group position={p} rotation={[0, ry, 0]}><B c={c} p={[0, 1.2, 0]} s={[3.4, 2.4, 3]} /><mesh geometry={g} material={mat(t)} position={[0, 2.36, -1.7]} castShadow receiveShadow /><B c="#7a4a28" p={[-0.7, 0.8, 1.51]} s={[0.8, 1.6, 0.05]} /><B c="#8fb8d0" p={[0.75, 1.3, 1.51]} s={[0.9, 0.8, 0.05]} /><B c="#f6ecd6" p={[0.75, 1.3, 1.53]} s={[0.05, 0.8, 0.05]} /></group>; };
 export const Terreno: React.FC = () => { const m = TM(); const G = (x0: number, x1: number, y: number, z0: number, z1: number, c: string) => <B c={c} {...X(x0, x1, y - 0.2, y, z0, z1)} sh={false} />;
   return <group>
-    <B m={m.g} {...X(-75, 108, -1.4, -0.03, -60, 4.2)} sh={false} />{G(-75, 108, 0, 4.2, 5.0, '#c8b8a0')}{G(-75, 108, 0.03, 4.95, 5.08, '#e6d8bc')}{G(-75, 108, -0.02, 5.0, 8.3, '#6a625c')}{G(-75, 108, 0.03, 8.26, 8.4, '#e6d8bc')}
+    <B m={m.g} {...X(-75, 108, -1.4, -0.03, -60, 4.2)} sh={false} />{G(-75, 108, 0, 4.2, 5.0, '#a9b8c6')}{G(-75, 108, 0.03, 4.95, 5.08, '#cfd9e0')}{G(-75, 108, -0.02, 5.0, 8.3, '#5c646e')}{G(-75, 108, 0.03, 8.26, 8.4, '#cfd9e0')}
     {Array.from({length: 30}, (_, i) => <B key={i} c="#e9d79a" p={[-30 + i * 3.6, -0.015, 6.65]} s={[1.8, 0.012, 0.1]} sh={false} />)}
     <B m={m.g2} {...X(-75, 108, -1.4, 0, 8.4, R0)} sh={false} /><B m={m.g} {...X(-75, 108, -1.4, 0, R1, 150)} sh={false} />
     {/* barranco de pedra nas duas margens */}
@@ -122,7 +122,7 @@ export const VendeSe: React.FC<{p: V3; ry?: number; vendida?: boolean}> = ({p, r
 const pag = new Map<string, THREE.Material>();
 /** livro da prefeitura: n linhas já escritas (0..12) */
 const pagT = (l: 0 | 1, n: number) => { const k = l + '_' + n; if (!pag.has(k)) { const c = cv(512, 640), g = c.getContext('2d')!; g.fillStyle = '#fbf3e0'; g.fillRect(0, 0, 512, 640); g.fillStyle = '#a8341f'; g.textAlign = 'center'; g.textBaseline = 'middle'; fit(g, l ? 'IMPOSTO' : 'VENDA', 420, 74); g.fillText(l ? 'IMPOSTO' : 'VENDA', 256, 58); g.fillRect(30, 104, 452, 7);
-  for (let i = 0; i < 12; i++) { const y = 140 + i * 41; g.fillStyle = 'rgba(60,40,24,.28)'; g.fillRect(30, y + 18, 452, 3); if (i >= n) continue; g.fillStyle = l ? '#2f6a34' : INK; g.font = `900 34px ${FONT}`; g.fillText(l ? 'PAGO' : `CASA AMARELA ${i + 1}`, 256, y); }
+  for (let i = 0; i < 12; i++) { const y = 140 + i * 41; g.fillStyle = 'rgba(60,40,24,.28)'; g.fillRect(30, y + 18, 452, 3); if (i >= n) continue; g.fillStyle = l ? '#2f6a34' : INK; g.font = `900 34px ${FONT}`; g.fillText(l ? 'PAGO' : `CASA AZUL ${i + 1}`, 256, y); }
   pag.set(k, lookToon({map: tex(c), emissive: '#ffffff', emissiveMap: tex(c), emissiveIntensity: 0.1} as any)); } return pag.get(k)!; };
 /** aberto de frente para +z; origem = meio da borda de baixo */
 export const Livro: React.FC<{p: V3; ry?: number; n: number; k?: number; rx?: number; ab?: number}> = ({p, ry = 0, n, k = 1, rx = -0.06, ab = 1}) => <group position={p} rotation={[0, ry, 0]} scale={k}><group rotation={[rx, 0, 0]}>{([[-1, 0], [1, 1]] as [number, 0 | 1][]).map(([s, l]) => <group key={s} rotation={[0, -s * (0.1 + (1 - ab) * 1.44), 0]}><B c="#7a2a1c" p={[s * 0.26, 0.31, -0.02]} s={[0.53, 0.66, 0.02]} /><B c="#e8dcc0" p={[s * 0.25, 0.31, 0.005]} s={[0.49, 0.61, 0.035]} /><mesh geometry={plane} material={pagT(l, n)} position={[s * 0.25, 0.31, 0.024]} scale={[0.48, 0.6, 1]} layers={SEMTINTA} /></group>)}</group></group>;
