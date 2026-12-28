@@ -104,22 +104,29 @@ def _mat_pele():
     L(tc.outputs['Object'], wv.inputs['Vector'])
     nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 90; nz.inputs['Detail'].default_value = 10; L(tc.outputs['Object'], nz.inputs['Vector'])
     rg = N.new('ShaderNodeMapRange'); rg.inputs['From Min'].default_value = 2.0; rg.inputs['From Max'].default_value = -1.0
-    rg.inputs['To Min'].default_value = 0.25; L(sx.outputs['X'], rg.inputs['Value'])          # rugas mais fortes atrás da cabeça
+    rg.inputs['To Min'].default_value = 0.45; L(sx.outputs['X'], rg.inputs['Value'])          # rugas mais fortes atrás da cabeça
     m1 = N.new('ShaderNodeMath'); m1.operation = 'MULTIPLY'; L(wv.outputs['Fac'], m1.inputs[0]); L(rg.outputs['Result'], m1.inputs[1])
     ad = N.new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; L(nz.outputs['Fac'], ad.inputs[0]); ad.inputs[1].default_value = 0.25; L(m1.outputs[0], ad.inputs[2])
-    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.45; bp.inputs['Distance'].default_value = 0.008; L(ad.outputs[0], bp.inputs['Height'])
-    # cicatrizes de lula na cabeça: riscos finos e quebrados + anéis de ventosa
-    vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 1.3; L(tc.outputs['Object'], vo.inputs['Vector'])
-    r1 = N.new('ShaderNodeMapRange'); r1.inputs['From Max'].default_value = 0.006; r1.inputs['To Min'].default_value = 1.0; r1.inputs['To Max'].default_value = 0.0; L(vo.outputs['Distance'], r1.inputs['Value'])
-    nk = N.new('ShaderNodeTexNoise'); nk.inputs['Scale'].default_value = 3.0; L(tc.outputs['Object'], nk.inputs['Vector'])
-    kq = N.new('ShaderNodeMapRange'); kq.inputs['From Min'].default_value = 0.56; kq.inputs['From Max'].default_value = 0.64; L(nk.outputs['Fac'], kq.inputs['Value'])
-    risc = N.new('ShaderNodeMath'); risc.operation = 'MULTIPLY'; L(r1.outputs['Result'], risc.inputs[0]); L(kq.outputs['Result'], risc.inputs[1])
-    vr = N.new('ShaderNodeTexVoronoi'); vr.inputs['Scale'].default_value = 6.0; vr.inputs['Randomness'].default_value = 1.0; L(tc.outputs['Object'], vr.inputs['Vector'])
-    an = N.new('ShaderNodeMath'); an.operation = 'SUBTRACT'; L(vr.outputs['Distance'], an.inputs[0]); an.inputs[1].default_value = 0.16
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.6; bp.inputs['Distance'].default_value = 0.008; L(ad.outputs[0], bp.inputs['Height'])
+    # cicatrizes de lula na cabeça: grupos de riscos longos e paralelos (marcas de bico/garra, em várias direções) + anéis de ventosa
+    def _riscos(rot_deg, esc, lim):
+        mp_ = N.new('ShaderNodeMapping'); mp_.inputs['Rotation'].default_value = (math.radians(rot_deg * 0.4), math.radians(rot_deg * 0.7), math.radians(rot_deg))
+        L(tc.outputs['Object'], mp_.inputs['Vector'])
+        wv_ = N.new('ShaderNodeTexWave'); wv_.wave_type = 'BANDS'; wv_.wave_profile = 'SAW'; wv_.inputs['Scale'].default_value = esc
+        wv_.inputs['Distortion'].default_value = 1.2; wv_.inputs['Detail'].default_value = 2; L(mp_.outputs['Vector'], wv_.inputs['Vector'])
+        ln = N.new('ShaderNodeMapRange'); ln.inputs['From Min'].default_value = 0.955; ln.inputs['From Max'].default_value = 0.99; L(wv_.outputs['Fac'], ln.inputs['Value'])
+        nm_ = N.new('ShaderNodeTexNoise'); nm_.inputs['Scale'].default_value = 1.1 + rot_deg % 7 * 0.2; nm_.inputs['Detail'].default_value = 3; L(mp_.outputs['Vector'], nm_.inputs['Vector'])
+        mk = N.new('ShaderNodeMapRange'); mk.inputs['From Min'].default_value = lim; mk.inputs['From Max'].default_value = lim + 0.05; L(nm_.outputs['Fac'], mk.inputs['Value'])
+        o_ = N.new('ShaderNodeMath'); o_.operation = 'MULTIPLY'; L(ln.outputs['Result'], o_.inputs[0]); L(mk.outputs['Result'], o_.inputs[1]); return o_
+    ra, rb, rc = _riscos(25, 9.0, 0.60), _riscos(-50, 11.0, 0.62), _riscos(95, 8.0, 0.63)
+    r_ab = N.new('ShaderNodeMath'); r_ab.operation = 'MAXIMUM'; L(ra.outputs[0], r_ab.inputs[0]); L(rb.outputs[0], r_ab.inputs[1])
+    risc = N.new('ShaderNodeMath'); risc.operation = 'MAXIMUM'; L(r_ab.outputs[0], risc.inputs[0]); L(rc.outputs[0], risc.inputs[1])
+    vr = N.new('ShaderNodeTexVoronoi'); vr.inputs['Scale'].default_value = 7.0; vr.inputs['Randomness'].default_value = 1.0; L(tc.outputs['Object'], vr.inputs['Vector'])
+    an = N.new('ShaderNodeMath'); an.operation = 'SUBTRACT'; L(vr.outputs['Distance'], an.inputs[0]); an.inputs[1].default_value = 0.14
     ab = N.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; L(an.outputs[0], ab.inputs[0])
-    r2 = N.new('ShaderNodeMapRange'); r2.inputs['From Max'].default_value = 0.012; r2.inputs['To Min'].default_value = 1.0; r2.inputs['To Max'].default_value = 0.0; L(ab.outputs[0], r2.inputs['Value'])
+    r2 = N.new('ShaderNodeMapRange'); r2.inputs['From Max'].default_value = 0.015; r2.inputs['To Min'].default_value = 1.0; r2.inputs['To Max'].default_value = 0.0; L(ab.outputs[0], r2.inputs['Value'])
     nr = N.new('ShaderNodeTexNoise'); nr.inputs['Scale'].default_value = 1.7; L(tc.outputs['Object'], nr.inputs['Vector'])
-    rq = N.new('ShaderNodeMapRange'); rq.inputs['From Min'].default_value = 0.60; rq.inputs['From Max'].default_value = 0.68; L(nr.outputs['Fac'], rq.inputs['Value'])
+    rq = N.new('ShaderNodeMapRange'); rq.inputs['From Min'].default_value = 0.62; rq.inputs['From Max'].default_value = 0.68; L(nr.outputs['Fac'], rq.inputs['Value'])
     anel = N.new('ShaderNodeMath'); anel.operation = 'MULTIPLY'; L(r2.outputs['Result'], anel.inputs[0]); L(rq.outputs['Result'], anel.inputs[1])
     mx = N.new('ShaderNodeMath'); mx.operation = 'MAXIMUM'; L(risc.outputs[0], mx.inputs[0]); L(anel.outputs[0], mx.inputs[1])
     hd = N.new('ShaderNodeMapRange'); hd.inputs['From Min'].default_value = 0.0; hd.inputs['From Max'].default_value = 2.0; L(sx.outputs['X'], hd.inputs['Value'])
@@ -132,7 +139,7 @@ def _mat_pele():
     bel = N.new('ShaderNodeMix'); bel.data_type = 'RGBA'; L(bz.outputs['Result'], bel.inputs[0]); L(base.outputs[2], bel.inputs[6])
     bel.inputs[7].default_value = (0.13, 0.12, 0.115, 1)
     sc_ = N.new('ShaderNodeMix'); sc_.data_type = 'RGBA'; L(cic.outputs[0], sc_.inputs[0]); L(bel.outputs[2], sc_.inputs[6])
-    sc_.inputs[7].default_value = (0.30, 0.29, 0.28, 1)
+    sc_.inputs[7].default_value = (0.20, 0.19, 0.185, 1)
     L(sc_.outputs[2], b.inputs['Base Color']); L(bp.outputs['Normal'], b.inputs['Normal'])
     rr = N.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value = 0.38; rr.inputs['To Max'].default_value = 0.62; L(nz.outputs['Fac'], rr.inputs['Value'])
     L(rr.outputs['Result'], b.inputs['Roughness'])
