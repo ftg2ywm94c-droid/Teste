@@ -73,11 +73,11 @@ const GOLDEN_V4 = {
 /** COLOUR v2 golden hour (story beats from "But then something strange happened", 39.72 s): low (~20 deg) orange sun raking down the street
  *  from the camera side, lavender sky fill so shadows go violet-blue (RC golden: warm 70 %, shadow a* +19 / b* -6), premium exposure */
 const GOLDEN_C2 = {
-  sun: '#ffb46c', sunI: 6.0, sunOff: [12, 5, 4.5] as [number, number, number],   // v20: deeper orange sun, less pastel fill (was #ffc690 6.6 / #b0b0d8 1.6)
-  skyFill: '#c8a084', groundFill: '#c89478', hemiI: 1.35,
-  amb: '#ccaa90', ambI: 0.18,
+  sun: '#ffbb7a', sunI: 5.9, sunOff: [12, 5, 4.5] as [number, number, number],   // v20: deeper orange sun, less pastel fill (was #ffc690 6.6 / #b0b0d8 1.6)
+  skyFill: '#c4ab9c', groundFill: '#c2a492', hemiI: 1.45,
+  amb: '#ccbab0', ambI: 0.2,
   rim: '#ffd6b0', rimI: 0.8,
-  bounce: '#ffb880', bounceI: 0.34,
+  bounce: '#ffc8a0', bounceI: 0.26,
   shadowRadius: XV('shr', 12),
 };
 export const LOOK_LIGHT = {
@@ -175,7 +175,7 @@ const GRADE_V5: Record<'day' | 'golden', GradeParams> = {
 // @ts-ignore  indoor is added below
 export const LOOK_GRADE: Record<Tod, GradeParams> = V5 ? {...GRADE_V5, workshop: GRADE_V5.day} : {
   day: {ky: [0.0, 0.1, 0.25, 0.5, 0.76, 0.905, 0.985], sat: [1.05, 1.4, 1.22], tintS: [XV('tsb', -0.004), 0.004], tintM: [XV('tmb', 0.01), 0.002], tintH: [XV('thb', 0.006), 0.0], vig: [0.32, 0.42]}   /* v18: highlights roll off (no burnt sidewalk), lifted less-blue shadows, richer colour */,
-  golden: {ky: [0.0, 0.1, 0.26, 0.51, 0.76, 0.905, 0.985], sat: [1.02, 1.3, 1.15], tintS: [-0.014, 0.01], tintM: [0.0, 0.01], tintH: [-0.01, 0.012], vig: [0.34, 0.44]},   // v18
+  golden: {ky: [0.0, 0.1, 0.26, 0.51, 0.76, 0.905, 0.985], sat: [1.02, 1.24, 1.12], tintS: [-0.010, 0.008], tintM: [0.004, 0.005], tintH: [-0.004, 0.006], vig: [0.34, 0.44]},   // v18
   workshop: {ky: [0.0, 0.08, 0.24, 0.53, 0.82, 0.95, 1], sat: [0.95, 1.05, 1.0], tintS: [0.028, 0.006], tintM: [0.008, 0.002], tintH: [-0.006, 0.006], vig: [0.46, 0.38]},
 };
 /** COLOUR v2 hue-aware vibrance (premium.ts ColourEffect). vib = [amount, chroma of full gain, fade start, fade end] (BT.709 chroma);
@@ -183,7 +183,7 @@ export const LOOK_GRADE: Record<Tod, GradeParams> = V5 ? {...GRADE_V5, workshop:
 // @ts-ignore  indoor is added below
 export const LOOK_COLOUR: Record<Tod, ColourOpts> | null = V5 ? null : {
   day: {vib: [XV('vib', 0.3), 0.08, 0.3, 0.5], hue: [XV('cool', 0.55), XV('warm', 0.05), XV('red', 0.0), XV('pink', -0.45)], hue2: [0.0, XV('hlf', 0.93)]},
-  golden: {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.4, -0.12, 0.0, -0.15], hue2: [-0.1, 0.82]},
+  golden: {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.4, -0.2, 0.0, -0.15], hue2: [-0.1, 0.82]},
   workshop: {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.4, -0.42, -0.15, -0.2], hue2: [0.0, 0.84]},
 };
 export const LOOK_BLACK: [number, number, number] = [17 / 255, 12 / 255, 9 / 255];   // lifted, blue-violet black

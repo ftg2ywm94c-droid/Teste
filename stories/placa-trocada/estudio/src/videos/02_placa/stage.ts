@@ -12,7 +12,7 @@ type RCar = CarP & {plate?: string; grip?: number[]};
 type Env = {p: W3; r: W3; s?: number};
 export type Held = {who: Who; hand: 'L' | 'R' | 'LR'; kind: 'placa' | 'pilha' | 'saco' | 'chave' | 'nota'; txt?: string; n?: number; assina?: number; rz?: number};
 export type Fixed = {txt: string; p: W3; ry: number; k: number};
-export type World = {open: number; doorV: number; doorE: number; night: number; boxE: number; boxV: number; env: Env[]; flash: number[]; visto: boolean[]; tv: number; held: Held[]; cash: number; assina: number; mount?: {u: number; txt: string}};
+export type World = {open: number; doorV: number; doorE: number; night: number; boxE: number; boxV: number; env: Env[]; flash: number[]; visto: boolean[]; toc?: number; tv: number; held: Held[]; cash: number; assina: number; mount?: {u: number; txt: string}};
 export type Stage = {people: PersonP[]; carts: CartP[]; extra: string[]; cars: RCar[]; meters: MeterP[]; things: Things; clock: number; nStoryCars: number; w: World};
 const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (u: number) => { u = cl(u); return u * u * (3 - 2 * u); }, L = (a: number, b: number, u: number) => a + (b - a) * u;
 const ramp = (t: number, a: number, b: number) => sm((t - a) / (b - a));
@@ -80,10 +80,11 @@ export function stage(f: number): Stage {
   if (n === 'policia' || n === 'garagem' || n === 'placa') {
     const kn = T('policia', 'bateu'), op = kn + 0.72, q1 = T('policia', '"Quarenta'), g = R.garagem, pl = R.placa, u = path(t, [[g + 1.0, 27.6, 0.48], [g + 1.5, 27.45, 1.25], [g + 2.95, 26.4, 1.5]]), v = path(t, [[op + 0.25, 28.3, -1.55], [op + 1.45, 28.36, 0.72], [g + 0.1, 28.36, 0.72], [g + 0.85, 27.9, 1.75], [g + 2.45, 25.72, 1.6]]);
     w.doorV = ramp(t, op, op + 0.55); w.open = ramp(t, T('garagem', 'garagem') - 0.1, T('garagem', 'garagem') + 0.85);
-    const hit = t < kn + 0.7 ? 0.09 * Math.max(0, Math.sin((t - kn) * Math.PI * 2 / 0.23)) : 0, kk = ramp(t, kn - 0.45, kn - 0.1) * (1 - ramp(t, kn + 0.7, kn + 0.95)), pk = T('placa', 'homem') - 0.2;
+    { const q = (t - kn) / 0.23; if (t > kn + 0.1 && t < kn + 0.7) { const fase = ((q % 1) + 1) % 1; w.toc = fase > 0.5 ? 1 - Math.min(1, (fase - 0.5) / 0.5) : 0; } }
+    const hit = t < kn + 0.7 ? 0.2 * Math.max(0, Math.sin((t - kn) * Math.PI * 2 / 0.23)) : 0, kk = ramp(t, kn - 0.45, kn - 0.1) * (1 - ramp(t, kn + 0.7, kn + 0.95)), pk = T('placa', 'homem') - 0.2;
     const st: V3 = [u.p[0], 0.5, u.p[2] + 0.1], both = ramp(t, kn + 0.8, kn + 1.15), away = ramp(t, pl + 0.1, pl + 0.5);
     P.push({who: 'cop', p: u.p, dist: u.dist, ...act(t, [[0, 'idle', 'neutral'], [q1 - 0.1, 'idle', 'angry'], [g + 1.0, 'walk', 'neutral'], [g + 2.95, 'idle', 'neutral'], [pl + 0.5, 'think', 'surprised'], [pk, 'point', 'angry']]), dir: t > pk ? -1 : undefined, talk: t > q1 && t < T('policia', 'seu?"') + 0.3,
-      gaze: t < g ? [28.4, 1, 0.7] : t < pk ? [24.5, 0.6, -0.4] : [16.5, 1, 0.4], reach: t < pl + 0.5 ? {L: [st[0] - 0.13, st[1], st[2]], kL: 1 - away, R: t < kn + 0.8 ? [28.03 - hit, 0.8, 0.03 + hit] : [st[0] + 0.13, st[1], st[2]], kR: t < kn + 0.8 ? kk : both * (1 - away)} : undefined});
+      gaze: t < g ? [28.4, 1, 0.7] : t < pk ? [24.5, 0.6, -0.4] : [16.5, 1, 0.4], reach: t < pl + 0.5 ? {L: [st[0] - 0.13, st[1], st[2]], kL: 1 - away, R: t < kn + 0.8 ? [28.03 - hit, 0.72, 0.03 + hit * 0.8] : [st[0] + 0.13, st[1], st[2]], kR: t < kn + 0.8 ? kk : both * (1 - away)} : undefined});
     if (t < pl + 0.3) w.held.push({who: 'cop', hand: t < kn + 0.8 ? 'L' : 'LR', kind: 'pilha', n: 47});
     if (t > op - 0.1) P.push({who: 'oldman', p: v.p, dist: v.dist, ...act(t, [[0, 'idle', 'neutral'], [op + 0.25, 'walk', 'neutral'], [op + 1.45, 'idle', 'surprised'], [q1 + 1.6, 'shrug', nd], [g + 0.1, 'walk', nd], [g + 2.45, 'talk', nd], [T('garagem', 'meses."') + 0.4, 'idle', nd], [T('placa', 'não'), 'idle', 'shock']]), talk: t > g && t < T('garagem', 'meses."') + 0.35, gaze: t < g + 0.2 ? [27.45, 1, 0.6] : [24.5, 0.6, -0.4]});
     if (n === 'placa') { w.doorE = 1; P.push({who: 'youngman', p: [16.42, 0, 0.3], ...act(t, [[0, 'idle', 'worried'], [T('placa', 'ao'), 'idle', 'shock']]), gaze: [23, 1, 1.5]}); }

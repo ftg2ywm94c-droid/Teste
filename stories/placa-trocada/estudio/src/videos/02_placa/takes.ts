@@ -51,9 +51,9 @@ export const N0: NTake[] = [
     {at: T('camera', 'sorrindo.') + 0.15, dur: 2.45, curve: 'suave', look: [TV[0], TVY - 0.1, 0.75], az: -1, el: 3, d: 2.8, sub: ['prop:tela'], size: 'FS'}]},
   {name: 'virada', t0: R.virada, poses: [
     {at: R.virada, dur: 0, look: [25.1, 0.52, 2.35], az: 10, el: 11, d: 6.94, fov: 40, sub: ['cop'], size: 'FS'},
-    {at: T('virada', 'placa,'), dur: 2.34, curve: 'suave', look: [25.05, 0.56, 2.35], az: 6, el: 11, d: 4.95, sub: ['cop'], size: 'FS'},
-    {at: T('virada', 'dele.'), dur: 3.1, curve: 'suave', look: [25.1, 0.6, 2.4], az: 5, el: 11, d: 5.17, sub: ['cop'], size: 'FS'},
-    {at: T('virada', 'próprio'), dur: 2.49, curve: 'suave', look: [25.28, 0.58, 2.4], az: -10, el: 10, d: 4.59, sub: ['cop'], size: 'FS'}]},
+    {at: T('virada', 'placa,'), dur: 2.34, curve: 'suave', look: [24.95, 0.56, 2.35], az: 6, el: 11, d: 5.6, sub: ['cop'], size: 'FS'},
+    {at: T('virada', 'dele.'), dur: 3.1, curve: 'suave', look: [24.92, 0.6, 2.4], az: 2, el: 11, d: 5.3, sub: ['cop'], size: 'FS'},
+    {at: T('virada', 'próprio'), dur: 2.49, curve: 'suave', look: [24.9, 0.6, 2.4], az: -6, el: 10, d: 5.15, sub: ['cop'], size: 'FS'}]},
   {name: 'multas', t0: R.multas, poses: [
     {at: R.multas, dur: 0, look: [16.95, 0.62, 1.2], az: 17, el: 17, d: 6.8, fov: 40, sub: ['youngman', 'prop:monte'], size: 'FS'},
     {at: T('multas', 'todas') + 0.15, dur: 2.27, curve: 'suave', look: [16.85, 0.6, 1.2], az: -8, el: 11, d: 6.06, sub: ['youngman', 'prop:monte'], size: 'FS'},
