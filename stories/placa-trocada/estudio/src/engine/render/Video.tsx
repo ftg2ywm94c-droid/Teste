@@ -201,7 +201,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       </ThreeCanvas>
       </div>
       {fl > 0 && <AbsoluteFill style={{backgroundColor: '#fff', opacity: fl}} />}
-      <Caption f={f} width={width} height={height} />
+      {!process.env.SEM_LEGENDA && <Caption f={f} width={width} height={height} />}
     </AbsoluteFill>
   );
 };
