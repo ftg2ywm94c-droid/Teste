@@ -129,14 +129,14 @@ void main() {
   float d = textureLod(tDepth, vUv, 0.0).x;
   if (d >= 0.9999) { gl_FragColor = vec4(1.0); return; }
   float z = zAt(vUv); vec3 P = vpos(vUv, z);
-  vec2 dx = vec2(texel.x * 2.0, 0.0), dy = vec2(0.0, texel.y * 2.0);
+  float kR = resAO.y / 480.0; vec2 dx = vec2(texel.x * 2.0 * kR, 0.0), dy = vec2(0.0, texel.y * 2.0 * kR);   // igual em qualquer resolução (referência: prévia 540x960)
   vec3 r1 = vpos(vUv + dx, zAt(vUv + dx)) - P, l1 = P - vpos(vUv - dx, zAt(vUv - dx));
   vec3 u1 = vpos(vUv + dy, zAt(vUv + dy)) - P, d1 = P - vpos(vUv - dy, zAt(vUv - dy));
   vec3 N = normalize(cross(dot(r1, r1) < dot(l1, l1) ? r1 : l1, dot(u1, u1) < dot(d1, d1) ? u1 : d1));
   if (dot(N, P) > 0.0) N = -N;
   if (mode > 1.5 && mode < 2.5) { gl_FragColor = vec4(vec3(fract(z / 4.0)), 1.0); return; }
   if (mode > 0.5 && mode < 1.5) { gl_FragColor = vec4(N * 0.5 + 0.5, 1.0); return; }
-  float rpx = clamp(radius * p11 * 0.5 / z * resAO.y, 3.0, 90.0);   // screen radius in AO px
+  float rpx = clamp(radius * p11 * 0.5 / z * resAO.y, 3.0 * resAO.y / 480.0, 90.0 * resAO.y / 480.0);   // screen radius in AO px
   float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   float occ = 0.0;
   for (int i = 0; i < TAPS; i++) {
@@ -238,8 +238,8 @@ export class AOPass extends Pass {
       draw(this.aoMat, this.aoRT);
       if (this.aoMat.uniforms.mode.value > 0) { this.compMat.uniforms.inputBuffer.value = inputBuffer.texture; draw(this.compMat, this.tmpRT); draw(this.copyMat, inputBuffer); renderer.autoClear = ac; return; }
       const aw = this.aoRT.width, ah = this.aoRT.height;
-      this.blurMat.uniforms.tAO.value = this.aoRT.texture; (this.blurMat.uniforms.dir.value as THREE.Vector2).set(1.5 / aw, 0); draw(this.blurMat, this.blurRT);
-      this.blurMat.uniforms.tAO.value = this.blurRT.texture; (this.blurMat.uniforms.dir.value as THREE.Vector2).set(0, 1.5 / ah); draw(this.blurMat, this.aoRT);
+      this.blurMat.uniforms.tAO.value = this.aoRT.texture; (this.blurMat.uniforms.dir.value as THREE.Vector2).set(1.5 / aw * ah / 480, 0); draw(this.blurMat, this.blurRT);
+      this.blurMat.uniforms.tAO.value = this.blurRT.texture; (this.blurMat.uniforms.dir.value as THREE.Vector2).set(0, 1.5 / 480); draw(this.blurMat, this.aoRT);
     }
     const k = this.compMat.uniforms.aoK.value; if (!this.enabledAO) this.compMat.uniforms.aoK.value = 0;
     this.compMat.uniforms.inputBuffer.value = inputBuffer.texture;
