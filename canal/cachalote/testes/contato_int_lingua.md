@@ -8,8 +8,8 @@ Tolerância de penetração: 0.3 mm. Quadros medidos: 1.
 
 | tipo | item | pior (mm) | quando |
 |---|---|---|---|
-| cam | Raio_body | 428.6 fora  | 0.03 s |
-| cam | lingua | 349.4 fora  | 0.03 s |
+| cam | Raio_body | 640.2 fora  | 0.03 s |
+| cam | lingua | 301.0 fora  | 0.03 s |
 | par | calcao x paredes | 0.0   | 0.03 s |
 | par | corpo x paredes | 0.0   | 0.03 s |
 
@@ -18,4 +18,4 @@ Tolerância de penetração: 0.3 mm. Quadros medidos: 1.
 - Pares de partes testados (não vizinhas, corpo × corpo × roupa): 2
 - Atravessando: **0**
 - Resultado: **PASSOU**
-- Folga mínima corpo ↔ paredes: 1 mm (encosta sem atravessar)
+- Folga mínima corpo ↔ paredes: 20 mm (encosta sem atravessar)
