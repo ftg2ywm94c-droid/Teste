@@ -136,8 +136,8 @@ vs = N.new('ShaderNodeVolumeScatter'); vs.inputs['Color'].default_value = (0.12,
 _fo = N.new('ShaderNodeAttribute'); _fo.attribute_name = 'espuma_oc'
 _fd = N.new('ShaderNodeTexNoise'); _fd.inputs['Scale'].default_value = 9; _fd.inputs['Detail'].default_value = 3; L(_tc.outputs['Object'], _fd.inputs['Vector'])
 _fdv = N.new('ShaderNodeVectorMath'); _fdv.operation = 'MULTIPLY_ADD'; L(_fd.outputs['Color'], _fdv.inputs[0]); _fdv.inputs[1].default_value = (0.08, 0.08, 0.08); L(_tc.outputs['Object'], _fdv.inputs[2])
-_fv = N.new('ShaderNodeTexVoronoi'); _fv.feature = 'DISTANCE_TO_EDGE'; _fv.inputs['Scale'].default_value = 150; L(_fdv.outputs['Vector'], _fv.inputs['Vector'])   # bolhas pequenas e tortas
-_fl0 = N.new('ShaderNodeMapRange'); _fl0.inputs['From Min'].default_value = 0.0; _fl0.inputs['From Max'].default_value = 0.05; _fl0.inputs['To Min'].default_value = 1.0; _fl0.inputs['To Max'].default_value = 0.0; L(_fv.outputs['Distance'], _fl0.inputs['Value'])
+_fv = N.new('ShaderNodeTexVoronoi'); _fv.feature = 'F1'; _fv.inputs['Scale'].default_value = 180; _fv.inputs['Randomness'].default_value = 1.0; L(_fdv.outputs['Vector'], _fv.inputs['Vector'])   # bolhas pequenas e tortas
+_fl0 = N.new('ShaderNodeMapRange'); _fl0.inputs['From Min'].default_value = 0.18; _fl0.inputs['From Max'].default_value = 0.42; _fl0.inputs['To Min'].default_value = 1.0; _fl0.inputs['To Max'].default_value = 0.0; L(_fv.outputs['Distance'], _fl0.inputs['Value'])
 _fmk = N.new('ShaderNodeTexNoise'); _fmk.inputs['Scale'].default_value = 14; _fmk.inputs['Detail'].default_value = 6; L(_tc.outputs['Object'], _fmk.inputs['Vector'])
 _fmr = N.new('ShaderNodeMapRange'); _fmr.inputs['From Min'].default_value = 0.50; _fmr.inputs['From Max'].default_value = 0.66; L(_fmk.outputs['Fac'], _fmr.inputs['Value'])   # manchas (rendado, não rede)
 _fsol = N.new('ShaderNodeMapRange'); _fsol.inputs['From Min'].default_value = 0.58; _fsol.inputs['From Max'].default_value = 0.70; L(_fmk.outputs['Fac'], _fsol.inputs['Value'])   # miolo das manchas: espuma cheia
@@ -297,7 +297,7 @@ elif SHOT == 'boca':      # beat 1: câmera alta, personagem no centro do vão, 
 elif SHOT == 'boca_lado': # vista baixa, da altura da água: a mandíbula aberta e os dentes em volta do personagem
     tg = CH.lerp(H, 0.5); look(Vector((tg.x + 5.5, tg.y - 6.5, NIVEL + 0.9)), Vector((tg.x + 0.4, tg.y + 0.3, NIVEL + 0.2)), 26, 8.0, H)
 else:                     # mão direita na superfície, vista de cima/frente
-    hp = (W('wrist.R') + W('finger3-1.R')) / 2; look(hp + Vector((-0.10, -0.42, 0.30)), hp, 60, 5.6, hp)
+    hp = (W('wrist.R') + W('finger3-1.R')) / 2; look(hp + Vector((-0.10, -0.42, 0.30)), hp, 60, 16.0, hp)   # f/16: a mão inteira em foco (a 0,5 m o f/5,6 deixava só 1 cm nítido)
 flo.location = cam.location + Vector((1.2, 0.3, 0.6)); flo.rotation_euler = (CH - flo.location).to_track_quat('-Z', 'Y').to_euler()
 
 r = sc.render; r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SPP; sc.cycles.use_denoising = True
