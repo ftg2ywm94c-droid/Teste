@@ -42,8 +42,15 @@ def mat_aco(name='aco'):
     dn = N.new('ShaderNodeTexNoise'); dn.inputs['Scale'].default_value = 18; dn.inputs['Detail'].default_value = 3; L(tc.outputs['Object'], dn.inputs['Vector'])
     hh = N.new('ShaderNodeMath'); hh.operation = 'MULTIPLY_ADD'; L(rk.outputs['Result'], hh.inputs[0]); hh.inputs[1].default_value = -0.3; L(dn.outputs['Fac'], hh.inputs[2])
     bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.08; bp.inputs['Distance'].default_value = 0.002; L(hh.outputs[0], bp.inputs['Height'])
-    L(bp.outputs['Normal'], b.inputs['Normal'])
-    return m, (N, L, b, tc, tint, bp)
+    # marcas de martelo do aço forjado: covinhas rasas e irregulares (voronoi suave distorcido)
+    wn = N.new('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = 25; L(tc.outputs['Object'], wn.inputs['Vector'])
+    wv = N.new('ShaderNodeMix'); wv.data_type = 'VECTOR'; wv.inputs[0].default_value = 0.012; L(tc.outputs['Object'], wv.inputs[4]); L(wn.outputs['Color'], wv.inputs[5])
+    hv = N.new('ShaderNodeTexVoronoi'); hv.feature = 'SMOOTH_F1'; hv.inputs['Scale'].default_value = 55; hv.inputs['Smoothness'].default_value = 0.6; L(wv.outputs[1], hv.inputs['Vector'])
+    bh = N.new('ShaderNodeBump'); bh.inputs['Strength'].default_value = 0.10; bh.inputs['Distance'].default_value = 0.0012; L(hv.outputs['Distance'], bh.inputs['Height']); L(bp.outputs['Normal'], bh.inputs['Normal'])
+    tint.inputs[6].default_value = (0.36, 0.37, 0.39, 1); tint.inputs[7].default_value = (0.50, 0.51, 0.53, 1)     # aço, não cromo
+    ro.inputs[2].default_value = 0.28
+    L(bh.outputs['Normal'], b.inputs['Normal'])
+    return m, (N, L, b, tc, tint, bh)
 
 def mat_aco_gravado(texto_png, x0, x1, z0, z1):
     """Aço com o nome do canal gravado (gravura escura e funda) numa janela do peitoral (coordenadas de objeto, frente y<0)."""
