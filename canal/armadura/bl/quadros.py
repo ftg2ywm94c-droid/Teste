@@ -140,11 +140,17 @@ def corta(ob, z, manter_baixo=True):
     geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
     bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, z), plane_no=(0, 0, 1), clear_outer=manter_baixo, clear_inner=not manter_baixo)
     bm.to_mesh(ob.data); bm.free(); ob.data.update(); return ob
-def rampa_mat(nome, pares, attr='prof', escala=1.0, rough=0.45, bump=0.3, ruido=40.0, ss=None, voro=False, ruido_mix=1.0, fibra=0.25, fibra_esc=(400, 400, 4000), costura=0.0, alveolo=0.0):
+def rampa_mat(nome, pares, attr='prof', escala=1.0, rough=0.45, bump=0.3, ruido=40.0, ss=None, voro=False, ruido_mix=1.0, fibra=0.25, fibra_esc=(400, 400, 4000), costura=0.0, alveolo=0.0, camadas=0):
     m = bpy.data.materials.new(nome); nt = m.node_tree; N = nt.nodes; Lk = nt.links.new; b = N['Principled BSDF']
     at = N.new('ShaderNodeAttribute'); at.attribute_name = attr
     tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexVoronoi' if voro else 'ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = ruido
-    Lk(tc.outputs['Object'], nz.inputs['Vector'])
+    if voro:
+        wn = N.new('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = ruido * 0.5; wn.inputs['Detail'].default_value = 5; Lk(tc.outputs['Object'], wn.inputs['Vector'])
+        sb = N.new('ShaderNodeVectorMath'); sb.operation = 'SUBTRACT'; Lk(wn.outputs['Color'], sb.inputs[0]); sb.inputs[1].default_value = (0.5, 0.5, 0.5)
+        sk = N.new('ShaderNodeVectorMath'); sk.operation = 'SCALE'; Lk(sb.outputs[0], sk.inputs[0]); sk.inputs['Scale'].default_value = 1.2 / ruido
+        ad = N.new('ShaderNodeVectorMath'); ad.operation = 'ADD'; Lk(tc.outputs['Object'], ad.inputs[0]); Lk(sk.outputs[0], ad.inputs[1]); Lk(ad.outputs[0], nz.inputs['Vector'])
+        nz.inputs['Randomness'].default_value = 1.0
+    else: Lk(tc.outputs['Object'], nz.inputs['Vector'])
     mt = N.new('ShaderNodeMath'); mt.operation = 'MULTIPLY_ADD'; Lk(at.outputs['Fac'], mt.inputs[0]); mt.inputs[1].default_value = escala
     mn = N.new('ShaderNodeMath'); mn.operation = 'MULTIPLY'; Lk(nz.outputs[0] if not voro else nz.outputs['Distance'], mn.inputs[0]); mn.inputs[1].default_value = 0.0006 * ruido_mix
     Lk(mn.outputs[0], mt.inputs[2])
@@ -179,6 +185,18 @@ def rampa_mat(nome, pares, attr='prof', escala=1.0, rough=0.45, bump=0.3, ruido=
         m4 = N.new('ShaderNodeMix'); m4.data_type = 'RGBA'; m4.blend_type = 'MULTIPLY'; m4.inputs['Factor'].default_value = 1.0
         cc2 = N.new('ShaderNodeCombineColor'); [Lk(mm.outputs[0], cc2.inputs[k]) for k in range(3)]
         Lk(saida, m4.inputs[6]); Lk(cc2.outputs[0], m4.inputs[7]); saida = m4.outputs[2]
+    if camadas:
+        lc = N.new('ShaderNodeMath'); lc.operation = 'MULTIPLY'; Lk(mt.outputs[0], lc.inputs[0]); lc.inputs[1].default_value = camadas * 6.2832
+        wq = N.new('ShaderNodeTexNoise'); wq.inputs['Scale'].default_value = 60; wq.inputs['Detail'].default_value = 4; Lk(tc.outputs['Object'], wq.inputs['Vector'])
+        lw = N.new('ShaderNodeMath'); lw.operation = 'MULTIPLY_ADD'; Lk(wq.outputs['Fac'], lw.inputs[0]); lw.inputs[1].default_value = 1.8; Lk(lc.outputs[0], lw.inputs[2])
+        sn = N.new('ShaderNodeMath'); sn.operation = 'SINE'; Lk(lw.outputs[0], sn.inputs[0])
+        ln_ = N.new('ShaderNodeMapRange'); ln_.inputs['From Min'].default_value = 0.80; ln_.inputs['From Max'].default_value = 1.0; ln_.inputs['To Min'].default_value = 1.0; ln_.inputs['To Max'].default_value = 0.62; ln_.clamp = True; Lk(sn.outputs[0], ln_.inputs['Value'])
+        fw = N.new('ShaderNodeTexNoise'); fw.inputs['Scale'].default_value = 900; fw.inputs['Detail'].default_value = 8; fw.inputs['Roughness'].default_value = 0.8; Lk(tc.outputs['Object'], fw.inputs['Vector'])
+        fwm = N.new('ShaderNodeMapRange'); fwm.inputs['To Min'].default_value = 0.78; fwm.inputs['To Max'].default_value = 1.08; Lk(fw.outputs['Fac'], fwm.inputs['Value'])
+        mlt = N.new('ShaderNodeMath'); mlt.operation = 'MULTIPLY'; Lk(ln_.outputs[0], mlt.inputs[0]); Lk(fwm.outputs[0], mlt.inputs[1])
+        m5 = N.new('ShaderNodeMix'); m5.data_type = 'RGBA'; m5.blend_type = 'MULTIPLY'; m5.inputs['Factor'].default_value = 1.0
+        cc3 = N.new('ShaderNodeCombineColor'); [Lk(mlt.outputs[0], cc3.inputs[k]) for k in range(3)]
+        Lk(saida, m5.inputs[6]); Lk(cc3.outputs[0], m5.inputs[7]); saida = m5.outputs[2]
     Lk(saida, b.inputs['Base Color']); b.inputs['Roughness'].default_value = rough
     bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; Lk(nz.outputs[0] if not voro else nz.outputs['Distance'], bp.inputs['Height']); Lk(bp.outputs[0], b.inputs['Normal'])
     if ss: b.inputs['Subsurface Weight'].default_value = ss; b.inputs['Subsurface Radius'].default_value = (0.004, 0.0015, 0.001)
@@ -234,10 +252,19 @@ def mat_tecidos(nome='corte_corpo'):
     fáscia branca, músculo vermelho em feixes (perimísio), pleura e pulmão esponjoso com vasinhos. Bordas onduladas, superfície úmida."""
     m = bpy.data.materials.new(nome); nt = m.node_tree; N = nt.nodes; Lk = nt.links.new; b = N['Principled BSDF']
     tc = N.new('ShaderNodeTexCoord'); at = N.new('ShaderNodeAttribute'); at.attribute_name = 'prof'
+    _warp = {}
     def nz(sc_, det=4.0, tipo='ShaderNodeTexNoise'):
         n_ = N.new(tipo); n_.inputs['Scale'].default_value = sc_
-        if tipo == 'ShaderNodeTexNoise': n_.inputs['Detail'].default_value = det
-        Lk(tc.outputs['Object'], n_.inputs['Vector']); return n_
+        if tipo == 'ShaderNodeTexNoise': n_.inputs['Detail'].default_value = det; Lk(tc.outputs['Object'], n_.inputs['Vector'])
+        else:                                                                # voronoi distorcido: células irregulares, nunca azulejo
+            n_.inputs['Randomness'].default_value = 1.0
+            if sc_ not in _warp:
+                wn = N.new('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = sc_ * 0.45; wn.inputs['Detail'].default_value = 5; Lk(tc.outputs['Object'], wn.inputs['Vector'])
+                sb = N.new('ShaderNodeVectorMath'); sb.operation = 'SUBTRACT'; Lk(wn.outputs['Color'], sb.inputs[0]); sb.inputs[1].default_value = (0.5, 0.5, 0.5)
+                sk = N.new('ShaderNodeVectorMath'); sk.operation = 'SCALE'; Lk(sb.outputs[0], sk.inputs[0]); sk.inputs['Scale'].default_value = 1.1 / sc_
+                ad = N.new('ShaderNodeVectorMath'); ad.operation = 'ADD'; Lk(tc.outputs['Object'], ad.inputs[0]); Lk(sk.outputs[0], ad.inputs[1]); _warp[sc_] = ad.outputs[0]
+            Lk(_warp[sc_], n_.inputs['Vector'])
+        return n_
     def math(op, a, b_=None, v=None):
         n_ = N.new('ShaderNodeMath'); n_.operation = op
         (Lk(a, n_.inputs[0]) if not isinstance(a, float) else n_.inputs[0].__setattr__('default_value', a))
@@ -262,13 +289,22 @@ def mat_tecidos(nome='corte_corpo'):
     # músculo: feixes (perimísio claro e fino), fibras com variação de vermelho
     vm = nz(260.0, tipo='ShaderNodeTexVoronoi'); vm.feature = 'DISTANCE_TO_EDGE'; vm.inputs['Randomness'].default_value = 0.85
     vmc = nz(260.0, tipo='ShaderNodeTexVoronoi'); fib = nz(2600.0, 2.0)
-    feixe = mix(vmc.outputs['Color'], rgb((0.30, 0.020, 0.018)), rgb((0.44, 0.045, 0.035)))
+    feixe = mix(vmc.outputs['Color'], rgb((0.26, 0.018, 0.016)), rgb((0.40, 0.040, 0.032)))
     feixe = mix(0.5, feixe, rgb((0.38, 0.03, 0.025)))
-    feixe = mix(fib.outputs['Fac'], mix(1.0, feixe, rgb((0.85, 0.85, 0.85)), 'MULTIPLY'), feixe)
-    musc = mix(faixa(vm.outputs['Distance'], 0.0, 0.018), rgb((0.48, 0.12, 0.10)), feixe)
+    feixe = mix(fib.outputs['Fac'], mix(1.0, feixe, rgb((0.70, 0.70, 0.70)), 'MULTIPLY'), feixe)
+    vw = nz(90.0, 3.0); musc = mix(faixa(math('MULTIPLY', vm.outputs['Distance'], math('ADD', math('MULTIPLY', vw.outputs['Fac'], 1.6), 0.4)), 0.0, 0.012), rgb((0.40, 0.085, 0.07)), feixe)
+    mv_ = nz(110.0, 5.0); mvr = N.new('ShaderNodeMapRange'); mvr.inputs['From Min'].default_value = 0.35; mvr.inputs['From Max'].default_value = 0.65; Lk(mv_.outputs['Fac'], mvr.inputs['Value'])
+    musc = mix(mvr.outputs[0], mix(1.0, musc, rgb((0.62, 0.55, 0.55)), 'MULTIPLY'), musc)                  # tom desigual (mais escuro em manchas)
+    mpm = N.new('ShaderNodeMapping'); mpm.inputs['Scale'].default_value = (90.0, 1100.0, 90.0); Lk(tc.outputs['Object'], mpm.inputs['Vector'])
+    fsm = N.new('ShaderNodeTexNoise'); fsm.inputs['Scale'].default_value = 1.0; fsm.inputs['Detail'].default_value = 6; fsm.inputs['Roughness'].default_value = 0.65; Lk(mpm.outputs[0], fsm.inputs['Vector'])
+    fsr = N.new('ShaderNodeMapRange'); fsr.inputs['From Min'].default_value = 0.3; fsr.inputs['From Max'].default_value = 0.7; fsr.inputs['To Min'].default_value = 0.72; fsr.inputs['To Max'].default_value = 1.12; Lk(fsm.outputs['Fac'], fsr.inputs['Value'])
+    fcc = N.new('ShaderNodeCombineColor'); [Lk(fsr.outputs[0], fcc.inputs[k]) for k in range(3)]
+    musc = mix(1.0, musc, fcc.outputs[0], 'MULTIPLY')                                                       # fibras visíveis
     # pulmão: rosado esponjoso (alvéolos) com vasinhos escuros
     va = nz(420.0, tipo='ShaderNodeTexVoronoi'); va.feature = 'DISTANCE_TO_EDGE'
-    pul = mix(faixa(va.outputs['Distance'], 0.0, 0.12), rgb((0.42, 0.12, 0.15)), rgb((0.74, 0.34, 0.38)))
+    pul = mix(faixa(va.outputs['Distance'], 0.0, 0.10), rgb((0.62, 0.26, 0.29)), rgb((0.76, 0.38, 0.41)))
+    pm_ = nz(70.0, 5.0); pmr = N.new('ShaderNodeMapRange'); pmr.inputs['From Min'].default_value = 0.4; pmr.inputs['From Max'].default_value = 0.62; Lk(pm_.outputs['Fac'], pmr.inputs['Value'])
+    pul = mix(pmr.outputs[0], mix(1.0, pul, rgb((0.70, 0.58, 0.60)), 'MULTIPLY'), pul)                      # pulmão manchado, úmido
     vs = nz(55.0, 8.0); vaso = faixa(math('ABSOLUTE', math('SUBTRACT', vs.outputs['Fac'], 0.5)), 0.012, 0.0)
     pul = mix(vaso, pul, rgb((0.45, 0.06, 0.08)))
     # empilha por profundidade, com membranas finas (fáscia e pleura brancas)
@@ -297,7 +333,7 @@ def materiais_corte():
     M_OSSO = rampa_mat('osso', [(0.0, (0.88, 0.82, 0.66)), (1.0, (0.95, 0.91, 0.80))], attr='prof', escala=0.0, rough=0.55, bump=0.6, ruido=260.0, voro=True)
     global M_MEDULA
     M_MEDULA = rampa_mat('medula', [(0.0, (0.62, 0.36, 0.26)), (1.0, (0.72, 0.48, 0.34))], attr='prof', escala=0.0, rough=0.5, bump=0.8, ruido=500.0, voro=True)
-    M_CORACAO = rampa_mat('coracao', [(0.0, (0.36, 0.025, 0.035)), (1.0, (0.56, 0.08, 0.07))], attr='prof', escala=0.0, rough=0.22, bump=0.45, ruido=120.0, ss=0.15, ruido_mix=600.0, fibra=0.45, fibra_esc=(300, 300, 25))
+    M_CORACAO = rampa_mat('coracao', [(0.0, (0.26, 0.018, 0.025)), (1.0, (0.50, 0.07, 0.06))], attr='prof', escala=0.0, rough=0.22, bump=0.45, ruido=35.0, ss=0.15, ruido_mix=900.0, fibra=0.55, fibra_esc=(320, 30, 320))
 SECAO = {}
 def corte(z_cut, th_dent=None, dent=0.0020, larg_dent=0.035, objs_esconder=(), comp_mm=0.0):
     """Troca corpo, gambeson e couraça por cópias cortadas no plano z_cut e preenche a seção em camadas."""
