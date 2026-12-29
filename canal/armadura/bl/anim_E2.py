@@ -92,7 +92,7 @@ M_MALHA = mat_aco_polido('aco_malha', (0.30, 0.31, 0.33), 0.30, 0.45)
 MAL = malha_aneis(Vector((0.0, _cy, 0)), _TH, _PERF[_ZS[0]], _TH[0], _TH[-1], _ZS[0], _ZS[-1], M_MALHA, saida=0.0044, bv_placa=_bvp)
 # tira os anéis que encostam no acolchoado/corpo/placas em qualquer pose do braço (bordas da fresta, onde o acolchoado estufa)
 _rm = set(); _NR = 84
-for _k in (0.0, -0.035, 0.3, 0.6, 1.0, 1.02):
+for _k in (0.0, -0.035, 0.1, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.02):
     braco(_k); upd(); _bvA = mesh_bvh([GB, body] + PEC)
     for _i, _v in enumerate(MAL.data.vertices):
         if _i // _NR in _rm: continue
@@ -102,6 +102,55 @@ for _k in (0.0, -0.035, 0.3, 0.6, 1.0, 1.02):
 _bm = bmesh.new(); _bm.from_mesh(MAL.data); _bm.verts.ensure_lookup_table()
 bmesh.ops.delete(_bm, geom=[v for v in _bm.verts if v.index // _NR in _rm], context='VERTS'); _bm.to_mesh(MAL.data); _bm.free()
 print('DBG_MALHA', len(MAL.data.vertices) // _NR, 'anéis; tirados', len(_rm))
+# anéis soltos (menos de 3 vizinhos) saem: na fresta a malha é contínua
+_cent = [sum((MAL.data.vertices[i * _NR + j].co for j in range(_NR)), Vector()) / _NR for i in range(len(MAL.data.vertices) // _NR)]
+from mathutils.kdtree import KDTree
+_kd = KDTree(len(_cent))
+for i, c in enumerate(_cent): _kd.insert(c, i)
+_kd.balance(); _comp = [-1] * len(_cent); _nc = 0
+for i0 in range(len(_cent)):
+    if _comp[i0] >= 0: continue
+    _st = [i0]; _comp[i0] = _nc
+    while _st:
+        j = _st.pop()
+        for _, k, _d in _kd.find_range(_cent[j], 0.0085):
+            if _comp[k] < 0: _comp[k] = _nc; _st.append(k)
+    _nc += 1
+_tam = [_comp.count(c) for c in range(_nc)]
+_sol = [i for i, c in enumerate(_cent) if len(_kd.find_range(c, 0.0085)) < 4 or _tam[_comp[i]] < 25]   # anéis soltos e ilhas pequenas
+_bm = bmesh.new(); _bm.from_mesh(MAL.data); _bm.verts.ensure_lookup_table()
+bmesh.ops.delete(_bm, geom=[v for v in _bm.verts if v.index // _NR in set(_sol)], context='VERTS'); _bm.to_mesh(_bm_me := MAL.data); _bm.free()
+print('DBG_SOLTOS', len(_sol))
+# por baixo do espaldar (onde o acolchoado anda com o braço) a malha é de textura no próprio acolchoado (gusset de malha)
+def mat_malha_tex():
+    m = bpy.data.materials.new('malha_textura'); nt = m.node_tree; N = nt.nodes; Lk = nt.links.new; b = N['Principled BSDF']
+    b.inputs['Metallic'].default_value = 1.0; b.inputs['Roughness'].default_value = 0.38
+    tc = N.new('ShaderNodeTexCoord'); def_ = []
+    def anel(ofs):
+        mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1 / 0.0052, 1 / 0.0052, 1 / 0.0052 / 0.62); mp.inputs['Location'].default_value = ofs
+        Lk(tc.outputs['Object'], mp.inputs['Vector'])
+        fr = N.new('ShaderNodeVectorMath'); fr.operation = 'FRACTION'; Lk(mp.outputs[0], fr.inputs[0])
+        sb = N.new('ShaderNodeVectorMath'); sb.operation = 'SUBTRACT'; sb.inputs[1].default_value = (0.5, 0.5, 0.5); Lk(fr.outputs[0], sb.inputs[0])
+        ln = N.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; Lk(sb.outputs[0], ln.inputs[0])
+        d_ = N.new('ShaderNodeMath'); d_.operation = 'SUBTRACT'; d_.inputs[1].default_value = 0.36; Lk(ln.outputs['Value'], d_.inputs[0])
+        a_ = N.new('ShaderNodeMath'); a_.operation = 'ABSOLUTE'; Lk(d_.outputs[0], a_.inputs[0])
+        mr = N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = 0.0; mr.inputs['From Max'].default_value = 0.11; mr.inputs['To Min'].default_value = 1.0; mr.inputs['To Max'].default_value = 0.0
+        Lk(a_.outputs[0], mr.inputs['Value']); return mr.outputs[0]
+    a1 = anel((0, 0, 0)); a2 = anel((0.5, 0.5, 0.5))
+    mx = N.new('ShaderNodeMath'); mx.operation = 'MAXIMUM'; Lk(a1, mx.inputs[0]); Lk(a2, mx.inputs[1])
+    cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = (0.05, 0.045, 0.04, 1); cr.color_ramp.elements[1].color = (0.30, 0.31, 0.33, 1)
+    Lk(mx.outputs[0], cr.inputs['Fac']); Lk(cr.outputs[0], b.inputs['Base Color'])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.9; bp.inputs['Distance'].default_value = 0.0012; Lk(mx.outputs[0], bp.inputs['Height']); Lk(bp.outputs[0], b.inputs['Normal'])
+    return m
+braco(1.0); upd(); _e = GB.evaluated_get(dg()); _m = _e.to_mesh(); _np = len(GB.data.polygons); _sel = []
+_zsh = (arm.matrix_world @ P['upperarm01.R'].head).z
+for _f in _m.polygons[:_np]:
+    _c = GB.matrix_world @ _f.center
+    if _c.x < -0.10 and P_AX.z - 0.02 < _c.z < _zsh + 0.02 and abs(_c.y - _cy) < 0.10: _sel.append(_f.index)
+_e.to_mesh_clear()
+GB.data.materials.append(mat_malha_tex()); _mi = len(GB.data.materials) - 1
+for i in _sel: GB.data.polygons[i].material_index = _mi
+print('DBG_GUSSET', len(_sel))
 _esp = bpy.data.objects['espaldar.R']; _vge = GB.vertex_groups['sob_espaldar.R']; _ngb = len(GB.data.vertices); _sw = GB.modifiers['dentro_esp.R']
 _sw.show_viewport = False; _add = set()
 for _k in (0.2, 0.4, 0.6, 0.8, 0.9, 1.0, 1.02):
