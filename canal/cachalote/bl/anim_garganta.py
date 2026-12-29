@@ -122,7 +122,49 @@ def poe_tubo(t):
     bvh, V = corpo_bvh()
     T = tubo('garganta', TILT, XMIN - 1.6 + min(0.0, s), XMAX + 1.4 + max(0.0, s) + 0.6, raio_t(t, s), 0.55, bvh, pts=V, dx=0.03)
     T.data.materials.append(M_PREG); T.data.materials.append(M_CORT); T.data.materials.append(M_GOR)
-    TUBO[0] = T; return T, bvh, V
+    TUBO[0] = T; poe_muco(t, s, T, bvh); return T, bvh, V
+import random as _r
+_rg = _r.Random(33)
+BOLHAS = [(_rg.uniform(0, 1), _rg.uniform(0.35, math.pi - 0.35), _rg.uniform(0.008, 0.020), _rg.uniform(0.7, 1.3)) for _ in range(70)]
+MUCO = [(_rg.uniform(0, 1), _rg.uniform(0.25, math.pi - 0.25), _rg.uniform(0.010, 0.020), _rg.uniform(0.6, 1.4)) for _ in range(60)]
+M_BOLHA = mat_gota('bolha_muco', (0.95, 0.93, 0.92), 1.33, 0.02); M_MUCO = mat_gota('muco', (0.93, 0.88, 0.80), 1.36, 0.08)
+def poe_muco(t, s, T, bvh):
+    """beat 5: muco escorrendo na parede (preso nela) e bolhas pequenas subindo pelo vão — nada encosta no corpo."""
+    from mathutils.bvhtree import BVHTree
+    vis = sstep(18.0, 19.0, t)
+    if vis <= 0.0:
+        for n in ('bolhas', 'muco'):
+            o = bpy.data.objects.get(n)
+            if o: o.hide_render = True
+        return
+    me = T.data; M = T.matrix_world; bvt = BVHTree.FromPolygons([M @ v.co for v in me.vertices], [p_.vertices[:] for p_ in me.polygons if p_.material_index == 0])
+    x0 = XMIN + s - 0.35; x1 = XMAX + s + 0.35; L_ = x1 - x0; ib, im = [], []
+    def raio_parede(x, th):
+        o = TILT @ Vector((x, 0, 0)); d = (TILT.to_3x3() @ Vector((0, math.sin(th), math.cos(th)))).normalized(); p = o; last = None
+        for _ in range(12):
+            h = bvt.ray_cast(p, d, 1.0)
+            if h[0] is None: break
+            last = h; p = h[0] + d * 0.0005
+        return last, d
+    for k, (u, th, rb, v) in enumerate(BOLHAS[:int(len(BOLHAS) * vis)]):
+        x = x0 + ((u - 0.05 * v * (t - 18.0) / L_ * 3.0) % 1.0) * L_          # sobem (para a boca, -x)
+        h, d = raio_parede(x, th)
+        if h is None: continue
+        c = h[0] - d * (0.010 + rb)
+        nb = bvh.find_nearest(c, 0.05)
+        if nb[0] is not None and nb[3] < rb + 0.004: continue
+        if bvt.find_nearest(c, 0.05)[3] < rb + 0.0015: continue
+        ib.append((c, rb, None, None))
+    for k, (u, th, rm, v) in enumerate(MUCO[:int(len(MUCO) * vis)]):
+        x = x0 + ((u + 0.012 * v * (t - 18.0) / L_) % 1.0) * L_               # escorre devagar (para baixo, +x)
+        h, d = raio_parede(x, th)
+        if h is None: continue
+        c = h[0] - d * rm * 0.35
+        nb = bvh.find_nearest(c, 0.08)
+        if nb[0] is not None and nb[3] < rm * 2.4 + 0.004: continue
+        im.append((c, rm, Vector((0.7, 0.7, 2.4)), AX))
+    if TT: print('MUCO', round(t, 2), len(ib), len(im))
+    esferas('bolhas', ib, M_BOLHA, sub=2).hide_render = False; esferas('muco', im, M_MUCO, sub=2).hide_render = False
 M_PREG = mat_pregas(); M_CORT = mat_corte('corte_garganta', R0, 0.55)
 
 def state(t):
@@ -163,7 +205,7 @@ for f in lista_quadros():
     if CHECK:
         if (f - A_F0) % CHECK_STEP: continue
         RC = corpo_check(arm, [body, cal], tol_mm=0.3); lc, okc = corpo_relatorio(RC, 'G %.2f s' % t); LOG.append('%.2f s: autocolisão %s' % (t, 'ok' if okc else 'FALHA ' + ' | '.join(lc)))
-        CK = ContactCheck(fps=30, tol_mm=0.3, unit_mm=1000); CK.pair('corpo x parede', body, [T], mode='ray'); CK.pair('calcao x parede', cal, [T], mode='ray')
+        CK = ContactCheck(fps=30, tol_mm=0.3, unit_mm=1000); CK.pair('corpo x parede', body, [T], mode='ray'); [CK.pair('corpo x ' + n_, body, [bpy.data.objects[n_]], mode='ray') for n_ in ('bolhas', 'muco') if bpy.data.objects.get(n_) and not bpy.data.objects[n_].hide_render and len(bpy.data.objects[n_].data.vertices)]; CK.pair('calcao x parede', cal, [T], mode='ray')
         if not CONT.hide_render: CK.pair('contorno x corpo', CONT, [body], mode='normal')
         CK.camera(cam, [body, cal, T]); CK.frame(f)
         LOG.append('%.2f s: contato %s' % (t, 'ok' if not CK.fails else '; '.join('%s %s' % (x[2], x[3]) for x in CK.fails)))

@@ -23,7 +23,12 @@ upd()
 wr = arm.matrix_world @ P['wrist.R'].head; f3 = arm.matrix_world @ P['finger3-3.R'].tail; HP0 = (wr + f3) / 2
 CHB = arm.matrix_world @ P['spine03'].head
 DIRB = Vector((HP0.x - CHB.x, HP0.y - CHB.y, 0)).normalized()
-M_LING = mat_lingua()
+M_LING = mat_lingua(); M_GOTA = mat_gota('saliva', (0.97, 0.96, 0.95), 1.34, 0.01)
+import random as _r; _rg = _r.Random(21)
+GOTAS_L = []
+while len(GOTAS_L) < 170:
+    gx, gy = _rg.uniform(-0.30, 0.30), _rg.uniform(-0.30, 0.30)
+    if math.hypot(gx, gy) < 0.32: GOTAS_L.append((gx, gy, _rg.uniform(0.0012, 0.0042) * (1.6 if _rg.random() < 0.12 else 1.0)))
 
 LG_ = [None]
 def lingua(t):
@@ -82,6 +87,18 @@ def lingua(t):
     sm = LG.modifiers.new('esp', 'SOLIDIFY'); sm.thickness = 0.18; sm.offset = -1
     mp = LG.modifiers.new('relevo', 'NODES') if False else None
     LG.data.materials.append(M_LING)
+    # gotas de saliva: presas na superfície (acompanham o escorregão), nunca encostando na mão
+    from mathutils.bvhtree import BVHTree
+    bvl = BVHTree.FromPolygons([v.co for v in me.vertices], [p_.vertices[:] for p_ in me.polygons])
+    it = []
+    for (gx, gy, gr) in GOTAS_L:
+        q = Vector((HP0.x + gx + ox, HP0.y + gy + oy, z0 + 0.5)); h = bvl.ray_cast(q, Vector((0, 0, -1)), 1.0)
+        if h[0] is None: continue
+        c = h[0] + h[1] * gr * 0.30
+        nb = bvh.find_nearest(c, 0.05)
+        if nb[0] is not None and nb[3] < gr + 0.003: continue
+        it.append((c, gr, Vector((1, 1, 0.55)), h[1]))
+    esferas('saliva', it, M_GOTA)
     # a textura da mucosa anda com a superfície (escorregão visível)
     LG.location = (0, 0, 0); LG['slip'] = slip
     LG_[0] = LG; return LG
@@ -120,7 +137,7 @@ for f in lista_quadros():
     LG = state(t); poe_cam(t)
     if CHECK:
         RC = corpo_check(arm, [body, cal], tol_mm=0.3); lc, okc = corpo_relatorio(RC, 'L %.2f s' % t); LOG.append('%.2f s: autocolisão %s' % (t, 'ok' if okc else 'FALHA ' + ' | '.join(lc)))
-        CK = ContactCheck(fps=30, tol_mm=0.3, unit_mm=1000); CK.pair('corpo x lingua', body, [LG], mode='ray'); CK.camera(cam, [body, cal, LG]); CK.frame(f)
+        CK = ContactCheck(fps=30, tol_mm=0.3, unit_mm=1000); CK.pair('corpo x lingua', body, [LG], mode='ray'); CK.pair('corpo x saliva', body, [bpy.data.objects['saliva']], mode='ray'); CK.camera(cam, [body, cal, LG]); CK.frame(f)
         LOG.append('%.2f s: contato %s' % (t, 'ok' if not CK.fails else '; '.join('%s %s' % (x[2], x[3]) for x in CK.fails)))
         print(LOG[-2]); print(LOG[-1]); continue
     sc.render.filepath = out if not TT else os.path.join(A_OUT, 'tt_%05.2f.png' % t); bpy.ops.render.render(write_still=True)

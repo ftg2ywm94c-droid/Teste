@@ -59,9 +59,46 @@ def poe_camara(t):
 def poe_luz(t):
     u = sstep(25.0, 26.6, t)                                                     # sai do escuro da garganta
     L_KEY.data.energy = E_KEY * (0.25 + 0.75 * u); L_FILL.data.energy = E_FILL * (0.35 + 0.65 * u); L_DENTRO.data.energy = E_DENTRO * (0.4 + 0.6 * u)
+import random as _r2
+_rb = _r2.Random(44)
+BOL_A = [(_rb.uniform(-0.8, 0.8), _rb.uniform(0.03, 0.16), _rb.uniform(0.0, 1.0), _rb.uniform(0.018, 0.045), _rb.uniform(0.6, 1.4)) for _ in range(90)]
+M_BOLA = mat_gota('bolha_acido', (1.0, 1.0, 1.0), 1.0 / 1.34, 0.0)
+def poe_bolhas_acido(t):
+    """beat 7: bolhas subindo no líquido da 2ª câmara (só dentro do líquido; longe do personagem, que está na 1ª câmara)."""
+    vis = sstep(29.6, 30.4, t); it = []
+    if vis > 0:
+        for (u, v, ph, rb, sp) in BOL_A[:int(len(BOL_A) * vis)]:
+            zz = ((ph + 0.18 * sp * t) % 1.0)                                   # 0 = fundo, 1 = superfície
+            x = C2.x + u * R2.x * 0.80; y = C2.y + v * R2.y * 0.85
+            zb = C2.z - R2.z * 0.85 + zz * (NIV - 0.008 - rb - (C2.z - R2.z * 0.85))
+            p_ = Vector((x, y, zb)); q = Vector(((p_.x - C2.x) / (R2.x - 0.02 - rb), (p_.y - C2.y) / (R2.y - 0.02 - rb), (p_.z - C2.z) / (R2.z - 0.02 - rb)))
+            if q.length >= 1.0: continue                                        # fica dentro da câmara (não encosta na parede)
+            it.append((p_, rb, None, None))
+    o = esferas('bolhas_acido', it, M_BOLA); o.hide_render = not it
 def state(t):
-    pose_t(t); c, bvh_ = poe_camara(t); poe_luz(t); return c, bvh_
+    pose_t(t); c, bvh_ = poe_camara(t); poe_luz(t); poe_bolhas_acido(t)
+    if NEVOA: poe_nevoa(t)
+    return c, bvh_
 
+# ---------------- névoa leve dentro da 1ª câmara + feixe entrando pelo corte (storyboard: luz volumétrica só nos beats 6 e 7)
+NEVOA = os.environ.get('NEVOA', '1') == '1'
+if NEVOA:
+    import bmesh as _bm
+    b_ = _bm.new(); _bm.ops.create_uvsphere(b_, u_segments=48, v_segments=32, radius=1.0)
+    for v in b_.verts: v.co = Vector((v.co.x * R1.x * 0.97, v.co.y * R1.y * 0.97, v.co.z * R1.z * 0.97))
+    g_ = b_.verts[:] + b_.edges[:] + b_.faces[:]; _bm.ops.bisect_plane(b_, geom=g_, plane_co=(0, 0.02, 0), plane_no=(0, -1, 0), clear_outer=True)
+    _bm.ops.holes_fill(b_, edges=[e for e in b_.edges if e.is_boundary])
+    me_ = bpy.data.meshes.new('nevoa'); b_.to_mesh(me_); b_.free(); NEV = bpy.data.objects.new('nevoa', me_); sc.collection.objects.link(NEV)
+    mv = bpy.data.materials.new('nevoa'); nt_ = mv.node_tree; nt_.nodes.remove(nt_.nodes['Principled BSDF'])
+    pv = nt_.nodes.new('ShaderNodeVolumePrincipled'); pv.inputs['Density'].default_value = 0.35; pv.inputs['Anisotropy'].default_value = 0.45
+    pv.inputs['Color'].default_value = (1.0, 0.86, 0.80, 1); nt_.links.new(pv.outputs[0], nt_.nodes['Material Output'].inputs['Volume']); NEV.data.materials.append(mv)
+    NEV.visible_shadow = False
+    L_FEIXE = luz('Feixe', 'SPOT', C1 + Vector((-0.55, -1.6, 0.9)), C1 + Vector((0.1, 0.25, -0.1)), 160, (1.0, 0.93, 0.85))
+    L_FEIXE.data.spot_size = math.radians(22); L_FEIXE.data.spot_blend = 0.6
+    sc.cycles.volume_bounces = 0; sc.cycles.volume_step_rate = 4.0
+    def poe_nevoa(t):
+        k = relax(t); NEV.location = Vector((0, 0, sobe(t))); NEV.scale = (k, k, k)
+        pv.inputs['Density'].default_value = 0.35 * sstep(25.2, 26.4, t)
 # ---------------- câmera numérica
 cc = (C1 + C2) / 2
 F_C1 = fr(C1 + Vector((0.10, 0.1, 0.02)), Vector((0.02, -1, 0.06)), 2.3, 30)

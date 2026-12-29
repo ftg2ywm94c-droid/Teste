@@ -120,3 +120,29 @@ def camtest_md(nome, rigs, follow=None, fusoes=()):
     out = os.path.join(A_OUT, 'camera_%s.md' % nome); open(out, 'w').write('\n'.join(L) + '\n'); print('\n'.join(L))
     json.dump({k: v for k, v in series.items()}, open(os.path.join(A_OUT, 'vel_%s.json' % nome), 'w'))
     return not fail
+
+# ---------------- instâncias leves (gotas, bolhas, muco): várias esferinhas numa malha só, refeita por quadro
+def mat_gota(nome, cor=(0.95, 0.97, 1.0), ior=1.33, rough=0.02, alpha_cor=None):
+    import bpy
+    m = bpy.data.materials.get(nome)
+    if m: return m
+    m = bpy.data.materials.new(nome); b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*cor, 1); b.inputs['Transmission Weight'].default_value = 1.0
+    b.inputs['IOR'].default_value = ior; b.inputs['Roughness'].default_value = rough
+    return m
+def esferas(nome, itens, mat, sub=2):
+    """itens: [(centro Vector, raio, escala Vector ou None, eixo Vector ou None)] -> um objeto com todas as esferas."""
+    import bpy, bmesh
+    from mathutils import Matrix, Vector
+    o = bpy.data.objects.get(nome)
+    if o: me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
+    bm = bmesh.new()
+    for c, r, esc, eixo in itens:
+        M = Matrix.Translation(c)
+        if eixo is not None: M = M @ Vector((0, 0, 1)).rotation_difference(eixo).to_matrix().to_4x4()
+        e = esc or Vector((1, 1, 1)); M = M @ Matrix.Diagonal((r * e.x, r * e.y, r * e.z, 1.0))
+        bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1.0, matrix=M)
+    for f in bm.faces: f.smooth = True
+    me = bpy.data.meshes.new(nome); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(nome, me); bpy.context.scene.collection.objects.link(o)
+    o.data.materials.append(mat); o.visible_shadow = False
+    return o
