@@ -32,10 +32,10 @@ def braco(k):
     for n in BR: P[n].rotation_quaternion = qpow(Q_BAIXO[n], Q_CIMA[n], k)
 braco(0.0); upd()
 def k_braco(t):
-    """abaixa um pouco (antecipação 26,40–26,85), sobe com freio até 28,35 ('levanta'), passa 3% e assenta (follow-through)."""
-    ant = -0.07 * E('pico_suave', 26.40, 26.85, t)
-    sobe = 1.07 * E('freio', 26.85, 28.35, t)
-    ass = -0.03 * E('pico_suave', 28.35, 28.95, t)
+    """abaixa um pouco (antecipação 26,40–26,85), sobe com freio até 28,35 ('levanta'), passa 2% e assenta em 1,00 (follow-through)."""
+    ant = -0.035 * E('pico_suave', 26.40, 26.85, t) * (1 - E('freio', 26.85, 27.50, t))
+    sobe = 1.02 * E('freio', 26.85, 28.35, t)
+    ass = -0.02 * E('pico_suave', 28.35, 28.95, t)
     return ant + sobe + ass
 
 # ---------------- manopla do atacante (mesmo bloco do quadro de teste aprovado)
@@ -47,6 +47,7 @@ DEDOS = [b.name for b in arm2.pose.bones if b.name.startswith('finger') and b.na
 FA = {n: arm2.pose.bones[n].rotation_euler.copy() for n in DEDOS}
 for o_ in list(bpy.data.objects):
     if o_.name == '_luva_ck': bpy.data.objects.remove(o_, do_unlink=True)
+MAO_OBJS = [MAN] + PLACAS_M; MAO_0 = {o.name: o.matrix_world.copy() for o in MAO_OBJS}
 def dedos(c):
     for n in DEDOS:
         e_ = FA[n]; arm2.pose.bones[n].rotation_euler = (e_.x * c, e_.y * c, e_.z * c)
@@ -88,8 +89,17 @@ def RAIO_Z(th, z):
     zs = _ZS; i = max(0, min(len(zs) - 2, int((z - zs[0]) / 0.01))); w = max(0.0, min(1.0, (z - zs[i]) / 0.01))
     a = float(np.interp(th % (2 * math.pi), _TH, _PERF[zs[i]])); b = float(np.interp(th % (2 * math.pi), _TH, _PERF[zs[i + 1]])); return a * (1 - w) + b * w
 M_MALHA = mat_aco_polido('aco_malha', (0.30, 0.31, 0.33), 0.30, 0.45)
-MAL = malha_aneis(Vector((0.0, _cy, 0)), _TH, _PERF[_ZS[0]], _TH[0], _TH[-1], _ZS[0], _ZS[-1], M_MALHA, bv_placa=_bvp)
+MAL = malha_aneis(Vector((0.0, _cy, 0)), _TH, _PERF[_ZS[0]], _TH[0], _TH[-1], _ZS[0], _ZS[-1], M_MALHA, saida=0.0044, bv_placa=_bvp)
 print('DBG_MALHA', len(MAL.data.vertices) // 84, 'anéis')
+_esp = bpy.data.objects['espaldar.R']; _vge = GB.vertex_groups['sob_espaldar.R']; _ngb = len(GB.data.vertices); _sw = GB.modifiers['dentro_esp.R']
+_sw.show_viewport = False; _add = set()
+for _k in (0.2, 0.4, 0.6, 0.8, 0.9, 1.0, 1.02):
+    braco(_k); upd(); _bve = mesh_bvh([_esp]); _e = GB.evaluated_get(dg()); _m = _e.to_mesh()
+    for _i in range(min(_ngb, len(_m.vertices))):
+        _q = GB.matrix_world @ _m.vertices[_i].co; _hh = _bve.find_nearest(_q, 0.015)
+        if _hh[0] is not None: _add.add(_i)
+    _e.to_mesh_clear()
+_vge.add(sorted(_add), 1.0, 'REPLACE'); _sw.show_viewport = True; print('DBG_SOB_ESP', len(_add))
 braco(0.0); upd()
 TIP_L = Vector((L_LAM, 0, 0))
 T_F = M_F @ TIP_L; D_F = (M_F.to_3x3() @ Vector((1, 0, 0))).normalized()
@@ -100,7 +110,7 @@ def G_lanca(t):
     """depois de agarrar: empurra 4 cm como lança (22,0–24,0) e leva a ponta até a fresta (24,0–28,9) por fora do braço."""
     k1 = E('pico_suave', 22.10, 23.90, t); k2 = E('pico_suave', 23.60, 28.80, t)
     T0 = T_F + D_F * 0.04 * k1
-    Tk = T0.lerp(T_A, k2) + (N_AX * 0.10 + Vector((0, -0.12, 0))) * math.sin(math.pi * k2)   # arco por fora, longe do braço que sobe
+    Tk = T0.lerp(T_A, k2) + (N_AX * 0.15 + Vector((0, -0.15, 0))) * math.sin(math.pi * k2)   # arco por fora, longe do braço que sobe
     R = Quaternion().slerp(Q_AIM, k2).to_matrix().to_4x4()
     return Matrix.Translation(Tk) @ R @ Matrix.Translation(-T_F)
 def poe_cena(t):
@@ -109,9 +119,10 @@ def poe_cena(t):
         k = E('freio', 16.90, 20.90, t); LAM.matrix_world = rigido(M_S0, M_F, PIV, k)
     else:
         LAM.matrix_world = G_lanca(t) @ M_F
-    off = (-npalm * 0.075 - dirD * 0.03) * (1 - E('freio', 19.40, 21.15, t))   # a mão chega aberta
+    off = (-npalm * 0.20 - dirD * 0.06) * (1 - E('freio', 19.20, 21.15, t))   # a mão chega aberta
     G = G_lanca(t) if t >= 21.0 else Matrix()
-    arm2.matrix_world = G @ Matrix.Translation(off) @ ARM2_0
+    GT = G @ Matrix.Translation(off); arm2.matrix_world = GT @ ARM2_0
+    for o in MAO_OBJS: o.matrix_world = GT @ MAO_0[o.name]
     dedos(E('pico_suave', 21.05, 21.93, t))
     upd()
 
@@ -160,6 +171,8 @@ if CHECK:
 for f in lista_quadros():
     t = f / FPS
     poe_cena(t); poe_cam(t); upd()
+    if os.environ.get('DBGREL'):
+        _rl = arm2.matrix_world.inverted() @ LAM.matrix_world; print('DBGREL', round(t,2), [round(x,5) for x in _rl.translation], [round(x,4) for x in _rl.to_euler()])
     if CHECK:
         if f % CHECK_STEP: continue
         RC = corpo_check(arm, [body, GB], tol_mm=0.3); LC, OKC = corpo_relatorio(RC, 'armadura E2 %.2f s' % t)
