@@ -47,6 +47,9 @@ DEDOS = [b.name for b in arm2.pose.bones if b.name.startswith('finger') and b.na
 FA = {n: arm2.pose.bones[n].rotation_euler.copy() for n in DEDOS}
 for o_ in list(bpy.data.objects):
     if o_.name == '_luva_ck': bpy.data.objects.remove(o_, do_unlink=True)
+_ref = set(o.get('borda') for o in bpy.data.objects if o.get('borda'))
+for o_ in [o for o in bpy.data.objects if '_borda' in o.name and o.name not in _ref and o not in PEC]:
+    print('DBG_BORDA_ORFA', o_.name); bpy.data.objects.remove(o_, do_unlink=True)   # sobra da primeira casca do punho (refeita com o sino)
 MAO_OBJS = [MAN] + PLACAS_M; MAO_0 = {o.name: o.matrix_world.copy() for o in MAO_OBJS}
 def dedos(c):
     for n in DEDOS:
