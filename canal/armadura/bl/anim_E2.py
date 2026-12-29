@@ -1,0 +1,175 @@
+# Armadura — mundo E2 (beats 6–8, 16,90–29,20 s), fora do corpo, em macro:
+#   beat 6 (16,90–19,90): a lâmina recua do peitoral e gira ("mudava" 19,38 s);
+#   beat 7 (19,90–24,00): a manopla do atacante fecha no meio da lâmina ("lâmina" 21,93 s) e a espada vira lança curta;
+#   beat 8 (24,00–28,90): a ponta procura a fresta; o braço do defensor abaixa um pouco (antecipação) e sobe ("levanta" 28,35 s),
+#                         abrindo a axila ("axila" 26,96 s).
+# Fusões: S×E2 16,90–17,50 · E2×X 28,60–29,20.
+#   blender -b -P anim_E2.py -- <saida> <quadro_ini> <quadro_fim> [passo]
+import bpy, bmesh, sys, os, math
+from mathutils import Vector, Matrix, Quaternion
+HERE = os.path.dirname(os.path.abspath(__file__))
+exec(open(os.path.join(HERE, 'anim_comum.py')).read())
+_argv = sys.argv; sys.argv = ['blender', '--', A_OUT, 'manopla', str(A_SPP), '0.5']
+_src = open(os.path.join(HERE, 'quadros.py')).read()
+exec(_src[:_src.index("checar_lamina = True")])
+SHOT = 'manopla'
+Z = Vector((0, 0, 1))
+
+# ---------------- braço direito do defensor: pose baixa (atual) e pose levantada (a do quadro de teste aprovado da axila)
+BR = ['upperarm01.R', 'upperarm02.R', 'lowerarm01.R', 'lowerarm02.R']
+for n in BR: P[n].rotation_mode = 'QUATERNION'
+Q_BAIXO = {n: P[n].rotation_quaternion.copy() for n in BR}
+bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='POSE')
+D.aim(arm, P['upperarm01.R'], nrm(-0.86, -0.18, 0.48)); D.aim(arm, P['upperarm02.R'], nrm(-0.86, -0.18, 0.48))
+D.aim(arm, P['lowerarm01.R'], nrm(-0.45, -0.55, 0.70)); D.aim(arm, P['lowerarm02.R'], nrm(-0.45, -0.55, 0.70))
+bpy.ops.object.mode_set(mode='OBJECT'); upd()
+for n in BR: P[n].rotation_mode = 'QUATERNION'
+Q_CIMA = {n: P[n].rotation_quaternion.copy() for n in BR}
+def qpow(q0, q1, k):
+    """q0 → q1 com fator k (aceita k < 0 e k > 1: antecipação e overshoot)."""
+    d = q0.inverted() @ q1; ax, an = d.to_axis_angle(); return q0 @ Quaternion(ax, an * k)
+def braco(k):
+    for n in BR: P[n].rotation_quaternion = qpow(Q_BAIXO[n], Q_CIMA[n], k)
+braco(0.0); upd()
+def k_braco(t):
+    """abaixa um pouco (antecipação 26,40–26,85), sobe com freio até 28,35 ('levanta'), passa 3% e assenta (follow-through)."""
+    ant = -0.07 * E('pico_suave', 26.40, 26.85, t)
+    sobe = 1.07 * E('freio', 26.85, 28.35, t)
+    ass = -0.03 * E('pico_suave', 28.35, 28.95, t)
+    return ant + sobe + ass
+
+# ---------------- manopla do atacante (mesmo bloco do quadro de teste aprovado)
+_m0 = _src.index("if SHOT == 'manopla':"); _m1 = _src.index("def malha_aneis")
+exec('if True:' + _src[_m0 + len("if SHOT == 'manopla':"):_m1])
+F_M = (cam.location.copy(), cf + dirD * 0.07, 30.0)                        # enquadramento aprovado da manopla
+M_F = LAM.matrix_world.copy(); ARM2_0 = arm2.matrix_world.copy()
+DEDOS = [b.name for b in arm2.pose.bones if b.name.startswith('finger') and b.name.endswith('.L')]
+FA = {n: arm2.pose.bones[n].rotation_euler.copy() for n in DEDOS}
+for o_ in list(bpy.data.objects):
+    if o_.name == '_luva_ck': bpy.data.objects.remove(o_, do_unlink=True)
+def dedos(c):
+    for n in DEDOS:
+        e_ = FA[n]; arm2.pose.bones[n].rotation_euler = (e_.x * c, e_.y * c, e_.z * c)
+
+# ---------------- caminho da espada
+def rigido(M_a, M_b, piv_local, k):
+    """interpola duas poses rígidas girando em volta de um ponto da peça (slerp + lerp do pivô)."""
+    pa = M_a @ piv_local; pb = M_b @ piv_local
+    qa = M_a.to_quaternion(); qb = M_b.to_quaternion(); q = qa.slerp(qb, k)
+    pk = pa.lerp(pb, k); R = q.to_matrix().to_4x4()
+    return Matrix.Translation(pk) @ R @ Matrix.Translation(-piv_local)
+PIV = Vector((S_POS, 0, 0))                                                 # ponto da lâmina onde a mão fecha
+# início (16,90): a lâmina acabou de sair do peito, 5 cm à frente da placa (como no fim do corte)
+z_e = pc.z - 0.11; P_e, N_e = ponto_couraca(0.03, z_e)
+t_ = Vector((1, 0, 0)); t_ = (t_ - N_e * t_.dot(N_e)).normalized(); d_e = (t_ * math.cos(math.radians(12)) - Z * math.sin(math.radians(12))); d_e = (d_e - N_e * d_e.dot(N_e)).normalized()
+pousa_lamina(P_e, N_e, d_e, 0.50, folga=0.0004, alvos=PEC + [GB, body])
+M_S0 = Matrix.Translation(N_e * 0.05) @ LAM.matrix_world
+LAM.matrix_world = M_F; upd()
+# alvo da ponta (28,90): 5 cm fora da fresta da axila, com o braço levantado
+braco(1.0); upd()
+_bvg = mesh_bvh([GB]); _zA = pc.z - 0.07; _c = Vector((0.0, (arm.matrix_world @ P['spine01'].head).y + 0.01, _zA))
+_h = _bvg.ray_cast(_c + Vector((-0.40, 0, 0)), Vector((1, 0, 0)), 0.5)
+P_AX = _h[0] if _h[0] is not None else _c + Vector((-0.17, 0, 0)); N_AX = Vector((-1, 0, 0))
+print('DBG_AX', tuple(round(x,3) for x in P_AX), 'ombro', tuple(round(x,3) for x in arm.matrix_world @ P['upperarm01.R'].head), 'pc', tuple(round(x,3) for x in pc), 'cot', tuple(round(x,3) for x in arm.matrix_world @ P['lowerarm01.R'].head), 'T_F', tuple(round(x,3) for x in (M_F @ Vector((L_LAM,0,0)))))
+# malha de anéis na fresta (anéis de verdade, só onde não há placa), perfil medido com o braço levantado
+_ma = _src.index("def malha_aneis"); _mb = _src.index("if SHOT == 'axila':")
+exec(_src[_ma:_mb].replace("r = raio(th) + saida", "r = RAIO_Z(th, z) + saida"))
+_cy = (arm.matrix_world @ P['spine01'].head).y + 0.01; _bvp = mesh_bvh(PEC); _bvgb = mesh_bvh([GB])
+_TH = [math.pi + math.radians(a) for a in range(-70, 71, 2)]; _ZS = [P_AX.z - 0.06 + 0.01 * i for i in range(14)]
+_PERF = {}
+for z_ in _ZS:
+    row = []
+    for th in _TH:
+        d_ = Vector((math.cos(th), math.sin(th), 0)); hh = hits(_bvgb, Vector((0.0, _cy, z_)), d_, 0.35)
+        hh = [h for h in hh if h > 0.06]
+        row.append(max([h for h in hh if h < hh[0] + 0.03]) if hh else 0.16)
+    _PERF[z_] = row
+def RAIO_Z(th, z):
+    zs = _ZS; i = max(0, min(len(zs) - 2, int((z - zs[0]) / 0.01))); w = max(0.0, min(1.0, (z - zs[i]) / 0.01))
+    a = float(np.interp(th % (2 * math.pi), _TH, _PERF[zs[i]])); b = float(np.interp(th % (2 * math.pi), _TH, _PERF[zs[i + 1]])); return a * (1 - w) + b * w
+M_MALHA = mat_aco_polido('aco_malha', (0.30, 0.31, 0.33), 0.30, 0.45)
+MAL = malha_aneis(Vector((0.0, _cy, 0)), _TH, _PERF[_ZS[0]], _TH[0], _TH[-1], _ZS[0], _ZS[-1], M_MALHA, bv_placa=_bvp)
+print('DBG_MALHA', len(MAL.data.vertices) // 84, 'anéis')
+braco(0.0); upd()
+TIP_L = Vector((L_LAM, 0, 0))
+T_F = M_F @ TIP_L; D_F = (M_F.to_3x3() @ Vector((1, 0, 0))).normalized()
+D_A = (-N_AX * 0.92 + Z * 0.20 + Vector((0, 1, 0)) * 0.30).normalized()       # entra na fresta de baixo para cima, vinda da frente
+T_A = P_AX + N_AX * 0.05 - D_A * 0.0
+Q_AIM = D_F.rotation_difference(D_A)
+def G_lanca(t):
+    """depois de agarrar: empurra 4 cm como lança (22,0–24,0) e leva a ponta até a fresta (24,0–28,9) por fora do braço."""
+    k1 = E('pico_suave', 22.10, 23.90, t); k2 = E('pico_suave', 23.60, 28.80, t)
+    T0 = T_F + D_F * 0.04 * k1
+    Tk = T0.lerp(T_A, k2) + (N_AX * 0.10 + Vector((0, -0.12, 0))) * math.sin(math.pi * k2)   # arco por fora, longe do braço que sobe
+    R = Quaternion().slerp(Q_AIM, k2).to_matrix().to_4x4()
+    return Matrix.Translation(Tk) @ R @ Matrix.Translation(-T_F)
+def poe_cena(t):
+    braco(k_braco(t))
+    if t < 21.0:                                                            # a espada vem do peito até a posição da pegada
+        k = E('freio', 16.90, 20.90, t); LAM.matrix_world = rigido(M_S0, M_F, PIV, k)
+    else:
+        LAM.matrix_world = G_lanca(t) @ M_F
+    off = (-npalm * 0.075 - dirD * 0.03) * (1 - E('freio', 19.40, 21.15, t))   # a mão chega aberta
+    G = G_lanca(t) if t >= 21.0 else Matrix()
+    arm2.matrix_world = G @ Matrix.Translation(off) @ ARM2_0
+    dedos(E('pico_suave', 21.05, 21.93, t))
+    upd()
+
+# ---------------- câmera numérica
+def quadro(alvo, de, dist, lens):
+    return (alvo + de.normalized() * dist, alvo.copy(), lens)
+F6 = quadro(P_e + Z * 0.06 + N_e * 0.10, N_e * 0.9 + Z * 0.35 + Vector((0.4, 0, 0)), 0.62, 32.0)
+_TM = T_A + D_A * 0.0
+F8 = quadro(P_AX + Z * 0.05 + N_AX * 0.05 + Vector((0, -0.03, 0)), N_AX * 0.55 + Vector((0, -0.83, 0)) + Z * 0.06, 0.64, 30.0)
+E2_MOVES = [
+    Move(16.20, 19.38, 'freio', 'pull-out subindo, a lâmina recua do peito', 'mudava', to=F6),
+    Move(18.60, 21.93, 'pico_suave', 'push-in deslizando para a manopla', 'lâmina', to=F_M),
+    Move(21.40, 24.00, 'pico_suave', 'deriva descendo', '(lança)', scale=1.07, lift=-0.015),
+    Move(23.40, 26.96, 'pico_suave', 'desliza para a axila e sobe', 'axila', to=F8),
+    Move(25.90, 30.00, 'pico_suave', 'deriva aproximando (entra na fusão do corte)', '(fusão)', scale=1.10, truck=+0.02, lift=+0.01),
+]
+_S0 = quadro(P_e + Z * 0.02, N_e + Z * 0.20, 0.42, 32.0)
+CAM_E2 = Rig(*_S0, E2_MOVES)
+FOCO = [P_e]
+def poe_cam(t):
+    L_, T_, N_ = CAM_E2.at(t); cam.location = L_; cam.rotation_euler = (T_ - L_).to_track_quat('-Z', 'Y').to_euler(); cd.lens = N_
+    cd.dof.use_dof = True; cd.dof.focus_distance = (T_ - L_).length; cd.dof.aperture_fstop = 5.6
+
+if CAMTEST:
+    camtest_md('E2', [('E2 (manopla e axila)', 16.90, 29.20, CAM_E2)]); raise SystemExit
+
+# ---------------- render e conferências
+r = sc.render; r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = A_SPP; sc.cycles.use_denoising = True
+r.resolution_x, r.resolution_y = A_RES; r.resolution_percentage = 100; r.use_persistent_data = True
+sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
+if os.environ.get('THREADS'): r.threads_mode = 'FIXED'; r.threads = int(os.environ['THREADS'])
+if CHECK:
+    exec(open(os.path.join(ROOT, 'tools', 'check_corpo.py')).read()); exec(open(os.path.join(ROOT, 'tools', 'check_contact.py')).read())
+    CK = ContactCheck(fps=30, tol_mm=0.3, unit_mm=1000)
+    CK.pair('lâmina x armadura/corpo', LAM, PEC + [GB, body], mode='ray'); CK.pair('armadura x lâmina', COU, [LAM], mode='ray')
+    for o_ in PUNHO: CK.pair('%s x armadura/corpo' % o_.name, o_, PEC + [GB, body], mode='ray')
+    CK.pair('luva x lâmina', MAN, [LAM], mode='ray'); CK.pair('lâmina x luva/placas da manopla', LAM, [MAN] + PLACAS_M, mode='ray')
+    for o_ in PLACAS_M:
+        if '_borda' in o_.name: continue
+        CK.pair('%s x lâmina' % o_.name, o_, [LAM], mode='ray')
+    CK.pair('manopla x defensor', MAN, PEC + [GB, body], mode='ray'); CK.pair('malha x acolchoado/corpo/placas', MAL, [GB, body] + PEC, mode='ray'); CK.pair('lâmina x malha', LAM, [MAL], mode='ray')
+    CK.pair('corpo x placas', body, PEC, mode='ray'); CK.pair('gambeson x placas', GB, PEC, mode='ray'); CK.pair('corpo x gambeson', body, [GB], mode='ray')
+    _braco = [o for o in PEC if o.name.split('_borda')[0].endswith('.R') and not o.name.startswith('_')]
+    for o_ in _braco: CK.pair('%s x outras placas' % o_.name, o_, [x for x in PEC if x.name.split('_borda')[0] != o_.name.split('_borda')[0]], mode='ray')
+    LOG = []
+for f in lista_quadros():
+    t = f / FPS
+    poe_cena(t); poe_cam(t); upd()
+    if CHECK:
+        if f % CHECK_STEP: continue
+        RC = corpo_check(arm, [body, GB], tol_mm=0.3); LC, OKC = corpo_relatorio(RC, 'armadura E2 %.2f s' % t)
+        LOG.append('%.2f s: autocolisão %s' % (t, 'ok' if OKC else 'FALHA'))
+        CK.camera(cam, [body, GB, LAM, MAN, MAL] + PUNHO + PEC + PLACAS_M); CK.frame(f)
+        continue
+    r.filepath = os.path.join(A_OUT, ('tt_%05.2f.png' % t) if TT else ('f_%04d.png' % f))
+    if os.path.exists(r.filepath) and not TT: continue
+    bpy.ops.render.render(write_still=True)
+if CHECK:
+    rel = os.path.join(A_OUT, 'check_E2_%d_%d.md' % (A_F0, A_F1)); CK.report(rel, title='Contato — armadura mundo E2')
+    with open(rel, 'a') as fh: fh.write('\n' + '\n'.join(LOG) + '\n')
+    print('\n'.join(LOG))
