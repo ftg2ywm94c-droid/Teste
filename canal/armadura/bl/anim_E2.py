@@ -90,7 +90,18 @@ def RAIO_Z(th, z):
     a = float(np.interp(th % (2 * math.pi), _TH, _PERF[zs[i]])); b = float(np.interp(th % (2 * math.pi), _TH, _PERF[zs[i + 1]])); return a * (1 - w) + b * w
 M_MALHA = mat_aco_polido('aco_malha', (0.30, 0.31, 0.33), 0.30, 0.45)
 MAL = malha_aneis(Vector((0.0, _cy, 0)), _TH, _PERF[_ZS[0]], _TH[0], _TH[-1], _ZS[0], _ZS[-1], M_MALHA, saida=0.0044, bv_placa=_bvp)
-print('DBG_MALHA', len(MAL.data.vertices) // 84, 'anéis')
+# tira os anéis que encostam no acolchoado/corpo/placas em qualquer pose do braço (bordas da fresta, onde o acolchoado estufa)
+_rm = set(); _NR = 84
+for _k in (0.0, -0.035, 0.3, 0.6, 1.0, 1.02):
+    braco(_k); upd(); _bvA = mesh_bvh([GB, body] + PEC)
+    for _i, _v in enumerate(MAL.data.vertices):
+        if _i // _NR in _rm: continue
+        _q = MAL.matrix_world @ _v.co; _hh = _bvA.find_nearest(_q, 0.004)
+        if _hh[0] is None: continue
+        if (_q - _hh[0]).dot(_hh[1]) < 0.0006: _rm.add(_i // _NR)
+_bm = bmesh.new(); _bm.from_mesh(MAL.data); _bm.verts.ensure_lookup_table()
+bmesh.ops.delete(_bm, geom=[v for v in _bm.verts if v.index // _NR in _rm], context='VERTS'); _bm.to_mesh(MAL.data); _bm.free()
+print('DBG_MALHA', len(MAL.data.vertices) // _NR, 'anéis; tirados', len(_rm))
 _esp = bpy.data.objects['espaldar.R']; _vge = GB.vertex_groups['sob_espaldar.R']; _ngb = len(GB.data.vertices); _sw = GB.modifiers['dentro_esp.R']
 _sw.show_viewport = False; _add = set()
 for _k in (0.2, 0.4, 0.6, 0.8, 0.9, 1.0, 1.02):
@@ -110,7 +121,9 @@ def G_lanca(t):
     """depois de agarrar: empurra 4 cm como lança (22,0–24,0) e leva a ponta até a fresta (24,0–28,9) por fora do braço."""
     k1 = E('pico_suave', 22.10, 23.90, t); k2 = E('pico_suave', 23.60, 28.80, t)
     T0 = T_F + D_F * 0.04 * k1
-    Tk = T0.lerp(T_A, k2) + (N_AX * 0.15 + Vector((0, -0.15, 0))) * math.sin(math.pi * k2)   # arco por fora, longe do braço que sobe
+    W_ = T_A + Vector((0, -0.22, 0)) + N_AX * 0.06                     # espera na frente da fresta enquanto o braço sobe
+    kA = E('pico_suave', 23.60, 27.60, t); kB = E('pico_suave', 27.00, 28.80, t)
+    Tk = T0 + (W_ - T0) * kA + (T_A - W_) * kB
     R = Quaternion().slerp(Q_AIM, k2).to_matrix().to_4x4()
     return Matrix.Translation(Tk) @ R @ Matrix.Translation(-T_F)
 def poe_cena(t):
