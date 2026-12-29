@@ -99,7 +99,7 @@ def _nos_malha(N, L, b):
     return b
 
 # ------------------------------------------------------------------ casca de aço em volta de um eixo
-def casca(name, p0, p1, bvh, u_ref, osso, arm, folga=0.006, n_ang=128, dz=0.008, manter=None, esp=0.0025, conv=6, liso=6, rmin=0.03, borda=0.0028, R_in=None, extra=0.0):
+def casca(name, p0, p1, bvh, u_ref, osso, arm, folga=0.006, n_ang=128, dz=0.008, manter=None, esp=0.0025, conv=6, liso=6, rmin=0.03, borda=0.0028, R_in=None, extra=0.0, rmax=None):
     """Tubo ao longo de p0→p1. Raio(t, θ) = última superfície do alvo na direção θ + folga, convexificado em θ e suavizado.
     manter(t, θ) → False remove a face (cava do braço, decote). Rígida ao `osso`."""
     a = (p1 - p0); Ltot = a.length; a.normalize(); u = (u_ref - a * u_ref.dot(a)).normalized(); v = a.cross(u)
@@ -113,7 +113,9 @@ def casca(name, p0, p1, bvh, u_ref, osso, arm, folga=0.006, n_ang=128, dz=0.008,
             for _ in range(10):
                 h = bvh.ray_cast(p, d, 1.0)
                 if h[0] is None: break
-                far = (h[0] - o).dot(d); p = h[0] + d * 0.001
+                fd_ = (h[0] - o).dot(d)
+                if rmax is not None and fd_ > rmax: break
+                far = fd_; p = h[0] + d * 0.001
             if far is not None: R[i, j] = far + folga
     # buracos (sem acerto) → vizinhos
     for _ in range(40):

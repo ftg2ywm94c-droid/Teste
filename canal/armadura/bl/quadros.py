@@ -229,17 +229,75 @@ def hits(bv, o, d, maxd=0.6):
         t0 += (h[0] - p).length; out.append(t0); p = h[0] + d * 1e-5; t0 += 1e-5
     return out
 M_PELE_C = M_GAMB_C = M_ACO_C = M_OSSO = M_CORACAO = None
+def mat_tecidos(nome='corte_corpo'):
+    """Corte do tronco por profundidade 'prof' (m, a partir da pele): epiderme fina, derme rosada, gordura em lóbulos amarelos com septos,
+    fáscia branca, músculo vermelho em feixes (perimísio), pleura e pulmão esponjoso com vasinhos. Bordas onduladas, superfície úmida."""
+    m = bpy.data.materials.new(nome); nt = m.node_tree; N = nt.nodes; Lk = nt.links.new; b = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord'); at = N.new('ShaderNodeAttribute'); at.attribute_name = 'prof'
+    def nz(sc_, det=4.0, tipo='ShaderNodeTexNoise'):
+        n_ = N.new(tipo); n_.inputs['Scale'].default_value = sc_
+        if tipo == 'ShaderNodeTexNoise': n_.inputs['Detail'].default_value = det
+        Lk(tc.outputs['Object'], n_.inputs['Vector']); return n_
+    def math(op, a, b_=None, v=None):
+        n_ = N.new('ShaderNodeMath'); n_.operation = op
+        (Lk(a, n_.inputs[0]) if not isinstance(a, float) else n_.inputs[0].__setattr__('default_value', a))
+        if b_ is not None: (Lk(b_, n_.inputs[1]) if not isinstance(b_, float) else n_.inputs[1].__setattr__('default_value', b_))
+        return n_.outputs[0]
+    def rgb(c): n_ = N.new('ShaderNodeRGB'); n_.outputs[0].default_value = (*c, 1); return n_.outputs[0]
+    def mix(fac, a, b_, tipo='MIX'):
+        n_ = N.new('ShaderNodeMix'); n_.data_type = 'RGBA'; n_.blend_type = tipo
+        (Lk(fac, n_.inputs['Factor']) if not isinstance(fac, float) else n_.inputs['Factor'].__setattr__('default_value', fac))
+        Lk(a, n_.inputs[6]); Lk(b_, n_.inputs[7]); return n_.outputs[2]
+    def faixa(v, a, b_):   # 0 → 1 entre a e b_
+        n_ = N.new('ShaderNodeMapRange'); n_.inputs['From Min'].default_value = a; n_.inputs['From Max'].default_value = b_; n_.clamp = True; Lk(v, n_.inputs['Value']); return n_.outputs[0]
+    # profundidade com borda ondulada (±0,5 mm)
+    w_ = nz(70.0, 3.0); pr = math('ADD', at.outputs['Fac'], math('MULTIPLY', math('SUBTRACT', w_.outputs['Fac'], 0.5), 0.0011))
+    # pele: epiderme (0–0,35 mm) mais escura, derme rosada com papilas
+    n_d = nz(900.0, 6.0); derme = mix(n_d.outputs['Fac'], rgb((0.70, 0.40, 0.33)), rgb((0.80, 0.50, 0.42)))
+    pele = mix(faixa(pr, 0.0003, 0.0005), rgb((0.55, 0.33, 0.25)), derme)
+    # gordura: lóbulos (Voronoi) amarelos com variação + septos finos rosados
+    vg = nz(380.0, tipo='ShaderNodeTexVoronoi'); vg.feature = 'DISTANCE_TO_EDGE'
+    vgc = nz(380.0, tipo='ShaderNodeTexVoronoi'); lob = mix(vgc.outputs['Color'], rgb((0.80, 0.52, 0.10)), rgb((0.95, 0.72, 0.22)))
+    gord = mix(faixa(vg.outputs['Distance'], 0.0, 0.035), rgb((0.70, 0.36, 0.26)), lob)
+    # músculo: feixes (perimísio claro e fino), fibras com variação de vermelho
+    vm = nz(260.0, tipo='ShaderNodeTexVoronoi'); vm.feature = 'DISTANCE_TO_EDGE'; vm.inputs['Randomness'].default_value = 0.85
+    vmc = nz(260.0, tipo='ShaderNodeTexVoronoi'); fib = nz(2600.0, 2.0)
+    feixe = mix(vmc.outputs['Color'], rgb((0.30, 0.020, 0.018)), rgb((0.44, 0.045, 0.035)))
+    feixe = mix(0.5, feixe, rgb((0.38, 0.03, 0.025)))
+    feixe = mix(fib.outputs['Fac'], mix(1.0, feixe, rgb((0.85, 0.85, 0.85)), 'MULTIPLY'), feixe)
+    musc = mix(faixa(vm.outputs['Distance'], 0.0, 0.018), rgb((0.48, 0.12, 0.10)), feixe)
+    # pulmão: rosado esponjoso (alvéolos) com vasinhos escuros
+    va = nz(420.0, tipo='ShaderNodeTexVoronoi'); va.feature = 'DISTANCE_TO_EDGE'
+    pul = mix(faixa(va.outputs['Distance'], 0.0, 0.12), rgb((0.42, 0.12, 0.15)), rgb((0.74, 0.34, 0.38)))
+    vs = nz(55.0, 8.0); vaso = faixa(math('ABSOLUTE', math('SUBTRACT', vs.outputs['Fac'], 0.5)), 0.012, 0.0)
+    pul = mix(vaso, pul, rgb((0.45, 0.06, 0.08)))
+    # empilha por profundidade, com membranas finas (fáscia e pleura brancas)
+    c = mix(faixa(pr, 0.0024, 0.0027), pele, gord)
+    c = mix(faixa(pr, 0.0098, 0.0101), c, rgb((0.90, 0.86, 0.80)))          # fáscia
+    c = mix(faixa(pr, 0.0106, 0.0110), c, musc)
+    c = mix(faixa(pr, 0.0395, 0.0399), c, rgb((0.92, 0.80, 0.80)))          # pleura
+    c = mix(faixa(pr, 0.0405, 0.0410), c, pul)
+    at2 = N.new('ShaderNodeAttribute'); at2.attribute_name = 'comp'
+    c = mix(at2.outputs['Fac'], c, mix(1.0, c, rgb((0.62, 0.52, 0.48)), 'MULTIPLY'))
+    Lk(c, b.inputs['Base Color'])
+    # úmido: rugosidade baixa no músculo/pulmão, verniz fino
+    rg = N.new('ShaderNodeMapRange'); Lk(pr, rg.inputs['Value']); rg.inputs['From Min'].default_value = 0.002; rg.inputs['From Max'].default_value = 0.011
+    rg.inputs['To Min'].default_value = 0.45; rg.inputs['To Max'].default_value = 0.30; Lk(rg.outputs[0], b.inputs['Roughness'])
+    b.inputs['Coat Weight'].default_value = 0.35; b.inputs['Coat Roughness'].default_value = 0.18
+    b.inputs['Subsurface Weight'].default_value = 0.12; b.inputs['Subsurface Radius'].default_value = (0.003, 0.0012, 0.0008)
+    hb = math('ADD', math('MULTIPLY', vm.outputs['Distance'], 0.6), math('MULTIPLY', vg.outputs['Distance'], 0.4))
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.25; bp.inputs['Distance'].default_value = 0.0004; Lk(hb, bp.inputs['Height']); Lk(bp.outputs[0], b.inputs['Normal'])
+    return m
 def materiais_corte():
     global M_PELE_C, M_GAMB_C, M_ACO_C, M_OSSO, M_CORACAO
     # prof em metros a partir da pele: pele 0–2,5 mm, gordura –9 mm, músculo –28 mm, depois pulmão (rosado, esponjoso)
-    M_PELE_C = rampa_mat('corte_corpo', [(0.0, (0.80, 0.50, 0.40)), (0.0025, (0.92, 0.74, 0.30)), (0.010, (0.55, 0.04, 0.035)), (0.040, (0.78, 0.33, 0.37))],
-                         escala=1.0, rough=0.26, bump=0.5, ruido=220.0, ss=0.2, ruido_mix=1.0, fibra=0.5, fibra_esc=(260, 260, 30), alveolo=420.0)
+    M_PELE_C = mat_tecidos()
     M_GAMB_C = rampa_mat('corte_gambeson', [(0.0, (0.30, 0.24, 0.15)), (0.06, (0.62, 0.54, 0.40)), (0.94, (0.30, 0.24, 0.15))], attr='prof', escala=1.0, rough=0.95, bump=0.9, ruido=380.0, ruido_mix=30.0, fibra=0.55, fibra_esc=(420, 420, 90), costura=30.0)
     M_ACO_C = mat_aco_polido('aco_corte', (0.66, 0.68, 0.72), 0.22, 0.34)
     M_OSSO = rampa_mat('osso', [(0.0, (0.88, 0.82, 0.66)), (1.0, (0.95, 0.91, 0.80))], attr='prof', escala=0.0, rough=0.55, bump=0.6, ruido=260.0, voro=True)
     global M_MEDULA
     M_MEDULA = rampa_mat('medula', [(0.0, (0.62, 0.36, 0.26)), (1.0, (0.72, 0.48, 0.34))], attr='prof', escala=0.0, rough=0.5, bump=0.8, ruido=500.0, voro=True)
-    M_CORACAO = rampa_mat('coracao', [(0.0, (0.42, 0.03, 0.04)), (1.0, (0.55, 0.08, 0.07))], attr='prof', escala=0.0, rough=0.25, bump=0.2, ruido=300.0, ss=0.2)
+    M_CORACAO = rampa_mat('coracao', [(0.0, (0.36, 0.025, 0.035)), (1.0, (0.56, 0.08, 0.07))], attr='prof', escala=0.0, rough=0.22, bump=0.45, ruido=120.0, ss=0.15, ruido_mix=600.0, fibra=0.45, fibra_esc=(300, 300, 25))
 SECAO = {}
 def corte(z_cut, th_dent=None, dent=0.0020, larg_dent=0.035, objs_esconder=(), comp_mm=0.0):
     """Troca corpo, gambeson e couraça por cópias cortadas no plano z_cut e preenche a seção em camadas."""
@@ -413,15 +471,75 @@ if SHOT == 'manopla':
     bsdf = ntm.nodes['Principled BSDF']; mxc = ntm.nodes.new('ShaderNodeMix'); mxc.data_type = 'RGBA'; ntm.links.new(mn_.outputs[0], mxc.inputs['Factor'])
     mxc.inputs[6].default_value = (0.05, 0.05, 0.055, 1); mxc.inputs[7].default_value = (0.48, 0.50, 0.53, 1); ntm.links.new(mxc.outputs[2], bsdf.inputs['Base Color'])
     bp2 = ntm.nodes.new('ShaderNodeBump'); bp2.inputs['Strength'].default_value = 0.8; bp2.inputs['Distance'].default_value = 0.002; ntm.links.new(mn_.outputs[0], bp2.inputs['Height']); ntm.links.new(bp2.outputs[0], bsdf.inputs['Normal'])
-    gm.data.materials.clear(); gm.data.materials.append(M_MAN)
+    # luva de couro por baixo (palma e entre as placas)
+    M_COURO = bpy.data.materials.new('couro_luva'); ntc = M_COURO.node_tree; bc_ = ntc.nodes['Principled BSDF']
+    tcc = ntc.nodes.new('ShaderNodeTexCoord'); vz = ntc.nodes.new('ShaderNodeTexVoronoi'); vz.inputs['Scale'].default_value = 900; ntc.links.new(tcc.outputs['Object'], vz.inputs['Vector'])
+    nzc = ntc.nodes.new('ShaderNodeTexNoise'); nzc.inputs['Scale'].default_value = 120; ntc.links.new(tcc.outputs['Object'], nzc.inputs['Vector'])
+    crc = ntc.nodes.new('ShaderNodeValToRGB'); crc.color_ramp.elements[0].color = (0.018, 0.014, 0.011, 1); crc.color_ramp.elements[1].color = (0.05, 0.036, 0.026, 1)
+    ntc.links.new(nzc.outputs['Fac'], crc.inputs['Fac']); ntc.links.new(crc.outputs[0], bc_.inputs['Base Color']); bc_.inputs['Roughness'].default_value = 0.42
+    bpc = ntc.nodes.new('ShaderNodeBump'); bpc.inputs['Strength'].default_value = 0.35; ntc.links.new(vz.outputs['Distance'], bpc.inputs['Height']); ntc.links.new(bpc.outputs[0], bc_.inputs['Normal'])
+    dsp.strength = 0.0022
+    gm.data.materials.clear(); gm.data.materials.append(M_COURO)
     for f in gm.data.polygons: f.use_smooth = True
+    # placas articuladas de aço por cima (lâminas dos dedos, placa dos nós, dorso da mão, punho em sino), cada uma rígida no seu osso
+    GVr, GFr = _rest_coords_full(gm, arm2)
+    gw = {g.index: g.name for g in gm.vertex_groups}
+    def bvh_ossos(nomes, wmin=0.35):
+        ok = [sum(x.weight for x in gm.data.vertices[i].groups if gw.get(x.group) in nomes) > wmin for i in range(len(gm.data.vertices))]
+        nvb = len(gm.data.vertices)
+        F_ = [f for f in GFr if all(q < nvb and ok[q] for q in f)]
+        return BVHTree.FromPolygons(GVr, F_)
+    M2w = arm2.matrix_world
+    def rh2(n): return M2w @ arm2.data.bones[n].head_local
+    def rt2(n): return M2w @ arm2.data.bones[n].tail_local
+    def dorso(n): return -(M2w.to_3x3() @ arm2.data.bones[n].matrix_local.col[2].xyz).normalized()
+    PLACAS_M = []; PLACA_DEDO = {f: [] for f in range(1, 6)}; PL_NOMES = {}
+    M_PL = mat_aco_polido('aco_placas_manopla', (0.56, 0.58, 0.61), 0.18, 0.34)
+    def placa(nome, p0, p1, nomes_bvh, osso, u_ref, folga, corte_cos, n_ang=40, dz=0.0022, esp=0.0011, borda=0.0007, flare=0.0, rmax=0.035):
+        bv_ = bvh_ossos(nomes_bvh)
+        ob_ = casca(nome, p0, p1, bv_, u_ref, osso, arm2, folga=folga, n_ang=n_ang, dz=dz, manter=lambda t, th: math.cos(th) > corte_cos,
+                    esp=esp, conv=4, liso=3, rmin=0.004, borda=borda, rmax=rmax)
+        if flare:
+            R0_ = _ULTIMO_R.copy(); bpy.data.objects.remove(ob_)
+            tt_ = np.linspace(0, 1, R0_.shape[0])[:, None]
+            ob_ = casca(nome, p0, p1, None, u_ref, osso, arm2, n_ang=n_ang, dz=dz, manter=lambda t, th: math.cos(th) > corte_cos, esp=esp, conv=0, liso=0, borda=borda, R_in=R0_ + flare * tt_ ** 2)
+        _bt = bvh_ossos(nomes_bvh, 0.05)                        # empurra para fora o que a suavização da borda puxou para dentro da luva
+        for v_ in ob_.data.vertices:
+            hh_ = _bt.find_nearest(v_.co, 0.03)
+            if hh_[0] is None: continue
+            dd_ = (v_.co - hh_[0]).dot(hh_[1])
+            if dd_ < folga * 0.85: v_.co = v_.co + hh_[1] * (folga * 0.85 - dd_)
+        if 'borda' in ob_:
+            rb_ = bpy.data.objects[ob_['borda']]
+            for v_ in rb_.data.vertices:
+                hh_ = _bt.find_nearest(v_.co, 0.03)
+                if hh_[0] is None: continue
+                dd_ = (v_.co - hh_[0]).dot(hh_[1])
+                if dd_ < folga * 0.85: v_.co = v_.co + hh_[1] * (folga * 0.85 - dd_)
+        sd_ = ob_.modifiers.get('espessura'); sd_.use_even_offset = False; sd_.use_quality_normals = True   # sem espinhos em vértice agudo
+        bv_ = ob_.modifiers.get('borda'); bv_.use_clamp_overlap = True; bv_.width = 0.0004
+        obs_ = [ob_] + ([bpy.data.objects[ob_['borda']]] if 'borda' in ob_ else [])
+        for o_ in obs_: o_.data.materials.clear(); o_.data.materials.append(M_PL)
+        PLACAS_M.extend(obs_); PL_NOMES[ob_.name] = set(nomes_bvh); return obs_
+    for f in range(1, 6):
+        for j in ((2, 3) if f == 1 else (1, 2, 3)):
+            n_ = 'finger%d-%d.L' % (f, j); h_, t_ = rh2(n_), rt2(n_); ax_ = t_ - h_
+            p0_ = h_ + ax_ * 0.14; p1_ = t_ - ax_ * (0.02 if j == 3 else 0.12)
+            PLACA_DEDO[f] += placa('lame_%d_%d' % (f, j), p0_, p1_, {n_}, n_, dorso(n_), 0.0034, (0.55 if f == 5 else (0.45 if j == 1 else 0.30)), n_ang=48)
+    k0, k1 = rh2('finger2-1.L'), rh2('finger5-1.L'); kax = (k1 - k0).normalized()
+    placa('placa_nos', k0 - kax * 0.010, k1 + kax * 0.008, {'metacarpal1.L', 'metacarpal2.L', 'metacarpal3.L', 'metacarpal4.L', 'finger2-1.L', 'finger3-1.L', 'finger4-1.L', 'finger5-1.L'},
+          'metacarpal3.L', dorso('metacarpal3.L'), 0.0062, 0.30, n_ang=56, dz=0.0025)
+    placa('placa_dorso', rh2('wrist.L') + (rh2('metacarpal3.L') - rh2('wrist.L')) * 0.6, rh2('metacarpal3.L') + (rt2('metacarpal3.L') - rh2('metacarpal3.L')) * 0.40,
+          {'metacarpal2.L', 'metacarpal3.L', 'metacarpal4.L'}, 'metacarpal3.L', dorso('metacarpal3.L'), 0.0044, 0.40, n_ang=56, dz=0.003)
+    w0 = rt2('lowerarm02.L'); fa = (rh2('lowerarm02.L') - w0).normalized()
+    placa('punho', w0 + fa * 0.014, w0 + fa * 0.125, {'lowerarm02.L', 'lowerarm01.L', 'wrist.L'}, 'lowerarm02.L', dorso('wrist.L'), 0.0110, -1.1, n_ang=64, dz=0.004, esp=0.0016, borda=0.0012, flare=0.016)
     NG = len(gm.data.vertices); upd(); _e = gm.evaluated_get(dg()); print('DBG_MAN', NG, len(keep), len(_e.data.vertices), [m.name for m in gm.modifiers], tuple(round(x,3) for x in (arm2.matrix_world @ P2['wrist.L'].head)))
     def manopla_verts():
         e = gm.evaluated_get(dg()); m = e.to_mesh(); V = [gm.matrix_world @ v.co for v in m.vertices[:NG]]; e.to_mesh_clear(); return V
     def bw(n): return arm2.matrix_world @ P2[n].head
     def bt(n): return arm2.matrix_world @ P2[n].tail
     # lado da palma: para onde a ponta do dedo médio anda quando dobra
-    _ids = [v.index for v in gm.data.vertices if any(gim[x.group].startswith(('finger2-3', 'finger3-3', 'finger4-3')) and x.weight > 0.5 for x in v.groups)]
+    _ids = [v.index for v in gm.data.vertices if any(gim.get(x.group, '_').startswith(('finger2-3', 'finger3-3', 'finger4-3')) and x.weight > 0.5 for x in v.groups)]
     def _cent(): V = manopla_verts(); return sum((V[i] for i in _ids), Vector()) / max(1, len(_ids))
     c0_ = _cent()
     for f in (2, 3, 4):
@@ -447,14 +565,17 @@ if SHOT == 'manopla':
     print('FOLGA_PALMA_mm', round(folga * 1000, 2)); _g = LAM.matrix_world.translation; print('DBG_G', [tuple(round(x,3) for x in v) for v in (Ppalm, npalm, dirD, va, vf, mid, _g, LAM.matrix_world @ Vector((S_POS,0,0)), bt('finger3-3.L'), bw('finger3-1.L'))], h[0] is not None)
     # dedos fecham até encostar (sem atravessar): busca por ângulo, dedo por dedo
     bvL = mesh_bvh([LAM])
-    def dist_dedo(f):
+    def dist_dedo(f, so_luva=False, so_placa=False):
         vg = gm.vertex_groups.get('finger%d-1.L' % f); ids = []
         for gname in ('finger%d-%d.L' % (f, j) for j in (1, 2, 3)):
             g = gm.vertex_groups.get(gname)
             if g: ids += [v.index for v in gm.data.vertices if any(x.group == g.index and x.weight > 0.5 for x in v.groups)]
-        V = manopla_verts(); best = 1.0
-        for i in ids:
-            q = V[i]; hh = bvL.find_nearest(q, 0.03)
+        V = manopla_verts(); V = [] if so_placa else [V[i] for i in ids]
+        for o_ in ([] if so_luva else PLACA_DEDO[f]):
+            e_ = o_.evaluated_get(dg()); m_ = e_.to_mesh(); V += [o_.matrix_world @ v.co for v in m_.vertices]; e_.to_mesh_clear()
+        best = 1.0
+        for q in V:
+            hh = bvL.find_nearest(q, 0.03)
             if hh[0] is None: continue
             dd = (q - hh[0]).length
             if dd < 0.004:
@@ -477,11 +598,37 @@ if SHOT == 'manopla':
                 pb = P2['finger%d-%d.L' % (f, j)]; pb.rotation_mode = 'XYZ'; pb.rotation_euler = (math.radians(a_ * k[j - 1]), 0, 0)
             upd()
             if dist_dedo(f) < 0.0012:
+                for b_ in [ok_a + 0.5 * i for i in range(1, 8)]:          # refina em 0,5°
+                    for j in (1, 2, 3):
+                        P2['finger%d-%d.L' % (f, j)].rotation_euler = (math.radians(b_ * k[j - 1]), 0, 0)
+                    upd()
+                    if dist_dedo(f) < 0.0012: break
+                    ok_a = b_
                 break
             ok_a = a_
         for j in (1, 2, 3):
             pb = P2['finger%d-%d.L' % (f, j)]; pb.rotation_euler = (math.radians(ok_a * k[j - 1]), 0, 0)
         upd(); print('DEDO', f, ok_a, round(dist_dedo(f) * 1000, 2))
+    # sob o dorso e o punho (onde o pulso dobra e a pele estufa) a luva fica 1,4 mm mais fina — escondida pelo aço
+    vgf = gm.vertex_groups.new(name='_fina'); _sel = []
+    _bvf = BVHTree.FromPolygons(*(lambda obs: (sum([[o.matrix_world @ v.co for v in o.data.vertices] for o in obs], []), (lambda off: sum([[tuple(off[k] + q for q in f_.vertices) for f_ in o.data.polygons] for k, o in enumerate(obs)], []))([sum(len(x.data.vertices) for x in obs[:k]) for k in range(len(obs))])))([bpy.data.objects['placa_dorso'], bpy.data.objects['punho']]))
+    for i_, q_ in enumerate(GVr[:len(gm.data.vertices)]):
+        hh_ = _bvf.find_nearest(q_, 0.012)
+        if hh_[0] is not None: _sel.append((i_, max(0.0, min(1.0, (0.012 - (q_ - hh_[0]).length) / 0.006))))
+    for i_, w_ in _sel: vgf.add([i_], w_, 'REPLACE')
+    dfn = gm.modifiers.new('fina', 'DISPLACE'); dfn.strength = -0.0014; dfn.mid_level = 0.0; dfn.vertex_group = '_fina'
+    while gm.modifiers.find('fina') > gm.modifiers.find('folga') + 1: bpy.context.view_layer.objects.active = gm; bpy.ops.object.modifier_move_up(modifier='fina')
+    upd()
+    # cópia de conferência da luva na pose final: só a superfície de fora (sem a casca interna do solidify), para medir pela normal
+    _sol = gm.modifiers['espessura']; _sol.show_viewport = False; upd()
+    _e = gm.evaluated_get(dg()); LUVA_CK = bpy.data.objects.new('_luva_ck', bpy.data.meshes.new_from_object(_e)); LUVA_CK.matrix_world = gm.matrix_world.copy()
+    sc.collection.objects.link(LUVA_CK); LUVA_CK.hide_render = True; _sol.show_viewport = True; upd()
+    if os.environ.get('DBGP'):
+        bvc = mesh_bvh([LUVA_CK]); gmw = gm.matrix_world.inverted()
+        for nm_ in ('placa_dorso', 'punho', 'lame_5_2'):
+            o_ = bpy.data.objects[nm_]; e_ = o_.evaluated_get(dg()); m_ = e_.to_mesh(); P_ = [o_.matrix_world @ v.co for v in m_.vertices]; e_.to_mesh_clear()
+            W = sorted((-(q - h_[0]).dot(h_[1]), q, h_[0], h_[1]) for q in P_ for h_ in [bvc.find_nearest(q, 0.05)] if h_[0] is not None)[-2:]
+            for d_, q, h0, h1 in W: print('DP', nm_, round(d_ * 1000, 2), tuple(round(x, 4) for x in q), tuple(round(x, 4) for x in h0), tuple(round(x, 2) for x in h1), round((q - bw('wrist.L')).length, 3))
     sub = gm.modifiers.new('sub', 'SUBSURF'); sub.levels = 1; sub.render_levels = 1
     MAN = gm
     foco = Ppalm
@@ -489,6 +636,10 @@ if SHOT == 'manopla':
     vcam = (zl * 0.80 + Vector((0, 0, 0.45)) - dirD * 0.30).normalized()
     cf = foco + npalm * 0.02
     look(cf - dirD * 0.34 + zl * 0.26 + Vector((0, 0, 0.12)), cf + dirD * 0.07, 30, foco=cf, fstop=4.0)
+    if os.environ.get('CAMDBG'):
+        _w = bw('wrist.L'); _n = dorso('metacarpal3.L'); _s = (bw('finger5-1.L') - bw('finger2-1.L')).normalized()
+        _d = {'dorso': _n, 'lado': _s, 'lado2': -_s, 'palma': -_n}[os.environ['CAMDBG']]
+        look(_w + _d * 0.30 + Vector((0, 0, 0.02)), _w, 50, foco=_w, fstop=16)
 
 def malha_aneis(c, ths_, rg_, th0, th1, z0, z1, mat, passo=0.0052, R=0.0034, fio=0.0007, saida=0.0022, bv_placa=None):
     """anéis de verdade (toros) cobrindo a fresta, por fora do acolchoado; fileiras alternadas inclinadas"""
@@ -589,8 +740,15 @@ elif checar_lamina:
 if SHOT == 'axila':
     CK.pair('ponta x malha/acolchoado/placa', LAM, [MAL, S_['gamb']] + S_['placas'], mode='ray'); CK.pair('malha x acolchoado', MAL, [S_['gamb']], mode='ray'); CK.pair('malha x placas', MAL, S_['placas'], mode='ray')
 if SHOT == 'manopla':
-    CK.pair('manopla x lâmina', MAN, [LAM], mode='ray'); CK.pair('lâmina x manopla', LAM, [MAN], mode='ray')
-CK.camera(cam, ([S_['corpo'], S_['gamb'], LAM_C] + S_['placas'] + S_['caps']) if SHOT == 'climax' else ([S_['corpo'], S_['gamb'], LAM, MAL] + S_['placas'] + S_['caps']) if SHOT == 'axila' else ([body, GB, LAM] + PUNHO + PEC + ([MAN] if SHOT == 'manopla' else []))); CK.frame(1)
+    CK.pair('luva x lâmina', MAN, [LAM], mode='ray'); CK.pair('lâmina x luva/placas', LAM, [MAN] + PLACAS_M, mode='ray')
+    for o_ in PLACAS_M:
+        if '_borda' in o_.name: continue
+        CK.pair('%s x lâmina' % o_.name, o_, [LAM], mode='ray')
+        CK.pair('%s x luva' % o_.name, o_, [LUVA_CK], mode='normal')
+        if o_.get('borda'): CK.pair('%s x luva' % o_['borda'], bpy.data.objects[o_['borda']], [LUVA_CK], mode='normal')
+        outras_ = [x for x in PLACAS_M if x.name.split('_borda')[0] != o_.name]
+        CK.pair('%s x outras placas' % o_.name, o_, outras_, mode='ray')
+CK.camera(cam, ([S_['corpo'], S_['gamb'], LAM_C] + S_['placas'] + S_['caps']) if SHOT == 'climax' else ([S_['corpo'], S_['gamb'], LAM, MAL] + S_['placas'] + S_['caps']) if SHOT == 'axila' else ([body, GB, LAM] + PUNHO + PEC + ([MAN] + PLACAS_M if SHOT == 'manopla' else []))); CK.frame(1)
 rel = os.path.join(OUT, 'contato_q_%s.md' % SHOT)
 CK.report(rel, title='Contato — quadro de teste %s' % SHOT)
 with open(rel, 'a') as fh: fh.write('\n' + '\n'.join(LC) + '\n')
