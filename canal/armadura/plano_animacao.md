@@ -6,8 +6,8 @@ Mesma estrutura do cachalote: cada mundo é um script retomável (`bl/anim_<mund
 |---|---|---|---|---|
 | E1 — peitoral por fora | 1–2 | 0,00–5,60 | `anim_E1.py` | animado; câmera PASSOU; contato PASSOU (56 quadros) |
 | S — corte do peito | 3–5 | 4,90–17,50 | `anim_S.py` | animado; câmera PASSOU; contato PASSOU (32 quadros a cada 12 + 35 no impacto a cada 3); quase preto ≤ 6,4% |
-| E2 — por fora de novo | 6–8 | 16,90–29,20 | `anim_E2.py` | a fazer: lâmina recua, manopla fecha na lâmina, braço sobe (antecipação) e a fresta da axila abre |
-| X — corte da axila | 9 | 28,60–32,50 | `anim_X.py` | a fazer: ponta encosta na malha, anéis afastam de leve, para no contato |
+| E2 — por fora de novo | 6–8 | 16,90–29,20 | `anim_E2.py` | animado; câmera PASSOU; contato PASSOU (62 quadros a cada 6) |
+| X — corte da axila | 9 | 28,60–32,50 | `anim_X.py` | animado; câmera PASSOU; contato PASSOU (40 quadros a cada 3) |
 
 Fusões: E1×S 4,90–5,50 · S×E2 16,90–17,50 · E2×X 28,60–29,20.
 
