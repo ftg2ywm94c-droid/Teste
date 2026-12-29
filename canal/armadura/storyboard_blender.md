@@ -84,8 +84,8 @@ Nenhum efeito repetido igual; efeitos 6 a 10 dB abaixo da voz.
    - fresta da axila em corte.
 3. **Câmera:** camtest + teste de velocidade.
 4. **Render por beat** (retomável), seguido de:
-   - rascunho 540x960 completo;
+   - ~~rascunho 540x960 completo~~ — dispensado pelo Bruno (29/12/2026): ir direto ao final 720x1280 (11 amostras + denoise), ampliado para 1080x1920;
    - contact sheet com zoom em cada contato;
    - check_contact e check_corpo com timestamps.
 5. **Thumbs:** thumb-1/2/3 conferidas a 120 px (2 das 3 de dentro do corpo: thumb-2 e thumb-3).
-6. Enviar ao Bruno. Render final 1080x1920 só com o ok.
+6. Enviar o final ao Bruno para pente fino. Não postar sem o ok dele.
