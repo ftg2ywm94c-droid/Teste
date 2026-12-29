@@ -208,6 +208,7 @@ def poe_cam(t):
     L_, T_, N_ = CAM_E2.at(t); cam.location = L_; cam.rotation_euler = (T_ - L_).to_track_quat('-Z', 'Y').to_euler(); cd.lens = N_
     cd.dof.use_dof = True; cd.dof.focus_distance = (T_ - L_).length; cd.dof.aperture_fstop = 5.6
 
+if os.environ.get('DBGOBJ'): exec(open(os.environ['DBGOBJ']).read())
 if CAMTEST:
     camtest_md('E2', [('E2 (manopla e axila)', 16.90, 29.20, CAM_E2)]); raise SystemExit
 
