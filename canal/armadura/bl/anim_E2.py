@@ -181,7 +181,7 @@ def poe_cena(t):
         k = E('freio', 16.90, 20.90, t); LAM.matrix_world = rigido(M_S0, M_F, PIV, k)
     else:
         LAM.matrix_world = G_lanca(t) @ M_F
-    off = (-npalm * 0.20 - dirD * 0.06) * (1 - E('freio', 19.20, 21.15, t))   # a mão chega aberta
+    off = (fa * 0.24 - npalm * 0.03) * (1 - E('freio', 19.20, 21.15, t))   # a mão entra pelo eixo do antebraço (de onde vem o braço do atacante)   # a mão chega aberta
     G = G_lanca(t) if t >= 21.0 else Matrix()
     GT = G @ Matrix.Translation(off); arm2.matrix_world = GT @ ARM2_0
     for o in MAO_OBJS: o.matrix_world = GT @ MAO_0[o.name]
@@ -191,7 +191,7 @@ def poe_cena(t):
 # ---------------- câmera numérica
 def quadro(alvo, de, dist, lens):
     return (alvo + de.normalized() * dist, alvo.copy(), lens)
-F6 = quadro(P_e + Z * 0.06 + N_e * 0.10, N_e * 0.9 + Z * 0.35 + Vector((0.4, 0, 0)), 0.62, 32.0)
+F6 = (F_M[0] + Z * 0.03 - (F_M[1] - F_M[0]).normalized() * 0.05, P_e + Z * 0.04, 45.0)   # do lugar do atacante, olhando o peito: só gira e abre para a mão
 _TM = T_A + D_A * 0.0
 F8 = quadro(P_AX + Z * 0.05 + N_AX * 0.05 + Vector((0, -0.03, 0)), N_AX * 0.55 + Vector((0, -0.83, 0)) + Z * 0.06, 0.64, 30.0)
 E2_MOVES = [
