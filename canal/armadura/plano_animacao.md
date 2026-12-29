@@ -5,7 +5,7 @@ Mesma estrutura do cachalote: cada mundo é um script retomável (`bl/anim_<mund
 | Mundo | Beats | Tempo (s) | Script | Situação |
 |---|---|---|---|---|
 | E1 — peitoral por fora | 1–2 | 0,00–5,60 | `anim_E1.py` | animado; câmera PASSOU; contato PASSOU (56 quadros) |
-| S — corte do peito | 3–5 | 4,90–17,50 | `anim_S.py` | a fazer: placa curva com a lâmina na tangente, descida ao acolchoado, golpe repetido (placa afunda 1–2 mm, acolchoado comprime e volta) |
+| S — corte do peito | 3–5 | 4,90–17,50 | `anim_S.py` | animado; câmera PASSOU; contato PASSOU (32 quadros a cada 12 + 35 no impacto a cada 3); quase preto ≤ 6,4% |
 | E2 — por fora de novo | 6–8 | 16,90–29,20 | `anim_E2.py` | a fazer: lâmina recua, manopla fecha na lâmina, braço sobe (antecipação) e a fresta da axila abre |
 | X — corte da axila | 9 | 28,60–32,50 | `anim_X.py` | a fazer: ponta encosta na malha, anéis afastam de leve, para no contato |
 

@@ -171,7 +171,7 @@ def rampa_mat(nome, pares, attr='prof', escala=1.0, rough=0.45, bump=0.3, ruido=
     if costura:
         wv = N.new('ShaderNodeTexWave'); wv.wave_type = 'BANDS'; wv.bands_direction = 'X'; wv.wave_profile = 'SAW'; wv.inputs['Scale'].default_value = costura
         Lk(tc.outputs['Object'], wv.inputs['Vector'])
-        cs = N.new('ShaderNodeMapRange'); cs.inputs['From Min'].default_value = 0.0; cs.inputs['From Max'].default_value = 0.06; cs.inputs['To Min'].default_value = 0.35; cs.inputs['To Max'].default_value = 1.0
+        cs = N.new('ShaderNodeMapRange'); cs.inputs['From Min'].default_value = 0.0; cs.inputs['From Max'].default_value = 0.06; cs.inputs['To Min'].default_value = 0.70; cs.inputs['To Max'].default_value = 1.0
         cs.clamp = True; Lk(wv.outputs['Fac'], cs.inputs['Value'])
         m3 = N.new('ShaderNodeMix'); m3.data_type = 'RGBA'; m3.blend_type = 'MULTIPLY'; m3.inputs['Factor'].default_value = 1.0
         cc = N.new('ShaderNodeCombineColor'); [Lk(cs.outputs[0], cc.inputs[k]) for k in range(3)]
@@ -333,7 +333,7 @@ def materiais_corte():
     M_OSSO = rampa_mat('osso', [(0.0, (0.88, 0.82, 0.66)), (1.0, (0.95, 0.91, 0.80))], attr='prof', escala=0.0, rough=0.55, bump=0.6, ruido=260.0, voro=True)
     global M_MEDULA
     M_MEDULA = rampa_mat('medula', [(0.0, (0.62, 0.36, 0.26)), (1.0, (0.72, 0.48, 0.34))], attr='prof', escala=0.0, rough=0.5, bump=0.8, ruido=500.0, voro=True)
-    M_CORACAO = rampa_mat('coracao', [(0.0, (0.26, 0.018, 0.025)), (1.0, (0.50, 0.07, 0.06))], attr='prof', escala=0.0, rough=0.22, bump=0.45, ruido=35.0, ss=0.15, ruido_mix=900.0, fibra=0.55, fibra_esc=(320, 30, 320))
+    M_CORACAO = rampa_mat('coracao', [(0.0, (0.26, 0.018, 0.025)), (1.0, (0.50, 0.07, 0.06))], attr='prof', escala=0.0, rough=0.22, bump=0.45, ruido=35.0, ss=0.15, ruido_mix=2500.0, fibra=0.55, fibra_esc=(320, 30, 320))
 SECAO = {}
 def corte(z_cut, th_dent=None, dent=0.0020, larg_dent=0.035, objs_esconder=(), comp_mm=0.0):
     """Troca corpo, gambeson e couraça por cópias cortadas no plano z_cut e preenche a seção em camadas."""
