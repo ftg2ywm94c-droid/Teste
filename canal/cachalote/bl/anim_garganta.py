@@ -120,7 +120,7 @@ def poe_tubo(t):
     if TUBO[0] is not None:
         me = TUBO[0].data; bpy.data.objects.remove(TUBO[0]); bpy.data.meshes.remove(me)
     bvh, V = corpo_bvh()
-    T = tubo('garganta', TILT, XMIN - 1.6 + min(0.0, s), XMAX + 1.4 + max(0.0, s) + 0.6, raio_t(t, s), 0.55, bvh, pts=V, dx=0.03)
+    T = tubo('garganta', TILT, XMIN - 1.6 + min(0.0, s), XMAX + 1.4 + max(0.0, s) + 0.6, raio_t(t, s), ESP_G, bvh, pts=V, dx=0.03)
     T.data.materials.append(M_PREG); T.data.materials.append(M_CORT); T.data.materials.append(M_GOR)
     TUBO[0] = T; poe_muco(t, s, T, bvh); return T, bvh, V
 import random as _r
@@ -165,7 +165,65 @@ def poe_muco(t, s, T, bvh):
         im.append((c, rm, Vector((0.7, 0.7, 2.4)), AX))
     if TT: print('MUCO', round(t, 2), len(ib), len(im))
     esferas('bolhas', ib, M_BOLHA, sub=2).hide_render = False; esferas('muco', im, M_MUCO, sub=2).hide_render = False
-M_PREG = mat_pregas(); M_CORT = mat_corte('corte_garganta', R0, 0.55)
+ESP_G = 1.55                                                                   # tecido em volta do esôfago: preenche o quadro (sem fundo liso)
+def mat_corte_g(name, raio_in):
+    """Corte anatômico do pescoço da baleia, em metros a partir da mucosa: mucosa → submucosa → músculo do esôfago (fibras em anel)
+    → fáscia → massa muscular do pescoço (feixes com fáscia branca entre eles, fibras ao longo do eixo) → gordura (blubber) em lóbulos."""
+    m = bpy.data.materials.new(name); nt = m.node_tree; N = nt.nodes; L = nt.links.new; b = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord'); sx = N.new('ShaderNodeSeparateXYZ'); L(tc.outputs['Object'], sx.inputs['Vector'])
+    def op(o, a, b_=None, v=None):
+        n = N.new('ShaderNodeMath'); n.operation = o
+        (L(a, n.inputs[0]) if not isinstance(a, float) else n.inputs[0].__setattr__('default_value', a))
+        if b_ is not None: (L(b_, n.inputs[1]) if not isinstance(b_, float) else n.inputs[1].__setattr__('default_value', b_))
+        return n.outputs[0]
+    rr = op('SQRT', op('ADD', op('MULTIPLY', sx.outputs['Y'], sx.outputs['Y']), op('MULTIPLY', sx.outputs['Z'], sx.outputs['Z'])))
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 9; nz.inputs['Detail'].default_value = 5; L(tc.outputs['Object'], nz.inputs['Vector'])
+    d = op('MULTIPLY_ADD', nz.outputs['Fac'], 0.035, op('SUBTRACT', rr, raio_in))         # distância à mucosa, com borda irregular
+    t = op('DIVIDE', d, ESP_G)
+    cr = N.new('ShaderNodeValToRGB'); L(t, cr.inputs[0])
+    rampa(cr, [(0.000, (0.72, 0.34, 0.31, 1)), (0.010, (0.62, 0.22, 0.20, 1)),       # mucosa
+               (0.014, (0.78, 0.58, 0.50, 1)), (0.020, (0.74, 0.52, 0.45, 1)),       # submucosa clara
+               (0.026, (0.40, 0.06, 0.045, 1)), (0.100, (0.46, 0.08, 0.06, 1)),      # músculo do esôfago
+               (0.110, (0.80, 0.70, 0.62, 1)), (0.122, (0.78, 0.66, 0.58, 1)),       # fáscia
+               (0.132, (0.30, 0.040, 0.032, 1)), (0.80, (0.24, 0.030, 0.026, 1)),    # músculo do pescoço (vermelho escuro de carne)
+               (0.86, (0.70, 0.60, 0.44, 1)), (1.0, (0.66, 0.56, 0.40, 1))])         # blubber
+    # feixes musculares: voronoi alongado ao longo do eixo (x), fáscia branca nas bordas
+    mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (0.9, 3.2, 3.2); L(tc.outputs['Object'], mp.inputs['Vector'])
+    wn = N.new('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = 1.6; wn.inputs['Detail'].default_value = 6; wn.inputs['Roughness'].default_value = 0.6; L(mp.outputs[0], wn.inputs['Vector'])
+    wv = N.new('ShaderNodeMix'); wv.data_type = 'VECTOR'; wv.inputs[0].default_value = 0.55; L(mp.outputs[0], wv.inputs[4]); L(wn.outputs['Color'], wv.inputs[5])   # feixes irregulares (voronoi distorcido)
+    vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 1.7; vo.inputs['Randomness'].default_value = 1.0; L(wv.outputs[1], vo.inputs['Vector'])
+    vn = N.new('ShaderNodeTexNoise'); vn.inputs['Scale'].default_value = 7; vn.inputs['Detail'].default_value = 3; L(tc.outputs['Object'], vn.inputs['Vector'])
+    ewid = op('MULTIPLY', vn.outputs['Fac'], 0.030)                                         # fáscia com largura variável, some em trechos
+    ed = N.new('ShaderNodeMapRange'); L(ewid, ed.inputs['From Min']); ed.inputs['From Max'].default_value = 0.0; L(vo.outputs['Distance'], ed.inputs['Value'])
+    nm = N.new('ShaderNodeMapRange'); nm.inputs['From Min'].default_value = 0.13; nm.inputs['From Max'].default_value = 0.16; L(t, nm.inputs['Value'])
+    nm2 = N.new('ShaderNodeMapRange'); nm2.inputs['From Min'].default_value = 0.82; nm2.inputs['From Max'].default_value = 0.78; L(t, nm2.inputs['Value'])
+    neck = op('MULTIPLY', nm.outputs['Result'], nm2.outputs['Result'])
+    fas = op('MULTIPLY', ed.outputs['Result'], neck)
+    # fibras finas ao longo do eixo (músculo do pescoço) e em anel (esôfago)
+    mf = N.new('ShaderNodeMapping'); mf.inputs['Scale'].default_value = (3.0, 70.0, 70.0); L(tc.outputs['Object'], mf.inputs['Vector'])
+    fn = N.new('ShaderNodeTexNoise'); fn.inputs['Scale'].default_value = 1.0; fn.inputs['Detail'].default_value = 3; L(mf.outputs[0], fn.inputs['Vector'])
+    fr_ = op('SINE', op('MULTIPLY', rr, 220.0)); em = N.new('ShaderNodeMapRange'); em.inputs['From Min'].default_value = 0.026; em.inputs['From Max'].default_value = 0.03; L(t, em.inputs['Value'])
+    em2 = N.new('ShaderNodeMapRange'); em2.inputs['From Min'].default_value = 0.10; em2.inputs['From Max'].default_value = 0.095; L(t, em2.inputs['Value'])
+    ring = op('MULTIPLY', op('MAXIMUM', fr_, 0.0), op('MULTIPLY', em.outputs['Result'], em2.outputs['Result']))
+    fib = op('ADD', op('MULTIPLY', op('SUBTRACT', fn.outputs['Fac'], 0.5), op('MULTIPLY', neck, 0.9)), op('MULTIPLY', ring, -0.35))
+    br = op('ADD', fib, 1.0)
+    c1 = N.new('ShaderNodeMix'); c1.data_type = 'RGBA'; c1.blend_type = 'MULTIPLY'; c1.inputs[0].default_value = 1.0; L(cr.outputs['Color'], c1.inputs[6])
+    cb = N.new('ShaderNodeCombineColor'); L(br, cb.inputs[0]); L(br, cb.inputs[1]); L(br, cb.inputs[2]); L(cb.outputs[0], c1.inputs[7])
+    # lóbulos do blubber
+    vb = N.new('ShaderNodeTexVoronoi'); vb.feature = 'DISTANCE_TO_EDGE'; vb.inputs['Scale'].default_value = 14; L(tc.outputs['Object'], vb.inputs['Vector'])
+    eb = N.new('ShaderNodeMapRange'); eb.inputs['From Min'].default_value = 0.05; eb.inputs['From Max'].default_value = 0.0; L(vb.outputs['Distance'], eb.inputs['Value'])
+    bm_ = N.new('ShaderNodeMapRange'); bm_.inputs['From Min'].default_value = 0.84; bm_.inputs['From Max'].default_value = 0.88; L(t, bm_.inputs['Value'])
+    lob = op('MULTIPLY', eb.outputs['Result'], bm_.outputs['Result'])
+    c2 = N.new('ShaderNodeMix'); c2.data_type = 'RGBA'; L(op('MULTIPLY', fas, 0.55), c2.inputs[0]); L(c1.outputs[2], c2.inputs[6]); c2.inputs[7].default_value = (0.72, 0.52, 0.48, 1)
+    c3 = N.new('ShaderNodeMix'); c3.data_type = 'RGBA'; L(op('MULTIPLY', lob, 0.6), c3.inputs[0]); L(c2.outputs[2], c3.inputs[6]); c3.inputs[7].default_value = (0.92, 0.86, 0.74, 1)
+    L(c3.outputs[2], b.inputs['Base Color'])
+    h = op('ADD', op('MULTIPLY', fas, -0.6), op('ADD', op('MULTIPLY', fib, 0.4), op('MULTIPLY', lob, -0.3)))
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.35; bp.inputs['Distance'].default_value = 0.004; L(h, bp.inputs['Height']); L(bp.outputs['Normal'], b.inputs['Normal'])
+    b.inputs['Roughness'].default_value = 0.48; b.inputs['Coat Weight'].default_value = 0.18; b.inputs['Coat Roughness'].default_value = 0.30
+    b.inputs['Specular IOR Level'].default_value = 0.35
+    b.inputs['Subsurface Weight'].default_value = 0.25; b.inputs['Subsurface Radius'].default_value = (0.06, 0.015, 0.01); b.inputs['Subsurface Scale'].default_value = 0.4
+    return m
+M_PREG = mat_pregas(); M_CORT = mat_corte_g('corte_garganta', R0)
 
 def state(t):
     s = avanco(t); pose_t(t); poe_graficos(t, s); poe_luz(t, s); return poe_tubo(t)
@@ -178,10 +236,11 @@ HD = TILT @ Vector((XMIN + 0.35, 0, 0))                                      # m
 G_MOVES = [
     Move(4.30, 5.28, 'pico', 'pull-out de revelação (da entrada para o corte lateral)', 'engolir', to=FB),
     Move(4.65, 8.30, 'freio', 'deriva subindo', 'nada', scale=1.06, lift=+0.12),
-    Move(7.20, 12.83, 'pico_suave', 'desliza para os ombros', 'ombros', scale=1.06, truck=-0.30, lift=+0.18),
-    Move(11.63, 15.15, 'pico', 'push-in no anel abrindo', 'centímetros', scale=1.12, truck=+0.20, lift=-0.10),
-    Move(14.00, 18.20, 'pico_suave', 'deriva descendo', 'passar', scale=1.04, lift=-0.15),
-    Move(16.95, 24.49, 'freio', 'acompanha a descida e aproxima no escuro', 'escuridão', scale=1.08, truck=-0.18),
+    Move(7.20, 12.83, 'pico_suave', 'push-in nos ombros presos no contorno estreito', 'ombros', scale=1.37, truck=-0.30, lift=+0.18),
+    Move(11.63, 15.15, 'pico', 'pull-out de revelação: o anel abre e a barra aparece', 'centímetros', scale=0.72, truck=+0.20, lift=-0.10),
+    Move(14.00, 18.20, 'pico_suave', 'deriva descendo', 'passar', scale=1.06, lift=-0.15),
+    Move(16.95, 22.00, 'pico_suave', 'push-in acompanhando as ondas', 'baixo', scale=1.22, truck=-0.16),
+    Move(21.00, 24.49, 'freio', 'aproxima no rosto quando escurece', 'escuridão', scale=1.18, lift=+0.10),
     Move(23.70, 25.60, 'pico_suave', 'deriva final (fusão para a câmara)', '(fusão)', scale=1.08, truck=+0.12, lift=-0.06),
 ]
 CAM_G = Rig(*_closer(fr(HD, Vector((0.2, -1, 0.1)), H0, 30), 1.45), G_MOVES)

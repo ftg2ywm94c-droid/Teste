@@ -18,6 +18,36 @@ _c2 = [(_folga(xs, dy, yw), xs, dy, yw) for yw in (-15, 0, 15) for xs in (2.8, 3
 _ok2 = [c for c in _c2 if c[0] >= 0.09]; _f, XS, _dy, _yw = min(_ok2, key=lambda c: (c[1], -c[0])) if _ok2 else max(_c2)
 print('BUSCA2 folga %.0f mm em XS=%.1f dy=%.2f yaw=%d' % (_f * 1000, XS, _dy, _yw)); WH['root'].matrix_world = _Mw(XS, _dy, _yw); upd()
 POSE0 = snapshot_pose(arm)
+# ---- boca por dentro: mucosa lisa e úmida (a textura de células parecia azulejo rachado de perto)
+def _mucosa_lisa(nome, c0, c1):
+    m = bpy.data.materials.get(nome)
+    if not m: return
+    N = m.node_tree.nodes; L = m.node_tree.links.new; b = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord')
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3.0; nz.inputs['Detail'].default_value = 6; nz.inputs['Roughness'].default_value = 0.55; L(tc.outputs['Object'], nz.inputs['Vector'])
+    cr = N.new('ShaderNodeValToRGB'); L(nz.outputs['Fac'], cr.inputs[0]); cr.color_ramp.elements[0].position = 0.35; cr.color_ramp.elements[0].color = c0
+    cr.color_ramp.elements[1].position = 0.70; cr.color_ramp.elements[1].color = c1
+    alvo = None
+    for n in N:
+        if n.type == 'MIX' and n.data_type == 'RGBA' and n.blend_type == 'MULTIPLY' and n.inputs[6].links and n.inputs[6].links[0].from_node.type == 'TEX_IMAGE': alvo = n
+    if alvo: L(cr.outputs['Color'], alvo.inputs[6]); alvo.inputs[7].default_value = (1, 1, 1, 1)
+    else: L(cr.outputs['Color'], b.inputs['Base Color'])
+    for n in N:
+        if n.type == 'NORMAL_MAP': n.inputs['Strength'].default_value = 0.0
+    mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (2.0, 9.0, 2.0); L(tc.outputs['Object'], mp.inputs['Vector'])
+    wv = N.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = 2.5; wv.inputs['Distortion'].default_value = 6; wv.inputs['Detail'].default_value = 4; L(mp.outputs[0], wv.inputs['Vector'])
+    fz = N.new('ShaderNodeTexNoise'); fz.inputs['Scale'].default_value = 60; fz.inputs['Detail'].default_value = 4; L(tc.outputs['Object'], fz.inputs['Vector'])
+    h = N.new('ShaderNodeMath'); h.operation = 'MULTIPLY_ADD'; L(fz.outputs['Fac'], h.inputs[0]); h.inputs[1].default_value = 0.35; L(wv.outputs['Fac'], h.inputs[2])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.25; bp.inputs['Distance'].default_value = 0.01; L(h.outputs[0], bp.inputs['Height'])
+    prev = b.inputs['Normal'].links[0].from_socket if b.inputs['Normal'].links else None
+    if prev: L(prev, bp.inputs['Normal'])
+    L(bp.outputs['Normal'], b.inputs['Normal'])
+    for n in N:
+        if n.type == 'TEX_IMAGE' and n.image and 'rugosidade' in n.image.name:
+            for l in list(n.outputs['Color'].links): m.node_tree.links.remove(l)
+    b.inputs['Roughness'].default_value = 0.22
+_mucosa_lisa('cachalote_boca', (0.80, 0.62, 0.58, 1), (0.93, 0.82, 0.78, 1))
+_mucosa_lisa('cachalote_gengiva', (0.74, 0.52, 0.50, 1), (0.86, 0.70, 0.66, 1))
 JAW_OBJ = WH['mandibula']; ROT_Y0 = JAW_OBJ.rotation_euler.y; JAW_B = 18.0; JAW0 = 30.0       # rotation_y = radians(-rest + jaw)
 def poe_jaw(a): JAW_OBJ.rotation_euler.y = ROT_Y0 + math.radians(a - JAW_B)
 ROOT0 = WH['root'].matrix_world.copy()
