@@ -1,0 +1,31 @@
+# Checagem — mar
+
+- mandíbula fecha de 30° até 20° (folga >= 7 cm medida)
+- 0.00 s: autocolisão ok
+- 0.00 s: contato ok; folga corpo↔cachalote 373 mm; mandíbula 30.0°
+- 0.20 s: autocolisão ok
+- 0.20 s: contato ok; folga corpo↔cachalote 533 mm; mandíbula 30.0°
+- 0.40 s: autocolisão ok
+- 0.40 s: contato ok; folga corpo↔cachalote 538 mm; mandíbula 30.0°
+- 0.60 s: autocolisão ok
+- 0.60 s: contato ok; folga corpo↔cachalote 440 mm; mandíbula 29.9°
+- 0.80 s: autocolisão ok
+- 0.80 s: contato ok; folga corpo↔cachalote 369 mm; mandíbula 29.7°
+- 1.00 s: autocolisão ok
+- 1.00 s: contato ok; folga corpo↔cachalote 439 mm; mandíbula 29.3°
+- 1.20 s: autocolisão ok
+- 1.20 s: contato ok; folga corpo↔cachalote 511 mm; mandíbula 28.6°
+- 1.40 s: autocolisão ok
+- 1.40 s: contato ok; folga corpo↔cachalote 453 mm; mandíbula 27.4°
+- 1.60 s: autocolisão ok
+- 1.60 s: contato ok; folga corpo↔cachalote 322 mm; mandíbula 25.1°
+- 1.80 s: autocolisão ok
+- 1.80 s: contato ok; folga corpo↔cachalote 195 mm; mandíbula 22.8°
+- 2.00 s: autocolisão ok
+- 2.00 s: contato ok; folga corpo↔cachalote 130 mm; mandíbula 21.5°
+- 2.20 s: autocolisão ok
+- 2.20 s: contato ok; folga corpo↔cachalote 112 mm; mandíbula 20.8°
+- 2.40 s: autocolisão ok
+- 2.40 s: contato ok; folga corpo↔cachalote 98 mm; mandíbula 20.3°
+- 2.60 s: autocolisão ok
+- 2.60 s: contato ok; folga corpo↔cachalote 90 mm; mandíbula 20.1°

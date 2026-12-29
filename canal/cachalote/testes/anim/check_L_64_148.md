@@ -1,0 +1,24 @@
+# Checagem — língua
+
+- 2.13 s: autocolisão ok
+- 2.13 s: contato ok
+- 2.40 s: autocolisão ok
+- 2.40 s: contato ok
+- 2.67 s: autocolisão ok
+- 2.67 s: contato ok
+- 2.93 s: autocolisão ok
+- 2.93 s: contato ok
+- 3.20 s: autocolisão ok
+- 3.20 s: contato ok
+- 3.47 s: autocolisão ok
+- 3.47 s: contato ok
+- 3.73 s: autocolisão ok
+- 3.73 s: contato ok
+- 4.00 s: autocolisão ok
+- 4.00 s: contato ok
+- 4.27 s: autocolisão ok
+- 4.27 s: contato ok
+- 4.53 s: autocolisão ok
+- 4.53 s: contato ok
+- 4.80 s: autocolisão ok
+- 4.80 s: contato ok
