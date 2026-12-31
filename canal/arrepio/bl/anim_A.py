@@ -82,11 +82,13 @@ def k_tronco(t):   # inspira e encolhe os ombros (antecipação 0,2 s antes dos 
     return 1.06 * E('freio', 0.25, 0.85, t) - 0.06 * E('pico_suave', 0.85, 1.35, t)
 def k_L(t):        # antebraço E vem para a frente do corpo
     return 1.03 * E('freio', 0.55, 1.30, t) - 0.03 * E('pico_suave', 1.30, 1.60, t)
-def k_R(t):        # mão D sobe primeiro (0,35–1,05), o antebraço E passa por baixo dela, e ela pousa (1,40–1,92), antes de "arrepia" (2,01 s)
-    return E('pico_suave', 0.35, 1.05, t)
-def k_pousa(t): return E('freio', 1.40, 1.92, t)
+def k_R(t):        # mão D sobe primeiro (0,35–1,15), o antebraço E passa por baixo dela, hesita no ar e pousa antes de "arrepia" (2,01 s)
+    return E('pico_suave', 0.35, 1.15, t)
+def k_pousa(t):     # antecipação/hesitação (Seção 16): desce 35 %, para no ar ~0,25 s tremendo de frio, e só então pousa antes de "arrepia"
+    tr = 0.010 * math.sin(2 * math.pi * 9.0 * t) * E('pico_suave', 1.38, 1.44, t) * (1 - E('pico_suave', 1.50, 1.56, t))
+    return 0.35 * E('pico_suave', 1.10, 1.42, t) + 0.65 * E('pico_suave', 1.52, 1.95, t) + tr
 def k_esfrega(t):  # esfrega: A -> B -> A -> B (cada passada com slow-in/slow-out)
-    return E('pico_suave', 1.95, 2.50, t) - E('pico_suave', 2.50, 3.05, t) + E('pico_suave', 3.05, 3.55, t)
+    return E('pico_suave', 1.97, 2.50, t) - E('pico_suave', 2.50, 3.05, t) + E('pico_suave', 3.05, 3.55, t)
 def poe_corpo(t):
     kt, kl, kr, ke = k_tronco(t), k_L(t), k_R(t), k_esfrega(t)
     for n in G_T:
@@ -153,9 +155,126 @@ if CHECK:
     CK = ContactCheck(fps=30, tol_mm=0.3, unit_mm=1000)
     ROUPA = [o for o in bpy.data.objects if o.type == 'MESH' and o.parent == arm and o.name.startswith('Human.') and any(k in o.name for k in ('suit', 'shoes', 'short'))]
     LOG = []
+# ---------------- camiseta com pano de verdade (Seção 16): mangas soltas, frente com folga para ondular na rajada; o resto
+#                  segue o corpo. Simulado uma vez do quadro 0 ao 102 e guardado (cloth_A.npy) para o render por cena retomável.
+SHIRT = bpy.data.objects['Human.male_casualsuit06']
+CLOTH_NPY = os.path.join(os.environ.get('CACHE_DIR', A_OUT), 'cloth_A.npy')
+def rajada(t): return 900.0 * (E('pico_suave', 0.00, 0.45, t) - E('freio', 0.70, 1.60, t)) + 120.0 * E('pico_suave', 0.10, 0.60, t) * (1 - E('freio', 2.0, 3.2, t))
+if not os.path.exists(CLOTH_NPY) and not CAMTEST:
+    import bmesh as _bm
+    vg = SHIRT.vertex_groups.new(name='PinoPano'); c_ = [v.co.copy() for v in SHIRT.data.vertices]
+    for i, p in enumerate(c_):
+        w = 1.0
+        if p.z > 1.15: w = 0.9                                                   # frente/costas do tronco: folga pequena
+        if p.z > 1.30 and abs(p.x) > 0.185: _mn = float(os.environ.get('MANGA_MIN', '0.15')); w = max(_mn, 0.88 - (abs(p.x) - 0.185) / 0.12 * (0.88 - _mn))   # mangas: soltas até a barra
+        if abs(p.x) < 0.16 and p.y < -0.06 and p.z > 1.15: w = 1.0              # peito: o antebraço D descansa aqui (pano solto entrava no antebraço)
+        if p.z > 1.62: w = 1.0                                                   # gola presa
+        if 0.12 < abs(p.x) < 0.27 and 1.40 < p.z < 1.56 and p.y < -0.04: w = max(w, 0.85)   # frente da axila: o braço cruza o peito aqui (o pano entrava no braço)
+        vg.add([i], w, 'REPLACE')
+    prox = body.copy(); prox.data = body.data.copy(); prox.name = 'CorpoColisaoA'; sc.collection.objects.link(prox)
+    for m in list(prox.modifiers):
+        if m.type in ('SUBSURF', 'NODES') or (m.type == 'MASK' and m.name != 'Hide helpers'): prox.modifiers.remove(m)
+    prox.modifiers.new('Col', 'COLLISION'); prox.collision.thickness_outer = 0.008; prox.collision.cloth_friction = 5; prox.hide_render = True
+    for ob in bpy.data.objects:
+        if ob.type == 'MESH' and ob is not prox and ob is not SHIRT: ob.hide_viewport = True
+    sub_ = SHIRT.modifiers['Subdivision']; sub_.show_viewport = False; SHIRT.modifiers['ClothOut'].show_viewport = False
+    cm = SHIRT.modifiers.new('Tecido', 'CLOTH')
+    SHIRT.modifiers.move(SHIRT.modifiers.find('Tecido'), 1)                     # Armature -> Tecido -> Subdivision -> ClothOut
+    cs = cm.settings; cs.quality = 16; cs.mass = 0.15; cs.tension_stiffness = cs.compression_stiffness = 15; cs.shear_stiffness = 5; cs.bending_stiffness = 0.05
+    cs.air_damping = float(os.environ.get('AR', '3.5')); cs.vertex_group_mass = 'PinoPano'; cs.pin_stiffness = float(os.environ.get('PINO', '0.2'))
+    cm.collision_settings.distance_min = 0.0035; cm.collision_settings.collision_quality = 10
+    cm.point_cache.frame_start = 0; cm.point_cache.frame_end = 103
+    bpy.ops.object.effector_add(type='WIND', location=W('head') + Vector((-0.9, -0.5, -0.2))); wo = bpy.context.object; wo.name = 'Rajada'
+    wo.rotation_euler = Vector((1.0, 0.45, 0.05)).to_track_quat('Z', 'Y').to_euler(); wo.field.flow = 0.6; wo.field.noise = 1.2
+    sc.frame_start = 0; sc.frame_end = 103; arm.animation_data_clear() if arm.animation_data else None
+    OUTC = []
+    for f in range(0, 103):
+        t = f / FPS; poe_corpo(t); wo.field.strength = rajada(t); sc.frame_set(f)
+        es_ = SHIRT.evaluated_get(bpy.context.evaluated_depsgraph_get()); ms_ = es_.to_mesh()
+        a_ = np.empty(len(ms_.vertices) * 3, np.float32); ms_.vertices.foreach_get('co', a_); es_.to_mesh_clear(); OUTC.append(a_.reshape(-1, 3))
+        if f % 10 == 0: print('  pano quadro', f, flush=True)
+    # limpeza de colisão: nenhum ponto do pano pode ficar mais dentro do corpo do que a camiseta original (armature) já ficava;
+    # o que entrar volta para fora pela normal da pele, a 1,5 mm (ou à profundidade original, onde a malha do MPFB já fica escondida)
+    SHIRT.modifiers.remove(cm); upd(); NFIX = 0
+    for f in range(0, 103):
+        poe_corpo(f / FPS); upd(); dg_ = bpy.context.evaluated_depsgraph_get(); ep = prox.evaluated_get(dg_); mp = ep.to_mesh()
+        bvh = BVHTree.FromPolygons([prox.matrix_world @ v.co for v in mp.vertices], [tuple(p.vertices) for p in mp.polygons]); ep.to_mesh_clear()
+        es_ = SHIRT.evaluated_get(dg_); ms_ = es_.to_mesh(); base = [SHIRT.matrix_world @ v.co for v in ms_.vertices]; es_.to_mesh_clear()
+        mwi = SHIRT.matrix_world.inverted()
+        for i in range(len(base)):
+            pp = SHIRT.matrix_world @ Vector(OUTC[f][i]); loc, n, _, _ = bvh.find_nearest(pp, 0.08)
+            if loc is None: continue
+            dp_ = (pp - loc).dot(n)
+            if dp_ >= 0.0015: continue
+            lb, nb, _, _ = bvh.find_nearest(base[i], 0.08); db_ = (base[i] - lb).dot(nb) if lb is not None else 1.0
+            alvo = 0.0015 if db_ >= 0.0015 else db_
+            if dp_ < alvo - 0.0003: OUTC[f][i] = (mwi @ (loc + n * alvo))[:]; NFIX += 1
+    print('PANO limpeza de colisão: %d correções (vértice×quadro)' % NFIX)
+    np.save(CLOTH_NPY, np.array(OUTC)); print('PANO salvo', CLOTH_NPY)
+    if os.environ.get('SO_PANO'): raise SystemExit
+    for ob in bpy.data.objects: ob.hide_viewport = False
+    bpy.data.objects.remove(prox); bpy.data.objects.remove(wo); sub_.show_viewport = True; SHIRT.modifiers['ClothOut'].show_viewport = True
+PANO = np.load(CLOTH_NPY) if os.path.exists(CLOTH_NPY) and not os.environ.get('SEM_PANO') else None
+if PANO is not None:
+    SHIRT.modifiers['Armature'].show_viewport = SHIRT.modifiers['Armature'].show_render = False      # a forma vem do pano simulado
+if os.environ.get('MOVIMENTO') and PANO is not None:     # teste automático da Seção 16 (roupa atrasada + antecipação da mão)
+    c0 = np.array([v.co[:] for v in SHIRT.data.vertices]); manga = [i for i, p in enumerate(c0) if p[2] > 1.30 and abs(p[0]) > float(os.environ.get('MANGA_X', '0.21'))]
+    arm_mod = SHIRT.modifiers['Armature']; arm_mod.show_viewport = True; ARMT, PAN, MAO = [], [], []
+    for f in range(len(PANO)):
+        poe_corpo(f / FPS); upd(); es_ = SHIRT.evaluated_get(bpy.context.evaluated_depsgraph_get()); ms_ = es_.to_mesh()
+        ARMT.append(np.mean([ms_.vertices[i].co[:] for i in manga], 0)); es_.to_mesh_clear(); PAN.append(PANO[f][manga].mean(0)); MAO.append(W('wrist.R')[:])
+    ARMT, PAN, MAO = map(np.array, (ARMT, PAN, MAO)); va = np.linalg.norm(np.diff(ARMT, axis=0), axis=1); vp = np.linalg.norm(np.diff(PAN, axis=0), axis=1)
+    np.savez(os.path.join(A_OUT, 'movimento_A.npz'), ARMT=ARMT, PAN=PAN, MAO=MAO)
+    fb = int(np.argmax(va[int(0.45 * FPS):int(1.40 * FPS)])) + int(0.45 * FPS)       # pico do braço (depois da rajada)
+    def para(v, f0, frac=0.15):                                       # 1º quadro, depois de f0, em que a velocidade fica abaixo de frac do pico por 3 quadros
+        pk = v[f0 - 3:f0 + 4].max()
+        for f in range(f0, len(v) - 3):
+            if (v[f:f + 3] < frac * pk).all(): return f
+        return len(v)
+    sb = para(va, fb); scl = para(vp, fb); lag = scl - sb; cc = {lag: sb / FPS}   # roupa assenta quantos quadros depois do corpo parar
+    vm = np.linalg.norm(np.diff(MAO, axis=0), axis=1) * FPS
+    thr = 0.20 * vm[int(1.66 * FPS):int(1.95 * FPS)].max(); run, best = [], []        # parada = abaixo de 20 % da velocidade do pouso final
+    for f in range(int(1.20 * FPS), int(1.95 * FPS)):
+        if vm[f] < thr: run.append((f + 0.5) / FPS)
+        else:
+            if len(run) > len(best): best = run
+            run = []
+    if len(run) > len(best): best = run
+    jan = best; dur = (max(jan) - min(jan) + 1 / FPS) if jan else 0.0
+    L = ['# Movimento — arrepio mundo A (teste automático da Seção 16)', '',
+         '- Roupa atrasada: atraso da manga em relação ao corpo = **%d quadros** (corpo para em %.2f s) — %s' % (lag, cc[lag], 'PASSOU' if 2 <= lag <= 4 else 'FALHOU'),
+         '- Antecipação da mão D antes de pousar no antebraço (pouso 1,95 s): mão quase parada de %.2f a %.2f s = **%.2f s** — %s' % (min(jan) if jan else 0, max(jan) if jan else 0, dur, 'PASSOU' if 0.15 <= dur <= 0.30 else 'FALHOU'),
+         '- Peso no recuo: não se aplica (cena sem impacto).', '', '| quadro | t (s) | vel. corpo na manga (mm/q) | vel. manga com pano (mm/q) | vel. mão D (m/s) |', '|---|---|---|---|---|']
+    L += ['| %d | %.2f | %.1f | %.1f | %.2f |' % (f, f / FPS, va[f] * 1000, vp[f] * 1000, vm[f]) for f in range(0, len(va), 5)]
+    open(os.path.join(A_OUT, 'movimento_A.md'), 'w').write('\n'.join(L) + '\n'); print('\n'.join(L[:5])); arm_mod.show_viewport = False; raise SystemExit
+if os.environ.get('DIAG_PANO') and PANO is not None:
+    PX = body.copy(); PX.data = body.data.copy(); sc.collection.objects.link(PX)
+    for m in list(PX.modifiers):
+        if m.type == 'SUBSURF' or (m.type == 'MASK' and m.name != 'Hide helpers'): PX.modifiers.remove(m)
+    SHIRT.modifiers['Armature'].show_viewport = True; sub_ = SHIRT.modifiers['Subdivision']; sub_.show_viewport = False; SHIRT.modifiers['ClothOut'].show_viewport = False
+    c0 = [v.co.copy() for v in SHIRT.data.vertices]
+    LD = []; _fl = range(0, len(PANO), 3) if os.environ['DIAG_PANO'] == 'todos' else [int(x) for x in os.environ['DIAG_PANO'].split(',')]
+    for f in _fl:
+        poe_corpo(f / FPS); upd(); dg_ = bpy.context.evaluated_depsgraph_get(); ep = PX.evaluated_get(dg_); mp = ep.to_mesh()
+        bvh = BVHTree.FromPolygons([PX.matrix_world @ v.co for v in mp.vertices], [tuple(p.vertices) for p in mp.polygons]); ep.to_mesh_clear()
+        es_ = SHIRT.evaluated_get(dg_); ms_ = es_.to_mesh(); base = [SHIRT.matrix_world @ v.co for v in ms_.vertices]; es_.to_mesh_clear()
+        def dep(p):
+            loc, n, _, _ = bvh.find_nearest(p, 0.08)
+            return (p - loc).dot(n) if loc is not None else 1.0
+        ruim = []
+        for i in range(len(base)):
+            pp = SHIRT.matrix_world @ Vector(PANO[f][i]); dp_ = dep(pp)
+            if dp_ < -0.001 and dp_ < dep(base[i]) - 0.001: ruim.append((dp_, i, c0[i]))
+        ruim.sort(); LD.append('- %.2f s (quadro %d): %d pontos do pano mais dentro do corpo que a camiseta original%s' % (f / FPS, f, len(ruim), (' — pior %.1f mm' % (ruim[0][0] * 1000)) if ruim else ' — ok')); print(LD[-1])
+    with open(os.path.join(A_OUT, 'pano_corpo_A.md'), 'w') as fh:
+        fh.write('# Camiseta com pano × corpo — arrepio mundo A\n\nCompara cada ponto do pano com a camiseta original (só armature). A malha do MPFB já fica escondida dentro do corpo em algumas regiões (máscara da roupa); o critério é o pano NÃO entrar mais do que isso.\n\n' + '\n'.join(LD) + '\n\nResultado: **%s**\n' % ('PASSOU' if all(x.endswith('ok') for x in LD) else 'FALHOU'))
+    raise SystemExit
+def poe_pano(f):
+    if PANO is None: return
+    SHIRT.data.vertices.foreach_set('co', PANO[max(0, min(len(PANO) - 1, f))].ravel()); SHIRT.data.update()
 for f in lista_quadros():
     t = f / FPS
-    poe_corpo(t); poe_cam(t); upd()
+    poe_corpo(t); poe_pano(f); poe_cam(t); upd()
     if CHECK:
         if f % CHECK_STEP: continue
         CK.camera(cam, [body] + ROUPA); CK.frame(f)
