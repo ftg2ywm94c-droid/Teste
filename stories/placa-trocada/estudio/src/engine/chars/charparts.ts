@@ -25,10 +25,10 @@ const INK_DX = 0.005, INK_DY = 0.007;   // SHAPE: brush weight - ink is heavier 
 const LIMB = '#3a2a2c';                 // stick limbs (reference: dark sticks + ball hands)
 const LIMB_INK = 0.0105;                // limb/hand/foot outline (was 9 mm)
 
-export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop' | 'oldman' | 'baker' | 'mechanic' | 'florista' | 'pescador' | 'professora' | 'youngterno' | `${string}_b` | `${string}_c`;
+export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop' | 'oldman' | 'baker' | 'mechanic' | 'florista' | 'pescador' | 'professora' | 'youngterno' | 'guarda' | 'guarda2' | 'guarda3' | 'padeiro' | 'prefeito' | `${string}_b` | `${string}_c`;
 export type View = 'front' | 'side' | 'back';
 type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave';
-type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater';
+type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater' | 'gorro';
 type Outfit = 'suit' | 'vest' | 'overalls' | 'dress' | 'kid';
 export type Look = {
   skin: string; hair: string; hairStyle: HairStyle; hat?: HatKind; hatCol?: string; hatBand?: string;
@@ -42,6 +42,11 @@ export const LOOKS: Record<Who, Look> = <any>{
   man: {skin: '#f2d6bd', hair: '#2a1f1a', hairStyle: 'part', hat: 'cap', hatCol: '#5a5866', outfit: 'overalls', main: '#ece0c6', second: '#4f7fa0', accent: '#f2b234', bigArms: true, mustache: true, wide: 1.18, shoe: '#3a2620'},
   grandma: {skin: '#f8e9dc', hair: '#dedbe4', hairStyle: 'bun', outfit: 'dress', main: '#6f8a5c', second: '#f7f0e2', accent: '#f2b234', lace: true, glasses: true, scale: 0.95, shoe: '#2a1d1a'},
   youngman: {skin: '#f0d2b6', hair: '#2a1f1a', hairStyle: 'slick', hat: 'boater', hatCol: '#e8c878', hatBand: '#d0532f', outfit: 'vest', main: '#f2b234', second: '#f4ead6', accent: '#2f6f73', pants: '#384a6b', shoe: '#3a2620'},
+  guarda: {skin: '#f0d2b6', hair: '#2a1f1a', hairStyle: 'part', hat: 'cap', hatCol: '#2f62a8', outfit: 'vest', main: '#c8432a', second: '#fbf3e0', accent: '#f2b234', pants: '#384a6b', mustache: true, shoe: '#2a1d1a'},   // RUA: o cobrador, 20 anos antes / grisalho / velho; o boné é o mesmo
+  guarda2: {skin: '#f0d2b6', hair: '#8f8a88', hairStyle: 'part', hat: 'cap', hatCol: '#2f62a8', outfit: 'vest', main: '#c8432a', second: '#fbf3e0', accent: '#f2b234', pants: '#384a6b', mustache: true, shoe: '#2a1d1a'},
+  guarda3: {skin: '#f0d2b6', hair: '#f4f1ec', hairStyle: 'part', hat: 'cap', hatCol: '#2f62a8', outfit: 'vest', main: '#c8432a', second: '#fbf3e0', accent: '#f2b234', pants: '#384a6b', mustache: true, shoe: '#2a1d1a'},
+  padeiro: {skin: '#f2d6bd', hair: '#5a3220', hairStyle: 'part', hat: 'gorro', hatCol: '#fbf7f0', outfit: 'overalls', main: '#7fa8b8', second: '#fbf7f0', accent: '#d0532f', bigArms: true, mustache: true, wide: 1.16, shoe: '#3a2620'},
+  prefeito: {skin: '#f7e4d2', hair: '#3a2a22', hairStyle: 'part', hat: 'fedora', hatCol: '#26242c', hatBand: '#e0a030', outfit: 'suit', main: '#26304a', second: '#fbf3e0', accent: '#d0332a', pants: '#1e2638', glasses: true, mustache: true, wide: 1.12, shoe: '#16161c'},
   youngterno: {skin: '#f0d2b6', hair: '#2a1f1a', hairStyle: 'slick', hat: 'boater', hatCol: '#e8c878', hatBand: '#d0532f', outfit: 'suit', main: '#2a4f86', second: '#fbf5ea', accent: '#d0532f', pants: '#223f6c', shoe: '#1c1612'},
   youngwoman: {skin: '#fbeadb', hair: '#e0a040', hairStyle: 'wave', outfit: 'dress', main: '#3f9a8c', second: '#f4ead6', accent: '#2f6f73', dots: '#bfe3d8', scale: 0.97, shoe: '#7a3b22'},
   shopper: {skin: '#f7e4d2', hair: '#4a2a1e', hairStyle: 'bob', hat: 'cloche', hatCol: '#d0532f', hatBand: '#f2b234', outfit: 'dress', main: '#5b7fb5', second: '#f4ead6', accent: '#2c3449', dots: '#e9dcc0', shoe: '#2a1d1a'},
@@ -70,6 +75,8 @@ export const SHAPES: Record<Who, Shape> = <any>{   // FACES: all heads are balls
   man:        {w: 1.05, h: 0.97, jaw: 0.12, sq: 2.45, sk: 0.02, lean: 0.0, tilt: -0.13},     // squarish ball, strong
   grandma:    {w: 1.02, h: 0.96, jaw: 0.14, sq: 2.05, sk: -0.02, lean: 0.022, tilt: 0.0},    // soft pear
   youngman:   {w: 1.0, h: 1.0, jaw: -0.03, sq: 2.2, sk: 0.04, lean: -0.022, tilt: -0.2},     // ball, rakish boater
+  guarda: {w: 1.02, h: 0.99, jaw: 0.06, sq: 2.25, sk: 0.03, lean: -0.014, tilt: -0.14}, guarda2: {w: 1.02, h: 0.99, jaw: 0.06, sq: 2.25, sk: 0.03, lean: -0.014, tilt: -0.14}, guarda3: {w: 1.02, h: 0.99, jaw: 0.06, sq: 2.25, sk: 0.03, lean: -0.014, tilt: -0.14},
+  padeiro: {w: 1.05, h: 0.97, jaw: 0.12, sq: 2.4, sk: -0.02, lean: 0.01, tilt: 0.06}, prefeito: {w: 1.05, h: 0.96, jaw: 0.12, sq: 2.3, sk: 0.02, lean: 0.018, tilt: 0.06},
   youngterno: {w: 1.0, h: 1.0, jaw: -0.03, sq: 2.2, sk: 0.04, lean: -0.022, tilt: -0.2},
   youngwoman: {w: 1.0, h: 0.99, jaw: -0.06, sq: 2.0, sk: -0.03, lean: 0.018, tilt: 0.0},     // round egg
   shopper:    {w: 1.02, h: 0.98, jaw: 0.03, sq: 2.1, sk: 0.025, lean: 0.014, tilt: -0.16},   // round
@@ -602,6 +609,11 @@ export function hatTex(who: Who, view: View): PartTex | null {
       const fx = sd ? -rx * 0.45 : rx * 0.62; // flower
       for (let i = 0; i < 5; i++) { const a = i * 1.2566; g.beginPath(); g.arc(fx + Math.cos(a) * 0.022, by - 0.04 + Math.sin(a) * 0.022, 0.019, 0, 7); fillInk(g, '#f2e3c0', 0.005); }
       g.beginPath(); g.arc(fx, by - 0.04, 0.014, 0, 7); fillInk(g, '#f2b234', 0.005);
+    } else if (L.hat === 'gorro') {   // RUA: gorro de padeiro, três gomos sobre uma faixa
+      const C = () => { g.moveTo(-rx * 0.8, by - 0.05); g.bezierCurveTo(-rx * 1.35, by - 0.12, -rx * 1.05, by - 0.29, -rx * 0.5, by - 0.235); g.bezierCurveTo(-rx * 0.35, by - 0.34, rx * 0.35, by - 0.34, rx * 0.5, by - 0.235); g.bezierCurveTo(rx * 1.05, by - 0.29, rx * 1.35, by - 0.12, rx * 0.8, by - 0.05); g.closePath(); };
+      inkUnder(g, C, 0.6); g.beginPath(); C(); g.fillStyle = col; g.fill(); g.beginPath(); C(); inkS(g);
+      brush(g, [-rx * 0.42, by - 0.2], [-rx * 0.3, by - 0.14], [-rx * 0.34, by - 0.07], 0.002, 0.007, 0.001); brush(g, [rx * 0.42, by - 0.2], [rx * 0.3, by - 0.14], [rx * 0.34, by - 0.07], 0.002, 0.007, 0.001);
+      g.beginPath(); g.moveTo(-rx * 0.86, by + 0.025); g.lineTo(-rx * 0.84, by - 0.06); g.quadraticCurveTo(0, by - 0.085, rx * 0.84, by - 0.06); g.lineTo(rx * 0.86, by + 0.025); g.quadraticCurveTo(0, by + 0.0, -rx * 0.86, by + 0.025); g.closePath(); fillInk(g, col);
     } else if (L.hat === 'cap') {
       // crown puffs forward over a pointed peak (side) / a shield-shaped peak (front)
       const C = sd ? () => { g.moveTo(-rx * 1.06, by + 0.02); g.bezierCurveTo(-rx * 1.2, by - 0.2, rx * 1.0, by - 0.23, rx * 1.22, by - 0.01); g.quadraticCurveTo(0, by + 0.05, -rx * 1.06, by + 0.02); g.closePath(); }

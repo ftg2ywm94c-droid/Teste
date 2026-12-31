@@ -1,0 +1,23 @@
+import React from 'react';
+import * as THREE from 'three';
+import {type Tod} from '../../engine/look/look';
+import {useMats, type Mats} from '../../engine/kits/grocery/store';
+import {Town, StreetClock} from '../../engine/kits/downtown/town';
+import {charPts} from '../../engine/camera/camera';
+import {Roadster, type RoadP} from '../02_placa/props';
+import {LojaCarros, RuaLateral} from '../05_cheque/props';
+import type {Stage, Held} from './stage';
+import {Cone, Caixote, CadeiraM, PlacaPe, Moeda, Recibo, Vassoura, Guarita, Cancela, Cachorro, Loja, Prefeitura, Praia, Fone, Fio} from './props';
+import {SUL, DEGRAU, type V3} from './world';
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: null, bed: null};
+export const useSetData = () => useMats();
+type P = {d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
+export const SetBefore: React.FC<P> = ({f, st, tod, cam}) => { const w = st.w, t = f / 30; const chao = <>{w.cadeira && <CadeiraM p={w.cadeira.p} r={w.cadeira.r} />}{w.placas.map((q, i) => <PlacaPe key={i} {...q} />)}{w.caes.map((q, i) => <Cachorro key={i} {...q} t={t} cam={cam} />)}</>;
+  if (w.praia) return <><Praia t={t} />{chao}</>;
+  return <><Town tod={tod === 'golden' ? 'golden' : 'day'} /><StreetClock hours={9} /><Loja fora={w.foneL} /><Prefeitura fora={w.foneP} /><group position={[SUL, 0, 0]}><LojaCarros moldura={0} /></group><RuaLateral />{chao}
+    {w.cones.map((p, i) => <Cone key={i} p={p} />)}{w.caixote && <Caixote p={w.caixote} h={DEGRAU} />}{w.guarita && <Guarita {...w.guarita} />}{w.cancela && <Cancela {...w.cancela} />}{st.cars.map((c, i) => <Roadster key={i} c={c as RoadP} />)}{w.papel && <mesh position={w.papel.p} rotation={w.papel.r} scale={[0.3, 0.38, 1]}><planeGeometry /><meshBasicMaterial color="#e9e6da" side={THREE.DoubleSide} /></mesh>}</>; };
+export const SetAfter: React.FC<P> = ({f, st, cam, vel}) => { const w = st.w, I = new Map(st.people.map((p, i) => [p.who, i]));
+  const at = (h: Held) => { const i = I.get(h.who); if (i === undefined) return null; const p = st.people[i], q = charPts(p, f, cam, vel[i]), yaw = Math.atan2(cam.x - p.p[0], cam.z - p.p[2]); return {a: h.hand === 'L' ? q.handL : q.handR, yaw, n: {x: Math.sin(yaw), z: Math.cos(yaw)}}; };
+  return <>{w.moedas.map((m, i) => <Moeda key={'m' + i} {...m} />)}{w.held.map((h, i) => { const q = at(h); if (!q) return null; const o = (dy: number, dn: number, dl = 0): V3 => [q.a.x + q.n.x * dn + Math.cos(q.yaw) * dl, q.a.y + dy, q.a.z + q.n.z * dn - Math.sin(q.yaw) * dl], lado = h.hand === 'L' ? -1 : 1;
+    switch (h.kind) { case 'moeda': return <Moeda key={i} p={o(0.03, 0.05)} />; case 'recibo': return <Recibo key={i} p={o(-0.02, 0.05, 0.07 * lado)} ry={q.yaw} />; case 'vassoura': return <Vassoura key={i} a={o(0, 0.03)} b={h.alvo!} />;
+      case 'fone': { const p = o(0.06, 0.05, -0.035 * lado); return <React.Fragment key={i}><Fone p={p} r={[0, q.yaw + (lado > 0 ? 0 : Math.PI), 0.12]} c={h.c} /><Fio a={[p[0], p[1] - 0.13, p[2]]} b={h.alvo!} /></React.Fragment>; } } })}</>; };
