@@ -81,9 +81,9 @@ def mix(n, a, b, k):
 def k_tronco(t):   # inspira e encolhe os ombros (antecipação 0,2 s antes dos braços), passa 6 % e assenta
     return 1.06 * E('freio', 0.25, 0.85, t) - 0.06 * E('pico_suave', 0.85, 1.35, t)
 def k_L(t):        # antebraço E vem para a frente do corpo
-    return 1.03 * E('freio', 0.40, 1.20, t) - 0.03 * E('pico_suave', 1.20, 1.55, t)
-def k_R(t):        # mão D sobe por cima do antebraço (0,70–1,40) e pousa (1,30–1,80), antes de "arrepia" (2,01 s)
-    return E('pico_suave', 0.80, 1.50, t)
+    return 1.03 * E('freio', 0.55, 1.30, t) - 0.03 * E('pico_suave', 1.30, 1.60, t)
+def k_R(t):        # mão D sobe primeiro (0,35–1,05), o antebraço E passa por baixo dela, e ela pousa (1,40–1,92), antes de "arrepia" (2,01 s)
+    return E('pico_suave', 0.35, 1.05, t)
 def k_pousa(t): return E('freio', 1.40, 1.92, t)
 def k_esfrega(t):  # esfrega: A -> B -> A -> B (cada passada com slow-in/slow-out)
     return E('pico_suave', 1.95, 2.50, t) - E('pico_suave', 2.50, 3.05, t) + E('pico_suave', 3.05, 3.55, t)
