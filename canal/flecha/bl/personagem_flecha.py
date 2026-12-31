@@ -24,7 +24,7 @@ ESCALA = 1.70 / 1.975; arm.scale = (ESCALA,) * 3; arm.location = (0, 0, arm.loca
 def upd(): bpy.context.view_layer.update()
 def W(b, tail=False): upd(); pb = P[b]; return arm.matrix_world @ (pb.tail if tail else pb.head)
 T0 = time.time()
-SIMPLES = os.environ.get('SIMPLES', '0') == '1'   # proposta: pano livre só na barra e nas mangas; ombro/furo presos ao corpo, furo cortado onde a haste está no quadro
+SIMPLES = os.environ.get('SIMPLES', '1') == '1'   # decidido: proposta B   # proposta: pano livre só na barra e nas mangas; ombro/furo presos ao corpo, furo cortado onde a haste está no quadro
 F_IMP = 47                      # quadro do impacto (1,55 s)
 F_T = {'T2': 65, 'T6': 120}[MODE]   # quadro renderizado (T2 = 2,15 s; T6 = estado final segurando a haste)
 
@@ -160,7 +160,7 @@ def recuo(k):
     D.rot_world(arm, P['neck01'], Vector((0, 0, 1)), 6.0 * k); D.rot_world(arm, P['head'], Vector((0, 0, 1)), 10.0 * k)
     D.rot_world(arm, P['head'], Vector((1, 0, 0)), 9.0 * k); D.rot_world(arm, P['head'], Vector((0, 1, 0)), 7.0 * k)   # olha para o ombro
     D.rot_world(arm, P['upperarm01.L'], Vector((1, 0, 0)), -10.0 * k)                             # braço esquerdo cai para trás
-recuo(1.0); POSE_REC = snap()
+recuo(1.0 if MODE == 'T2' else 0.4); POSE_REC = snap()      # T6: minutos depois, corpo menos torcido, olhando para a câmera
 recuo(1.12); POSE_REC_OVER = snap()
 
 # mão direita: busca das direções do braço até o meio da palma chegar ao alvo, a ~6 cm da haste, sem atravessar o tronco
@@ -245,6 +245,102 @@ if MODE == 'T2':
             if melhor is None or sc_ < melhor[0]: melhor = (sc_, po, pa, snap(), d_, pen, ds)
     for k, m in melhor[3].items(): P[k].matrix_basis = m
     upd(); print('MAO_D polo %s %d  palma→alvo %.1f mm  invade torso %.1f mm  folga mão→haste %.1f mm' % (melhor[1], melhor[2], melhor[4] * 1000, melhor[5] * 1000, melhor[6] * 1000))
+if MODE == 'T6':
+    # pega cuidadosa: a palma por baixo da haste, a 5 cm da pele, dedos fechando por cima até encostar (sem atravessar)
+    A_ = arrow.matrix_world.translation; X_ = (arrow.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized(); E_ = A_ - X_ * DEPTH
+    G = E_ - X_ * float(os.environ.get('PEGA_D', '0.085'))
+    dn = Vector((0, 0, -1)); dn = (dn - X_ * dn.dot(X_)).normalized(); sd = X_.cross(dn).normalized()
+    if sd.x > 0: sd = -sd                                            # lado de dentro (para o centro do corpo)
+    od = (dn * 0.85 + sd * 0.5).normalized(); PALMA = G + od * float(os.environ.get('PALMA_OFF', '0.0215')); n_des = -od * float(os.environ.get('PSIGN', '-1'))
+    def orienta():
+        pc, n = palm_c(); f_cur = (W('finger3-1.R') - W('wrist.R')).normalized()
+        q1 = n.rotation_difference(n_des); f1 = q1 @ f_cur
+        best_ = None
+        for sg in (1, -1):
+            fd = (X_.cross(n_des) * sg).normalized()
+            a_ = (f1 - n_des * f1.dot(n_des)).normalized(); ang = a_.angle(fd)
+            if a_.cross(fd).dot(n_des) < 0: ang = -ang
+            if best_ is None or abs(ang) < abs(best_): best_ = ang
+        R = Quaternion(n_des, best_) @ q1
+        pb = P['wrist.R']; Mw = arm.matrix_world @ pb.matrix; h_ = Mw.translation
+        pb.matrix = arm.matrix_world.inverted() @ (Matrix.Translation(h_) @ R.to_matrix().to_4x4() @ Matrix.Translation(-h_) @ Mw); upd()
+        return math.degrees(R.angle)
+    print('PEGA T6...', round(time.time() - T0)); base_ = snap(); melhor = None
+    for po in ((-0.10, -0.40, -0.30), (-0.20, -0.35, -0.40), (-0.15, -0.10, -0.45)):
+        for pa in (-90, 180):
+            for k, m in base_.items(): P[k].matrix_basis = m
+            upd(); tgt = PALMA.copy()
+            for it_ in range(5):
+                ik_mao(tgt, po, pa); rot_ = orienta(); pc, n = palm_c(); tgt += PALMA - pc
+            d_, pen, ds = avalia(PALMA); cot = W('lowerarm01.R')
+            sc_ = d_ * 10 + pen * 400 + max(0.0, cot.z - (E.z - 0.15)) * 4 + rot_ / 900
+            print('  polo', po, pa, 'palma→alvo %.1f mm  invade %.1f mm  giro punho %.0f°  cotovelo z %.3f' % (d_ * 1000, pen * 1000, rot_, cot.z))
+            if melhor is None or sc_ < melhor[0]: melhor = (sc_, snap(), d_, pen, rot_)
+    for k, m in melhor[1].items(): P[k].matrix_basis = m
+    upd(); pcf, _ = palm_c(); print('PALMA folga à haste (centro−raio−10 mm): %.1f mm' % ((d_shaft(pcf) - 0.0037 - 0.010) * 1000)); print('PEGA palma→alvo %.1f mm  invade torso %.1f mm  giro punho %.0f°' % (melhor[2] * 1000, melhor[3] * 1000, melhor[4]))
+    # dedos fecham em volta da haste: maior curvatura sem atravessar (bissecção por dedo)
+    RF = (0.0115, 0.0105, 0.0095)      # meia-espessura do dedo + folga (medido na malha: o osso fica fora do centro do dedo)
+    def folga_dedo(f_):
+        g_ = 1.0
+        for j, rf in zip((1, 2, 3), RF):
+            for t_ in (0.5, 1.0):
+                p_ = W('finger%s-%d.R' % (f_, j)).lerp(W('finger%s-%d.R' % (f_, j), tail=True), t_); g_ = min(g_, d_shaft(p_) - 0.0037 - rf)
+        return g_
+    def curva(f_, k):
+        for j, (a0, a1) in zip((1, 2, 3), ((15, 85), (20, 100), (15, 70))):
+            pb = P['finger%s-%d.R' % (f_, j)]; pb.rotation_mode = 'XYZ'; ang_ = math.radians(a0 + (a1 - a0) * k); ca_ = os.environ.get('CURL_AXIS', 'X')
+            sg_ = -1 if ca_.startswith('-') else 1; ix_ = 'XYZ'.index(ca_[-1]); e_ = [0.0, 0.0, 0.0]; e_[ix_] = sg_ * ang_; pb.rotation_euler = e_
+        upd()
+    # fechar = girar cada falange em volta de um eixo PARALELO à haste (é assim que a mão abraça um cilindro), da base para a ponta
+    def gap_seg(f_, j, rf):
+        h_ = W('finger%s-%d.R' % (f_, j)); t_ = W('finger%s-%d.R' % (f_, j), tail=True)
+        return min(d_shaft(h_.lerp(t_, u)) - 0.0037 - rf for u in ((0.5, 1.0, 1.35) if j == 3 else (0.5, 1.0)))   # a polpa passa da ponta do osso
+    def gap_cadeia(f_, j):       # da falange j até a ponta (as de baixo acompanham o giro)
+        return min(gap_seg(f_, jj, RF[jj - 1]) for jj in range(j, 4))
+    SGN = {}
+    for f_ in ('2', '3', '4', '5', '1'):
+        for j, rf in zip((1, 2, 3), RF):
+            pb = P['finger%s-%d.R' % (f_, j)]; M0 = pb.matrix_basis.copy()
+            g_0 = gap_cadeia(f_, j)
+            D.rot_world(arm, pb, X_, 8.0); upd(); g_p = gap_cadeia(f_, j); pb.matrix_basis = M0; upd()
+            sg = 1.0 if g_p < g_0 else -1.0; SGN[(f_, j)] = sg
+            if g_0 <= 0: continue
+            lo, hi = 0.0, 110.0
+            D.rot_world(arm, pb, X_, sg * hi); upd(); g_hi = gap_cadeia(f_, j); pb.matrix_basis = M0; upd()
+            if g_hi > 0:     # não alcança: gira até o ponto mais perto
+                best_t, best_g = 0.0, g_0
+                for t_ in range(10, 111, 10):
+                    D.rot_world(arm, pb, X_, sg * t_); upd(); g_ = gap_cadeia(f_, j); pb.matrix_basis = M0; upd()
+                    if 0 <= g_ < best_g: best_t, best_g = t_, g_
+                ang_ = best_t
+            else:
+                for _ in range(9):
+                    mid = (lo + hi) / 2; D.rot_world(arm, pb, X_, sg * mid); upd(); g_ = gap_cadeia(f_, j); pb.matrix_basis = M0; upd()
+                    if g_ >= 0: lo = mid
+                    else: hi = mid
+                ang_ = lo
+            D.rot_world(arm, pb, X_, sg * ang_); upd()
+        print('  dedo %s folgas %s mm' % (f_, [round(gap_seg(f_, j, rf) * 1000, 1) for j, rf in zip((1, 2, 3), RF)]))
+if MODE == 'T6':
+    # correção final pela MALHA real da mão (o osso não é o dedo): abre a falange que encosta demais até não atravessar
+    gi_ = {g.name: g.index for g in body.vertex_groups}; gn_ = {v: k for k, v in gi_.items()}
+    def gaps_malha():
+        body.hide_viewport = False; upd(); eb_ = body.evaluated_get(bpy.context.evaluated_depsgraph_get()); mb_ = eb_.to_mesh(); out_ = {}
+        for v in mb_.vertices:
+            gs = [g for g in v.groups if g.weight > 0.4 and gn_[g.group].endswith('.R') and (gn_[g.group].startswith('finger') or gn_[g.group].startswith('metacarpal'))]
+            if not gs: continue
+            nm = gn_[max(gs, key=lambda g: g.weight).group]; dd = d_shaft(body.matrix_world @ v.co) - 0.0037
+            out_[nm] = min(out_.get(nm, 1.0), dd)
+        eb_.to_mesh_clear(); body.hide_viewport = True; return out_
+    for rnd in range(8):
+        gm_ = gaps_malha(); ruim = {k: v for k, v in gm_.items() if v < 0.0003}
+        print('  malha rodada %d: %s' % (rnd, {k: round(v * 1000, 1) for k, v in ruim.items()}))
+        if not ruim: break
+        for nm, v in ruim.items():
+            if not nm.startswith('finger'): continue
+            f_, j = nm[6], int(nm[8]); sg = SGN.get((f_, j), 1.0)
+            D.rot_world(arm, P[nm], X_, -sg * max(2.0, math.degrees((0.0006 - v) / 0.018))); upd()
+if os.environ.get('DIAG_PEGA'): sys.exit(0)
 for o in _ocultos: o.hide_viewport = False
 upd()
 POSE_HAND = snap()
@@ -496,8 +592,8 @@ elif MODE == 'T2':
     tg = HEAD.lerp(E_now, 0.55) + Vector((0, 0, -0.02))
     look(tg + Vector((0.86, -0.58, 0.04)), tg, 50, 4.0, E_now.lerp(HEAD, 0.4))   # 3/4 de perfil pelo lado esquerdo: a haste sai para a esquerda do quadro, abaixo do rosto
 else:
-    tg = HEAD.lerp(E_now, 0.7) + Vector((0, 0, -0.10))
-    look(tg + Vector((0.20, -1.55, 0.02)), tg, 45, 4.5, E_now.lerp(HEAD, 0.5))
+    tg = HEAD.lerp(E_now, 0.62) + Vector((0, 0, -0.07))
+    look(tg + Vector((0.80, -0.78, 0.03)) * 1.08, tg, 45, 4.5, E_now.lerp(HEAD, 0.45))   # 3/4 pelo lado esquerdo, cintura para cima: a haste lê de lado
 lf = bpy.data.lights.new('LuzFerida', 'AREA'); lf.size = 0.015; lf.energy = 0.15; lf.color = (1.0, 0.92, 0.85)
 lfo = bpy.data.objects.new('LuzFerida', lf); sc.collection.objects.link(lfo); lfo.visible_camera = False; lfo.location = E_now - ax * 0.055 + Vector((0.012, 0, 0.022))
 lfo.rotation_euler = (E_now - lfo.location).to_track_quat('-Z', 'Y').to_euler()
@@ -566,9 +662,22 @@ LC, OKC = corpo_relatorio(RC, '%s (quadro %d)' % (TAG, F_T)); print('\n'.join(LC
 dg = bpy.context.evaluated_depsgraph_get(); eb = body.evaluated_get(dg); mb = eb.to_mesh()
 gi = {g.name: g.index for g in body.vertex_groups}
 hand_idx = {gi[n] for n in gi if n.endswith('.R') and (n.startswith('finger') or n.startswith('wrist') or n.startswith('metacarpal'))}
-co = [body.matrix_world @ v.co for v in mb.vertices if any(g.group in hand_idx and g.weight > 0.4 for g in v.groups)]; eb.to_mesh_clear()
+co = [body.matrix_world @ v.co for v in mb.vertices if any(g.group in hand_idx and g.weight > 0.4 for g in v.groups)]
 gapH = min(d_shaft(p) for p in co) - 0.0037
-LC += ['', '- Folga mão direita × haste: **%.1f mm** (%s)' % (gapH * 1000, 'não toca, como pede o beat' if gapH > 0.02 else 'perto demais')]
+_gn = {g.index: g.name for g in body.vertex_groups}; _pior = {}
+for v in mb.vertices:
+    gs = [g for g in v.groups if g.group in hand_idx and g.weight > 0.4]
+    if not gs: continue
+    p = body.matrix_world @ v.co; dd = d_shaft(p) - 0.0037
+    if dd < 0.001:
+        nm = _gn[max(gs, key=lambda g: g.weight).group]; _pior[nm] = min(_pior.get(nm, 1), dd)
+print('MAO PIORES GRUPOS (mm):', {k: round(v * 1000, 1) for k, v in sorted(_pior.items(), key=lambda kv: kv[1])})
+eb.to_mesh_clear()
+if MODE == 'T6':
+    OK_MAO = -0.0003 <= gapH <= 0.0030
+    LC += ['', '- Mão direita × haste (pele da mão até a superfície da haste): **%.1f mm** — %s' % (gapH * 1000, 'segura encostando, sem atravessar: PASSOU' if OK_MAO else ('ATRAVESSA: FALHOU' if gapH < -0.0003 else 'não encosta: FALHOU'))]
+else:
+    LC += ['', '- Folga mão direita × haste: **%.1f mm** (%s)' % (gapH * 1000, 'não toca, como pede o beat' if gapH > 0.02 else 'perto demais')]
 LC += ['- Tecido simulado: %.2f s por quadro de simulação; pino na gola/ombros e na borda do furo, barra e mangas livres' % TCLOTH]
 open(os.path.join(OUT, 'contato_%s.md' % TAG), 'a').write('\n' + '\n'.join(LC) + '\n')
 print('TEMPO preparo %.0f s' % (time.time() - T0))
