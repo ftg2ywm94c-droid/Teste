@@ -10,13 +10,13 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 import flecha_obj as F
 sc = bpy.context.scene; sc.render.fps = 30
 sun, sd = F.campo(sun_strength=float(os.environ.get('SUN', 4.5)), hdri_strength=1.0, rot_z=math.radians(float(os.environ.get('ROTZ', 96))), sun_elev=12)
-disc, legs = F.alvo(center=(0, 0, 1.42))
+disc, legs = F.alvo(center=(0, 0, 1.37))
 # voo: 31 m reais a 80 m/s mostrados em 1,55 s (0,25x) -> 20 m/s aparentes = 0,667 m por quadro; impacto no quadro 46,5
 V = 31.0 / 1.55; T = 0.90; f0 = int(round(T * 30))
 arrow = F.flecha()
 def tip_at(t):            # ponta da flecha no tempo t (vídeo); arco de gravidade real comprimido: 2 cm no trecho
     d = V * (1.55 - t); u = t / 1.55
-    return Vector((0.004, -d - 0.0, 1.42 + 0.02 * (1 - (2 * u - 1) ** 2) - 0.0)), u
+    return Vector((0.004, -d - 0.0, 1.37 + 0.02 * (1 - (2 * u - 1) ** 2) - 0.0)), u
 for f in (f0 - 1, f0, f0 + 1):
     p, u = tip_at(f / 30); arrow.location = p; arrow.rotation_euler = (math.radians(35), math.radians(1.2 * (1 - 2 * u)), math.radians(90))
     arrow.keyframe_insert('location', frame=f); arrow.keyframe_insert('rotation_euler', frame=f)
@@ -25,7 +25,7 @@ cam_d.lens = float(os.environ.get('LENS', 35)); cam_d.clip_start = 0.01; cam_d.s
 OFF = Vector((-0.025, -0.19, -0.07))
 for f in (f0 - 1, f0, f0 + 1):
     p, u = tip_at(f / 30); cam.location = p + OFF
-    dt = (Vector((0, 0, 1.42)) - cam.location).normalized(); dp = (p - cam.location).normalized()
+    dt = (Vector((0, 0, 1.37)) - cam.location).normalized(); dp = (p - cam.location).normalized()
     cam.rotation_euler = (dt * 0.42 + dp * 0.58).to_track_quat('-Z', 'Y').to_euler()     # ponta de um lado, alvo do outro, perto do centro
     cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f)
 for fc in list(arrow.animation_data.action.fcurves if hasattr(arrow.animation_data.action, 'fcurves') else []) + list(cam.animation_data.action.fcurves if hasattr(cam.animation_data.action, 'fcurves') else []):

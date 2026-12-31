@@ -4,6 +4,7 @@
 #   blender -b -P personagem_flecha.py -- <saida_dir> <T2|T6> [spp] [res_scale]
 # Variáveis: NORENDER=1 (só checagens), THREADS, CLOSE=1 (zoom no contato).
 import bpy, bmesh, sys, os, math, json, time
+sys.stdout.reconfigure(line_buffering=True)
 import numpy as np
 from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
@@ -18,9 +19,12 @@ import flecha_obj as F
 sc = bpy.context.scene; sc.render.fps = 30
 arm = bpy.data.objects['Raio_rig']; body = bpy.data.objects['Raio_body']; P = arm.pose.bones
 SUIT = bpy.data.objects['Human.male_casualsuit06']
+# o arquivo do personagem tem ~1,97 m; o pedido é ~1,70 m: escala UNIFORME só nesta cena (proporções e rosto intactos, arquivo intocado)
+ESCALA = 1.70 / 1.975; arm.scale = (ESCALA,) * 3; arm.location = (0, 0, arm.location.z * ESCALA)
 def upd(): bpy.context.view_layer.update()
 def W(b, tail=False): upd(); pb = P[b]; return arm.matrix_world @ (pb.tail if tail else pb.head)
 T0 = time.time()
+SIMPLES = os.environ.get('SIMPLES', '0') == '1'   # proposta: pano livre só na barra e nas mangas; ombro/furo presos ao corpo, furo cortado onde a haste está no quadro
 F_IMP = 47                      # quadro do impacto (1,55 s)
 F_T = {'T2': 65, 'T6': 120}[MODE]   # quadro renderizado (T2 = 2,15 s; T6 = estado final segurando a haste)
 
@@ -73,11 +77,22 @@ if gdel:
 arrow = F.flecha(vane_colors=((0.95, 0.35, 0.05), (0.95, 0.35, 0.05), (0.92, 0.92, 0.90)))
 arrow.matrix_world = Matrix.Translation(TIP) @ ADIR.to_track_quat('X', 'Z').to_matrix().to_4x4() @ Matrix.Rotation(math.radians(20), 4, 'X')
 upd(); mw = arrow.matrix_world.copy()
+_ord = sorted(range(len(BV)), key=lambda i: (BV[i] - E).length)
+_tri = [_ord[0]]
+for i in _ord[1:]:
+    if len(_tri) == 1 and (BV[i] - BV[_tri[0]]).length > 0.008: _tri.append(i)
+    elif len(_tri) == 2 and (BV[i] - BV[_tri[0]]).cross(BV[_tri[1]] - BV[_tri[0]]).length > 0.00006: _tri.append(i); break
 arrow.parent = arm; arrow.parent_type = 'BONE'; arrow.parent_bone = 'upperarm01.L'; upd()
 arrow.matrix_world = mw; upd()
 SHAFT = bpy.data.objects['Flecha_haste']
 
 # ---------------- furo rasgado na camiseta em volta da haste + fios soltos
+upd(); es0 = shirt.evaluated_get(bpy.context.evaluated_depsgraph_get()); ms0 = es0.to_mesh()
+SV0 = [shirt.matrix_world @ v.co for v in ms0.vertices]; es0.to_mesh_clear()
+bm = bmesh.new(); bm.from_mesh(shirt.data); bm.verts.ensure_lookup_table()
+perto = {e for f in bm.faces if min((SV0[v.index] - E).length for v in f.verts) < 0.045 for e in f.edges}
+bmesh.ops.subdivide_edges(bm, edges=list(perto), cuts=3, use_grid_fill=True)
+bm.to_mesh(shirt.data); bm.free(); print('CAMISETA: malha refinada em volta da entrada,', len(perto), 'arestas')
 bm = bmesh.new(); bm.from_mesh(shirt.data)
 dgs = bpy.context.evaluated_depsgraph_get()
 # posição de repouso deformada pela pose base (armature): usa a malha avaliada sem subdivisão para achar as faces do furo
@@ -87,11 +102,12 @@ if SUBS: SUBS.levels = 0
 upd(); es = shirt.evaluated_get(bpy.context.evaluated_depsgraph_get()); ms = es.to_mesh()
 SV = np.array([tuple(shirt.matrix_world @ v.co) for v in ms.vertices]); es.to_mesh_clear()
 if SUBS: SUBS.levels = lvs
-def dist_axis(p):          # distância de p à reta da haste
-    v = Vector(p) - E; return (v - ADIR * v.dot(ADIR)).length
-R_HOLE = 0.0085
+HOLE_OFF = Vector(json.loads(os.environ.get('HOLE_OFF', '[0,0,0]')))
+def dist_axis(p):          # distância de p à reta da haste (centro do furo corrigido pelo deslize medido no quadro final)
+    v = Vector(p) - (E + HOLE_OFF); return (v - ADIR * v.dot(ADIR)).length
+R_HOLE = 0.0085   # a ponta de 3 lâminas (31 mm de corte) rasga o algodão num furo maior que a haste
 bm.verts.ensure_lookup_table()
-kill = [f for f in bm.faces if any(dist_axis(SV[v.index]) < R_HOLE for v in f.verts) and min((Vector(SV[v.index]) - E).length for v in f.verts) < 0.05]
+kill = [] if SIMPLES else [f for f in bm.faces if any(dist_axis(SV[v.index]) < R_HOLE for v in f.verts) and min((Vector(SV[v.index]) - E).length for v in f.verts) < 0.05]
 bmesh.ops.delete(bm, geom=kill, context='FACES'); bm.to_mesh(shirt.data); bm.free()
 print('FURO: faces removidas', len(kill))
 
@@ -99,20 +115,28 @@ print('FURO: faces removidas', len(kill))
 upd(); es = shirt.evaluated_get(bpy.context.evaluated_depsgraph_get()); ms = es.to_mesh()
 SV = np.array([tuple(shirt.matrix_world @ v.co) for v in ms.vertices]); es.to_mesh_clear()
 pin = shirt.vertex_groups.new(name='pino')
+# mancha de sangue embebendo o algodão em volta do furo (atributo por vértice, calculado antes do tecido simulado)
+R_MANCHA = {'T2': 0.016, 'T6': 0.055}[MODE]
+at = shirt.data.attributes.new('mancha', 'FLOAT', 'POINT')
+for i, p in enumerate(SV):
+    d = Vector(p) - E; dz = d.z * (0.35 if d.z < 0 else 1.3)          # escorre para baixo, quase nada para cima
+    at.data[i].value = max(0.0, 1.0 - math.sqrt(d.x * d.x + d.y * d.y + dz * dz) / R_MANCHA)
 zc = W('neck01').z
 for i, p in enumerate(SV):
     z = p[2]; w = np.clip((z - (zc - 0.30)) / 0.25, 0, 1) * 0.55
-    d = (Vector(p) - E).length; w = max(w, np.clip(1 - (d - 0.012) / 0.03, 0, 1))
-    if z > zc - 0.06: w = 1.0
+    d = (Vector(p) - E).length; w = max(w, np.clip(1 - (d - 0.012) / 0.03, 0, 1))   # borda do furo presa ao ombro
+    if z > zc - 0.06: w = 0.85 if abs(p[0]) < 0.075 else max(w, 0.6)
+    if SIMPLES:      # região do furo (7 cm) presa ao corpo; o resto do tecido continua simulado
+        w = max(w, float(np.clip(1 - (d - 0.05) / 0.025, 0, 1)))     # gola rígida; ombros seguem o corpo mas a colisão ainda empurra o tecido
     pin.add([i], float(w), 'REPLACE')
 
 # ---------------- proxy de colisão do corpo (malha inteira, sem as máscaras de roupa), invisível no render
 proxy = body.copy(); proxy.data = body.data.copy(); sc.collection.objects.link(proxy); proxy.name = 'CorpoColisao'
-for m in list(proxy.modifiers):
-    if m.type in ('MASK', 'SUBSURF', 'NODES'): proxy.modifiers.remove(m)
+for m in list(proxy.modifiers):          # tira as máscaras de roupa e a subdivisão; MANTÉM 'Hide helpers' (a malha-ajudante do MPFB fica na altura da roupa)
+    if (m.type == 'MASK' and m.name != 'Hide helpers') or m.type in ('SUBSURF', 'NODES'): proxy.modifiers.remove(m)
 proxy.hide_render = True; proxy.visible_camera = False
 proxy.modifiers.new('Colisao', 'COLLISION'); proxy.collision.thickness_outer = 0.004; proxy.collision.cloth_friction = 6
-SHAFT.modifiers.new('Colisao', 'COLLISION'); SHAFT.collision.thickness_outer = 0.0015
+SHAFT.modifiers.new('Colisao', 'COLLISION'); SHAFT.collision.thickness_outer = 0.0028
 for o in (SUIT,):
     o.modifiers.new('Colisao', 'COLLISION'); o.collision.thickness_outer = 0.002
 
@@ -157,7 +181,7 @@ la2R = P['lowerarm02.R']; la2R.rotation_mode = 'XYZ'
 for f_, ang in {'1': (10, 14, 10), '2': (22, 30, 18), '3': (26, 34, 20), '4': (30, 38, 22), '5': (34, 42, 24)}.items():   # dedos meio fechados, tensos
     for j, a in zip((1, 2, 3), ang):
         pb = P.get('finger%s-%d.R' % (f_, j)); pb.rotation_mode = 'XYZ'; pb.rotation_euler = (math.radians(a), 0, 0)
-HT = {'T2': E + Vector((-0.045, -0.085, -0.035)), 'T6': None}[MODE]
+HT = {'T2': E + Vector((-0.07, -0.135, -0.085)), 'T6': None}[MODE]
 def dir_(az, el): return Vector((math.cos(el) * math.sin(az), -math.cos(el) * math.cos(az), math.sin(el)))
 def pose_R(x):
     D.aim(arm, P['upperarm01.R'], dir_(x[0], x[1])); D.aim(arm, P['upperarm02.R'], dir_(x[0], x[1])); D.aim(arm, P['lowerarm01.R'], dir_(x[2], x[3]))
@@ -172,22 +196,48 @@ def cost(x, tgt, want_touch=False):
 def busca(tgt, x0s, want_touch=False):
     best = None
     for x in x0s:
-        x = [math.radians(v) for v in x]; stp = math.radians(10); bc = cost(x, tgt, want_touch)
+        x = [math.radians(v) for v in x]; stp = math.radians(10); t_ = time.time(); bc = cost(x, tgt, want_touch); print('  1 custo = %.3f s' % (time.time() - t_))
         for it in range(160):
             imp = False
             for k in range(5):
                 for sg in (1, -1):
                     y = list(x); y[k] += sg * stp; c = cost(y, tgt, want_touch)
                     if c < bc: x, bc, imp = y, c, True
+            if it % 10 == 0: print('  it', it, round(bc, 4), round(time.time() - T0))
             if not imp:
                 stp *= 0.6
                 if stp < math.radians(0.3): break
         if best is None or bc < best[1]: best = (x, bc)
     return best
+_ocultos = [o for o in bpy.data.objects if o.type == 'MESH' and not o.hide_viewport]
+for o in _ocultos: o.hide_viewport = True          # a busca só usa ossos: malhas fora do depsgraph = ~50x mais rápido
+CADEIA_R = ['upperarm01.R', 'upperarm02.R', 'lowerarm01.R', 'lowerarm02.R', 'wrist.R']
+def ik_mao(tgt, pole_off, pole_ang):
+    """IK nativo (1 avaliação) da mão direita até tgt; depois grava a pose visual nos ossos e remove o IK."""
+    e = bpy.data.objects.new('IKalvo', None); sc.collection.objects.link(e); e.location = tgt
+    pl = bpy.data.objects.new('IKpolo', None); sc.collection.objects.link(pl); pl.location = W('upperarm02.R') + Vector(pole_off)
+    c = P['wrist.R'].constraints.new('IK'); c.target = e; c.pole_target = pl; c.pole_angle = math.radians(pole_ang); c.chain_count = 5; c.use_tail = True
+    upd(); M_ = {b: P[b].matrix.copy() for b in CADEIA_R}
+    P['wrist.R'].constraints.remove(c); bpy.data.objects.remove(e); bpy.data.objects.remove(pl)
+    for b in CADEIA_R: P[b].matrix = M_[b]; upd()
+def avalia(tgt):
+    pc, n = palm_c(); caps = capsula()
+    pen = max(max(0.0, r + 0.004 - sd_torso(p)) for p, r in caps)
+    ds = min(d_shaft(p) - r for p, r in caps)
+    return (pc - tgt).length, pen, ds
 if MODE == 'T2':
-    xR, cR = busca(HT, [(-20, -40, 30, 25, -40), (10, -30, 60, 35, -60), (-35, -55, 10, 30, -20)])
-    pose_R(xR); pc, n = palm_c()
-    print('MAO_D custo %.4f  palma→alvo %.1f mm  folga mão→haste %.1f mm' % (cR, (pc - HT).length * 1000, min(d_shaft(p) - r for p, r in capsula()) * 1000))
+    print('IK mão D...', round(time.time() - T0)); base_ = snap(); melhor = None
+    for po in ((-0.10, -0.40, -0.30), (-0.20, -0.35, -0.40), (0.0, -0.45, -0.35), (-0.15, -0.10, -0.45)):
+        for pa in (-90, 0, 90, 180):
+            for k, m in base_.items(): P[k].matrix_basis = m
+            upd(); ik_mao(HT, po, pa); d_, pen, ds = avalia(HT)
+            cot = W('lowerarm01.R'); sc_ = d_ * 10 + pen * 400 + max(0.0, 0.035 - ds) * 200 + max(0.0, cot.z - (E.z - 0.20)) * 6   # cotovelo baixo, junto do peito (gesto natural)
+            print('  polo', po, pa, 'cotovelo z %.3f' % cot.z, 'palma→alvo %.1f mm  invade %.1f mm  folga haste %.1f mm' % (d_ * 1000, pen * 1000, ds * 1000))
+            if melhor is None or sc_ < melhor[0]: melhor = (sc_, po, pa, snap(), d_, pen, ds)
+    for k, m in melhor[3].items(): P[k].matrix_basis = m
+    upd(); print('MAO_D polo %s %d  palma→alvo %.1f mm  invade torso %.1f mm  folga mão→haste %.1f mm' % (melhor[1], melhor[2], melhor[4] * 1000, melhor[5] * 1000, melhor[6] * 1000))
+for o in _ocultos: o.hide_viewport = False
+upd()
 POSE_HAND = snap()
 bpy.ops.object.mode_set(mode='OBJECT')
 
@@ -200,7 +250,7 @@ def set_face(k, frame=None):
     for ob in FACE_OBS:
         for kb in ob.data.shape_keys.key_blocks:
             if kb.name.startswith('!ex-'):
-                kb.value = FACE.get(kb.name[4:], 0.0) * k
+                kb.value = min(1.0, FACE.get(kb.name[4:], 0.0) * 1.3) * k
                 if frame is not None: kb.keyframe_insert('value', frame=frame)
 nd = body.material_slots[0].material.node_tree.nodes
 
@@ -230,16 +280,47 @@ for f, S in keys: key_pose(S, f)
 set_face(0, 1); set_face(0, F_IMP); set_face(1.0, F_IMP + 4); set_face(0.92, 200)
 sc.frame_start, sc.frame_end = 1, F_T
 
+# ---------------- proposta SIMPLES: furo cortado na posição real da haste no quadro final (camiseta presa ao corpo ali)
+R_CUT = 0.0064
+if SIMPLES:
+    SUBS3 = next((m for m in shirt.modifiers if m.type == 'SUBSURF'), None); lv3 = SUBS3.levels if SUBS3 else 0
+    if SUBS3: SUBS3.levels = 0
+    sc.frame_set(F_T); upd(); es3 = shirt.evaluated_get(bpy.context.evaluated_depsgraph_get()); ms3 = es3.to_mesh()
+    P3 = [shirt.matrix_world @ v.co for v in ms3.vertices]; es3.to_mesh_clear()
+    A3 = arrow.matrix_world.translation; X3 = (arrow.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized(); E3 = A3 - X3 * DEPTH
+    def r3(p): v = p - A3; return (v - X3 * v.dot(X3)).length
+    bm = bmesh.new(); bm.from_mesh(shirt.data); bm.verts.ensure_lookup_table()
+    oid = bm.verts.layers.int.new('oid')
+    for v in bm.verts: v[oid] = v.index          # índice original (o delete renumera os vértices)
+    kill = [f for f in bm.faces if any(r3(P3[v.index]) < R_CUT for v in f.verts) and min((P3[v.index] - E3).length for v in f.verts) < 0.03]
+    bmesh.ops.delete(bm, geom=kill, context='FACES'); bm.verts.ensure_lookup_table()
+    imat = shirt.matrix_world.inverted().to_3x3()
+    for v in bm.verts:
+        if not v.is_boundary: continue
+        p = P3[v[oid]]
+        if (p - E3).length > 0.03: continue
+        vv = p - A3; t_ = vv.dot(X3); rad = vv - X3 * t_
+        alvo = A3 + X3 * t_ + rad.normalized() * (R_CUT + 0.0004 * math.sin(7 * math.atan2(rad.z, rad.x)))   # borda rasgada levemente irregular
+        v.co += imat @ (alvo - p)
+    bm.verts.layers.int.remove(oid); bm.to_mesh(shirt.data); bm.free()
+    if SUBS3: SUBS3.levels = lv3
+    print('FURO (SIMPLES, no quadro final): faces removidas', len(kill)); sc.frame_set(1); upd()
+
 # ---------------- tecido simulado
 order = [m.name for m in shirt.modifiers]
-cl = shirt.modifiers.new('Tecido', 'CLOTH'); bpy.context.view_layer.objects.active = shirt
-while shirt.modifiers.find('Tecido') > shirt.modifiers.find('Armature') + 1: bpy.ops.object.modifier_move_up(modifier='Tecido')
+bpy.context.view_layer.objects.active = shirt
+fol = shirt.modifiers.new('Folga', 'DISPLACE'); fol.strength = 0.005; fol.mid_level = 0.0; fol.direction = 'NORMAL'   # camiseta folgada 5 mm sobre a pele (tecido real não cola)
+while shirt.modifiers.find('Folga') > shirt.modifiers.find('Armature') + 1: bpy.ops.object.modifier_move_up(modifier='Folga')
+cl = shirt.modifiers.new('Tecido', 'CLOTH')
+while shirt.modifiers.find('Tecido') > shirt.modifiers.find('Folga') + 1: bpy.ops.object.modifier_move_up(modifier='Tecido')
 cs = cl.settings; cs.quality = 8; cs.mass = 0.15; cs.tension_stiffness = 15; cs.compression_stiffness = 15; cs.shear_stiffness = 5; cs.bending_stiffness = 0.05
 cs.air_damping = 1.0; cs.vertex_group_mass = 'pino'; cs.pin_stiffness = 0.6
-cc = cl.collision_settings; cc.distance_min = 0.0035; cc.use_self_collision = False; cc.collision_quality = 4
+cc = cl.collision_settings; cc.distance_min = 0.0035; cc.use_self_collision = False; cc.collision_quality = 6
 cl.point_cache.frame_start = 1; cl.point_cache.frame_end = F_T
 t0 = time.time()
-for f in range(1, F_T + 1): sc.frame_set(f)
+for f in range(1, F_T + 1):
+    sc.frame_set(f)
+    if f % 10 == 0: print('  tecido quadro', f, round(time.time() - t0))
 TCLOTH = (time.time() - t0) / F_T
 print('TECIDO: %.2f s por quadro de simulação (%d quadros)' % (TCLOTH, F_T))
 sc.frame_set(F_T); upd()
@@ -250,7 +331,7 @@ bb.inputs['Base Color'].default_value = (0.32, 0.012, 0.012, 1); bb.inputs['Roug
 bb.inputs['Subsurface Weight'].default_value = 0.3; bb.inputs['Subsurface Radius'].default_value = (0.002, 0.0005, 0.0003)
 ax = (arrow.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized(); E_now = arrow.matrix_world.translation - ax * DEPTH
 bm = bmesh.new()
-bmesh.ops.create_circle(bm, cap_ends=True, segments=24, radius=0.0072)
+bmesh.ops.create_circle(bm, cap_ends=True, segments=24, radius=0.0060 if SIMPLES else 0.0072)
 for v in bm.verts: v.co.z += 0.0
 blood = F._obj('SangueAnel', bm, [mbl]); blood.matrix_world = Matrix.Translation(E_now) @ ax.to_track_quat('Z', 'Y').to_matrix().to_4x4()
 sw = blood.modifiers.new('Cola', 'SHRINKWRAP'); sw.target = body; sw.wrap_method = 'PROJECT'; sw.use_negative_direction = True; sw.use_project_z = True; sw.offset = 0.0004
@@ -296,18 +377,45 @@ mixc.inputs['A'].default_value = (0.86, 0.86, 0.845, 1); mixc.inputs['B'].defaul
 rr = N.new('ShaderNodeMix'); rr.data_type = 'FLOAT'; L(ink2.outputs[0], rr.inputs['Factor']); rr.inputs['A'].default_value = 0.9; rr.inputs['B'].default_value = 0.62
 L(rr.outputs['Result'], bsdf.inputs['Roughness'])
 bsdf.inputs['Subsurface Weight'].default_value = 0.08
+# mancha de sangue embebendo o algodão em volta do furo (cresce e escorre para baixo com o tempo)
+an = N.new('ShaderNodeAttribute'); an.attribute_name = 'mancha'
+nzb = N.new('ShaderNodeTexNoise'); nzb.inputs['Scale'].default_value = 70; nzb.inputs['Detail'].default_value = 8; L(tc.outputs['Object'], nzb.inputs['Vector'])
+ad = N.new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; ad.inputs[1].default_value = 0.45; ad.inputs[2].default_value = -0.225; L(nzb.outputs['Fac'], ad.inputs[0])
+gm = N.new('ShaderNodeMath'); gm.operation = 'MULTIPLY'; gm.use_clamp = True; gm.inputs[1].default_value = 6.0; L(an.outputs['Fac'], gm.inputs[0])
+ad2 = N.new('ShaderNodeMath'); ad2.operation = 'MULTIPLY'; L(ad.outputs[0], ad2.inputs[0]); L(gm.outputs[0], ad2.inputs[1])
+sm = N.new('ShaderNodeMath'); sm.operation = 'ADD'; L(an.outputs['Fac'], sm.inputs[0]); L(ad2.outputs[0], sm.inputs[1])
+fb = N.new('ShaderNodeMapRange'); fb.inputs['From Min'].default_value = 0.05; fb.inputs['From Max'].default_value = 0.16; L(sm.outputs[0], fb.inputs['Value'])
+cb = N.new('ShaderNodeMix'); cb.data_type = 'RGBA'; L(an.outputs['Fac'], cb.inputs['Factor']); cb.inputs['A'].default_value = (0.20, 0.006, 0.008, 1); cb.inputs['B'].default_value = (0.075, 0.002, 0.003, 1)
+mixb = N.new('ShaderNodeMix'); mixb.data_type = 'RGBA'; L(fb.outputs['Result'], mixb.inputs['Factor']); L(mixc.outputs['Result'], mixb.inputs['A']); L(cb.outputs['Result'], mixb.inputs['B'])
+L(mixb.outputs['Result'], bsdf.inputs['Base Color'])
+rb = N.new('ShaderNodeMix'); rb.data_type = 'FLOAT'; L(fb.outputs['Result'], rb.inputs['Factor']); L(rr.outputs['Result'], rb.inputs['A']); rb.inputs['B'].default_value = 0.42
+L(rb.outputs['Result'], bsdf.inputs['Roughness'])
 # fios soltos na borda do furo (algodão), 8 fiapos curtos
 mfio = bpy.data.materials.new('Fio'); mfio.use_nodes = True; mfio.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.85, 0.85, 0.83, 1)
 mfio.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.9
-cu = bpy.data.curves.new('Fiapos', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.00018; cu.bevel_resolution = 2
+cu = bpy.data.curves.new('Fiapos', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.00011; cu.bevel_resolution = 2
 side = ax.cross(Vector((0, 0, 1))).normalized(); up_ = side.cross(ax).normalized()
 rng = np.random.default_rng(7)
+BORDA = []
+if SIMPLES:
+    sc.frame_set(F_T); es4 = shirt.evaluated_get(bpy.context.evaluated_depsgraph_get()); ms4 = es4.to_mesh()
+    A4 = arrow.matrix_world.translation
+    for v in ms4.vertices:
+        p = shirt.matrix_world @ v.co; vv = p - A4; rr4 = (vv - ax * vv.dot(ax)).length
+        if rr4 < R_CUT + 0.0022 and (p - E_now).length < 0.025: BORDA.append(p.copy())
+    es4.to_mesh_clear()
 for k in range(8):
     a = 2 * math.pi * k / 8 + rng.uniform(-0.3, 0.3); rdir = side * math.cos(a) + up_ * math.sin(a)
     p0 = E_now - ax * 0.0035 + rdir * (R_HOLE + 0.0005)
+    if BORDA:
+        p0 = min(BORDA, key=lambda q: -((q - E_now) - ax * (q - E_now).dot(ax)).normalized().dot(rdir))
+        rr_ = (p0 - E_now) - ax * (p0 - E_now).dot(ax); rdir = rr_.normalized()
     sp = cu.splines.new('BEZIER'); sp.bezier_points.add(2)
     for j, bp in enumerate(sp.bezier_points):
-        q = p0 + rdir * (-0.0018 * j) - ax * (0.0012 * j) + Vector((0, 0, -0.0012 * j * j))
+        q = p0 + rdir * (0.0011 * j) - ax * (0.0004 * j) + Vector((0, 0, -0.00025 * j * j))
+        sc.frame_set(F_T); A0 = arrow.matrix_world.translation; AX = (arrow.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized()
+        v_ = q - A0; rad = v_ - AX * v_.dot(AX)
+        if rad.length < 0.0037 + 0.0012: q = A0 + AX * v_.dot(AX) + rad.normalized() * (0.0037 + 0.0012)   # fiapo nunca entra na haste
         bp.co = q; bp.handle_left_type = bp.handle_right_type = 'AUTO'
 fio = bpy.data.objects.new('Fiapos', cu); sc.collection.objects.link(fio); cu.materials.append(mfio)
 
@@ -334,7 +442,7 @@ if CLOSE:   # zoom no contato: furo da camiseta × haste × pele
     look(E_now + Vector((0.10, -0.16, 0.05)), E_now, 85, 8.0, E_now)
 elif MODE == 'T2':
     tg = HEAD.lerp(E_now, 0.55) + Vector((0, 0, -0.02))
-    look(tg + Vector((0.42, -1.05, 0.06)), tg, 50, 4.0, E_now.lerp(HEAD, 0.4))
+    look(tg + Vector((0.86, -0.58, 0.04)), tg, 50, 4.0, E_now.lerp(HEAD, 0.4))   # 3/4 de perfil pelo lado esquerdo: a haste sai para a esquerda do quadro, abaixo do rosto
 else:
     tg = HEAD.lerp(E_now, 0.7) + Vector((0, 0, -0.10))
     look(tg + Vector((0.20, -1.55, 0.02)), tg, 45, 4.5, E_now.lerp(HEAD, 0.5))
@@ -353,6 +461,33 @@ CK.pair('fiapos × haste', fio, [SHAFT], mode='ray')
 hand_obs = [body]
 CK.camera(cam, [body, shirt, SUIT, SHAFT]); CK.frame(F_T)
 ok_ck = CK.report(os.path.join(OUT, 'contato_%s.md' % TAG), 'Contato — %s (tecido, haste, câmera)' % TAG)
+# diagnóstico: onde a camiseta fica dentro do proxy (quadro F_T e quadro 1)
+def _diag(fr):
+    sc.frame_set(fr); dg_ = bpy.context.evaluated_depsgraph_get()
+    ep = proxy.evaluated_get(dg_); mp_ = ep.to_mesh(); bvp = BVHTree.FromPolygons([proxy.matrix_world @ v.co for v in mp_.vertices], [tuple(p.vertices) for p in mp_.polygons]); ep.to_mesh_clear()
+    es_ = shirt.evaluated_get(dg_); ms_ = es_.to_mesh(); pts = [shirt.matrix_world @ v.co for v in ms_.vertices]; es_.to_mesh_clear()
+    ruins = []
+    for i, p in enumerate(pts):
+        loc, n, _, d = bvp.find_nearest(p, 0.05)
+        if loc is not None and (p - loc).dot(n) < -0.0003: ruins.append(((p - loc).dot(n), i, p))
+    ruins.sort(); print('DIAG quadro', fr, 'vértices dentro:', len(ruins))
+    for dd, i, p in ruins[:8]:
+        w = SV_PIN[i]; print('   %.1f mm  v%d  (%.3f, %.3f, %.3f)  pino %.2f' % (dd * 1000, i, p.x, p.y, p.z, w))
+SV_PIN = {}
+for v in shirt.data.vertices:
+    SV_PIN[v.index] = next((g.weight for g in v.groups if g.group == pin.index), 0.0)
+_diag(1); _diag(F_T)
+# deslize do furo em relação à haste no quadro final (para centrar o furo): média da borda do furo × eixo da haste
+sc.frame_set(F_T); dg_ = bpy.context.evaluated_depsgraph_get(); es_ = shirt.evaluated_get(dg_); ms_ = es_.to_mesh()
+A0 = arrow.matrix_world.translation; AX = (arrow.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized()
+borda = [shirt.matrix_world @ v.co for v in ms_.vertices if (shirt.matrix_world @ v.co - E_now).length < 0.016]
+if borda:
+    c_ = sum(borda, Vector()) / len(borda); vv = c_ - A0; drift = vv - AX * vv.dot(AX)
+    print('DESLIZE furo × haste: %.1f mm  vetor %s' % (drift.length * 1000, [round(x, 4) for x in drift]))
+for v in ms_.vertices:
+    p = shirt.matrix_world @ v.co; vv = p - A0; t_ = vv.dot(AX); rr_ = (vv - AX * t_).length
+    if rr_ < 0.0037 + 0.0003 and -0.75 < t_ < 0.0: print('  CAMISETA NA HASTE v%d raio %.2f mm  ao longo %.1f mm  da entrada %.1f mm' % (v.index, rr_ * 1000, t_ * 1000, (p - E_now).length * 1000))
+es_.to_mesh_clear()
 ROUPA = [shirt, SUIT] + [o for o in bpy.data.objects if o.type == 'MESH' and o.parent == arm and o.name.startswith('Human.shoes')]
 RC = corpo_check(arm, [body] + ROUPA, tol_mm=0.3)
 LC, OKC = corpo_relatorio(RC, '%s (quadro %d)' % (TAG, F_T)); print('\n'.join(LC))
