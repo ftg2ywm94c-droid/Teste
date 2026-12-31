@@ -49,13 +49,29 @@ else:
 
     J = dict(face=FACE_FINAL, TP_A=list(TP_A), **{k: {n: [list(r) for r in m] for n, m in P_.items()} for k, P_ in (('0', POSE_0), ('A', POSE_A), ('B', POSE_B))})
     arm['poses_A'] = json.dumps(J); bpy.ops.wm.save_as_mainfile(filepath=CACHE, copy=True)
+# ---------------- pose de partida com os braços afastados das coxas (as mãos não podem entrar no calção) e
+#                  pose intermediária da mão D acima do antebraço (chega por cima, sem atravessar o braço E)
+def aplica(Pz):
+    for n, M in Pz.items(): arm.pose.bones[n].matrix_basis = M
+    upd()
+bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='POSE')
+for pb in arm.pose.bones: pb.matrix_basis = Matrix()
+upd(); D.pose_arms(arm, elbow=14, shoulder_drop=6, out=0.34, fore_out=0.26); D.relaxed_hands(arm, twist=30); upd()
+POSE_0 = snap()
+aplica(POSE_A)
+_h = W('wrist.R'); _s = W('upperarm01.R'); _up = Vector((0, -0.35, 1.0)).normalized()
+_ax = (_h - _s).cross(_up).normalized(); _ang = math.degrees(0.075 / max(0.1, (_h - _s).length))
+D.rot_world(arm, P['upperarm01.R'], _ax, -_ang); upd()
+if W('wrist.R').z < _h.z: D.rot_world(arm, P['upperarm01.R'], _ax, 2 * _ang); upd()
+POSE_PRE = snap()
+bpy.ops.object.mode_set(mode='OBJECT'); aplica(POSE_A)
 # grupos de ossos (cada um com seu tempo: overlapping action)
 def side_bones(s):
     return [n for n in POSE_0 if n.endswith('.' + s) and any(k in n for k in ('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal'))]
 G_L, G_R = side_bones('L'), side_bones('R')
 G_T = [n for n in POSE_0 if n not in G_L and n not in G_R]          # tronco, pescoço, cabeça, clavículas, ombros
 def dec(M): l, q, s = M.decompose(); return l, q, s
-DEC = {k: {n: dec(M) for n, M in P_.items()} for k, P_ in (('0', POSE_0), ('A', POSE_A), ('B', POSE_B))}
+DEC = {k: {n: dec(M) for n, M in P_.items()} for k, P_ in (('0', POSE_0), ('A', POSE_A), ('B', POSE_B), ('PRE', POSE_PRE))}
 def mix(n, a, b, k):
     la, qa, sa = DEC[a][n]; lb, qb, sb = DEC[b][n]
     q = qa.slerp(qb, k) if 0.0 <= k <= 1.0 else (qa.slerp(qb, 1.0) if k > 1 else qa)
@@ -66,8 +82,9 @@ def k_tronco(t):   # inspira e encolhe os ombros (antecipação 0,2 s antes dos 
     return 1.06 * E('freio', 0.25, 0.85, t) - 0.06 * E('pico_suave', 0.85, 1.35, t)
 def k_L(t):        # antebraço E vem para a frente do corpo
     return 1.04 * E('freio', 0.45, 1.35, t) - 0.04 * E('pico_suave', 1.35, 1.75, t)
-def k_R(t):        # mão D chega no antebraço antes de "arrepia" (2,01 s)
-    return E('freio', 0.70, 1.70, t)
+def k_R(t):        # mão D sobe por cima do antebraço (0,70–1,40) e pousa (1,30–1,80), antes de "arrepia" (2,01 s)
+    return E('pico_suave', 0.70, 1.40, t)
+def k_pousa(t): return E('freio', 1.30, 1.80, t)
 def k_esfrega(t):  # esfrega: A -> B -> A -> B (cada passada com slow-in/slow-out)
     return E('pico_suave', 1.80, 2.40, t) - E('pico_suave', 2.40, 3.00, t) + E('pico_suave', 3.00, 3.50, t)
 def poe_corpo(t):
@@ -77,7 +94,15 @@ def poe_corpo(t):
         if n == 'clavicle.R' and ke > 0: M = mix(n, 'A', 'B', ke)
         arm.pose.bones[n].matrix_basis = M
     for n in G_L: arm.pose.bones[n].matrix_basis = mix(n, '0', 'A', kl)
-    for n in G_R: arm.pose.bones[n].matrix_basis = mix(n, 'A', 'B', ke) if kr >= 1.0 else mix(n, '0', 'A', kr)
+    kp = k_pousa(t)
+    for n in G_R:
+        if ke > 0: M = mix(n, 'A', 'B', ke)
+        elif kp > 0:
+            M = mix(n, 'PRE', 'A', kp) if kr >= 1.0 else mix(n, '0', 'PRE', kr)
+            if kr < 1.0:                                              # sobreposição: termina a subida enquanto já começa a pousar
+                la, qa, sa = dec(M); lb, qb, sb = DEC['A'][n]; M = Matrix.LocRotScale(la.lerp(lb, kp), qa.slerp(qb, kp), sa)
+        else: M = mix(n, '0', 'PRE', kr)
+        arm.pose.bones[n].matrix_basis = M
     kf_ = E('pico_suave', 0.30, 1.05, t)                           # rosto aperta de frio
     for ob in [o for o in bpy.data.objects if o.type == 'MESH' and o.data.shape_keys]:
         for kb in ob.data.shape_keys.key_blocks:
