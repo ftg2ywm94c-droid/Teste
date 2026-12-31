@@ -44,7 +44,7 @@ if (V5C) { const del = ['JORNAL DA CIDADE', 'CAFÉ', 'BARBEARIA']; for (let i = 
 // RUA: loja aberta em -4,1..4,1, prefeitura em 14,4..22,4, carros em 22,4..30,4 e rua lateral; paredes frias
 const V6 = process.env.VIDEO === '06_rua';
 if (V6) { for (let i = UNITS.length - 1; i >= 0; i--) if (UNITS[i].side === 1 && UNITS[i].sign === 'CAFÉ') UNITS.splice(i, 1);
-  UNITS.forEach((u) => { if (u.sign === 'CHAPÉUS E TECIDOS') Object.assign(u, {sign: 'TECIDOS', wall: '#8fb0c0'}); if (u.sign === 'JORNAL DA CIDADE') u.interior = false; if (u.sign === 'PADARIA') Object.assign(u, {wall: '#a9c4cc', awn: ['#2f6f86', '#fbf3e0'], signBg: '#a8341f'}); if (u.wall === 'brickY') u.wall = '#9db8c4'; if (u.wall === '#e9b0a0' || u.wall === '#f2d27a') u.wall = '#b4c8cc'; }); }
+  UNITS.forEach((u) => { if (u.sign === 'CHAPÉUS E TECIDOS') Object.assign(u, {sign: 'TECIDOS', wall: '#8fb0c0'}); if (u.sign === 'JORNAL DA CIDADE') Object.assign(u, {interior: false, sign: 'CAMISARIA', blade: undefined, wall: '#8fb0c0', trim: '#f2e3c0', signBg: '#2a4f86', signFg: '#fbf3e0', disp: 1, awn: ['#2a4f86', '#fbf3e0']}); if (u.sign === 'PADARIA') Object.assign(u, {wall: '#a9c4cc', awn: ['#2f6f86', '#fbf3e0'], signBg: '#a8341f'}); if (u.wall === 'brickY') u.wall = '#9db8c4'; if (u.wall === '#e9b0a0' || u.wall === '#f2d27a') u.wall = '#b4c8cc'; }); }
 export const GF = 4.6, FLH = 3.4;   // ground floor height, upper floor height
 export const unitH = (u: Unit) => GF + (u.floors - 1) * FLH + 0.7;
 export const DEPTH = 6;
@@ -55,7 +55,7 @@ export const TOWERS: [number, number, number, number, number][] = [
   [-24, -10, 30, 44, 24], [4, 18, 32, 46, 30], [26, 40, 30, 44, 20], [-46, -32, 30, 42, 26],
 ];
 // street furniture
-export const LAMPS_N: number[] = V6 ? [-33.75, -24.75, -15.75, 11.8, 37.2] : V5C ? [-33.75, -24.75, -15.75, 37.2] : [-33.75, -24.75, -15.75, -6.75, 14.2, 31.0];
+export const LAMPS_N: number[] = V6 ? [-33.75, -24.75, -15.75, 37.2] : V5C ? [-33.75, -24.75, -15.75, 37.2] : [-33.75, -24.75, -15.75, -6.75, 14.2, 31.0];
 export const LAMPS_F: number[] = [-38.25, -29.25, -20.25, -11.25, -2.25, 6.75, 15.75, 24.75, 33.75];
 export const CLOCK: V3 = V5C || V6 ? [-12.8, 0, 7.75] : [10.6, 0, 7.75];
 export const HYDRANTS: V3[] = [[-11.6, 0, 7.6], [-18.6, 0, 7.6], [-8.6, 0, 18.75], [12.4, 0, 18.75]];

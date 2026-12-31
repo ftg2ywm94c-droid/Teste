@@ -33,9 +33,9 @@ export const N0: NTake[] = [
     {at: T('no', 'nó.') + 0.45, dur: 2.0, curve: 'suave', look: [0.5, 0.3, 11.0], az: 3, el: 35, d: 11.2, fov: 48, sub: ['prop:no'], size: 'WS'},
     {at: T('telefone', '"Mandem') - 0.1, dur: 2.3, curve: 'suave', look: [-2.0, 1.0, 3.4], az: 6, el: 10, d: 4.6, fov: 44, sub: ['woman'], size: 'MS'},
     {at: T('telefone', 'funcionário!"') + 0.35, dur: 1.8, curve: 'suave', look: [-2.22, 1.05, 3.4], az: 0, el: 9, d: 4.2, fov: 32, sub: ['woman'], size: 'MS'},
-    {at: T('telefone', 'respondeu:') + 0.45, dur: 2.2, curve: 'suave', look: [16.05, 1.16, 3.5], az: -2, el: 9, d: 4.35, fov: 34, sub: ['professora'], size: 'MS'},
+    {at: T('telefone', 'respondeu:') + 0.45, dur: 2.2, curve: 'suave', arc: 1.7, rec: 6.5, look: [16.05, 1.16, 3.5], az: -2, el: 9, d: 4.35, fov: 34, sub: ['professora'], size: 'MS'},
     {at: T('telefone', 'Silêncio.') + 0.15, dur: 3.1, curve: 'suave', look: [16.1, 1.16, 3.5], az: 4, el: 11, d: 4.0, fov: 32, sub: ['professora'], size: 'MS'},
-    {at: T('virada', 'mentiu.') + 0.35, dur: 2.5, curve: 'suave', look: [0.3, 0.92, 7.6], az: 4, el: 14, d: 7.6, fov: 46, sub: ['woman', 'prefeito'], size: 'FS'},
+    {at: T('virada', 'mentiu.') + 0.35, dur: 2.5, curve: 'suave', arc: 1.4, rec: 4.5, look: [0.3, 0.92, 7.6], az: 4, el: 14, d: 7.6, fov: 46, sub: ['woman', 'prefeito'], size: 'FS'},
     {at: R.praia, dur: 4.2, curve: 'suave', look: [0.3, 0.88, 7.6], az: -5, el: 12, d: 6.9, fov: 46, sub: ['woman', 'prefeito'], size: 'FS'}]},
   {name: 'praia', t0: R.praia, poses: [
     {at: R.praia, dur: 0, look: [0.2, 1.0, 0.5], az: 10, el: 17, d: 12.5, fov: 46, sub: ['prop:praia'], size: 'WS'},
