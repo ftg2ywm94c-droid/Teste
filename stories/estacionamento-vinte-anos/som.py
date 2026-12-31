@@ -53,7 +53,7 @@ F('buzinaco',3.2,35.85,.16,.35,.9); P(36.4,whoosh(.9),.07); F('buzinaco',4.,39.0
 # 8 telefone
 P(Tw('ligou')-.15,E('gancho',.12),.16); P(Tw('prefeitura')-.55,E('telefone',.05,.75),.15); P(Tw('respondeu:')-.1,E('gancho',.12),.16)
 # 9 virada
-P(45.75,whoosh(.8),.09); P(Tw('mentiu.')+.1,sino(330,1.4),.09); P(Tw('outro.')+.1,sino(247,1.2),.11); P(Tw('outro.')+.1,batida(75,.35),.18)
+P(45.85,whoosh(.8),.09); P(Tw('mentiu.')+.1,sino(330,1.4),.09); P(Tw('outro.')+.1,sino(247,1.2),.11); P(Tw('outro.')+.1,batida(75,.35),.18)
 # 10 praia
 F('mar',8.,50.55,.15,.35,.6); P(Tw('abriu')+.02,E('abre',0),.26); P(53.89,E('cadeira',.07),.16); P(Tw('fincou')+.12,E('finca',0),.34)
 P(Tw('moeda."')+.22,E('moeda',.05),.26)
