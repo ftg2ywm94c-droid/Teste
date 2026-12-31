@@ -26,3 +26,10 @@ sem pedir antes. Item novo entra aqui com data e origem. O CLAUDE.md traz a vers
 | 28/12/2026 | Mesma exceção de personagem e ferramenta (animated-shorts-kit, Three.js + Remotion) só em "Ele vendeu a mesma casa por 12 anos". Pedida junto com o roteiro e respondida com "Pode ser". As regras gerais continuam valendo fora dele | casa-doze-anos | PERSONAGENS FIXOS, FERRAMENTAS OFICIAIS e BLENDER OFICIAL (exceção aprovada) |
 | 28/12/2026 | Mesma exceção de personagem e ferramenta (animated-shorts-kit, Three.js + Remotion) só em "Ele pagou todas as contas e não gastou um centavo". Aprovada pelo Bruno junto com o roteiro ("Aprovado"). As regras gerais continuam valendo fora dele | cheque-do-gato | PERSONAGENS FIXOS, FERRAMENTAS OFICIAIS e BLENDER OFICIAL (exceção aprovada) |
 | 31/12/2026 | Mesma exceção de personagem e ferramenta (animated-shorts-kit, Three.js + Remotion) só em "Ele cobrou estacionamento por 20 anos numa rua que não era dele". Aprovada pelo Bruno junto com o roteiro ("Aprovado"). As regras gerais continuam valendo fora dele | estacionamento-vinte-anos | PERSONAGENS FIXOS, FERRAMENTAS OFICIAIS e BLENDER OFICIAL (exceção aprovada) |
+
+## Estacionamento por vinte anos — correções da v2 (pedido do Bruno, 31/12/2026)
+- Texto de placa, letreiro e recibo tem que ler certo de qualquer ângulo. Teste automático no filme todo: `estudio/src/engine/check/espelhado.ts` (geometria) + `espelhado.py` (imagem do vídeo pronto; com `--inverter` ele tem de reprovar tudo).
+- Passagem entre cenários vizinhos: a câmera se afasta da fachada no meio do caminho (`rec` em `numcam.ts`), nunca rente à parede.
+- Recibo ou papel citado na narração: inteiro no quadro e legível.
+- Figurante de fundo com rosto legível, nunca rosto vazio.
+- Legenda a 80 % da altura neste vídeo, fora do corpo quando der e nunca sobre rosto.
