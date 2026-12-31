@@ -1,6 +1,11 @@
 # Comandos de movimento (E se? e Raio-X): checagem contra o CLAUDE.md antes de aplicar (31/12/2026)
 
-## Conflitos e bloqueios (esperando decisão do Bruno)
+## Decisão do Bruno (31/12): não mexer no E se?, focar só no Raio-X
+- As Partes 1 e 3 (caminhada, pé, oposição, texto espelhado) e a v2 do estacionamento ficam fora desta sessão.
+- A Parte 2 entrou no CLAUDE.md do Raio-X como Seção 16 (regra permanente).
+- Pendente: refazer ou não a cena A do arrepio (item 4).
+
+## Conflitos levantados
 
 1. **Projeto E se? não está nesta sessão.** Partes 1 e 3 (deslize de pé, pé no chão, oposição braço/perna, texto espelhado) e a v2 do estacionamento dependem do projeto E se?. A sessão só tem o repositório `Teste`, que é do Raio-X, e não há nenhum vídeo de estacionamento aqui. O CLAUDE.md do E se? também não está aqui. Sem o repositório do E se? na sessão, não dá para aplicar.
 2. **Deslize de pé: tolerância × reprovação imediata.** O CLAUDE.md §6.1 diz "Pé deslizando = reprovar na hora", sem tolerância. O documento novo diz "deslize máximo 1 cm por quadro". Recomendação: manter a regra de zero deslize visível e usar 1 cm/quadro como limite medido pelo teste automático (acima disso, reprova).

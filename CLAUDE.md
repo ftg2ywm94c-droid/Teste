@@ -434,3 +434,17 @@ Tema distante ou abstrato não entra na fila.
 
 ### 5. O que não muda
 - Seção 14 inteira: contato/nada atravessa, câmera sem atravessar, quadros de teste + `check_contact` + contact sheet antes do render final, voz Mark, 30–38 s cortando texto, nunca acelerando a voz.
+
+## 16. Movimento do personagem no Raio-X — REGRA PERMANENTE (Bruno, 31/12/2026)
+
+> Princípios clássicos de animação aplicados ao Raio-X. Aqui quase não tem caminhada (macro, câmera entrando, personagem parado), então valem só estes três itens, por cima da Seção 6. Não muda história, narração nem tempo de vídeo.
+
+1. **Roupa atrasada:** a camiseta "Raio X / Curioso" tem pano simulado de verdade. Barra e manga chegam 2 a 4 quadros depois do tronco e balançam até parar, no recuo do impacto e no tremor. Nada rígido colado no tronco. Se o pano atravessar pele ou objeto num trecho, prender ao corpo só a região do problema e mostrar ao Bruno.
+2. **Antecipação:** a mão recua ou hesita de 0,15 a 0,3 s antes de agarrar, puxar ou soltar. Exemplo: na flecha, a mão sobe, para a ~6 cm da haste tremendo, e só depois agarra.
+3. **Peso no recuo:** o impacto empurra o ombro e o tronco com giro, não só deslocamento reto. O corpo absorve e volta devagar, sem curva linear, com respiração curta depois.
+
+**Teste automático (no relatório do rascunho, com timestamps):**
+- atraso da roupa: quadros entre o pico de movimento do tronco e o da barra/manga, passando entre 2 e 4;
+- antecipação: a velocidade da mão inverte ou cai perto de zero por 0,15 a 0,3 s antes de cada contato;
+- recuo: o giro do tronco no impacto passa de 5°, e a volta é com easing, nunca linear.
+Reportar os quadros reprovados com timestamp e o que foi corrigido. Sem esse relatório, o rascunho não está pronto.
