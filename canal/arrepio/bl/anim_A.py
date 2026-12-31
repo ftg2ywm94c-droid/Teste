@@ -60,7 +60,7 @@ upd(); D.pose_arms(arm, elbow=14, shoulder_drop=6, out=0.34, fore_out=0.26); D.r
 POSE_0 = snap()
 aplica(POSE_A)
 _h = W('wrist.R'); _s = W('upperarm01.R'); _up = Vector((0, -0.35, 1.0)).normalized()
-_ax = (_h - _s).cross(_up).normalized(); _ang = math.degrees(0.075 / max(0.1, (_h - _s).length))
+_ax = (_h - _s).cross(_up).normalized(); _ang = math.degrees(0.11 / max(0.1, (_h - _s).length))
 D.rot_world(arm, P['upperarm01.R'], _ax, -_ang); upd()
 if W('wrist.R').z < _h.z: D.rot_world(arm, P['upperarm01.R'], _ax, 2 * _ang); upd()
 POSE_PRE = snap()
@@ -81,12 +81,12 @@ def mix(n, a, b, k):
 def k_tronco(t):   # inspira e encolhe os ombros (antecipação 0,2 s antes dos braços), passa 6 % e assenta
     return 1.06 * E('freio', 0.25, 0.85, t) - 0.06 * E('pico_suave', 0.85, 1.35, t)
 def k_L(t):        # antebraço E vem para a frente do corpo
-    return 1.04 * E('freio', 0.45, 1.35, t) - 0.04 * E('pico_suave', 1.35, 1.75, t)
+    return 1.03 * E('freio', 0.40, 1.20, t) - 0.03 * E('pico_suave', 1.20, 1.55, t)
 def k_R(t):        # mão D sobe por cima do antebraço (0,70–1,40) e pousa (1,30–1,80), antes de "arrepia" (2,01 s)
-    return E('pico_suave', 0.70, 1.40, t)
-def k_pousa(t): return E('freio', 1.30, 1.80, t)
+    return E('pico_suave', 0.80, 1.50, t)
+def k_pousa(t): return E('freio', 1.40, 1.92, t)
 def k_esfrega(t):  # esfrega: A -> B -> A -> B (cada passada com slow-in/slow-out)
-    return E('pico_suave', 1.80, 2.40, t) - E('pico_suave', 2.40, 3.00, t) + E('pico_suave', 3.00, 3.50, t)
+    return E('pico_suave', 1.95, 2.50, t) - E('pico_suave', 2.50, 3.05, t) + E('pico_suave', 3.05, 3.55, t)
 def poe_corpo(t):
     kt, kl, kr, ke = k_tronco(t), k_L(t), k_R(t), k_esfrega(t)
     for n in G_T:
