@@ -1,0 +1,132 @@
+# Arrepio — mundo A: personagem fixo no frio (0,00–3,40 s, quadros 0–102). Fusão com o macro da pele em 2,80–3,40.
+#   blender -b -P anim_A.py -- <saida> <f0> <f1> [passo]   (CHECK / CAMTEST / TT / RES / SPP: ver anim_comum.py)
+# Poses de contato resolvidas como no quadro de teste T1 aprovado (t1_personagem.py: antebraço E à frente, palma D apoiada,
+# pele cedendo sob a mão, check_corpo); a animação interpola entre poses-chave com easing, antecipação e follow-through.
+import bpy, sys, os, math, json
+import numpy as np
+from mathutils import Vector, Matrix, Quaternion
+from mathutils.bvhtree import BVHTree
+HERE = os.path.dirname(os.path.abspath(__file__))
+exec(open(os.path.join(HERE, 'anim_comum.py')).read())
+_argv = sys.argv; sys.argv = ['blender', '--', os.path.join(A_OUT, '_t1'), '8', '0.5']
+_src = open(os.path.join(HERE, 't1_personagem.py')).read(); exec(_src[:_src.index('# ---------------- luz fria')])
+sys.argv = _argv
+FACE_FINAL = dict(FACE)
+def snap(): return {pb.name: pb.matrix_basis.copy() for pb in arm.pose.bones}
+POSE_A = snap()                                                   # mão D no meio do antebraço (T1 aprovado)
+# ---------------- pose B: a mão desliza 3 cm para o punho (esfregar), resolvida com a mesma busca e o mesmo encaixe da palma
+gm.show_viewport = False; SUB.levels = 0; SUB.show_viewport = False; upd()
+TP_A, TN_A = TP.copy(), TN.copy()
+T2 = w0.lerp(w1, 0.62); hit = TREE_F.ray_cast(T2 + Vector((0, -0.06, 0.12)), (T2 - (T2 + Vector((0, -0.06, 0.12)))).normalized(), 0.5)
+TP, TN = hit[0], hit[1].normalized()
+bpy.ops.object.mode_set(mode='POSE')
+xB, cB = desce(list(x), math.radians(3)); pose_R(*xB)
+for k in range(6):
+    g = hand_gap()
+    if abs(g + 0.0008) < 0.0002: break
+    D.rot_world(arm, P['clavicle.R'], (W('upperarm01.R') - W('clavicle.R')).cross(TN).normalized(), math.degrees((g + 0.0008) / max(0.05, (W('wrist.R') - W('clavicle.R')).length)))
+bpy.ops.object.mode_set(mode='OBJECT'); print('POSE B folga mm', round(hand_gap() * 1000, 2), 'custo', round(cB, 4))
+POSE_B = snap()
+SUB.levels, SUB.render_levels = lv; SUB.show_viewport = True; gm.show_viewport = True
+# ---------------- pose de partida: em pé, braços soltos ao lado do corpo, rosto neutro
+bpy.ops.object.mode_set(mode='POSE')
+for pb in arm.pose.bones: pb.matrix_basis = Matrix()
+upd(); D.pose_arms(arm, elbow=10, shoulder_drop=6); D.relaxed_hands(arm, twist=30); upd()
+bpy.ops.object.mode_set(mode='OBJECT')
+POSE_0 = snap()
+# grupos de ossos (cada um com seu tempo: overlapping action)
+def side_bones(s):
+    return [n for n in POSE_0 if n.endswith('.' + s) and any(k in n for k in ('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal'))]
+G_L, G_R = side_bones('L'), side_bones('R')
+G_T = [n for n in POSE_0 if n not in G_L and n not in G_R]          # tronco, pescoço, cabeça, clavículas, ombros
+def dec(M): l, q, s = M.decompose(); return l, q, s
+DEC = {k: {n: dec(M) for n, M in P_.items()} for k, P_ in (('0', POSE_0), ('A', POSE_A), ('B', POSE_B))}
+def mix(n, a, b, k):
+    la, qa, sa = DEC[a][n]; lb, qb, sb = DEC[b][n]
+    q = qa.slerp(qb, k) if 0.0 <= k <= 1.0 else (qa.slerp(qb, 1.0) if k > 1 else qa)
+    if k > 1.0 or k < 0.0:                                          # overshoot/antecipação: estende a rotação além da pose
+        d = qa.rotation_difference(qb); ang = d.angle * k; q = qa @ Quaternion(d.axis, ang) if d.angle > 1e-6 else qa
+    return Matrix.LocRotScale(la.lerp(lb, k), q, sa.lerp(sb, max(0, min(1, k))))
+def k_tronco(t):   # inspira e encolhe os ombros (antecipação 0,2 s antes dos braços), passa 6 % e assenta
+    return 1.06 * E('freio', 0.25, 0.85, t) - 0.06 * E('pico_suave', 0.85, 1.35, t)
+def k_L(t):        # antebraço E vem para a frente do corpo
+    return 1.04 * E('freio', 0.45, 1.35, t) - 0.04 * E('pico_suave', 1.35, 1.75, t)
+def k_R(t):        # mão D chega no antebraço antes de "arrepia" (2,01 s)
+    return E('freio', 0.70, 1.70, t)
+def k_esfrega(t):  # esfrega: A -> B -> A -> B (cada passada com slow-in/slow-out)
+    return E('pico_suave', 1.80, 2.40, t) - E('pico_suave', 2.40, 3.00, t) + E('pico_suave', 3.00, 3.50, t)
+def poe_corpo(t):
+    kt, kl, kr, ke = k_tronco(t), k_L(t), k_R(t), k_esfrega(t)
+    for n in G_T:
+        M = mix(n, '0', 'A', kt)
+        if n == 'clavicle.R' and ke > 0: M = mix(n, 'A', 'B', ke)
+        arm.pose.bones[n].matrix_basis = M
+    for n in G_L: arm.pose.bones[n].matrix_basis = mix(n, '0', 'A', kl)
+    for n in G_R: arm.pose.bones[n].matrix_basis = mix(n, 'A', 'B', ke) if kr >= 1.0 else mix(n, '0', 'A', kr)
+    kf_ = E('pico_suave', 0.30, 1.05, t)                           # rosto aperta de frio
+    for ob in [o for o in bpy.data.objects if o.type == 'MESH' and o.data.shape_keys]:
+        for kb in ob.data.shape_keys.key_blocks:
+            if kb.name.startswith('!ex-'): kb.value = FACE_FINAL.get(kb.name[4:], 0.0) * kf_
+    if 'wrinkle_crow' in nd: nd['wrinkle_crow'].outputs[0].default_value = 0.55 * kf_; nd['wrinkle_fold'].outputs[0].default_value = 0.3 * kf_
+poe_corpo(2.5); upd()
+TP_R = TP_A.lerp(TP, 0.0)
+# ---------------- luz fria de dia nublado + fundo azul-acinzentado desfocado (iguais ao T1 aprovado)
+for o in list(bpy.data.objects):
+    if o.type in ('LIGHT', 'CAMERA'): bpy.data.objects.remove(o)
+world = bpy.data.worlds.new('W'); sc.world = world; world.use_nodes = True
+world.node_tree.nodes['Background'].inputs[0].default_value = (0.62, 0.68, 0.76, 1); world.node_tree.nodes['Background'].inputs[1].default_value = 0.55
+mb = bpy.data.materials.new('Fundo'); mb.use_nodes = True; bb = mb.node_tree.nodes['Principled BSDF']; bb.inputs['Roughness'].default_value = 0.95
+nt = mb.node_tree; tc = nt.nodes.new('ShaderNodeTexCoord'); gr = nt.nodes.new('ShaderNodeSeparateXYZ'); cr = nt.nodes.new('ShaderNodeValToRGB')
+nt.links.new(tc.outputs['Generated'], gr.inputs[0]); nt.links.new(gr.outputs['Y'], cr.inputs[0])
+cr.color_ramp.elements[0].color = (0.30, 0.36, 0.44, 1); cr.color_ramp.elements[1].color = (0.56, 0.62, 0.70, 1); nt.links.new(cr.outputs[0], bb.inputs['Base Color'])
+bpy.ops.mesh.primitive_plane_add(size=12, location=(0, 2.2, 1.0), rotation=(math.radians(90), 0, 0)); bpy.context.object.data.materials.append(mb)
+def area(name, loc, size, energy, color, tgt):
+    l = bpy.data.lights.new(name, 'AREA'); l.size = size; l.energy = energy; l.color = color
+    o = bpy.data.objects.new(name, l); sc.collection.objects.link(o); o.location = loc
+    o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return o
+HEAD = W('head'); C0 = (HEAD * 0.45 + TP_A * 0.55)
+area('Key', C0 + Vector((-1.0, -1.4, 1.4)), 1.6, 300, (0.92, 0.95, 1.0), C0)
+area('Fill', C0 + Vector((1.4, -1.2, 0.3)), 2.0, 110, (0.82, 0.88, 1.0), C0)
+area('Rim', C0 + Vector((0.9, 1.3, 1.0)), 0.9, 200, (1.0, 0.97, 0.94), C0)
+cd = bpy.data.cameras.new('Cam'); cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.clip_start = 0.005
+# ---------------- câmera numérica: chega no quadro T1 aprovado em "arrepia" e empurra para o antebraço (fusão com o macro)
+tg = HEAD * 0.45 + TP_A * 0.55 + Vector((0, 0, 0.07))
+F_T1 = (tg + Vector((0.24, -1.15, 0.55)), tg.copy(), 45.0)
+dirc = (F_T1[0] - TP_A).normalized()
+F_P = (TP_A + dirc * 0.42 + Vector((0, 0, 0.02)), TP_A.copy(), 50.0)
+S0 = (tg + Vector((0.24, -1.15, 0.55)) * 1.18 + Vector((-0.16, 0, 0.10)), tg + Vector((-0.06, 0, 0.06)), 45.0)
+MOVES = [
+    Move(0.00, 2.01, 'pico', 'push-in descendo e deslizando', 'arrepia', to=F_T1),
+    Move(1.60, 3.60, 'pico_suave', 'push-in para o antebraço (entra no macro)', '(fusão)', to=F_P),
+]
+CAM = Rig(*S0, MOVES)
+def poe_cam(t):
+    L_, T_, N_ = CAM.at(t); cam.location = L_; cam.rotation_euler = (T_ - L_).to_track_quat('-Z', 'Y').to_euler(); cd.lens = N_
+    cd.dof.use_dof = True; cd.dof.focus_distance = (TP_A - L_).length; cd.dof.aperture_fstop = 4.0
+if CAMTEST:
+    camtest_md('A', [('A (personagem no frio)', 0.0, 3.40, CAM)]); raise SystemExit
+r = sc.render; r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = A_SPP; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 8
+r.resolution_x, r.resolution_y = A_RES; r.resolution_percentage = 100; r.use_persistent_data = False
+sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('THREADS', 4))
+r.image_settings.file_format = 'PNG'
+if CHECK:
+    exec(open(os.path.join(ROOT, 'tools', 'check_contact.py')).read()); exec(open(os.path.join(ROOT, 'tools', 'check_corpo.py')).read())
+    CK = ContactCheck(fps=30, tol_mm=0.3, unit_mm=1000)
+    ROUPA = [o for o in bpy.data.objects if o.type == 'MESH' and o.parent == arm and o.name.startswith('Human.') and any(k in o.name for k in ('suit', 'shoes', 'short'))]
+    LOG = []
+for f in lista_quadros():
+    t = f / FPS
+    poe_corpo(t); poe_cam(t); upd()
+    if CHECK:
+        if f % CHECK_STEP: continue
+        CK.camera(cam, [body] + ROUPA); CK.frame(f)
+        RC = corpo_check(arm, [body] + ROUPA, liberado={('mao_R', 'antebraco_L'): 0.3}, tol_mm=0.3)
+        LC, OKC = corpo_relatorio(RC, '%.2f s' % t); LOG.append('- %.2f s: autocolisão %s' % (t, 'ok' if OKC else 'FALHA')); print(LOG[-1])
+        if not OKC: LOG += LC
+        continue
+    r.filepath = os.path.join(A_OUT, ('tt_%05.2f.png' % t) if TT else ('f_%04d.png' % f))
+    if os.path.exists(r.filepath) and not TT: continue
+    bpy.ops.render.render(write_still=True)
+if CHECK:
+    rel = os.path.join(A_OUT, 'check_A_%d_%d.md' % (A_F0, A_F1)); CK.report(rel, title='Contato — arrepio mundo A')
+    with open(rel, 'a') as fh: fh.write('\n' + '\n'.join(LOG) + '\n')
