@@ -595,7 +595,10 @@ cam_d = bpy.data.cameras.new('Cam'); cam = bpy.data.objects.new('Cam', cam_d); s
 def look(loc, tgt, lens, fstop, focus):
     cam.location = loc; cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); cam_d.lens = lens
     cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = fstop; cam_d.dof.focus_distance = (Vector(focus) - Vector(loc)).length
-if CLOSE:   # zoom no contato: furo da camiseta × haste × pele
+if CLOSE and MODE == 'T6':   # zoom na pega: dedos × haste × furo, sem a mão tapar a câmera
+    tgc = E_now.lerp(G, 0.45)          # mesmo eixo do plano médio (3/4 pela esquerda), aproximado: furo, mancha e dedos na haste
+    look(tgc + Vector((0.55, -0.45, 0.70)).normalized() * 0.36, tgc, 55, 5.6, tgc)   # de cima: a haste sai do punho fechado e entra no furo
+elif CLOSE:   # zoom no contato: furo da camiseta × haste × pele
     look(E_now + Vector((0.10, -0.16, 0.05)), E_now, 85, 8.0, E_now)
 elif MODE == 'T2':
     tg = HEAD.lerp(E_now, 0.55) + Vector((0, 0, -0.02))
