@@ -59,6 +59,7 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
     for (const b of SET) if (inside(c.p, b)) add('CAMIN', `camera inside ${b[6]}`);
     st.carts.forEach((ct) => { if (inside(c.p, cartBoxOf(ct), 0.02)) add('CAMIN', 'camera inside a cart'); });
     const CARS: Box[] = st.cars.map((k, j) => { const r = k.ry ?? 0, hx = Math.abs(2.16 * Math.cos(r)) + Math.abs(0.95 * Math.sin(r)), hz = Math.abs(2.16 * Math.sin(r)) + Math.abs(0.95 * Math.cos(r)); return [k.p[0] - hx, k.p[0] + hx, 0, 1.6, k.p[2] - hz, k.p[2] + hz, 'car ' + j] as Box; });
+    const VIST = process.env.VIDEO === '06_rua' ? CARS.map((b) => [b[0], b[1], b[2], 1.1, b[4], b[5], b[6]] as Box) : CARS;   // RUA: conversível; acima da porta só há vidro
     for (const b of CARS) if (inside(c.p, b, 0.05)) add('CAMIN', `camera inside ${b[6]}`);
     if (moving) continue;   // takes v4: travelling between two subjects - only the camera-position checks apply
     const MET: Box[] = st.meters.map((m, j) => [m.p[0] - 0.12, m.p[0] + 0.12, 0, 1.45, m.p[2] - 0.1, m.p[2] + 0.1, 'meter ' + j] as Box);
@@ -85,7 +86,7 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
         if (s.size === 'CU' || s.size === 'MCU') for (const [n, v] of [['eyes', q.eyes], ['mouth', q.mouth]] as [string, THREE.Vector3][]) { const y = P(v).y; if (y > -0.47 && y < -0.34) add('CAPT', `${arg} ${n} under caption (y=${y.toFixed(2)})`); }
         // occlusion of the face
         for (const v of [q.eyes, q.head, q.cheekL.clone().lerp(q.head, 0.35), q.cheekR.clone().lerp(q.head, 0.35)]) {   // centre + both sides of the face
-          for (const b of [...SET, ...CARS, ...MET]) if (!inside(V3v(st.people[i].p), b, 0.02) && segHits(c.p, v, b)) { add('OCCL', `${arg} face behind ${b[6]}`); break; }
+          for (const b of [...SET, ...VIST, ...MET]) if (!inside(V3v(st.people[i].p), b, 0.02) && segHits(c.p, v, b)) { add('OCCL', `${arg} face behind ${b[6]}`); break; }
           st.carts.forEach((ct, j) => { if (segHits(c.p, v, cartBoxOf(ct), 0.25)) add('OCCL', `${arg} face behind cart ${j}`); });
         }
         const ep = P(q.eyes), dEye = q.eyes.distanceTo(c.p);
@@ -100,7 +101,7 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
         const o = k === 'car' ? st.cars[+arg] : st.meters[+arg]; if (!o) { add('MISS', `${sub} missing`); continue; }
         const ctr = new THREE.Vector3(o.p[0], k === 'car' ? 0.9 : 1.1, o.p[2]), pn = P(ctr); grow(pn);
         if (k === 'car') { const r = (o as any).ry ?? 0; for (const x of [-2.1, 2.1]) for (const z of [-0.9, 0.9]) for (const y of [0, 1.66]) grow(P(new THREE.Vector3(o.p[0] + x * Math.cos(r) + z * Math.sin(r), y, o.p[2] - x * Math.sin(r) + z * Math.cos(r)))); } if (!isIn(pn, 0.05)) add('CROP', `${sub} centre out`);
-        if (!s.occOK) for (const sb of [...SET, ...CARS.filter((b) => !inside(ctr, b, 0.3))]) if (segHits(c.p, ctr, sb, 0.3)) { add('OCCL', `${sub} behind ${sb[6]}`); break; }
+        if (!s.occOK) for (const sb of [...SET, ...VIST.filter((b) => !inside(ctr, b, 0.3))]) if (segHits(c.p, ctr, sb, 0.3)) { add('OCCL', `${sub} behind ${sb[6]}`); break; }
       } else if (k === 'cart') {
         const j = +arg; subjCarts.add(j); const ct = st.carts[j]; if (!ct) { add('MISS', `cart ${j} missing`); continue; }
         const b = cartBoxOf(ct); for (const x of [b[0], b[1]]) for (const y of [b[2], b[3]]) for (const z of [b[4], b[5]]) grow(P(new THREE.Vector3(x, y, z)));
@@ -110,7 +111,7 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
         const [pp, h] = propBox(k, arg);
         const ctr = new THREE.Vector3(...pp), pn = P(ctr); if (!isIn(pn, 0.05)) add('CROP', `${sub} centre out`);
         for (const d of [[h[0], 0, 0], [-h[0], 0, 0], [0, h[1], 0], [0, -h[1], 0]]) grow(P(ctr.clone().add(new THREE.Vector3(d[0], d[1], d[2]))));
-        for (const sb of [...SET, ...CARS.filter((b) => !inside(ctr, b, 0.3))]) if (segHits(c.p, ctr, sb, 0.3)) { add('OCCL', `${sub} behind ${sb[6]}`); break; }
+        for (const sb of [...SET, ...VIST.filter((b) => !inside(ctr, b, 0.3))]) if (segHits(c.p, ctr, sb, 0.3)) { add('OCCL', `${sub} behind ${sb[6]}`); break; }
       }
     }
     // text signs (ads / plaques) must not compete with the subject: flag a sign inside the frame that is nearly sharp
