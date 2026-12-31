@@ -65,6 +65,15 @@ DEPTH = 0.062                                                    # ponta 6,2 cm 
 TIP = E + ADIR * DEPTH
 print('ENTRADA', tuple(round(x, 3) for x in E), 'normal', tuple(round(x, 2) for x in EN))
 for m in MASKS: m.show_viewport = True
+atf = body.data.attributes.new('ferida', 'FLOAT', 'POINT')
+for i_, p_ in enumerate(BV): atf.data[i_].value = max(0.0, 1.0 - (p_ - E).length / 0.032) ** 1.4
+mskin = body.material_slots[0].material; nts = mskin.node_tree; bs_ = next(n for n in nts.nodes if n.type == 'BSDF_PRINCIPLED')
+src_ = bs_.inputs['Base Color'].links[0].from_socket
+af_ = nts.nodes.new('ShaderNodeAttribute'); af_.attribute_name = 'ferida'
+mf_ = nts.nodes.new('ShaderNodeMix'); mf_.data_type = 'RGBA'; mf_.clamp_factor = True
+fm_ = nts.nodes.new('ShaderNodeMath'); fm_.operation = 'MULTIPLY'; fm_.inputs[1].default_value = 0.85; nts.links.new(af_.outputs['Fac'], fm_.inputs[0])
+nts.links.new(fm_.outputs[0], mf_.inputs['Factor']); nts.links.new(src_, mf_.inputs['A']); mf_.inputs['B'].default_value = (0.30, 0.012, 0.016, 1)
+nts.links.new(mf_.outputs['Result'], bs_.inputs['Base Color'])
 SUBB.levels = lvb
 
 # pele visível dentro do furo da camiseta: tira do grupo que esconde o corpo sob a roupa os vértices perto da entrada
@@ -327,15 +336,26 @@ sc.frame_set(F_T); upd()
 
 # ---------------- sangue contido: anel fino em volta da haste na pele + filete curto escorrendo (gravidade)
 mbl = bpy.data.materials.new('Sangue'); mbl.use_nodes = True; bb = mbl.node_tree.nodes['Principled BSDF']
-bb.inputs['Base Color'].default_value = (0.32, 0.012, 0.012, 1); bb.inputs['Roughness'].default_value = 0.12; bb.inputs['Coat Weight'].default_value = 0.6
-bb.inputs['Subsurface Weight'].default_value = 0.3; bb.inputs['Subsurface Radius'].default_value = (0.002, 0.0005, 0.0003)
+bb.inputs['Base Color'].default_value = (0.16, 0.0009, 0.0018, 1); bb.inputs['Roughness'].default_value = 0.16; bb.inputs['Coat Weight'].default_value = 0.25; bb.inputs['Coat Roughness'].default_value = 0.08; bb.inputs['Specular IOR Level'].default_value = 0.35
+bb.inputs['Subsurface Weight'].default_value = 0.5; bb.inputs['Subsurface Radius'].default_value = (0.003, 0.0004, 0.0002)
 ax = (arrow.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized(); E_now = arrow.matrix_world.translation - ax * DEPTH
 bm = bmesh.new()
-bmesh.ops.create_circle(bm, cap_ends=True, segments=24, radius=0.0060 if SIMPLES else 0.0072)
+bmesh.ops.create_circle(bm, cap_ends=True, segments=48, radius=0.0068 if SIMPLES else 0.0072)
 for v in bm.verts: v.co.z += 0.0
-blood = F._obj('SangueAnel', bm, [mbl]); blood.matrix_world = Matrix.Translation(E_now) @ ax.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+mpo = mbl.copy(); mpo.name = 'SanguePoca'; bp_ = mpo.node_tree.nodes['Principled BSDF']
+bp_.inputs['Base Color'].default_value = (0.34, 0.002, 0.004, 1); bp_.inputs['Subsurface Weight'].default_value = 0.7; bp_.inputs['Subsurface Radius'].default_value = (0.004, 0.0003, 0.0002)
+blood = F._obj('SangueAnel', bm, [mpo]); blood.matrix_world = Matrix.Translation(E_now) @ ax.to_track_quat('Z', 'Y').to_matrix().to_4x4()
 sw = blood.modifiers.new('Cola', 'SHRINKWRAP'); sw.target = body; sw.wrap_method = 'PROJECT'; sw.use_negative_direction = True; sw.use_project_z = True; sw.offset = 0.0004
-blood.modifiers.new('Esp', 'SOLIDIFY').thickness = 0.0008
+_sb = blood.modifiers.new('Esp', 'SOLIDIFY'); _sb.thickness = 0.0034; _sb.offset = -1.0
+blood.modifiers.new('Liso', 'SUBSURF').levels = 2      # poça de sangue abaulada enchendo o furo até a borda do tecido
+# menisco: sangue abraçando a haste na boca do ferimento (não toca o metal: 0,1 mm de folga)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.0037 + 0.00045 + 0.00105, minor_radius=0.00105, major_segments=64, minor_segments=16)
+tor = bpy.context.active_object; tor.name = 'SangueMenisco'; tor.data.materials.append(mpo)
+tor.matrix_world = Matrix.Translation(E_now - ax * 0.0028) @ ax.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((1, 1, 2.6, 1))
+tx_ = bpy.data.textures.new('SangueIrreg', 'CLOUDS'); tx_.noise_scale = 0.004
+dsp_ = tor.modifiers.new('Irregular', 'DISPLACE'); dsp_.texture = tx_; dsp_.strength = 0.0003; dsp_.mid_level = 0.5; dsp_.texture_coords = 'GLOBAL'
+tor.modifiers.new('Liso', 'SUBSURF').levels = 1
+bpy.ops.object.shade_smooth()
 # filete: segue a pele para baixo a partir da borda do anel (projetado no corpo, 1,8 cm)
 bm = bmesh.new(); pts = []
 for k in range(10):
@@ -346,6 +366,17 @@ drip = F._obj('SangueFilete', bm, [mbl])
 sw = drip.modifiers.new('Cola', 'SHRINKWRAP'); sw.target = body; sw.wrap_method = 'NEAREST_SURFACEPOINT'; sw.offset = 0.0004
 drip.modifiers.new('Esp', 'SOLIDIFY').thickness = 0.0007
 drip.modifiers.new('Liso', 'SUBSURF').levels = 2
+# filete que transbordou pela borda de baixo do furo e escorre por cima do algodão (gravidade), terminando numa gota
+bm = bmesh.new(); vs = []
+for k in range(14):
+    u = k / 13; p = E_now - ax * 0.007 + Vector((0.0012 * math.sin(u * 4.0), 0, -(R_CUT + 0.0005) - 0.024 * u))
+    w_ = 0.0013 * (1 - 0.35 * u) + 0.0011 * max(0.0, (u - 0.82) / 0.18)
+    vs += [bm.verts.new(p + Vector((-w_, 0, 0))), bm.verts.new(p + Vector((w_, 0, 0)))]
+for k in range(13): bm.faces.new((vs[2 * k], vs[2 * k + 1], vs[2 * k + 3], vs[2 * k + 2]))
+escorre = F._obj('SangueEscorre', bm, [mbl])
+sw = escorre.modifiers.new('Cola', 'SHRINKWRAP'); sw.target = shirt; sw.wrap_method = 'NEAREST_SURFACEPOINT'; sw.offset = -0.0013   # normais da camiseta apontam para dentro aqui: offset negativo = para fora
+_so = escorre.modifiers.new('Esp', 'SOLIDIFY'); _so.thickness = 0.0011; _so.offset = 0.0
+escorre.modifiers.new('Liso', 'SUBSURF').levels = 2
 
 # ---------------- estampa "Raio X / Curioso" (tinta no tecido, segue a dobra: coordenadas de repouso do próprio tecido)
 mt = shirt.material_slots[0].material; nt = mt.node_tree; N = nt.nodes; L = nt.links.new; bsdf = N['Principled BSDF']
@@ -376,7 +407,6 @@ mixc = N.new('ShaderNodeMix'); mixc.data_type = 'RGBA'; L(ink2.outputs[0], mixc.
 mixc.inputs['A'].default_value = (0.86, 0.86, 0.845, 1); mixc.inputs['B'].default_value = (0.012, 0.012, 0.013, 1); L(mixc.outputs['Result'], bsdf.inputs['Base Color'])
 rr = N.new('ShaderNodeMix'); rr.data_type = 'FLOAT'; L(ink2.outputs[0], rr.inputs['Factor']); rr.inputs['A'].default_value = 0.9; rr.inputs['B'].default_value = 0.62
 L(rr.outputs['Result'], bsdf.inputs['Roughness'])
-bsdf.inputs['Subsurface Weight'].default_value = 0.08
 # mancha de sangue embebendo o algodão em volta do furo (cresce e escorre para baixo com o tempo)
 an = N.new('ShaderNodeAttribute'); an.attribute_name = 'mancha'
 nzb = N.new('ShaderNodeTexNoise'); nzb.inputs['Scale'].default_value = 70; nzb.inputs['Detail'].default_value = 8; L(tc.outputs['Object'], nzb.inputs['Vector'])
@@ -385,11 +415,33 @@ gm = N.new('ShaderNodeMath'); gm.operation = 'MULTIPLY'; gm.use_clamp = True; gm
 ad2 = N.new('ShaderNodeMath'); ad2.operation = 'MULTIPLY'; L(ad.outputs[0], ad2.inputs[0]); L(gm.outputs[0], ad2.inputs[1])
 sm = N.new('ShaderNodeMath'); sm.operation = 'ADD'; L(an.outputs['Fac'], sm.inputs[0]); L(ad2.outputs[0], sm.inputs[1])
 fb = N.new('ShaderNodeMapRange'); fb.inputs['From Min'].default_value = 0.05; fb.inputs['From Max'].default_value = 0.16; L(sm.outputs[0], fb.inputs['Value'])
-cb = N.new('ShaderNodeMix'); cb.data_type = 'RGBA'; L(an.outputs['Fac'], cb.inputs['Factor']); cb.inputs['A'].default_value = (0.20, 0.006, 0.008, 1); cb.inputs['B'].default_value = (0.075, 0.002, 0.003, 1)
-mixb = N.new('ShaderNodeMix'); mixb.data_type = 'RGBA'; L(fb.outputs['Result'], mixb.inputs['Factor']); L(mixc.outputs['Result'], mixb.inputs['A']); L(cb.outputs['Result'], mixb.inputs['B'])
-L(mixb.outputs['Result'], bsdf.inputs['Base Color'])
-rb = N.new('ShaderNodeMix'); rb.data_type = 'FLOAT'; L(fb.outputs['Result'], rb.inputs['Factor']); L(rr.outputs['Result'], rb.inputs['A']); rb.inputs['B'].default_value = 0.42
-L(rb.outputs['Result'], bsdf.inputs['Roughness'])
+def _mr(src, a0, a1, b0=0.0, b1=1.0):
+    n_ = N.new('ShaderNodeMapRange'); n_.inputs['From Min'].default_value = a0; n_.inputs['From Max'].default_value = a1
+    n_.inputs['To Min'].default_value = b0; n_.inputs['To Max'].default_value = b1; L(src, n_.inputs['Value']); return n_.outputs['Result']
+def _mixc(fac, A, B):
+    n_ = N.new('ShaderNodeMix'); n_.data_type = 'RGBA'; L(fac, n_.inputs['Factor'])
+    for k_, v_ in (('A', A), ('B', B)):
+        if isinstance(v_, tuple): n_.inputs[k_].default_value = v_
+        else: L(v_, n_.inputs[k_])
+    return n_.outputs['Result']
+nzc = N.new('ShaderNodeTexNoise'); nzc.inputs['Scale'].default_value = 420; nzc.inputs['Detail'].default_value = 4; L(tc.outputs['Object'], nzc.inputs['Vector'])
+halo = _mr(sm.outputs[0], -0.01, 0.06)                                    # sangue diluído que a trama puxou para fora da mancha
+molhado = _mr(an.outputs['Fac'], 0.30, 0.85)                              # centro ainda encharcado, perto do furo
+borda = N.new('ShaderNodeMath'); borda.operation = 'MULTIPLY'; L(fb.outputs['Result'], borda.inputs[0]); inv = N.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0
+L(fb.outputs['Result'], inv.inputs[1]); L(inv.outputs[0], borda.inputs[1])  # fb*(1-fb): anel de secagem na borda
+cor_s = _mixc(an.outputs['Fac'], (0.135, 0.0009, 0.0018, 1), (0.045, 0.0003, 0.0006, 1))          # carmim vivo na borda → mais fundo no centro
+cor_s = _mixc(_mr(nzc.outputs['Fac'], 0.3, 0.7, 0.0, 0.55), cor_s, (0.028, 0.0002, 0.0004, 1))  # fibras que absorveram mais
+cor_s = _mixc(_mr(borda.outputs[0], 0.0, 0.25, 0.0, 0.55), cor_s, (0.12, 0.002, 0.003, 1))   # anel de secagem mais escuro
+base_h = _mixc(_mr(halo, 0.0, 1.0, 0.0, 0.40), mixc.outputs['Result'], (0.42, 0.04, 0.045, 1))
+L(_mixc(fb.outputs['Result'], base_h, cor_s), bsdf.inputs['Base Color'])
+rb = N.new('ShaderNodeMix'); rb.data_type = 'FLOAT'; L(fb.outputs['Result'], rb.inputs['Factor']); L(rr.outputs['Result'], rb.inputs['A']); rb.inputs['B'].default_value = 0.48
+rw = N.new('ShaderNodeMix'); rw.data_type = 'FLOAT'; L(molhado, rw.inputs['Factor']); L(rb.outputs['Result'], rw.inputs['A']); rw.inputs['B'].default_value = 0.28
+L(rw.outputs['Result'], bsdf.inputs['Roughness'])
+cw = N.new('ShaderNodeMath'); cw.operation = 'MULTIPLY'; cw.inputs[1].default_value = 0.18; L(molhado, cw.inputs[0]); L(cw.outputs[0], bsdf.inputs['Coat Weight'])
+bsdf.inputs['Coat Roughness'].default_value = 0.10
+sst = N.new('ShaderNodeMath'); sst.operation = 'MULTIPLY'; sst.use_clamp = True; inv2 = _mr(fb.outputs['Result'], 0.0, 1.0, 1.0, 0.0)
+L(inv2, sst.inputs[0]); sst.inputs[1].default_value = 0.08; L(sst.outputs[0], bsdf.inputs['Subsurface Weight'])      # algodão encharcado não espalha luz branca
+shw = N.new('ShaderNodeMath'); shw.operation = 'MULTIPLY'; L(inv2, shw.inputs[0]); shw.inputs[1].default_value = 0.075; L(shw.outputs[0], bsdf.inputs['Sheen Weight'])
 # fios soltos na borda do furo (algodão), 8 fiapos curtos
 mfio = bpy.data.materials.new('Fio'); mfio.use_nodes = True; mfio.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.85, 0.85, 0.83, 1)
 mfio.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.9
@@ -446,6 +498,9 @@ elif MODE == 'T2':
 else:
     tg = HEAD.lerp(E_now, 0.7) + Vector((0, 0, -0.10))
     look(tg + Vector((0.20, -1.55, 0.02)), tg, 45, 4.5, E_now.lerp(HEAD, 0.5))
+lf = bpy.data.lights.new('LuzFerida', 'AREA'); lf.size = 0.015; lf.energy = 0.15; lf.color = (1.0, 0.92, 0.85)
+lfo = bpy.data.objects.new('LuzFerida', lf); sc.collection.objects.link(lfo); lfo.visible_camera = False; lfo.location = E_now - ax * 0.055 + Vector((0.012, 0, 0.022))
+lfo.rotation_euler = (E_now - lfo.location).to_track_quat('-Z', 'Y').to_euler()
 r = sc.render; r.engine = 'CYCLES'; sc.cycles.samples = SPP; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 8
 r.resolution_x, r.resolution_y = int(1080 * RS), int(1920 * RS); r.resolution_percentage = 100
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = 0.45 if MODE == 'T2' else 0.25
@@ -458,6 +513,8 @@ CK = ContactCheck(fps=30, tol_mm=0.3, unit_mm=1000)
 CK.pair('camiseta × corpo', shirt, [proxy])
 CK.pair('camiseta × haste', shirt, [SHAFT], mode='ray')
 CK.pair('fiapos × haste', fio, [SHAFT], mode='ray')
+CK.pair('sangue escorrendo × camiseta', escorre, [shirt])
+CK.pair('menisco de sangue × haste', tor, [SHAFT])
 hand_obs = [body]
 CK.camera(cam, [body, shirt, SUIT, SHAFT]); CK.frame(F_T)
 ok_ck = CK.report(os.path.join(OUT, 'contato_%s.md' % TAG), 'Contato — %s (tecido, haste, câmera)' % TAG)
@@ -487,7 +544,21 @@ if borda:
 for v in ms_.vertices:
     p = shirt.matrix_world @ v.co; vv = p - A0; t_ = vv.dot(AX); rr_ = (vv - AX * t_).length
     if rr_ < 0.0037 + 0.0003 and -0.75 < t_ < 0.0: print('  CAMISETA NA HASTE v%d raio %.2f mm  ao longo %.1f mm  da entrada %.1f mm' % (v.index, rr_ * 1000, t_ * 1000, (p - E_now).length * 1000))
+_bd = []
+for v in ms_.vertices:
+    p = shirt.matrix_world @ v.co; vv = p - E_now; t_ = vv.dot(AX); rr_ = (vv - AX * t_).length
+    if rr_ < 0.012 and abs(t_) < 0.02: _bd.append((rr_, t_))
+_bd.sort(); print('BORDA FURO (raio mm, ao longo mm a partir da pele):', [(round(a * 1000, 1), round(b * 1000, 1)) for a, b in _bd[:10]])
 es_.to_mesh_clear()
+# menisco × camiseta: a camiseta é uma lâmina aberta (sem dentro/fora), então o teste é interseção real de triângulos (BVH overlap)
+def _bvh(o):
+    e_ = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); m_ = e_.to_mesh()
+    t_ = BVHTree.FromPolygons([o.matrix_world @ v.co for v in m_.vertices], [tuple(p.vertices) for p in m_.polygons]); e_.to_mesh_clear(); return t_
+_ov = _bvh(tor).overlap(_bvh(shirt))
+MEN_OK = len(_ov) == 0
+print('MENISCO × CAMISETA: %d triângulos se cruzando -> %s' % (len(_ov), 'PASSOU' if MEN_OK else 'FALHOU'))
+with open(os.path.join(OUT, 'contato_%s.md' % TAG), 'a') as fh_:
+    fh_.write('\n- Menisco de sangue × camiseta (interseção de triângulos, lâmina aberta): **%d** cruzamentos — %s\n' % (len(_ov), 'PASSOU' if MEN_OK else 'FALHOU'))
 ROUPA = [shirt, SUIT] + [o for o in bpy.data.objects if o.type == 'MESH' and o.parent == arm and o.name.startswith('Human.shoes')]
 RC = corpo_check(arm, [body] + ROUPA, tol_mm=0.3)
 LC, OKC = corpo_relatorio(RC, '%s (quadro %d)' % (TAG, F_T)); print('\n'.join(LC))

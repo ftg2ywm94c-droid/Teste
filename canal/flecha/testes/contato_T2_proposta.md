@@ -15,6 +15,10 @@ Tolerância de penetração: 0.3 mm. Quadros medidos: 1.
 | par | camiseta × corpo | 0.0   | 2.17 s |
 | par | camiseta × haste | 0.0   | 2.17 s |
 | par | fiapos × haste | 0.0   | 2.17 s |
+| par | menisco de sangue × haste | 0.0   | 2.17 s |
+| par | sangue escorrendo × camiseta | 0.0   | 2.17 s |
+
+- Menisco de sangue × camiseta (interseção de triângulos, lâmina aberta): **0** cruzamentos — PASSOU
 
 ## Autocolisão do personagem — T2 (quadro 65)
 
@@ -23,4 +27,4 @@ Tolerância de penetração: 0.3 mm. Quadros medidos: 1.
 - Resultado: **PASSOU**
 
 - Folga mão direita × haste: **115.0 mm** (não toca, como pede o beat)
-- Tecido simulado: 1.13 s por quadro de simulação; pino na gola/ombros e na borda do furo, barra e mangas livres
+- Tecido simulado: 0.55 s por quadro de simulação; pino na gola/ombros e na borda do furo, barra e mangas livres
