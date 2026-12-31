@@ -4,7 +4,7 @@ Recorta cada placa do filme pronto, desentorta e compara com o texto certo e com
 import sys,json,io,subprocess,collections,numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont
 from fontTools.ttLib import TTFont
-J,V,F=sys.argv[1:4]; a,b=(int(x) for x in sys.argv[4:6]) if len(sys.argv)>5 else (0,10**9); INV='--inverter' in sys.argv
+J,V,F=sys.argv[1:4]; a,b=(int(x) for x in sys.argv[4:6]) if len(sys.argv)>5 else (0,10**9); INV='--inverter' in sys.argv; ESCURO={'recibo','prefeitura'}   # letra escura em fundo claro
 t=TTFont(F); t.flavor=None; q=io.BytesIO(); t.save(q); fb=q.getvalue(); L=384; R={}
 def ref(T,r):
     k=('|'.join(T),round(r,1))
@@ -36,7 +36,7 @@ while (z:=p.stdout.read(w*h)) and f<=b:
             if lw<40 or lh<6 or (c<0).any() or (c[:,0]>=w).any() or (c[:,1]>=h).any(): continue
             m=ref(T,lw/lh); H=m.shape[0]; x=cv2.warpPerspective(g,cv2.getPerspectiveTransform(c,np.array([[0,0],[L,0],[L,H],[0,H]],'f4')),(L,H),flags=cv2.INTER_AREA).astype('f4')
             if INV: x=x[:,::-1].copy()
-            s=lado(x,m); k=C[n]
+            s=lado(x,m)*(-1 if n in ESCURO else 1); k=C[n]
             if abs(s)<.2: k[2]+=1; continue
             k[0]+=1; k[3]=min(k[3],s)
             if s<0: k[1]+=1; ruim.append((f,n,round(s,2)))
