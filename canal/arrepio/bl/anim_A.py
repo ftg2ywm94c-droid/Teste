@@ -8,32 +8,47 @@ from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 exec(open(os.path.join(HERE, 'anim_comum.py')).read())
-_argv = sys.argv; sys.argv = ['blender', '--', os.path.join(A_OUT, '_t1'), '8', '0.5']
-_src = open(os.path.join(HERE, 't1_personagem.py')).read(); exec(_src[:_src.index('# ---------------- luz fria')])
-sys.argv = _argv
-FACE_FINAL = dict(FACE)
+CACHE = os.path.join(os.environ.get('CACHE_DIR', A_OUT), 'poses_A.blend')
 def snap(): return {pb.name: pb.matrix_basis.copy() for pb in arm.pose.bones}
-POSE_A = snap()                                                   # mão D no meio do antebraço (T1 aprovado)
-# ---------------- pose B: a mão desliza 3 cm para o punho (esfregar), resolvida com a mesma busca e o mesmo encaixe da palma
-gm.show_viewport = False; SUB.levels = 0; SUB.show_viewport = False; upd()
-TP_A, TN_A = TP.copy(), TN.copy()
-T2 = w0.lerp(w1, 0.62); hit = TREE_F.ray_cast(T2 + Vector((0, -0.06, 0.12)), (T2 - (T2 + Vector((0, -0.06, 0.12)))).normalized(), 0.5)
-TP, TN = hit[0], hit[1].normalized()
-bpy.ops.object.mode_set(mode='POSE')
-xB, cB = desce(list(x), math.radians(3)); pose_R(*xB)
-for k in range(6):
-    g = hand_gap()
-    if abs(g + 0.0008) < 0.0002: break
-    D.rot_world(arm, P['clavicle.R'], (W('upperarm01.R') - W('clavicle.R')).cross(TN).normalized(), math.degrees((g + 0.0008) / max(0.05, (W('wrist.R') - W('clavicle.R')).length)))
-bpy.ops.object.mode_set(mode='OBJECT'); print('POSE B folga mm', round(hand_gap() * 1000, 2), 'custo', round(cB, 4))
-POSE_B = snap()
-SUB.levels, SUB.render_levels = lv; SUB.show_viewport = True; gm.show_viewport = True
-# ---------------- pose de partida: em pé, braços soltos ao lado do corpo, rosto neutro
-bpy.ops.object.mode_set(mode='POSE')
-for pb in arm.pose.bones: pb.matrix_basis = Matrix()
-upd(); D.pose_arms(arm, elbow=10, shoulder_drop=6); D.relaxed_hands(arm, twist=30); upd()
-bpy.ops.object.mode_set(mode='OBJECT')
-POSE_0 = snap()
+if os.path.exists(CACHE):                                          # poses já resolvidas (a busca leva ~30 min): abre o arquivo salvo
+    bpy.ops.wm.open_mainfile(filepath=CACHE)
+    sys.path.insert(0, '/home/user/Teste/.claude/skills/zack-history-short/scripts'); import doc_pose as D
+    sc = bpy.context.scene; arm = bpy.data.objects['Raio_rig']; body = bpy.data.objects['Raio_body']; P = arm.pose.bones
+    def upd(): bpy.context.view_layer.update()
+    def W(b, tail=False): upd(); pb = P[b]; return arm.matrix_world @ (pb.tail if tail else pb.head)
+    nd = body.material_slots[0].material.node_tree.nodes
+    J = json.loads(arm['poses_A']); FACE_FINAL = J['face']; TP_A = Vector(J['TP_A'])
+    POSE_0, POSE_A, POSE_B = [{n: Matrix(m) for n, m in J[k].items()} for k in ('0', 'A', 'B')]
+else:
+    _argv = sys.argv; sys.argv = ['blender', '--', os.path.join(A_OUT, '_t1'), '8', '0.5']
+    _src = open(os.path.join(HERE, 't1_personagem.py')).read(); exec(_src[:_src.index('# ---------------- luz fria')])
+    sys.argv = _argv
+    FACE_FINAL = dict(FACE)
+    def snap(): return {pb.name: pb.matrix_basis.copy() for pb in arm.pose.bones}
+    POSE_A = snap()                                                   # mão D no meio do antebraço (T1 aprovado)
+    # ---------------- pose B: a mão desliza 3 cm para o punho (esfregar), resolvida com a mesma busca e o mesmo encaixe da palma
+    gm.show_viewport = False; SUB.levels = 0; SUB.show_viewport = False; upd()
+    TP_A, TN_A = TP.copy(), TN.copy()
+    T2 = w0.lerp(w1, 0.62); hit = TREE_F.ray_cast(T2 + Vector((0, -0.06, 0.12)), (T2 - (T2 + Vector((0, -0.06, 0.12)))).normalized(), 0.5)
+    TP, TN = hit[0], hit[1].normalized()
+    bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='POSE')
+    xB, cB = desce(list(x), math.radians(3)); pose_R(*xB)
+    for k in range(6):
+        g = hand_gap()
+        if abs(g + 0.0008) < 0.0002: break
+        D.rot_world(arm, P['clavicle.R'], (W('upperarm01.R') - W('clavicle.R')).cross(TN).normalized(), math.degrees((g + 0.0008) / max(0.05, (W('wrist.R') - W('clavicle.R')).length)))
+    bpy.ops.object.mode_set(mode='OBJECT'); print('POSE B folga mm', round(hand_gap() * 1000, 2), 'custo', round(cB, 4))
+    POSE_B = snap()
+    SUB.levels, SUB.render_levels = lv; SUB.show_viewport = True; gm.show_viewport = True
+    # ---------------- pose de partida: em pé, braços soltos ao lado do corpo, rosto neutro
+    bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='POSE')
+    for pb in arm.pose.bones: pb.matrix_basis = Matrix()
+    upd(); D.pose_arms(arm, elbow=10, shoulder_drop=6); D.relaxed_hands(arm, twist=30); upd()
+    bpy.ops.object.mode_set(mode='OBJECT')
+    POSE_0 = snap()
+
+    J = dict(face=FACE_FINAL, TP_A=list(TP_A), **{k: {n: [list(r) for r in m] for n, m in P_.items()} for k, P_ in (('0', POSE_0), ('A', POSE_A), ('B', POSE_B))})
+    arm['poses_A'] = json.dumps(J); bpy.ops.wm.save_as_mainfile(filepath=CACHE, copy=True)
 # grupos de ossos (cada um com seu tempo: overlapping action)
 def side_bones(s):
     return [n for n in POSE_0 if n.endswith('.' + s) and any(k in n for k in ('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal'))]
