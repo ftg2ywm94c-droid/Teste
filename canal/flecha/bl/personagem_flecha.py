@@ -190,7 +190,12 @@ la2R = P['lowerarm02.R']; la2R.rotation_mode = 'XYZ'
 for f_, ang in {'1': (10, 14, 10), '2': (22, 30, 18), '3': (26, 34, 20), '4': (30, 38, 22), '5': (34, 42, 24)}.items():   # dedos meio fechados, tensos
     for j, a in zip((1, 2, 3), ang):
         pb = P.get('finger%s-%d.R' % (f_, j)); pb.rotation_mode = 'XYZ'; pb.rotation_euler = (math.radians(a), 0, 0)
-HT = {'T2': E + Vector((-0.07, -0.135, -0.085)), 'T6': None}[MODE]
+HT = None
+if MODE == 'T2':
+    _A = arrow.matrix_world.translation; _X = (arrow.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized(); _E = _A - _X * DEPTH
+    _dn = Vector((0, 0, -1)); _dn = (_dn - _X * _dn.dot(_X)).normalized(); _sd = _X.cross(_dn).normalized()
+    if _sd.x > 0: _sd = -_sd
+    HT = _E - _X * 0.11 + (_dn * 0.8 + _sd * 0.6).normalized() * 0.115     # palma ~7,5 cm do eixo → pele da mão a ~6 cm da haste
 def dir_(az, el): return Vector((math.cos(el) * math.sin(az), -math.cos(el) * math.cos(az), math.sin(el)))
 def pose_R(x):
     D.aim(arm, P['upperarm01.R'], dir_(x[0], x[1])); D.aim(arm, P['upperarm02.R'], dir_(x[0], x[1])); D.aim(arm, P['lowerarm01.R'], dir_(x[2], x[3]))
@@ -240,10 +245,14 @@ if MODE == 'T2':
         for pa in (-90, 0, 90, 180):
             for k, m in base_.items(): P[k].matrix_basis = m
             upd(); ik_mao(HT, po, pa); d_, pen, ds = avalia(HT)
-            cot = W('lowerarm01.R'); sc_ = d_ * 10 + pen * 400 + max(0.0, 0.035 - ds) * 200 + max(0.0, cot.z - (E.z - 0.20)) * 6   # cotovelo baixo, junto do peito (gesto natural)
+            cot = W('lowerarm01.R'); sc_ = d_ * 10 + pen * 400 + max(0.0, 0.035 - ds) * 200 + abs(ds - 0.06) * 30 + max(0.0, cot.z - (E.z - 0.20)) * 6   # cotovelo baixo, junto do peito (gesto natural)
             print('  polo', po, pa, 'cotovelo z %.3f' % cot.z, 'palma→alvo %.1f mm  invade %.1f mm  folga haste %.1f mm' % (d_ * 1000, pen * 1000, ds * 1000))
             if melhor is None or sc_ < melhor[0]: melhor = (sc_, po, pa, snap(), d_, pen, ds)
     for k, m in melhor[3].items(): P[k].matrix_basis = m
+    upd()
+    for f_ in ('2', '3', '4', '5'):     # mão que hesita: dedos semiabertos, relaxados (não esticados apontando para a haste)
+        for j, a in zip((1, 2, 3), (34, 42, 28)):
+            pb = P['finger%s-%d.R' % (f_, j)]; pb.rotation_mode = 'XYZ'; pb.rotation_euler = (math.radians(a + 4 * (int(f_) - 2)), 0, 0)
     upd(); print('MAO_D polo %s %d  palma→alvo %.1f mm  invade torso %.1f mm  folga mão→haste %.1f mm' % (melhor[1], melhor[2], melhor[4] * 1000, melhor[5] * 1000, melhor[6] * 1000))
 if MODE == 'T6':
     # pega cuidadosa: a palma por baixo da haste, a 5 cm da pele, dedos fechando por cima até encostar (sem atravessar)
@@ -251,7 +260,7 @@ if MODE == 'T6':
     G = E_ - X_ * float(os.environ.get('PEGA_D', '0.085'))
     dn = Vector((0, 0, -1)); dn = (dn - X_ * dn.dot(X_)).normalized(); sd = X_.cross(dn).normalized()
     if sd.x > 0: sd = -sd                                            # lado de dentro (para o centro do corpo)
-    od = (dn * 0.85 + sd * 0.5).normalized(); PALMA = G + od * float(os.environ.get('PALMA_OFF', '0.0215')); n_des = -od * float(os.environ.get('PSIGN', '-1'))
+    od = (dn * 0.85 + sd * 0.5).normalized(); PALMA = G + od * float(os.environ.get('PALMA_OFF', '0.0235')); n_des = -od * float(os.environ.get('PSIGN', '-1'))
     def orienta():
         pc, n = palm_c(); f_cur = (W('finger3-1.R') - W('wrist.R')).normalized()
         q1 = n.rotation_difference(n_des); f1 = q1 @ f_cur
@@ -593,8 +602,8 @@ elif MODE == 'T2':
     look(tg + Vector((0.86, -0.58, 0.04)), tg, 50, 4.0, E_now.lerp(HEAD, 0.4))   # 3/4 de perfil pelo lado esquerdo: a haste sai para a esquerda do quadro, abaixo do rosto
 else:
     tg = HEAD.lerp(E_now, 0.62) + Vector((0, 0, -0.07))
-    look(tg + Vector((0.80, -0.78, 0.03)) * 1.08, tg, 45, 4.5, E_now.lerp(HEAD, 0.45))   # 3/4 pelo lado esquerdo, cintura para cima: a haste lê de lado
-lf = bpy.data.lights.new('LuzFerida', 'AREA'); lf.size = 0.015; lf.energy = 0.15; lf.color = (1.0, 0.92, 0.85)
+    look(tg + Vector((0.80, -0.78, 0.03)) * 0.97, tg, 45, 4.5, E_now.lerp(HEAD, 0.45))   # 3/4 pelo lado esquerdo, cintura para cima: a haste lê de lado
+lf = bpy.data.lights.new('LuzFerida', 'AREA'); lf.size = 0.015; lf.energy = 0.15 if MODE == 'T2' else 0.0; lf.color = (1.0, 0.92, 0.85)
 lfo = bpy.data.objects.new('LuzFerida', lf); sc.collection.objects.link(lfo); lfo.visible_camera = False; lfo.location = E_now - ax * 0.055 + Vector((0.012, 0, 0.022))
 lfo.rotation_euler = (E_now - lfo.location).to_track_quat('-Z', 'Y').to_euler()
 r = sc.render; r.engine = 'CYCLES'; sc.cycles.samples = SPP; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 8
@@ -630,6 +639,7 @@ SV_PIN = {}
 for v in shirt.data.vertices:
     SV_PIN[v.index] = next((g.weight for g in v.groups if g.group == pin.index), 0.0)
 _diag(1); _diag(F_T)
+if MODE == 'T2': _diag(65)
 # deslize do furo em relação à haste no quadro final (para centrar o furo): média da borda do furo × eixo da haste
 sc.frame_set(F_T); dg_ = bpy.context.evaluated_depsgraph_get(); es_ = shirt.evaluated_get(dg_); ms_ = es_.to_mesh()
 A0 = arrow.matrix_world.translation; AX = (arrow.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized()
