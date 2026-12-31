@@ -84,7 +84,6 @@ def poe_corpo(t):
             if kb.name.startswith('!ex-'): kb.value = FACE_FINAL.get(kb.name[4:], 0.0) * kf_
     if 'wrinkle_crow' in nd: nd['wrinkle_crow'].outputs[0].default_value = 0.55 * kf_; nd['wrinkle_fold'].outputs[0].default_value = 0.3 * kf_
 poe_corpo(2.5); upd()
-TP_R = TP_A.lerp(TP, 0.0)
 # ---------------- luz fria de dia nublado + fundo azul-acinzentado desfocado (iguais ao T1 aprovado)
 for o in list(bpy.data.objects):
     if o.type in ('LIGHT', 'CAMERA'): bpy.data.objects.remove(o)
@@ -109,10 +108,10 @@ tg = HEAD * 0.45 + TP_A * 0.55 + Vector((0, 0, 0.07))
 F_T1 = (tg + Vector((0.24, -1.15, 0.55)), tg.copy(), 45.0)
 dirc = (F_T1[0] - TP_A).normalized()
 F_P = (TP_A + dirc * 0.42 + Vector((0, 0, 0.02)), TP_A.copy(), 50.0)
-S0 = (tg + Vector((0.24, -1.15, 0.55)) * 1.18 + Vector((-0.16, 0, 0.10)), tg + Vector((-0.06, 0, 0.06)), 45.0)
+S0 = (tg + Vector((0.24, -1.15, 0.55)) * 1.18 + Vector((0.18, 0, 0.10)), tg + Vector((0.06, 0, 0.06)), 45.0)
 MOVES = [
-    Move(0.00, 2.01, 'pico', 'push-in descendo e deslizando', 'arrepia', to=F_T1),
-    Move(1.60, 3.60, 'pico_suave', 'push-in para o antebraço (entra no macro)', '(fusão)', to=F_P),
+    Move(-0.60, 2.01, 'pico_suave', 'push-in descendo e deslizando', 'arrepia', to=F_T1),
+    Move(1.20, 3.60, 'pico_suave', 'push-in para o antebraço (entra no macro)', '(fusão)', to=F_P),
 ]
 CAM = Rig(*S0, MOVES)
 def poe_cam(t):
