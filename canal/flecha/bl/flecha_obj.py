@@ -5,7 +5,7 @@ import bpy, bmesh, math, os
 import numpy as np
 from mathutils import Vector, Matrix
 
-TEX = os.environ.get('FLECHA_TEX', '/tmp/claude-0/-home-user-Teste/75ff0b99-2c2f-5544-a27b-445f0a9300f0/scratchpad/flecha/tex')
+TEX = os.environ.get('FLECHA_TEX', '/tmp/claude-0/s/911050853812/scratchpad/flecha/tex')
 LEN = 0.74          # flecha inteira (ponta da lâmina até o nock)
 R_SHAFT = 0.0037    # haste de carbono 7,4 mm
 BH_L = 0.034        # ponta de caça: comprimento das lâminas

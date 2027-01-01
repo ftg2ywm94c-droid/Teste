@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 exec(open(os.path.join(HERE, 'anim_comum.py')).read())
 EZ = E   # curva nomeada (o nome E é reaproveitado abaixo para o ponto de entrada)
 OUT = A_OUT; SEG = 'A' if A_F0 < 300 else 'B'; MODE = 'T2' if SEG == 'A' else 'T6'; CLOSE = False
-CACHE_DIR = os.environ.get('CACHE_DIR', '/tmp/claude-0/-home-user-Teste/75ff0b99-2c2f-5544-a27b-445f0a9300f0/scratchpad/fl')
+CACHE_DIR = os.environ.get('CACHE_DIR', '/tmp/claude-0/s/911050853812/scratchpad/fl')
 bpy.ops.wm.open_mainfile(filepath='/home/user/Teste/assets/personagem-raio-x.blend')
 sys.path.insert(0, '/home/user/Teste/.claude/skills/zack-history-short/scripts'); import doc_pose as D
 import flecha_obj as F
@@ -484,7 +484,7 @@ for o in _vis: o.hide_viewport = True      # chaves só com ossos (malhas fora d
 tk = time.time(); REC_P, REC_F = {}, {}; tp = 0.0
 import hashlib, pickle
 _src = open(os.path.join(HERE, 'anim_W2.py'), 'rb').read()
-_h = hashlib.md5(_src[:_src.find(b'# ---------------- tecido simulado')]).hexdigest()[:10]
+_h = hashlib.md5(_src[:_src.find(b'_vis = [o for o')]).hexdigest()[:10]
 _PK = os.path.join(CACHE_DIR, 'poses_W2%s_%s.pkl' % (SEG, _h))     # poses calculadas uma vez por versão do código (check, movimento e render reaproveitam)
 if os.path.exists(_PK):
     REC_P, REC_F = pickle.load(open(_PK, 'rb')); print('POSES do cache', _PK)
@@ -575,10 +575,10 @@ else:
     F_ROSTO = quadro(ROSTO, Vector((0.55, -0.83, 0.05)), 0.30, 50)
     MOVES = [
         Move(25.55, 25.89, 'pico_suave', 'push-in curto no rosto', 'minutos', scale=1.10),
-        Move(25.40, 28.34, 'pico', 'desce do rosto ao braço', 'hemorragia', to=quadro(E_REF + Vector((0.0, 0.0, -0.05)), Vector((0.62, -0.78, 0.10)), 0.26, 50)),
-        Move(27.90, 30.38, 'pico', 'pull-out de revelação (sobe)', 'flecha', to=quadro(TG6, Vector((0.80, -0.78, 0.03)), 0.87, 45)),
-        Move(29.90, 32.68, 'pico_suave', 'desliza → (escala)', 'hospital', to=quadro(TG6 + Vector((0.05, 0.03, 0.0)), Vector((0.74, -0.84, 0.03)), 0.79, 45)),
-        Move(32.20, 34.40, 'pico_suave', 'deriva (sobe)', '(fim)', scale=1.08, lift=0.02),
+        Move(25.50, 28.34, 'pico_suave', 'desce do rosto ao braço', 'hemorragia', to=quadro(E_REF + Vector((0.0, 0.0, -0.05)), Vector((0.62, -0.78, 0.10)), 0.26, 50)),
+        Move(27.25, 30.38, 'pico_suave', 'pull-out de revelação (sobe, desliza ←)', 'flecha', to=quadro(TG6 + Vector((-0.06, -0.06, 0.0)), Vector((0.80, -0.78, 0.03)), 0.87, 45)),
+        Move(29.10, 32.68, 'pico_suave', 'desliza → (escala)', 'hospital', to=quadro(TG6 + Vector((0.00, 0.02, 0.0)), Vector((0.74, -0.84, 0.03)), 0.79, 45)),
+        Move(31.55, 34.40, 'pico_suave', 'deriva (sobe)', '(fim)', scale=1.08, lift=0.02),
     ]
     CAM = Rig(*F_ROSTO, MOVES); CAM_T = (25.60, 34.00)
 if CAMTEST:

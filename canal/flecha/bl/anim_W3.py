@@ -26,7 +26,7 @@ def pulso(t):           # coração acelerado (~2,1 batidas/s): sístole curta e
 O.luzes_e_fundo()
 
 # ---------------- mão direita do personagem (mesma malha e escala do W2), vinda do cache de poses do segmento B do W2
-CACHE_DIR = os.environ.get('CACHE_DIR', '/tmp/claude-0/-home-user-Teste/75ff0b99-2c2f-5544-a27b-445f0a9300f0/scratchpad/fl')
+CACHE_DIR = os.environ.get('CACHE_DIR', '/tmp/claude-0/s/911050853812/scratchpad/fl')
 MAO_JS = os.path.join(CACHE_DIR, 'mao_W3.json'); MAO = os.environ.get('MAO', '1') != '0' and os.path.exists(MAO_JS)
 ARM = BODY = None
 if MAO:
