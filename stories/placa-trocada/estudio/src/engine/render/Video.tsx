@@ -52,7 +52,7 @@ const Lights: React.FC<{f: number; extra: string[]; at: THREE.Vector3}> = ({f, e
   const L0 = LOOK_LIGHT[todAt(f)];   // LOOK rig
   const L = {...L0, hemiI: L0.hemiI * XV('fill', 1), ambI: L0.ambI * XV('fill', 1), sunI: L0.sunI * XV('sun', 1)};   // XV: A/B overrides only
   { const ev = XV('ev', 1); L.sunI *= ev; L.hemiI *= ev; L.ambI *= ev; L.rimI *= ev; L.bounceI *= ev; }
-  if (process.env.VIDEO === '07_quinze' && !IN) { L.hemiI *= 0.72; L.ambI *= 0.7; }   // QUINZE: sombra mais funda no escritório
+  if (process.env.VIDEO === '07_quinze' && !IN) { L.hemiI *= 0.56; L.ambI *= 0.52; }   // QUINZE: sombra mais funda no escritório
   if (IN) { L.sunI *= IN.sun; L.hemiI *= IN.sky; L.ambI *= IN.amb; L.rimI *= IN.rim; }
   // PREMIUM shadows: the light sits P.shadow.dist m away along the sun direction and its shadow camera covers +-extent m, so
   // off-screen buildings / awnings / cars throw their shadows into the frame (v4: dist 0 = 13 m, +-11 m)

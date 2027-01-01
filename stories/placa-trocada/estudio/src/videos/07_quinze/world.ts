@@ -12,3 +12,6 @@ export const PALCO: V3 = [4.2, 0, 0.9];                                         
 export const JAN = [-5.3, -2.6, 0.1, 2.8];                                          // janelas do fundo
 export const FZ = 4.12, PRED: [number, number] = [-4.1, 4.1], ALT = 11.2;           // fachada do prédio dele
 export const CMESA: V3 = [0, 0, 0.4];                                               // mesa da casa
+
+/** cadeira: topo do assento, topo do apoio dos pés e borda da frente (relativa a quem senta; negativa = atrás das pernas) */
+export const ASSENTO = {topo: 0.425, apoio: 0.255, frente: -0.04};

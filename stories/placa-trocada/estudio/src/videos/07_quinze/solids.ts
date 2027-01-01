@@ -6,4 +6,4 @@ const RUA: Box[] = [[PRED[0], PRED[1], 0, ALT, -2, FZ, 'prédio'], [-9.6, -4.1, 
 const CASA: Box[] = [[-3, 3, 0, 3.6, -2.2, -2, 'parede'], [-3.2, -3, 0, 3.6, -2, 4, 'parede'], [3, 3.2, 0, 3.6, -2, 4, 'parede'], [CMESA[0] - 0.75, CMESA[0] + 0.75, 0, 0.74, CMESA[2] - 0.4, CMESA[2] + 0.4, 'mesa da casa']];
 export const solidsAt = (f: number): Box[] => { const n = shotAt(f).name; return n === 'casa' ? CASA : n === 'predio' ? RUA : SOLIDS; };
 export const LOGIC_SOLIDS: Box[] = SOLIDS;
-export const GATE_WAIVERS: {key: string; kind: string; why: string}[] = [];
+export const GATE_WAIVERS: {key: string; kind: string; why: string}[] = [{key: 'chuva', kind: 'LOGIC', why: 'na chuva a mesa dele ainda não existe (cai em "ganhou uma mesa"); só a cadeira está ali'}];
