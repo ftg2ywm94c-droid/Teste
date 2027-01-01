@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cofre do banco</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0c1118}
+#stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:50% 50%;overflow:hidden;background:#1a1816}
+#stage canvas{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+#cap{position:absolute;left:100px;width:880px;top:1250px;height:110px;line-height:110px;text-align:center;
+  font:800 72px Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;letter-spacing:-0.5px;white-space:nowrap;
+  -webkit-text-stroke:4px rgba(18,14,16,.8);paint-order:stroke fill;text-shadow:0 6px 16px rgba(0,0,0,.5)}
+#play{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:6;font:700 16px Inter,system-ui,sans-serif;color:#10151c;background:#f4f1e8;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#restart{position:fixed;right:12px;bottom:12px;z-index:5;font:600 13px Inter,system-ui,sans-serif;color:#e8eef5;
+  background:rgba(20,28,40,.7);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 10px;cursor:pointer}
+#load{position:absolute;left:0;right:0;top:900px;text-align:center;font:600 40px Inter,system-ui,sans-serif;color:#cfc8bc}
+</style>
+</head>
+<body>
+<div id="stage"><div id="load">carregando...</div><div id="cap"></div></div>
+<button id="restart">Recomeçar</button>
+<button id="play">Tocar com som</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// "Cofre do banco" - estilo zack-d-films, realismo máximo, câmera viajando sem cortes.
+// Cenário modelado no Blender (oclusão de ambiente assada) com mapas PBR gerados para cada material.
+(async function () {
+'use strict';
+const W = 1080, H = 1920, SS = 1.5;
+const DUR = 58.6; window.DURATION = DUR;
+const CAPS = __CAPS__;
+const AUDIO_SRC = '__AUDIO__';
+const VAULT = '__VAULT__', MAN = '__GLB_MAN__';
+const TEX = __TEX__, AO = __AO__;
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const easeIO = (k) => (k = clamp(k), k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const win = (t, a, b, c, d) => sstep(a, b, t) * (1 - sstep(c, d, t));
+function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hsh = (i, k) => { const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s); };
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
+const DOWN = v3(0, -1, 0);
+const PI = Math.PI;
+
+// ---------- palco ----------
+const stage = document.getElementById('stage');
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')'; }
+addEventListener('resize', fit); fit();
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.outputEncoding = THREE.LinearEncoding;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, W / H, 0.02, 200);
+const fog = new THREE.FogExp2(0xc9c6c0, 0); scene.fog = fog;
+
+// ---------- texturas ----------
+function ctex(w, h, draw, srgb = true, rep = [1, 1]) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); if (srgb) t.encoding = THREE.sRGBEncoding;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); t.anisotropy = 8; return t;
+}
+async function bmp(url) { const b = await (await fetch(url)).blob(); return createImageBitmap(b, { imageOrientation: 'none', premultiplyAlpha: 'none' }); }
+async function itex(url, srgb, rep) { const t = new THREE.Texture(await bmp(url)); t.flipY = false; t.needsUpdate = true; if (srgb) t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (rep) t.repeat.set(rep, rep); return t; }
+const TX = {};
+await Promise.all(Object.keys(TEX).map(async k => { const e = TEX[k]; TX[k] = {}; await Promise.all(['c', 'r', 'n'].filter(x => e[x]).map(async x => { TX[k][x] = await itex(e[x], x === 'c'); })); }));
+const AOT = {}; await Promise.all(Object.keys(AO).map(async k => { AOT[k] = await itex(AO[k], false); }));
+
+const glowTex = (stops) => ctex(128, 128, (g, w, h) => { const gg = g.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(([o, c]) => gg.addColorStop(o, c)); g.fillStyle = gg; g.fillRect(0, 0, w, h); }, false);
+const glowT = glowTex([[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(255,255,255,0.55)'], [0.6, 'rgba(255,255,255,0.12)'], [1, 'rgba(255,255,255,0)']]);
+glowT.wrapS = glowT.wrapT = THREE.ClampToEdgeWrapping;
+const puffT = ctex(256, 256, (g, w, h) => {
+  const r = rng(71);
+  for (let i = 0; i < 70; i++) { const a = r() * 6.28, d = r() * 60, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, s = 30 + r() * 50;
+    const gg = g.createRadialGradient(x, y, 0, x, y, s); gg.addColorStop(0, 'rgba(255,255,255,0.22)'); gg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gg; g.fillRect(0, 0, w, h); }
+  const m = g.createRadialGradient(128, 128, 60, 128, 128, 128); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, 'rgba(0,0,0,1)');
+  g.globalCompositeOperation = 'destination-out'; g.fillStyle = m; g.fillRect(0, 0, w, h);
+}, false);
+puffT.wrapS = puffT.wrapT = THREE.ClampToEdgeWrapping;
+const crackT = ctex(512, 512, (g, w, h) => {
+  const r = rng(81); g.clearRect(0, 0, w, h); g.lineCap = 'round';
+  const rays = 18;
+  for (let i = 0; i < rays; i++) { let a = i / rays * 6.28 + r() * 0.3, x = 256, y = 256; const L = 140 + r() * 120;
+    g.strokeStyle = 'rgba(235,245,250,0.9)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y);
+    for (let d = 0; d < L; d += 12) { a += (r() - .5) * 0.3; x += Math.cos(a) * 12; y += Math.sin(a) * 12; g.lineTo(x, y); } g.stroke(); }
+  for (let k = 1; k < 5; k++) { g.strokeStyle = 'rgba(235,245,250,0.6)'; g.lineWidth = 1.4; g.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.28, rr = k * 38 * (0.85 + r() * 0.3); const x = 256 + Math.cos(a) * rr, y = 256 + Math.sin(a) * rr; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+}, false);
+crackT.wrapS = crackT.wrapT = THREE.ClampToEdgeWrapping;
+const knitB = ctex(256, 256, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(30,30,30,0.6)'; g.lineWidth = 2; for (let x = 0; x < w; x += 8) for (let y = 0; y < h; y += 8) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 4, y + 8); g.lineTo(x + 8, y); g.stroke(); } }, false, [8, 8]);
+
+// mapa de ambiente: salão com placas de luz no teto, paredes claras, piso de granito
+const envTex = ctex(1024, 512, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#d8d3ca'); gr.addColorStop(0.42, '#b8b0a4'); gr.addColorStop(0.5, '#6a645c'); gr.addColorStop(0.56, '#4a4540'); gr.addColorStop(1, '#2a2724');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#fffaf0'; for (let i = 0; i < 8; i++) { const x = i * w / 8 + 20; g.fillRect(x, 40 + (i % 2) * 30, 70, 26); g.fillRect(x + 40, 120, 50, 18); }
+  g.fillStyle = 'rgba(80,50,30,0.8)'; g.fillRect(0, h * 0.5 - 40, w, 34);
+  g.fillStyle = 'rgba(240,240,236,0.9)'; for (let i = 0; i < 4; i++) g.fillRect(i * w / 4 + 60, h * 0.3, 26, h * 0.2);
+}, true);
+envTex.mapping = THREE.EquirectangularReflectionMapping;
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromEquirectangular(envTex).texture;
+
+// ---------- materiais por nome (mapas PBR + AO assado) ----------
+// rep = 1 / (metros cobertos pela textura); UV0 do Blender está em metros.
+const MT = {
+  floor: { t: 'floor', rep: 1 / 1.2, ns: 0.5, env: 1.0 }, stoneDark: { t: 'stoneDark', rep: 1 }, marble: { t: 'marble', rep: 0.5, ns: 0.3, env: 1.0 },
+  plaster: { t: 'plaster', rep: 0.5, ns: 0.6 }, wood: { t: 'wood', rep: 0.5, ns: 0.7, env: 0.8 }, ceiling: { t: 'ceiling', rep: 1 / 1.2, ns: 0.6 },
+  concreteWall: { t: 'concrete', rep: 1 / 2.4, ns: 0.8 }, steelPanel: { t: 'steelPanel', rep: 1 / 1.2, ns: 0.6, env: 1.1 },
+  steelDoor: { t: 'steelDoor', rep: 1 / 0.8, ns: 0.5, env: 1.25 }, steelBrushed: { t: 'brushed', rep: 2, ns: 0.4, env: 1.1 },
+  steelDark: { t: 'steelDark', rep: 2, ns: 0.5 }, chrome: { t: 'chrome', rep: 3.3, ns: 0.3, env: 1.3 }, pin: { t: 'pin', rep: 3.3, ns: 0.3, env: 1.3 },
+  lockBrass: { t: 'lockBrass', rep: 3.3, ns: 0.4, env: 1.2 }, dialFace: { t: 'dialFace', rep: 1, ns: 0.4 }, clockFace: { t: 'clockFace', rep: 1 },
+  key: { t: 'keys', rep: 1, ns: 0.6 }, depositBox: { t: 'depositBox', rep: 1, ns: 0.6, env: 1.1 }, cash: { t: 'cash', rep: 1, ns: 0.4 },
+  rebar: { t: 'rebar', rep: 4, ns: 1.0 }, floorVault: { t: 'floorVault', rep: 1 / 1.5, ns: 0.4 }, sensor: { t: 'sensor', rep: 1, ns: 0.5 },
+  fogBox: { t: 'fogBox', rep: 1, ns: 0.5 }, drillBody: { t: 'drillBody', rep: 3.3, ns: 0.5 }, drillGrip: { t: 'drillGrip', rep: 10, ns: 0.8 },
+  drillBat: { t: 'drillBat', rep: 5, ns: 0.6 }, bit: { t: 'bit', rep: 1, ns: 0.8, env: 1.3 }, bag: { t: 'bag', rep: 3.3, ns: 0.6 }, strap: { t: 'strap', rep: 10, ns: 0.6 },
+};
+function makeMat(name, objName) {
+  const d = MT[name]; let m;
+  if (d) {
+    const T = TX[d.t] || {}; m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 1, envMapIntensity: d.env || 1 });
+    const rep = (tx) => { if (!tx) return null; const c = tx.clone(); c.needsUpdate = true; c.repeat.set(d.rep, d.rep); return c; };
+    m.map = rep(T.c); m.roughnessMap = rep(T.r); m.metalnessMap = m.roughnessMap; if (!T.r) { m.roughness = 0.5; m.metalness = 0; }
+    if (T.n) { m.normalMap = rep(T.n); m.normalScale.set(d.ns || 1, -(d.ns || 1)); }
+    if (objName === 'dial') { const K = TX.dialKnurl; m.map = K.c; m.roughnessMap = m.metalnessMap = K.r; m.normalMap = K.n; m.normalScale.set(0.6, -0.6); }
+  } else {
+    const S = { lamp: () => new THREE.MeshStandardMaterial({ color: 0x000000, emissive: lin('#fff6e8'), emissiveIntensity: 2.6, emissiveMap: TX.lamp.c, roughness: 0.4 }),
+      led: () => new THREE.MeshStandardMaterial({ color: 0x220000, emissive: lin('#ff2a1a'), emissiveIntensity: 0.0, roughness: 0.3 }),
+      glass: () => new THREE.MeshStandardMaterial({ color: lin('#9fc4cc'), roughness: 0.02, metalness: 0, transparent: true, opacity: 0.16, envMapIntensity: 1.2, depthWrite: false }),
+      screen: () => new THREE.MeshBasicMaterial({ map: scrTex, toneMapped: false }),
+      camWhite: () => new THREE.MeshStandardMaterial({ color: lin('#e8e8e4'), roughness: 0.35, metalness: 0 }),
+      camLens: () => new THREE.MeshStandardMaterial({ color: lin('#08090a'), roughness: 0.03, metalness: 0.2, envMapIntensity: 2 }),
+      brassKnob: () => new THREE.MeshStandardMaterial({ color: lin('#c9a25a'), roughness: 0.22, metalness: 1, envMapIntensity: 1.3 }),
+      zipper: () => new THREE.MeshStandardMaterial({ color: lin('#8a8c90'), roughness: 0.35, metalness: 1 }) };
+    m = (S[name] || (() => new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.6 })))();
+  }
+  if (AOT[objName] && !m.isMeshBasicMaterial) { m.aoMap = AOT[objName]; m.aoMapIntensity = 1.0; }
+  m.name = name; return m;
+}
+// tela do teclado (canvas dinâmico)
+const scrC = document.createElement('canvas'); scrC.width = 600; scrC.height = 240; const scrG = scrC.getContext('2d');
+const scrTex = new THREE.CanvasTexture(scrC); scrTex.flipY = false; scrTex.encoding = THREE.sRGBEncoding;
+let scrState = '';
+function drawScreen(state, n) {
+  const key = state + n; if (key === scrState) return; scrState = key; const g = scrG;
+  g.fillStyle = '#061008'; g.fillRect(0, 0, 600, 240);
+  for (let y = 0; y < 240; y += 4) { g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, y, 600, 2); }
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (state === 'idle') { g.fillStyle = '#58f08a'; g.font = '700 54px DejaVu Sans Mono, monospace'; g.fillText('DIGITE A SENHA', 300, 120); }
+  if (state === 'type') { g.fillStyle = '#58f08a'; g.font = '700 50px DejaVu Sans Mono, monospace'; g.fillText('SENHA', 300, 70); g.font = '700 90px DejaVu Sans Mono, monospace'; g.fillText('* '.repeat(n).trim() + (n < 6 ? ' _' : ''), 300, 160); }
+  if (state === 'ok') { g.fillStyle = '#58f08a'; g.font = '700 64px DejaVu Sans Mono, monospace'; g.fillText('SENHA OK', 300, 120); }
+  if (state === 'lock') { g.fillStyle = '#ff4a3a'; g.font = '700 62px DejaVu Sans Mono, monospace'; g.fillText('BLOQUEADO', 300, 78); g.fillStyle = '#ffb0a0'; g.font = '700 50px DejaVu Sans Mono, monospace'; g.fillText('ABRE ÀS 08:00', 300, 168); }
+  scrTex.needsUpdate = true;
+}
+drawScreen('idle', 0);
+
+// ---------- leitor GLB (malhas, skin, morphs, UV2) ----------
+function b64buf(s) { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+async function parseGLB(buf, opt) {
+  const dv = new DataView(buf); const jl = dv.getUint32(12, true);
+  const j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl)));
+  const bl = dv.getUint32(20 + jl, true); const bin = buf.slice(28 + jl, 28 + jl + bl);
+  const CT = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array, 5122: Int16Array, 5120: Int8Array };
+  const NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
+  const accDense = (a, T, n) => { const v = j.bufferViews[a.bufferView];
+    const off = (v.byteOffset || 0) + (a.byteOffset || 0), es = T.BYTES_PER_ELEMENT * n;
+    if (v.byteStride && v.byteStride !== es) { const out = new T(a.count * n), src = new DataView(bin); const g = { 5126: 'getFloat32', 5123: 'getUint16', 5125: 'getUint32', 5121: 'getUint8' }[a.componentType];
+      for (let k = 0; k < a.count; k++) for (let c = 0; c < n; c++) out[k * n + c] = src[g](off + k * v.byteStride + c * T.BYTES_PER_ELEMENT, true); return out; }
+    return new T(bin.slice(off, off + a.count * es)); };
+  const acc = i => { const a = j.accessors[i], T = CT[a.componentType], n = NC[a.type];
+    if (a.bufferView === undefined || a.sparse) { const out = a.bufferView === undefined ? new T(a.count * n) : accDense(a, T, n);
+      if (a.sparse) { const sp = a.sparse, iv = j.bufferViews[sp.indices.bufferView], vv = j.bufferViews[sp.values.bufferView], IT = CT[sp.indices.componentType];
+        const idx = new IT(bin.slice((iv.byteOffset || 0) + (sp.indices.byteOffset || 0), (iv.byteOffset || 0) + (sp.indices.byteOffset || 0) + sp.count * IT.BYTES_PER_ELEMENT));
+        const val = new T(bin.slice((vv.byteOffset || 0) + (sp.values.byteOffset || 0), (vv.byteOffset || 0) + (sp.values.byteOffset || 0) + sp.count * n * T.BYTES_PER_ELEMENT));
+        for (let k = 0; k < sp.count; k++) for (let c = 0; c < n; c++) out[idx[k] * n + c] = val[k * n + c]; }
+      return { arr: out, n, norm: !!a.normalized }; }
+    return { arr: accDense(a, T, n), n, norm: !!a.normalized }; };
+  const imgs = await Promise.all((j.images || []).map(im => { const v = j.bufferViews[im.bufferView];
+    return createImageBitmap(new Blob([bin.slice(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)], { type: im.mimeType }), { imageOrientation: 'none', premultiplyAlpha: 'none' }); }));
+  const tex = (i, srgb) => { const t = new THREE.Texture(imgs[j.textures[i].source]); t.flipY = false; t.needsUpdate = true; if (srgb) t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+  const mats = (j.materials || []).map(m => { const pb = m.pbrMetallicRoughness || {}; const nm = (m.name || '').replace('Human.', '');
+    if (opt.plain) return { name: nm };
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0, side: THREE.DoubleSide, skinning: true });
+    if (pb.baseColorTexture) mat.map = tex(pb.baseColorTexture.index, true);
+    if (m.normalTexture) { mat.normalMap = tex(m.normalTexture.index, false); mat.normalScale.set(0.6, -0.6); }
+    mat.name = nm; (opt.mat || (() => {}))(mat, nm); return mat; });
+  const joints = new Set(); (j.skins || []).forEach(s => s.joints.forEach(x => joints.add(x)));
+  const objs = j.nodes.map((n, i) => { const o = joints.has(i) ? new THREE.Bone() : new THREE.Group(); o.name = n.name || '';
+    if (n.matrix) new THREE.Matrix4().fromArray(n.matrix).decompose(o.position, o.quaternion, o.scale);
+    else { if (n.translation) o.position.fromArray(n.translation); if (n.rotation) o.quaternion.fromArray(n.rotation); if (n.scale) o.scale.fromArray(n.scale); } return o; });
+  j.nodes.forEach((n, i) => (n.children || []).forEach(c => objs[i].add(objs[c])));
+  const root = new THREE.Group(); j.scenes[j.scene || 0].nodes.forEach(i => root.add(objs[i]));
+  const skinned = [], morphs = [], nodes = {};
+  j.nodes.forEach((n, i) => { nodes[n.name] = objs[i]; if (n.mesh === undefined) return; j.meshes[n.mesh].primitives.forEach(p => {
+    const g = new THREE.BufferGeometry(); const A = p.attributes;
+    const set = (k, name) => { if (A[k] === undefined) return; const a = acc(A[k]); g.setAttribute(name, new THREE.BufferAttribute(a.arr, a.n, a.norm)); };
+    set('POSITION', 'position'); set('NORMAL', 'normal'); set('TEXCOORD_0', 'uv'); set('TEXCOORD_1', 'uv2'); set('JOINTS_0', 'skinIndex'); set('WEIGHTS_0', 'skinWeight');
+    if (p.indices !== undefined) g.setIndex(new THREE.BufferAttribute(acc(p.indices).arr, 1));
+    let mat;
+    if (opt.plain) { const nm = p.material !== undefined ? mats[p.material].name : ''; mat = opt.make(nm, n.name); if (!g.attributes.uv2 && g.attributes.uv) g.setAttribute('uv2', g.attributes.uv); }
+    else { mat = mats[p.material]; if (mat && mat.userData.hide) return; }
+    if (p.targets) { g.morphAttributes.position = p.targets.map(t => new THREE.BufferAttribute(acc(t.POSITION).arr, 3)); g.morphTargetsRelative = true; mat = mat.clone(); mat.morphTargets = true; mats.push(mat); }
+    const m = n.skin !== undefined ? new THREE.SkinnedMesh(g, mat) : new THREE.Mesh(g, mat);
+    m.castShadow = !(mat && mat.userData && mat.userData.noShadow); m.receiveShadow = true; if (!opt.plain) m.frustumCulled = false; objs[i].add(m);
+    if (n.skin !== undefined) skinned.push([m, n.skin]);
+    if (p.targets) { m.updateMorphTargets(); const nm = (j.meshes[n.mesh].extras || {}).targetNames || []; m.morphTargetDictionary = {}; nm.forEach((x, k) => m.morphTargetDictionary[x] = k); morphs.push(m); } }); });
+  root.updateMatrixWorld(true);
+  const skel = (j.skins || []).map(s => { const ib = acc(s.inverseBindMatrices).arr; return new THREE.Skeleton(s.joints.map(x => objs[x]), s.joints.map((x, k) => new THREE.Matrix4().fromArray(ib, k * 16))); });
+  skinned.forEach(([m, si]) => m.bind(skel[si], m.matrixWorld));
+  const bones = {}; objs.forEach(o => { if (o.isBone) bones[o.name] = o; });
+  return { root, bones, mats, morphs, nodes };
+}

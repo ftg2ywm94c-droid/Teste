@@ -1,0 +1,177 @@
+// ---------- linha do tempo (s) ----------
+const T_TOUCH = 1.05, T_CURL = 1.75, T_STAB = 2.2, T_IN = 2.7;
+const T_CUT0 = 9.45, T_CUT1 = 11.3;
+const T_PULL = 15.45, T_LIFT = 16.0, T_TEAR = 17.25, T_AWAY = 19.2;
+const T_PUMP = 19.95, T_SWELL = 24.1, T_CLOSE = 28.2, T_FALL = 29.05, T_LAND = 29.62;
+const T_NAIL = 32.3, T_SCR = 36.0, T_POP = 37.7, T_OUT = 38.6, T_STOP = 39.97;
+const E = v3(0, 0, 0);                                   // ponto da picada
+const SL = 0.21, DEPTH_IN = 0.16;
+const AX = v3(-0.32, 1, 0).normalize();                  // eixo do ferrão (da ponta para o bulbo)
+// ---------- câmera: uma só, viajando (Catmull-Rom com tempo) ----------
+const CK = [
+  [0.0, [-1.9, 0.62, 2.7], [-0.25, 0.3, 0], 32], [2.4, [-0.75, 0.32, 1.55], [0.25, 0.22, 0], 30], [4.7, [-0.1, 0.5, 1.35], [0.25, 0.18, 0], 30],
+  [8.3, [1.05, 0.48, 1.25], [0.2, 0.12, 0], 30], [10.4, [0.3, 0.2, 1.15], [0.0, 0.02, 0], 30], [12.0, [0.04, -0.07, 0.6], [0.025, -0.085, 0], 30],
+  [13.4, [0.05, -0.09, 0.4], [0.03, -0.1, 0], 30], [14.6, [0.06, -0.11, 0.36], [0.04, -0.115, 0], 30], [15.6, [0.12, 0.12, 1.5], [0.05, 0.12, 0], 32], [17.6, [0.05, 0.24, 1.9], [0.0, 0.2, 0], 32],
+  [19.3, [0.0, 0.07, 1.25], [0.0, 0.06, 0], 30], [22.2, [0.04, 0.12, 0.95], [0.0, 0.1, 0], 30], [24.2, [0.1, 0.08, 1.5], [0.0, 0.02, 0], 32],
+  [27.6, [0.3, 0.25, 2.2], [0.0, 0.05, 0], 32], [29.3, [0.75, 0.6, 2.4], [0.3, 0.12, 0], 32], [31.6, [0.95, 0.48, 2.1], [0.35, 0.06, 0], 32],
+  [33.6, [0.45, 0.35, 1.6], [0.05, 0.08, 0], 32], [36.6, [0.2, 0.3, 1.4], [0.0, 0.06, 0], 32], [39.2, [0.16, 0.28, 1.32], [0.04, 0.04, 0], 32], [41.3, [0.15, 0.28, 1.3], [0.04, 0.04, 0], 32]];
+function cr(p0, p1, p2, p3, u) { const u2 = u * u, u3 = u2 * u; return 0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 + (-p0 + 3 * p1 - 3 * p2 + p3) * u3); }
+function camAt(t) {
+  let i = 0; while (i < CK.length - 2 && t > CK[i + 1][0]) i++;
+  const a = CK[Math.max(0, i - 1)], b = CK[i], c = CK[i + 1], d = CK[Math.min(CK.length - 1, i + 2)];
+  let u = clamp((t - b[0]) / (c[0] - b[0])); u = u * u * (3 - 2 * u) * 0.5 + u * 0.5;
+  const P = [0, 1, 2].map(k => cr(a[1][k], b[1][k], c[1][k], d[1][k], u)), T = [0, 1, 2].map(k => cr(a[2][k], b[2][k], c[2][k], d[2][k], u));
+  return { p: v3(...P), t: v3(...T), fov: lerp(b[3], c[3], u) };
+}
+// ---------- IK das patas (CCD a partir da pose base) ----------
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _a = v3(0, 0, 0), _b = v3(0, 0, 0), _c = v3(0, 0, 0);
+function footWorld(L) { return L.ta.localToWorld(v3(0, 0, L.s3 * L.la * 1.12)); }
+function legBase(L, tuck, t) {
+  const s = L.s3, k = L.k; const fwd = [0, 0.55, 0.05, -0.55][k];
+  L.fe.quaternion.copy(L.fe.userData.q0).multiply(_q.setFromEuler(new THREE.Euler(s * (0.75 + 0.6 * tuck), fwd * s * (1 - tuck), 0, 'XYZ')));
+  L.ti.quaternion.copy(L.ti.userData.q0).multiply(_q.setFromEuler(new THREE.Euler(s * (0.9 + 0.8 * tuck), 0, 0)));
+  L.ta.quaternion.copy(L.ta.userData.q0).multiply(_q.setFromEuler(new THREE.Euler(s * (-0.35 + 0.5 * tuck), 0, 0)));
+}
+function solveLeg(L, target, it) {
+  for (let n = 0; n < it; n++) for (const J of [L.ta, L.ti, L.fe]) {
+    J.updateMatrixWorld(true); const jp = J.getWorldPosition(_a); const ef = footWorld(L);
+    const v1 = _b.subVectors(ef, jp).normalize(), v2 = _c.subVectors(target, jp).normalize();
+    _q.setFromUnitVectors(v1, v2); const jw = J.getWorldQuaternion(new THREE.Quaternion()); const pw = J.parent.getWorldQuaternion(new THREE.Quaternion());
+    const nw = _q2.copy(_q).multiply(jw); J.quaternion.copy(pw.invert().multiply(nw)).slerp(J.quaternion, J === L.fe ? 0.4 : 0.15);
+  }
+  L.fe.updateMatrixWorld(true);
+}
+const FEET = {}; // pontos de apoio fixos (pés plantados)
+// ---------- pose da abelha ----------
+function beePose(t) {
+  // voo de chegada, pouso, curva do abdômen, picada; depois tentativa de voo, rasgo, fuga; volta e queda (câmera lenta)
+  const o = { p: v3(0.82, 0.29, 0.02), yaw: 0, pitch: 0, roll: 0, curl: 0.0, wingAmp: 0, wingOpen: 0, tuck: 0, grounded: 1, attached: 1, vis: 1 };
+  const land = sstep(0, T_TOUCH, t);
+  if (t < T_TOUCH) { const u = 1 - land; o.p = v3(0.82 - 1.6 * u * u, 0.29 + 0.9 * u * u + 0.03 * Math.sin(t * 9), 0.02 + 0.3 * u); o.wingAmp = 1; o.tuck = 0.8 * u; o.grounded = 0; o.pitch = 0.12 * u; }
+  else if (t < T_TOUCH + 0.35) { o.wingAmp = 1 - sstep(T_TOUCH, T_TOUCH + 0.3, t); o.p.y -= 0.02 * Math.sin(clamp((t - T_TOUCH) / 0.35) * PI); }
+  // antecipação: levanta o abdômen, depois crava
+  const up = win(t, T_CURL, T_CURL + 0.3, T_STAB - 0.05, T_STAB + 0.1);
+  o.curl = -0.25 * up + 0.62 * sstep(T_STAB - 0.05, T_IN, t);
+  o.p.y += -0.02 * sstep(T_STAB, T_IN, t);
+  // respiração do abdômen e asas em postura de defesa
+  o.curl += 0.025 * Math.sin(t * 7.5) * sstep(T_IN, T_IN + 0.4, t);
+  o.wingOpen = 0.25 * win(t, 4.8, 5.4, 9.0, 9.6); o.wingAmp = Math.max(o.wingAmp, 0.08 * win(t, 5.0, 5.4, 9.0, 9.4));
+  // tentativa de voo
+  if (t > T_PULL) {
+    const crouch = win(t, T_PULL, T_PULL + 0.35, T_LIFT - 0.05, T_LIFT + 0.15); o.p.y -= 0.035 * crouch; o.tuck = 0;
+    o.wingAmp = Math.max(o.wingAmp, sstep(T_PULL + 0.25, T_LIFT, t)); o.wingOpen = 0;
+    const pull = sstep(T_LIFT, T_TEAR, t); o.p.y += 0.16 * pull * pull; o.p.x += 0.05 * pull; o.curl -= 0.25 * pull;
+    if (t > T_TEAR) { o.attached = 0; const u = t - T_TEAR; o.grounded = 0; o.p.y += 0.4 * u * u + 0.35 * u; o.p.x += 0.9 * u * u; o.p.z -= 0.3 * u; o.pitch = -0.25 * Math.min(1, u * 3); o.tuck = Math.min(1, u * 4) * 0.8; o.curl = -0.1; }
+    if (t > T_AWAY) o.vis = 0;
+  }
+  // volta fraca, para no ar e cai (câmera lenta 8x: g aparente = 981/64 cm/s²)
+  if (t > T_CLOSE + 0.2) {
+    o.vis = 1; o.attached = 0; o.grounded = 0; o.wingAmp = 1 - sstep(T_FALL - 0.2, T_FALL, t);
+    const hover = v3(0.55, 0.55 + 0.03 * Math.sin(t * 5), 0.15);
+    const enter = sstep(T_CLOSE + 0.2, T_FALL - 0.3, t); o.p = v3(lerp(1.6, hover.x, enter), lerp(1.4, hover.y, enter), hover.z);
+    o.tuck = 0.6; o.pitch = -0.1;
+    if (t > T_FALL) { const g = 981 / 64; const u = t - T_FALL; const h0 = hover.y - 0.06; let y = hover.y - 0.5 * g * u * u;
+      const tl = T_LAND - T_FALL; o.roll = 1.4 * sstep(T_FALL, T_LAND + 0.4, t); o.pitch = -0.1 - 0.2 * sstep(T_FALL, T_LAND, t);
+      if (t > T_LAND) { const v = g * tl * 0.28; const ub = t - T_LAND; y = 0.06 + Math.max(0, v * ub - 0.5 * g * ub * ub); if (ub > 2 * v / g) { const v2 = v * 0.25, ub2 = ub - 2 * v / g; y = 0.06 + Math.max(0, v2 * ub2 - 0.5 * g * ub2 * ub2); } }
+      o.p.y = Math.max(0.06, y); o.tuck = 0.6 + 0.35 * sstep(T_LAND, T_LAND + 0.8, t); }
+  }
+  return o;
+}
+const WING0 = { wingFL: [0, 0, 0], wingFR: [0, 0, 0], wingHL: [0, 0, 0], wingHR: [0, 0, 0] };
+function applyBee(t, o) {
+  bee.visible = o.vis > 0;
+  bee.position.copy(o.p); bee.rotation.set(o.roll, o.yaw, o.pitch, 'YXZ');
+  BN.abd.quaternion.copy(BN.abd.userData.q0).multiply(_q.setFromAxisAngle(v3(0, 0, 1), o.curl));
+  BN.head.quaternion.copy(BN.head.userData.q0).multiply(_q.setFromEuler(new THREE.Euler(0.04 * Math.sin(t * 1.3), 0.08 * Math.sin(t * 0.7), -0.05 + 0.03 * Math.sin(t * 0.9))));
+  // antenas: varrem devagar, com atraso
+  for (const [k, s] of [['scapeL', -1], ['scapeR', 1]]) BN[k].quaternion.copy(BN[k].userData.q0).multiply(_q.setFromEuler(new THREE.Euler(0.15 * Math.sin(t * 1.7 + s), 0.12 * Math.sin(t * 1.1 + s * 2), 0.1 * Math.sin(t * 2.3 - 0.4 + s))));
+  for (const [k, s] of [['flagL', -1], ['flagR', 1]]) BN[k].quaternion.copy(BN[k].userData.q0).multiply(_q.setFromEuler(new THREE.Euler(0.1 * Math.sin(t * 1.7 - 0.6 + s), 0, 0.12 * Math.sin(t * 2.3 - 1.0 + s))));
+  // asas: dobradas sobre o abdômen em repouso; batida de ~230 Hz vira borrão (amostrada como ângulo aleatório)
+  const beat = o.wingAmp; const ph = hsh(Math.floor(t * 30), 3) * 6.283;
+  for (const k of ['wingFL', 'wingFR', 'wingHL', 'wingHR']) { const s = k.endsWith('L') ? -1 : 1; const hind = k[4] === 'H';
+    const fold = (1 - beat) * (1 - o.wingOpen); const flap = beat * (0.9 * Math.sin(ph + (hind ? 0.3 : 0)));
+    BN[k].quaternion.copy(BN[k].userData.q0).multiply(_q.setFromEuler(new THREE.Euler(s * (-0.15 + flap) , s * (2.7 * fold + 0.6 * o.wingOpen) * -1 + 0.0, 0.08 * fold, 'YXZ')));
+    BN[k].children.forEach(m => { if (m.material) m.material.opacity = 1; }); }
+  bee.updateMatrixWorld(true);
+  // patas: plantadas quando no chão (pontos fixos), encolhidas no voo
+  for (const L of LEG) { legBase(L, o.tuck, t); L.fe.updateMatrixWorld(true);
+    const key = L.k + L.sn;
+    if (o.grounded > 0.5 && o.vis) {
+      if (!FEET[key] || FEET[key].t0 > t) { const f = footWorld(L); FEET[key] = { p: v3(f.x, surfY(f.x, f.z) + 0.008, f.z), t0: t }; }
+      solveLeg(L, FEET[key].p, 6);
+    } else if (o.vis && t > T_LAND && o.p.y < 0.2) { /* caída: patas encolhidas */ }
+  }
+}
+function resetFeet(t) { for (const k in FEET) if (FEET[k].t0 > t) delete FEET[k]; }
+// ---------- ferrão ----------
+const _m4 = new THREE.Matrix4();
+function placeSting(t, o) {
+  // profundidade de penetração
+  const dIn = DEPTH_IN * sstep(T_STAB + 0.05, T_IN, t);
+  const qAx = new THREE.Quaternion().setFromUnitVectors(v3(0, 1, 0), AX);
+  let pos = E.clone().addScaledVector(AX, SL - dIn), q = qAx.clone();
+  if (t < T_STAB) {          // ainda dentro da ponta do abdômen
+    const tip = BN.abd.localToWorld(TIP_L.clone()); const aq = BN.abd.getWorldQuaternion(new THREE.Quaternion());
+    q = aq.clone().multiply(new THREE.Quaternion().setFromAxisAngle(v3(0, 0, 1), 1.0)); pos = tip.clone().addScaledVector(v3(0, 1, 0).applyQuaternion(q), -0.06);
+  }
+  // unha: empurra de lado, o ferrão tomba em torno das farpas e sai
+  if (t > T_SCR) { const k = sstep(T_SCR + 0.6, T_POP, t); const tilt = 0.9 * k;
+    q = new THREE.Quaternion().setFromAxisAngle(v3(0, 0, 1), -tilt).multiply(qAx);
+    const pull = sstep(T_POP - 0.3, T_OUT, t); pos = E.clone().addScaledVector(v3(0, 1, 0).applyQuaternion(q), SL - dIn * (1 - pull)).add(v3(0.12 * pull, 0.02 * Math.sin(pull * PI), 0));
+    if (t > T_OUT) { const u = t - T_OUT; pos.x += 0.25 * u; q = new THREE.Quaternion().setFromAxisAngle(v3(0, 0, 1), -1.45).multiply(qAx); pos.y = Math.max(0.03, pos.y - 1.5 * u * u); }
+  }
+  sting.position.copy(pos); sting.quaternion.copy(q);
+  // bombeamento: saco pulsa sozinho (para quando o ferrão sai)
+  const pumpOn = t > T_IN && t < T_OUT ? 1 : 0; const beatK = Math.sin(t * 2 * PI * 2.1);
+  const sac = stingParts.sac; sac.scale.setScalar(1 + 0.12 * pumpOn * (0.5 + 0.5 * beatK) * (t > T_TEAR ? 1 : 0.4));
+  ['plateL', 'plateR'].forEach((k, i) => { stingParts[k].rotation.z = 0.12 * pumpOn * beatK * (i ? 1 : -1); });
+  ['lancetL', 'lancetLB'].forEach(k => stingParts[k].position.y = 0.006 * pumpOn * beatK);
+  ['lancetR', 'lancetRB'].forEach(k => stingParts[k].position.y = -0.006 * pumpOn * beatK);
+  // partes que só aparecem depois do rasgo
+  torn.forEach(m => m.visible = t > T_TEAR - 0.05);
+  ['sac', 'duct', 'glandL', 'glandR', 'muscBL', 'muscBR', 'plateL', 'plateR'].forEach(k => stingParts[k].visible = t > T_TEAR - 0.05);
+  stingParts.bulb.visible = t > T_STAB;
+  // glândulas e tecido balançam com atraso (movimento secundário)
+  torn.forEach((m, i) => { m.rotation.x = 0.25 * Math.sin(t * 3 + i) * Math.exp(-Math.max(0, t - T_TEAR) * 0.8) + 0.05 * Math.sin(t * 2.1 + i); });
+  sting.updateMatrixWorld(true);
+  return pumpOn;
+}
+// ---------- seek ----------
+window.seek = function (t) {
+  t = clamp(t, 0, DUR - 0.001); U.uT.value = t; resetFeet(t);
+  const o = beePose(t); applyBee(t, o); const pump = placeSting(t, o);
+  // corte: abre, segura e fecha
+  const cut = sstep(T_CUT0, T_CUT1, t) * (1 - sstep(T_CLOSE, T_CLOSE + 1.0, t));
+  U.uCut.value = lerp(2.6, -0.035, easeIO(cut));
+  cutLine.position.set(-0.235, -0.3 + 0.0, U.uCut.value + 0.001); cutLine.scale.set(1.03 / 6.2, 1, 1); cutLine.material.opacity = 0.5 * win(t, T_CUT0, T_CUT0 + 0.2, T_CUT1 - 0.3, T_CUT1);
+  // veneno e reação da pele
+  U.uVen.value = sstep(T_IN, T_IN + 1.5, t) * 0.15 + sstep(T_PUMP, T_SWELL + 2, t) * 0.85;
+  U.uVen.value *= t > T_OUT ? 1 : 1;
+  U.uTip.value.set(E.x - AX.x * DEPTH_IN, DEPTH_IN * AX.y);
+  { const top = sting.localToWorld(v3(0, 0, 0)), tip = sting.localToWorld(v3(0, -SL, 0)); U.uShaft.value.set(top.x, surfY(top.x, 0) - top.y, tip.x, surfY(tip.x, 0) - tip.y); U.uShaftOn.value = t > T_IN - 0.2 && t < T_OUT ? 1 : 0; }
+  U.uRed.value = 0.25 * sstep(4.7, 7.5, t) + 0.75 * sstep(T_SWELL, T_SWELL + 3.5, t);
+  U.uSwell.value = sstep(T_SWELL, T_SWELL + 3.2, t);
+  // câmera
+  const C = camAt(t); camera.position.copy(C.p); camera.lookAt(C.t); camera.fov = C.fov; camera.updateProjectionMatrix();
+  const dist = C.p.distanceTo(C.t);
+  post.uniforms.uFocus.value = dist; post.uniforms.uK.value = 9; post.uniforms.uMax.value = 16; post.uniforms.uNear.value = camera.near; post.uniforms.uFar.value = camera.far;
+  // luzes seguem o assunto
+  const focus = C.t.clone(); sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(SUN_DIR, 10);
+  rim.target.position.copy(focus); rim.position.copy(focus).add(v3(-3, 2.5, -4)); fill.target.position.copy(focus); fill.position.copy(C.p).add(v3(1.5, 1, 0.5));
+  const inSec = cut; inner.intensity = 1.4 * inSec; inner.position.copy(E).add(v3(-0.12, -0.02, -0.02)); inner.distance = 0.6;
+  hemi.intensity = 0.6 + 0.2 * inSec;
+  // brilho âmbar do saco de veneno
+  const sacW = stingParts.sac.getWorldPosition(v3(0, 0, 0)); sacGlow.position.copy(sacW).add(v3(0, 0, 0.06)); sacGlow.scale.setScalar(0.22 + 0.04 * Math.sin(t * 13.2));
+  sacGlow.material.opacity = (t > T_TEAR ? 0.35 + 0.2 * pump * (0.5 + 0.5 * Math.sin(t * 2 * PI * 2.1)) : 0) * (t < T_OUT + 0.4 ? 1 : 0.4);
+  // rótulos
+  const camR = v3(0, 0, 0).subVectors(C.t, C.p).cross(v3(0, 1, 0)).normalize();
+  const hh = dist * Math.tan(C.fov * PI / 360), hw = hh * W / H; const camU = v3(0, 0, 0).crossVectors(camR, v3(0, 0, 0).subVectors(C.t, C.p).normalize()).normalize();
+  const scr = (fx, fy) => C.t.clone().addScaledVector(camR, fx * hw).addScaledVector(camU, fy * hh);
+  const at = (s, k, p, sc) => { s.material.opacity = k; s.visible = k > 0.01; s.position.copy(p); s.scale.set(sc, sc / 4, 1); };
+  at(LB.sting, win(t, 12.3, 12.6, 14.4, 14.7), scr(0.38, 0.5), hw * 1.7);
+  at(LB.sac, win(t, 20.3, 20.6, 23.4, 23.8), scr(0.0, 0.86), hw * 1.6);
+  setCap(t);
+  renderer.setRenderTarget(rt); renderer.render(scene, camera);
+  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+};
+window.__dbg = { N, scene, camera, post, U, bee, sting };

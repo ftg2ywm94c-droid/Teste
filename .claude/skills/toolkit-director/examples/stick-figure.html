@@ -1,0 +1,427 @@
+<!-- Example for the stick-figure skill: our own clip, built for a local frame-by-frame renderer (fonts load from local paths here; use system fonts instead.) -->
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>queue</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#a9dcfc}
+canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// /stick-figure: "Why does the other queue always move faster?"
+// Flat cartoon, the ref's look (sky gradient, outlined clouds, round-headed stick figures, white bubble, grey floor
+// strip with dashes). Our scene: two supermarket tills at the screen edges, each with a red OPEN sign; the left queue
+// lines up from the left till towards the middle, the right queue from the right till. Hero (red cap) is at the back
+// of the LEFT queue, by the middle.
+// Timed to the ref's yawn beats (clip t, see ../TIMING.md; full screen 0.6-3.167):
+//   0.0-1.03  "Ugh" on from frame 0 (ref: first yawn bubble on from 0, off 1.00-1.07); hero shrugs, arms drop
+//             0.95-1.05 (ref arms drop 0.97); right front customer leaves 0-0.75, right queue steps up 0.3-0.75.
+//   0.633-0.8 dotted arrow grows (ref contagion arrow 0.633-0.8).
+//   1.033-1.133 subtitle fades in (ref 1.033-1.133).
+//   1.067-1.467 hero walks (feet planted) to the back of the right queue (ref 2nd figure catches 1.1-1.133).
+//   1.5-2.0  left front customer leaves (ref 2nd arrow 1.53-1.67, 2nd figure drops 1.9-2.0).
+//   2.033-2.9 "Of course" (ref last figure's bubble 2.033-2.067 in, 2.9-2.933 out).
+//   3.3-4.35 a new shopper walks in to the empty left till (tail, past the window).
+// Walks plant their feet (no sliding): the body is always the midpoint of two feet, one foot moves at a time.
+window.DURATION = 6.0;
+const W = 1080, H = 1920;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const ease = (k) => (k = clamp(k), k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+
+const INK = '#16171c';
+const GROUND = 1446;                 // feet line (top of the floor strip)
+const R = 63;
+const K = R / 52;                    // scale for hand-tuned offsets                        // head radius
+const LW = 12;                       // limb width
+const LEG = 226, TORSO = 192, ARM = 180;
+
+// ---------- walking ----------
+// path: list of {t0, t1, x1}; starts at x0. Returns {x, fa, fb, lift, bob, phase, moving, dir}
+function makeWalker(x0, path) {
+  // precompute footprints per segment
+  let x = x0; const segs = [];
+  for (const p of path) {
+    const d = Math.sign(p.x1 - x) || 1, D = Math.abs(p.x1 - x);
+    const n = Math.max(2, Math.round(D / 62) + 1);
+    const q = [];   // q[-1] -> index 0
+    const h = 19;   // half stance
+    const q0 = x + h * d, qe = p.x1 - h * d;
+    q.push(x - h * d);
+    for (let j = 0; j < n; j++) q.push(lerp(q0, qe, n === 1 ? 1 : j / (n - 1)));
+    q.push(p.x1 + h * d);
+    segs.push({ ...p, x0: x, d, n, q });   // n steps (q has n+2 entries)
+    x = p.x1;
+  }
+  return function (t) {
+    let cur = x0;
+    for (const s of segs) {
+      if (t < s.t0) break;
+      if (t >= s.t1) { cur = s.x1; continue; }
+      const steps = s.n, dt = (s.t1 - s.t0) / steps;
+      const k = Math.min(steps - 1, Math.floor((t - s.t0) / dt));
+      const u = clamp((t - s.t0 - k * dt) / dt);
+      const ue = ease(u);
+      // step k (0-based) moves foot at q[k] to q[k+2]; other foot planted at q[k+1]
+      const moving = lerp(s.q[k], s.q[k + 2], ue), planted = s.q[k + 1];
+      const lift = Math.sin(Math.PI * u) * 20;
+      const bx = (moving + planted) / 2;
+      // which leg: even steps = leg A
+      const mA = moving < planted;
+      return { x: bx, fa: Math.min(moving, planted), fb: Math.max(moving, planted), liftA: mA ? lift : 0, liftB: mA ? 0 : lift,
+        bob: -Math.sin(Math.PI * u) * 8, swing: (k % 2 === 0 ? 1 : -1) * Math.sin(Math.PI * u), moving: true, dir: s.d };
+    }
+    return { x: cur, fa: cur - 19, fb: cur + 19, liftA: 0, liftB: 0, bob: 0, swing: 0, moving: false, dir: 0 };
+  };
+}
+
+// ---------- drawing helpers ----------
+function line(pts, w = LW, col = INK) {
+  g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  g.stroke();
+}
+// two-bone limb from a to b, total length L, knee pushed to side s (+1/-1)
+function limb(ax, ay, bx, by, L, side, w = LW) {
+  const dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy);
+  const half = L / 2;
+  let kx, ky;
+  if (d >= L) { kx = (ax + bx) / 2; ky = (ay + by) / 2; }
+  else {
+    const hgt = Math.sqrt(half * half - (d / 2) * (d / 2));
+    const nx = -dy / d, ny = dx / d;
+    kx = (ax + bx) / 2 + nx * hgt * side; ky = (ay + by) / 2 + ny * hgt * side;
+  }
+  line([[ax, ay], [kx, ky], [bx, by]], w);
+  return [kx, ky];
+}
+
+function basket(hx0, hy0) {
+  // small red shop basket hanging from the hand
+  g.save(); g.translate(hx0, hy0); g.scale(K, K); const hx = 0, hy = 0; g.lineJoin = 'round';
+  g.strokeStyle = INK; g.lineWidth = 6;
+  g.beginPath(); g.moveTo(hx - 20, hy + 18); g.quadraticCurveTo(hx, hy - 10, hx + 20, hy + 18); g.stroke();
+  g.fillStyle = '#e8473b';
+  g.beginPath(); g.moveTo(hx - 32, hy + 18); g.lineTo(hx + 32, hy + 18); g.lineTo(hx + 25, hy + 56); g.lineTo(hx - 25, hy + 56); g.closePath();
+  g.fill(); g.stroke();
+  g.lineWidth = 4; g.beginPath(); g.moveTo(hx - 29, hy + 33); g.lineTo(hx + 29, hy + 33); g.stroke();
+  g.restore();
+}
+
+// face: mood 'smile' | 'ugh' | 'flat' | 'o'
+function head(cx0, cy0, look, mood, cap, blink) {
+  g.save(); g.translate(cx0, cy0); g.scale(R / 54, R / 54); const cx = 0, cy = 0; const R0 = R; { const R = 54;
+  g.fillStyle = '#fcfcfc'; g.strokeStyle = INK; g.lineWidth = 10;
+  g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill(); g.stroke();
+  const ex = look * 7;
+  g.fillStyle = INK;
+  if (mood === 'ugh') {
+    // heavy lids: half-closed eyes + brows
+    for (const s of [-1, 1]) {
+      g.beginPath(); g.ellipse(cx + s * 18 + ex, cy - 4, 7, 5, 0, 0, Math.PI * 2); g.fill();
+      line([[cx + s * 28 + ex, cy - 16], [cx + s * 8 + ex, cy - 11]], 5);
+    }
+    line([[cx - 15 + ex, cy + 26], [cx + 15 + ex, cy + 24]], 5.5);
+  } else {
+    for (const s of [-1, 1]) {
+      if (blink) line([[cx + s * 18 + ex - 7, cy - 6], [cx + s * 18 + ex + 7, cy - 6]], 5);
+      else { g.beginPath(); g.arc(cx + s * 18 + ex, cy - 6, 7.5, 0, Math.PI * 2); g.fill(); }
+    }
+    if (mood === 'flat') {
+      line([[cx - 16 + ex, cy + 25], [cx + 16 + ex, cy + 25]], 5.5);
+      for (const s of [-1, 1]) line([[cx + s * 27 + ex, cy - 21], [cx + s * 9 + ex, cy - 18]], 5);
+    } else if (mood === 'o') {
+      g.beginPath(); g.ellipse(cx + ex, cy + 24, 8, 10, 0, 0, Math.PI * 2); g.fill();
+    } else {
+      g.strokeStyle = INK; g.lineWidth = 5.5; g.lineCap = 'round';
+      g.beginPath(); g.arc(cx + ex, cy + 8, 19, Math.PI * 0.22, Math.PI * 0.78); g.stroke();
+    }
+  }
+  if (cap) {
+    g.save();
+    g.fillStyle = '#e8473b'; g.strokeStyle = INK; g.lineWidth = 8; g.lineJoin = 'round';
+    g.beginPath(); g.arc(cx, cy - 10, R + 2, Math.PI * 1.06, Math.PI * 1.94); g.closePath(); g.fill(); g.stroke();
+    // brim, peak to the side he faces
+    const bd = cap.dir || 1;
+    g.beginPath();
+    g.moveTo(cx - (R + 6) * (bd > 0 ? 0.9 : 1.6), cy - 22);
+    g.lineTo(cx + (R + 6) * (bd > 0 ? 1.6 : 0.9), cy - 22);
+    g.quadraticCurveTo(cx + bd * (R + 30), cy - 14, cx + bd * (R + 8), cy - 8);
+    g.lineTo(cx - bd * (R + 2), cy - 10);
+    g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = INK; g.beginPath(); g.arc(cx, cy - R - 8, 6, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+  } g.restore();
+}
+
+// full figure. o: {x, w (walker state), look, mood, cap, arms:'down'|'hip'|'pay', pay, basket:'L'|'R'|null, tap, sway, blink}
+function figure(o) {
+  const w = o.w;
+  const bx = w.x + (o.sway || 0);
+  const neckY = GROUND - LEG - TORSO + w.bob + 2;
+  const hipY = GROUND - LEG + w.bob + 2;
+  const cy = neckY - R + 4;
+  // soft floor shadow
+  g.fillStyle = 'rgba(40,60,90,0.13)';
+  g.beginPath(); g.ellipse(w.x, GROUND + 4, 52, 8, 0, 0, Math.PI * 2); g.fill();
+  // legs
+  const tap = o.tap || 0;
+  const faX = w.fa, fbX = w.fb;
+  limb(bx - 6, hipY, faX + 4, GROUND - w.liftA - (o.tapLeg === 'A' ? tap : 0), LEG + 2, 1);
+  limb(bx + 6, hipY, fbX - 4, GROUND - w.liftB - (o.tapLeg !== 'A' ? tap : 0), LEG + 2, -1);
+  // torso
+  line([[bx, neckY], [bx + (o.lean || 0) * 0.3, hipY]]);
+  const sh = neckY + 22;
+  const sw = w.swing * 30;
+  // arms
+  const armL = o.armL || (o.arms === 'hip' ? 'hip' : 'down');
+  const armR = o.armR || (o.arms === 'hip' ? 'hip' : 'down');
+  const hands = {};
+  for (const s of [-1, 1]) {
+    const mode = s < 0 ? armL : armR;
+    let hx, hy;
+    if (mode === 'hip') {
+      hx = bx + s * 16; hy = hipY - 22;
+      line([[bx, sh], [bx + s * 64, sh + 68], [hx, hy]]);
+    } else if (mode === 'shrug') {
+      const k = o.shrug == null ? 1 : o.shrug;
+      hx = bx + s * lerp(30, 112, k); hy = lerp(sh + ARM - 10, sh + 36, k);
+      const ex = bx + s * lerp(24, 60, k), ey = lerp(sh + 90, sh + 100, k);
+      line([[bx, sh], [ex, ey], [hx, hy]]);
+    } else if (mode === 'pay') {
+      const p = o.pay || 0;
+      hx = bx + s * (102 + Math.sin(p) * 10); hy = sh + 40 + Math.cos(p * 1.3) * 9;
+      limb(bx, sh, hx, hy, ARM, s > 0 ? 1 : -1);
+    } else if (mode === 'up') {
+      hx = bx + s * 70; hy = sh - 120;
+      limb(bx, sh, hx, hy, ARM + 10, s > 0 ? -1 : 1);
+    } else {
+      hx = bx + s * 28 + sw * (s < 0 ? 1 : -1);
+      hy = sh + ARM - 10 - Math.abs(sw) * 0.2;
+      limb(bx, sh, hx, hy, ARM + 2, s > 0 ? 1 : -1);
+    }
+    hands[s] = [hx, hy];
+  }
+  if (o.basket === 'L') basket(hands[-1][0], hands[-1][1]);
+  if (o.basket === 'R') basket(hands[1][0], hands[1][1]);
+  head(bx + (o.lean || 0), cy, o.look || 0, o.mood || 'smile', o.cap, o.blink);
+  return { headX: bx, headY: cy };
+}
+
+// ---------- scenery ----------
+function cloud(x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = 7 / s * 0.9; g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(-78, 30);
+  g.arc(-50, 6, 28, Math.PI * 0.62, Math.PI * 1.45);
+  g.arc(-8, -14, 40, Math.PI * 1.08, Math.PI * 1.88);
+  g.arc(46, 6, 30, Math.PI * 1.32, Math.PI * 0.42);
+  g.lineTo(-58, 34);
+  g.quadraticCurveTo(-80, 34, -78, 30);
+  g.closePath(); g.fill(); g.stroke();
+  // inner notch
+  g.lineWidth = 5 / s; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-38, -10); g.quadraticCurveTo(-30, -8, -26, -2); g.stroke();
+  g.restore();
+}
+
+function till(side) {
+  // side -1 = left edge, +1 = right edge. Counter seen from the front.
+  g.save();
+  if (side > 0) { g.translate(W, 0); g.scale(-1, 1); }
+  g.translate(-4, GROUND); g.scale(0.82, 0.82); g.translate(0, -GROUND);
+  // OPEN sign on its pole
+  // right till: sign stands on the floor on the till's inner side, so it (and its text) stays clear of the IG rail
+  const SX = side > 0 ? 166 : 52;
+  line([[SX, side > 0 ? GROUND : 1314], [SX, 1050]], 7);
+  g.fillStyle = '#ee5a4d'; g.strokeStyle = INK; g.lineWidth = 6;
+  g.beginPath(); g.arc(SX, 1004, 46, 0, Math.PI * 2); g.fill(); g.stroke();
+  // register screen on a stalk
+  line([[96, 1314], [96, 1262]], 8);
+  g.fillStyle = '#3b4150'; g.lineWidth = 7;
+  rr(64, 1214, 66, 48, 9); g.fill(); g.stroke();
+  g.fillStyle = '#8fe0b0'; rr(73, 1223, 48, 19, 4); g.fill();
+  // counter body
+  g.fillStyle = '#f1f3f6'; g.lineWidth = 8;
+  rr(-40, 1312, 158, 146, 14); g.fill(); g.stroke();
+  g.fillStyle = '#3a3f4a'; rr(-40, 1312, 158, 24, 10); g.fill(); g.stroke();
+  // panel lines
+  g.strokeStyle = 'rgba(22,23,28,.35)'; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(0, 1364); g.lineTo(110, 1364); g.stroke();
+  g.restore();
+  // sign text (unmirrored)
+  const sx = side < 0 ? 52 * 0.82 - 4 : W - (166 * 0.82 - 4);
+  g.fillStyle = '#ffffff'; g.font = '800 20px Poppins'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('OPEN', sx, GROUND - (GROUND - 1006) * 0.82);
+}
+function rr(x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+
+function ground() {
+  // floor strip, ref layout: light curb/tiles, dark edge, dark floor with white dashes
+  g.fillStyle = '#c8ccd8'; g.fillRect(0, GROUND - 6, W, 56);
+  g.fillStyle = '#d9dde6'; g.fillRect(0, GROUND - 6, W, 10);
+  g.strokeStyle = 'rgba(120,126,140,.55)'; g.lineWidth = 3;
+  for (let x = 30; x < W; x += 150) { g.beginPath(); g.moveTo(x, GROUND + 6); g.lineTo(x, GROUND + 50); g.stroke(); }
+  line([[0, GROUND - 6], [W, GROUND - 6]], 5, '#7d8393');
+  g.fillStyle = '#1b1e27'; g.fillRect(0, GROUND + 50, W, 10);
+  g.fillStyle = '#58606d'; g.fillRect(0, GROUND + 60, W, H - GROUND - 60);
+  g.fillStyle = '#e2ebf4';
+  for (let x = -40; x < W; x += 115) rr(x, 1694, 68, 12, 3), g.fill();
+}
+
+function bubble(cx, by, text, a) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = a;
+  g.font = '700 58px Poppins';
+  const tw = g.measureText(text).width, w = tw + 60, h = 98;
+  const x = cx - w / 2, y = by - h;
+  g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = 7; g.lineJoin = 'round';
+  rr(x, y, w, h, h / 2); g.fill(); g.stroke();
+  // tail
+  g.beginPath(); g.moveTo(cx - 14, y + h - 3); g.lineTo(cx, y + h + 22); g.lineTo(cx + 14, y + h - 3);
+  g.fill(); g.stroke();
+  g.fillRect(cx - 12, y + h - 9, 24, 8);
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, cx, y + h / 2 + 3);
+  g.restore();
+}
+
+function dottedArrow(x0, x1, y, k, a) {
+  if (a <= 0 || k <= 0) return;
+  g.save(); g.globalAlpha = a; g.fillStyle = '#1f4f7a';
+  const N = 11, mid = (x0 + x1) / 2, hgt = 60;
+  const pt = (u) => { const x = lerp(x0, x1, u); return [x, y - Math.sin(Math.PI * u) * hgt]; };
+  for (let i = 0; i < N; i++) {
+    const u = i / (N - 1) * 0.9;
+    if (u > k * 0.9) break;
+    const [x, yy] = pt(u); g.beginPath(); g.arc(x, yy, 5.5, 0, Math.PI * 2); g.fill();
+  }
+  if (k > 0.95) {
+    const [x, yy] = pt(1), [px, py] = pt(0.9);
+    const ang = Math.atan2(yy - py, x - px);
+    g.translate(x, yy); g.rotate(ang);
+    g.beginPath(); g.moveTo(10, 0); g.lineTo(-14, -12); g.lineTo(-14, 12); g.closePath(); g.fill();
+  }
+  g.restore();
+}
+
+// ---------- cast ----------
+// left queue faces the left till (front at 230), right queue faces the right till (front at 850)
+// left queue: L0 (front, at the left till) + HERO behind. Right queue: R0 (front) + R1.
+const L0 = makeWalker(205, [{ t0: 1.5, t1: 2.0, x1: -320 }]);
+const HERO = makeWalker(375, [{ t0: 1.067, t1: 1.467, x1: 705 }]);
+const R0 = makeWalker(875, [{ t0: 0.0, t1: 0.75, x1: 1400 }]);
+const R1 = makeWalker(705, [{ t0: 0.3, t1: 0.75, x1: 875 }]);
+// a new shopper walks in to the empty left till and is served straight away
+const N0 = makeWalker(-320, [{ t0: 3.3, t1: 4.35, x1: 205 }]);
+
+let clouds = [
+  { x: 150, y: 720, s: 1.3, v: 9 }, { x: 560, y: 650, s: 0.95, v: 6 },
+  { x: 920, y: 780, s: 1.15, v: 11 },
+];
+
+function sky() {
+  const gr = g.createLinearGradient(0, 0, 0, GROUND);
+  gr.addColorStop(0, '#8fcffd'); gr.addColorStop(0.55, '#b4e0fb'); gr.addColorStop(1, '#d9f2fd');
+  g.fillStyle = gr; g.fillRect(0, 0, W, GROUND);
+}
+
+function title(t) {
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.save(); g.letterSpacing = '-2px';
+  // fit both lines inside the safe width (x 100-980)
+  let fs = 80; g.font = `900 ${fs}px Inter`;
+  while (fs > 50 && Math.max(g.measureText('Why does the other').width, g.measureText('queue always move faster?').width) > 860) { fs -= 1; g.font = `900 ${fs}px Inter`; }
+  g.fillText('Why does the other', W / 2, 368);
+  g.fillText('queue always move faster?', W / 2, 368 + fs * 1.15);
+  g.restore();
+  const a = sstep(1.033, 1.133, t);
+  if (a > 0) {
+    g.save(); g.globalAlpha = a; g.fillStyle = '#245f93'; g.letterSpacing = '-0.5px';
+    let ss = 44; g.font = `700 ${ss}px Inter`;
+    while (ss > 30 && g.measureText('2 queues = 1 in 2 chance yours is faster').width > 860) { ss -= 1; g.font = `700 ${ss}px Inter`; }
+    g.fillText('2 queues = 1 in 2 chance yours is faster', W / 2, 548 + (1 - a) * 8);
+    g.restore();
+  }
+}
+
+window.seek = function (t) {
+  g.clearRect(0, 0, W, H);
+  sky();
+  for (const c of clouds) {
+    let x = c.x + c.v * t;
+    cloud(x, c.y, c.s);
+  }
+  title(t);
+
+  // people who exit pass BEHIND the counters -> draw them before the tills
+  const blink = (seed) => ((t + seed) % 3.1) < 0.09;
+  const behind = [], front = [];
+  const add = (x, fn) => ((x < 135 || x > W - 135) ? behind : front).push(fn);
+
+  // L0: front of left queue, pays, then leaves left
+  const l0 = L0(t);
+  add(l0.x, () => figure({ w: l0, look: -1, armL: t < 1.5 ? 'pay' : 'down', pay: t * 7, blink: blink(0.4), sway: 0 }));
+  const n0 = N0(t);
+  if (t > 3.25) add(n0.x, () => figure({ w: n0, look: -1, armL: t > 4.4 ? 'pay' : 'down', pay: t * 7, basket: 'R', blink: blink(1.2) }));
+  // right queue
+  const r0 = R0(t);
+  add(r0.x, () => figure({ w: r0, look: 1, armR: 'down', pay: t * 7, blink: blink(2.0) }));
+  const r1 = R1(t);
+  add(r1.x, () => figure({ w: r1, look: 1, armR: t > 0.8 ? 'pay' : 'down', pay: t * 7 + 1, basket: 'L', blink: blink(0.9),
+    sway: r1.moving ? 0 : Math.sin(t * 2.3) * 2 }));
+
+  // hero
+  const h = HERO(t);
+  let mood = 'flat', look = -1, armL = 'hip', armR = 'down', tap = 0;
+  let shrug = 0;
+  if (t < 1.067) { mood = 'ugh'; look = 1; armL = 'shrug'; armR = 'shrug'; shrug = 1 - sstep(0.95, 1.05, t); }
+  if (h.moving) { mood = 'smile'; look = 1; armL = 'down'; armR = 'down'; }
+  if (t >= 1.467 && t < 1.9) { mood = 'smile'; look = 1; armL = 'down'; }
+  if (t >= 1.9 && t < 2.033) { mood = 'o'; look = -1; armL = 'down'; }
+  if (t >= 2.033) { mood = 'flat'; look = -1; armL = 'hip'; armR = 'down'; }
+  if (t > 3.7) tap = Math.max(0, Math.sin((t - 3.7) * Math.PI * 2 * 2.6)) * 16 * sstep(3.7, 3.9, t);
+  let heroHead = null;
+  front.push(() => { heroHead = figure({ w: h, look, mood, cap: { dir: h.moving ? 1 : (look || 1) }, armL, armR, shrug,
+    basket: 'R', tap, tapLeg: 'B', blink: !h.moving && blink(1.7) }); });
+
+  // safe-zone layout: the floor bleeds full width; people, tills, arrow and bubbles are scaled about the
+  // floor centre so the tills sit inside x 110-970 and the queue stays clear of the IG action rail.
+  const SC = 0.74;
+  const scene = (fn) => { g.save(); g.translate(W / 2, GROUND); g.scale(SC, SC); g.translate(-W / 2, -GROUND); fn(); g.restore(); };
+  scene(() => { for (const f of behind) f(); till(-1); till(1); });
+  ground();
+  scene(() => { for (const f of front) f(); });
+
+  // dotted arrow from hero to the back of the right queue
+  const ak = sstep(0.633, 0.8, t), aa = 1 - sstep(1.4, 1.5, t);
+  scene(() => dottedArrow(450, 640, 880, ak, aa));
+
+  // bubbles
+  if (heroHead) {
+    const bx = clamp(heroHead.headX, 190, W - 190), by = heroHead.headY - R - 36;
+    const ugh = 1 - sstep(1.0, 1.067, t);
+    const ofc = sstep(2.033, 2.067, t) * (1 - sstep(2.9, 2.933, t));
+    scene(() => { bubble(bx, by, 'Ugh', ugh); bubble(bx, by, 'Of course', ofc); });
+  }
+};
+
+(async () => {
+  await document.fonts.load('800 80px Inter'); await document.fonts.load('700 42px Inter');
+  await document.fonts.load('700 54px Poppins'); await document.fonts.load('800 25px Poppins');
+  await document.fonts.ready;
+  window.seek(0);
+  window.__ready = true;
+})();
+</script>
+</body></html>

@@ -1,0 +1,300 @@
+<!-- Example for the map-route skill: our own clip, built for a local frame-by-frame renderer (three.js loads from a local path here, and this example reads cached OpenStreetMap data (route/scene.json, not included); in the chat build the map from what you know, as the skill says.) -->
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>route</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#e7e9ec}
+canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#card{position:absolute;left:110px;top:300px;width:860px;box-sizing:border-box;padding:32px 40px 32px;background:#fff;border-radius:34px;
+  box-shadow:0 10px 34px rgba(30,40,60,.16),0 2px 6px rgba(30,40,60,.08);font-family:Inter,sans-serif;color:#111}
+#card .t{font-weight:800;font-size:58px;line-height:1.1;letter-spacing:-1.2px}
+#card .t b{color:#1a73e8;font-weight:800}
+#card .s{margin-top:18px;font-weight:500;font-size:36px;color:#6b6e74;letter-spacing:-.3px}
+#osm{position:absolute;left:112px;top:1416px;font:400 18px Inter,sans-serif;color:rgba(90,94,100,.75)}
+</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<canvas id="ov" width="1080" height="1920"></canvas>
+<div id="card"><div class="t">Tower Bridge <b>&#8594;</b><br>St Paul's Cathedral</div><div class="s" id="sub"></div></div>
+<div id="osm">&copy; OpenStreetMap contributors</div>
+<script type="module">
+// /map-route: "Tower Bridge to St Paul's Cathedral"  (v8)
+// Real OpenStreetMap buildings / Thames / streets (cached Overpass in route/osm_raw.json -> route/scene.json) and a
+// real walking route (OSRM foot profile, cached in route/osrm_route.json).
+// Timed to the ref (TIMING.md beat 5, measured f683-f753): start pin on from t 0; camera pans in one sine ease
+// 0.36 -> 2.48 (peak speed ~1.42); route head leaves the start pin at 0.80 and follows his measured progress table
+// (PROG below), reaching the end at ~1.88; end pin + label fade/drop in 1.93 -> 2.00. After 2.48 a gentle drift.
+import * as THREE from 'three';
+
+const W = 1080, H = 1920;
+window.DURATION = 6.0;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const easeIO = (k) => (k = clamp(k), k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const easeIO2 = (k) => (k = clamp(k), k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+const easeOut = (k) => 1 - Math.pow(1 - clamp(k), 3);
+
+const D = await (await fetch('route/scene.json')).json();
+const KM = D.dist_m / 1000, MIN = Math.round(D.dist_m / (5000 / 60));
+document.getElementById('sub').textContent = `${KM.toFixed(1)} km · ${MIN} min walk`;
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const FOG = new THREE.Color('#e9ecf0');
+scene.background = FOG;
+scene.fog = new THREE.Fog(FOG, 1700, 4300);
+const camera = new THREE.PerspectiveCamera(+(new URLSearchParams(location.search).get('fov') || 46), W / H, 10, 12000);
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight('#ffffff', '#9ea4ad', 1.55));
+const sun = new THREE.DirectionalLight('#ffffff', 1.55);
+const SUND = new THREE.Vector3(-0.55, 1.25, 0.75).normalize();
+sun.castShadow = true;
+sun.shadow.mapSize.set(8192, 8192);
+const sc = sun.shadow.camera; sc.left = -1900; sc.right = 1900; sc.top = 1600; sc.bottom = -1600; sc.near = 10; sc.far = 6000;
+sun.shadow.bias = -0.0006; sun.shadow.normalBias = 1.2; sun.shadow.radius = 2;
+sun.position.copy(SUND).multiplyScalar(3000); sun.target.position.set(0, 0, 0);
+scene.add(sun, sun.target);
+
+// ---------- ground texture (land, Thames, streets) ----------
+const [[bx0, bz0], [bx1, bz1]] = D.bbox;
+const GW = bx1 - bx0, GH = bz1 - bz0;
+const TW = 8192, TH = Math.round(TW * GH / GW), S = TW / GW;
+const gc = document.createElement('canvas'); gc.width = TW; gc.height = TH;
+const g = gc.getContext('2d');
+g.fillStyle = '#d9dbdf'; g.fillRect(0, 0, TW, TH);
+const tx = (x) => (x - bx0) * S, tz = (z) => (z - bz0) * S;
+function path(p, close) { g.beginPath(); g.moveTo(tx(p[0]), tz(p[1])); for (let i = 2; i < p.length; i += 2) g.lineTo(tx(p[i]), tz(p[i + 1])); if (close) g.closePath(); }
+g.fillStyle = '#a9cdec';
+for (const r of D.water) { path(r, true); g.fill(); }
+g.lineCap = 'round'; g.lineJoin = 'round';
+// bridges over the water
+g.fillStyle = '#e4e6ea';
+for (const b of D.bridges) { if (b.p.length >= 6) { path(b.p, true); g.fill(); } }
+// streets: a soft darker edge, then the light street
+for (const pass of [0, 1]) {
+  g.strokeStyle = pass ? '#f1f2f4' : '#cfd2d7';
+  for (const r of D.roads) { g.lineWidth = (r.w + (pass ? 0 : 3)) * S; path(r.p, false); g.stroke(); }
+}
+const gtex = new THREE.CanvasTexture(gc);
+gtex.colorSpace = THREE.SRGBColorSpace; gtex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+gtex.generateMipmaps = true; gtex.minFilter = THREE.LinearMipmapLinearFilter;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(GW, GH), new THREE.MeshLambertMaterial({ map: gtex }));
+ground.rotation.x = -Math.PI / 2; ground.position.set((bx0 + bx1) / 2, 0, (bz0 + bz1) / 2); ground.receiveShadow = true;
+scene.add(ground);
+const outer = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000), new THREE.MeshLambertMaterial({ color: '#d9dbdf' }));
+outer.rotation.x = -Math.PI / 2; outer.position.y = -0.5; scene.add(outer);
+
+// ---------- buildings (one merged mesh) ----------
+const pos = [], nor = [], col = [];
+function addBuilding(p, h, base = 0) {
+  const n = p.length / 2; if (n < 3) return;
+  let area = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n; area += p[2 * i] * p[2 * j + 1] - p[2 * j] * p[2 * i + 1]; }
+  // walls (outward normal)
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    const ax = p[2 * i], az = p[2 * i + 1], bx = p[2 * j], bz = p[2 * j + 1];
+    let nx = bz - az, nz = -(bx - ax); const L = Math.hypot(nx, nz) || 1; nx /= L; nz /= L;
+    if (area < 0) { nx = -nx; nz = -nz; }
+    const lo = 0.80, hi = 1.0;
+    const quad = [[ax, base, az, lo], [bx, base, bz, lo], [bx, h, bz, hi], [ax, base, az, lo], [bx, h, bz, hi], [ax, h, az, hi]];
+    for (const q of quad) { pos.push(q[0], q[1], q[2]); nor.push(nx, 0, nz); col.push(q[3], q[3], q[3]); }
+  }
+  const contour = []; for (let i = 0; i < n; i++) contour.push(new THREE.Vector2(p[2 * i], p[2 * i + 1]));
+  const tris = THREE.ShapeUtils.triangulateShape(contour, []);
+  for (const t of tris) for (const k of [t[0], t[2], t[1]]) { pos.push(contour[k].x, h, contour[k].y); nor.push(0, 1, 0); col.push(1.04, 1.04, 1.04); }
+}
+for (const b of D.buildings) addBuilding(b.p, b.h);
+for (const tw of D.towers) addBuilding(tw, 62);          // Tower Bridge towers, ~65 m
+const bg = new THREE.BufferGeometry();
+bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+bg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+bg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+const bmat = new THREE.MeshLambertMaterial({ color: '#dcdde1', vertexColors: true, side: THREE.DoubleSide });
+const bmesh = new THREE.Mesh(bg, bmat); bmesh.castShadow = true; bmesh.receiveShadow = true; scene.add(bmesh);
+
+// Tower Bridge: deck + high walkways + tower tops
+const lm = new THREE.MeshLambertMaterial({ color: '#d6d8dc' });
+const cent = (p) => { let x = 0, z = 0; const n = p.length / 2; for (let i = 0; i < n; i++) { x += p[2 * i]; z += p[2 * i + 1]; } return new THREE.Vector2(x / n, z / n); };
+if (D.towers.length === 2) {
+  const a = cent(D.towers[0]), b = cent(D.towers[1]);
+  const mid = a.clone().add(b).multiplyScalar(.5), d = b.clone().sub(a), len = d.length(), ang = Math.atan2(d.y, d.x);
+  for (const [y, hgt] of [[42, 5], [9, 2.5]]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(len, hgt, y > 20 ? 7 : 16), lm);
+    m.position.set(mid.x, y, mid.y); m.rotation.y = -ang; m.castShadow = m.receiveShadow = true; scene.add(m);
+  }
+  for (const c of [a, b]) for (const [ox, oz] of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) {
+    const sp = new THREE.Mesh(new THREE.ConeGeometry(3.2, 12, 4), lm);
+    const ca = Math.cos(-ang), sa = Math.sin(-ang);
+    sp.position.set(c.x + ox * ca - oz * sa, 68, c.y + ox * sa + oz * ca); sp.castShadow = true; scene.add(sp);
+  }
+  // side spans to the banks
+  const dir = d.clone().normalize();
+  for (const [c, s] of [[a, -1], [b, 1]]) {
+    const L2 = 90, e = c.clone().add(dir.clone().multiplyScalar(s * L2 / 2));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(L2, 2.5, 16), lm); m.position.set(e.x, 9, e.y); m.rotation.y = -ang; m.castShadow = true; scene.add(m);
+  }
+}
+// St Paul's dome (drum, dome, lantern), real top ~111 m
+{
+  const [dx, dz] = D.dome; const grp = new THREE.Group(); grp.position.set(dx, 0, dz);
+  const add = (geo, y) => { const m = new THREE.Mesh(geo, lm); m.position.y = y; m.castShadow = m.receiveShadow = true; grp.add(m); };
+  add(new THREE.CylinderGeometry(24, 24, 22, 40), 40);
+  add(new THREE.CylinderGeometry(19, 19, 18, 40), 60);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(19, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), lm);
+  dome.position.y = 69; dome.scale.y = 1.35; dome.castShadow = true; grp.add(dome);
+  add(new THREE.CylinderGeometry(3.4, 4.2, 12, 16), 100);
+  add(new THREE.ConeGeometry(2.4, 7, 16), 109.5);
+  scene.add(grp);
+}
+
+// ---------- route ----------
+const R = []; for (let i = 0; i < D.route.length; i += 2) R.push(new THREE.Vector3(D.route[i], 2, D.route[i + 1]));
+const cum = [0]; for (let i = 1; i < R.length; i++) cum.push(cum[i - 1] + R[i].distanceTo(R[i - 1]));
+const TOT = cum[cum.length - 1];
+function along(s) {
+  s = clamp(s, 0, TOT); let i = 1; while (i < cum.length - 1 && cum[i] < s) i++;
+  const k = (s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1); return R[i - 1].clone().lerp(R[i], k);
+}
+// smoothed version of the route for the camera to follow
+function alongSmooth(s) { const o = new THREE.Vector3(); let n = 0; for (let d = -260; d <= 260; d += 20) { o.add(along(s + d)); n++; } return o.multiplyScalar(1 / n); }
+const START = R[0], END = R[R.length - 1];
+
+// ---------- overlay ----------
+const ov = document.getElementById('ov').getContext('2d');
+const proj = (v) => { const p = v.clone().project(camera); return [(p.x * .5 + .5) * W, (-p.y * .5 + .5) * H]; };
+function pill(x, y, text, a) {
+  if (a <= 0) return;
+  ov.save(); ov.globalAlpha = a;
+  ov.font = '700 34px Inter'; const tw = ov.measureText(text).width, pw = tw + 40, ph = 56;
+  const x0 = x - pw / 2, y0 = y - ph / 2;
+  ov.shadowColor = 'rgba(20,30,50,.22)'; ov.shadowBlur = 14; ov.shadowOffsetY = 3;
+  ov.fillStyle = '#fff'; ov.beginPath(); ov.roundRect(x0, y0, pw, ph, ph / 2); ov.fill();
+  ov.shadowColor = 'transparent'; ov.fillStyle = '#111'; ov.textAlign = 'center'; ov.textBaseline = 'middle';
+  ov.fillText(text, x, y + 1); ov.restore();
+}
+function pin(x, y, r, color, a = 1) {
+  ov.save(); ov.globalAlpha = a;
+  ov.shadowColor = 'rgba(20,30,50,.35)'; ov.shadowBlur = 10; ov.shadowOffsetY = 3;
+  ov.fillStyle = '#fff'; ov.beginPath(); ov.arc(x, y, r + 6, 0, Math.PI * 2); ov.fill();
+  ov.shadowColor = 'transparent'; ov.fillStyle = color; ov.beginPath(); ov.arc(x, y, r, 0, Math.PI * 2); ov.fill(); ov.restore();
+}
+const BLUE = '#1a73e8', RED = '#e5413a';
+
+// ---------- camera path ----------
+const Q = new URLSearchParams(location.search);
+const BEAR = +(Q.get('b') || 322) * Math.PI / 180;   // looking north-west across the City, the Thames on the left
+const PITCH = +(Q.get('p') || 42) * Math.PI / 180;
+function pose(tgt, bear, dist, pitch) {
+  const fx = Math.sin(bear), fz = -Math.cos(bear);
+  camera.position.set(tgt.x - fx * dist * Math.cos(pitch), dist * Math.sin(pitch), tgt.z - fz * dist * Math.cos(pitch));
+  camera.lookAt(tgt); camera.updateMatrixWorld();
+}
+// solve a target so the given world points' screen box centre lands on (cx, cy)
+function solve(pts, bear, dist, pitch, cx, cy, tgt0) {
+  const tgt = tgt0.clone(); const fx = Math.sin(bear), fz = -Math.cos(bear);
+  for (let it = 0; it < 30; it++) {
+    pose(tgt, bear, dist, pitch);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const v of pts) { const [x, y] = proj(v); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const ex = (x0 + x1) / 2 - cx, ey = (y0 + y1) / 2 - cy;
+    const k = dist / 1500;   // metres per px (rough)
+    // right on screen = (-fz, fx); down on screen ~ backwards (-f)
+    tgt.x += (-fz) * ex * k * 0.7 + (-fx) * ey * k * 0.9;
+    tgt.z += (fx) * ex * k * 0.7 + (-fz) * ey * k * 0.9;
+    if (Math.abs(ex) + Math.abs(ey) < 0.5) return { tgt, box: [x0, x1, y0, y1] };
+  }
+  return { tgt, box: null };
+}
+const RS = R.filter((_, i) => i % 3 === 0).concat([END]);
+const DIST0 = +(Q.get('d0') || 1500);
+let DIST1 = 1200, END_T;
+{ // fit the whole route into x 110..970, y 600..1320
+  for (; DIST1 < 9000; DIST1 += 50) {
+    const r = solve(RS, BEAR + 0.022, DIST1, PITCH + 0.03, 545, 975, START);
+    const [x0, x1, y0, y1] = r.box || [0, 2000, 0, 2000];
+    END_T = r.tgt; if (x1 - x0 < 780 && y1 - y0 < 700) break;
+  }
+  // safe-zone framing: a touch further out and nudged so pins/pills clear the card and the IG rail
+  DIST1 *= +(Q.get('fk') || 1.22);
+  END_T = solve(RS, BEAR + 0.022, DIST1, PITCH + 0.03, 545 + +(Q.get('dx') || -12), 975 + +(Q.get('dy') || 28), END_T).tgt;
+}
+// his camera: the route area is in view from frame 0; one pan (start pin travels ~220 px right / 90 px down on
+// screen) with a ~10% push-in. So we start near the final framing: same start-pin offset, 1.1x further out.
+pose(END_T, BEAR + 0.022, DIST1, PITCH + 0.03);
+const [fsx, fsy] = proj(START);
+const DIST0b = DIST1 * 1.1;
+const START_T = solve([START], BEAR, DIST0b, PITCH, fsx - 200, fsy - 85, END_T).tgt;
+function camAt(t) {
+  const k = clamp((t - 0.36) / 2.12); const p = (1 - Math.cos(Math.PI * k)) / 2;   // camera travel 0.36 -> 2.48 (ref)
+  const drift = Math.max(0, t - 2.48);
+  const tgt = START_T.clone().lerp(END_T, p);
+  const bear = BEAR + 0.022 * p + 0.004 * t + 0.008 * drift;
+  const dist = lerp(DIST0b, DIST1, p) - 36 * drift;
+  scene.fog.near = dist * 0.8; scene.fog.far = dist * 2.2;
+  pose(tgt, bear, dist, PITCH + 0.03 * p);
+}
+
+// his route progress (fraction of the route drawn) by clip time, measured from the ref frames
+const PROG = [[0.80, 0], [0.834, 0.02], [0.934, 0.11], [1.034, 0.21], [1.134, 0.34], [1.234, 0.49], [1.334, 0.62],
+  [1.434, 0.77], [1.534, 0.875], [1.634, 0.94], [1.734, 0.975], [1.834, 0.995], [1.88, 1]];
+function progAt(t) {
+  if (t <= PROG[0][0]) return 0; if (t >= PROG[PROG.length - 1][0]) return 1;
+  let i = 1; while (PROG[i][0] < t) i++;
+  const [t0, v0] = PROG[i - 1], [t1, v1] = PROG[i]; return v0 + (v1 - v0) * (t - t0) / (t1 - t0);
+}
+window.seek = async (t) => {
+  camAt(t);
+  renderer.render(scene, camera);
+  ov.clearRect(0, 0, W, H);
+  // route line drawn up to the head
+  const prog = progAt(t);
+  const sHead = TOT * prog;
+  const pts = [START]; for (let i = 1; i < R.length && cum[i] < sHead; i++) pts.push(R[i]); if (prog > 0) pts.push(along(sHead));
+  const sp = pts.map(proj);
+  if (sp.length > 1) {
+    ov.lineCap = 'round'; ov.lineJoin = 'round';
+    for (const [w, c] of [[27, 'rgba(255,255,255,.96)'], [16, BLUE]]) {
+      ov.strokeStyle = c; ov.lineWidth = w; ov.beginPath(); ov.moveTo(sp[0][0], sp[0][1]);
+      for (const q of sp) ov.lineTo(q[0], q[1]); ov.stroke();
+    }
+  }
+  const [sx, sy] = proj(START), [ex, ey] = proj(END);
+  // moving head dot
+  if (prog > 0 && t < 2.0) { const [hx, hy] = sp[sp.length - 1]; pin(hx, hy, 11, BLUE); }
+  // end pin lands ~2.1 with a soft pulse after
+  const ea = clamp((t - 1.93) / 0.07);
+  if (ea > 0) {
+    const pt = (t - 2.0) % 1.4; if (t > 2.0) { ov.save(); ov.globalAlpha = 0.45 * (1 - pt / 1.4); ov.fillStyle = RED; ov.beginPath(); ov.arc(ex, ey, 18 + 46 * easeOut(pt / 1.4), 0, Math.PI * 2); ov.fill(); ov.restore(); }
+    pin(ex, ey - (1 - easeOut((t - 1.93) / 0.07)) * 10, 17, RED, ea);
+    pill(ex, ey - 62 - (1 - easeOut((t - 1.93) / 0.1)) * 10, "St Paul's Cathedral", clamp((t - 1.93) / 0.07));
+  }
+  // start pin, gentle breathing ring before the route starts
+  if (t < 1.0) { const pt = (t % 1.0); ov.save(); ov.globalAlpha = 0.35 * (1 - pt) * (1 - clamp((t - 0.75) / 0.2)); ov.fillStyle = BLUE; ov.beginPath(); ov.arc(sx, sy, 16 + 40 * easeOut(pt), 0, Math.PI * 2); ov.fill(); ov.restore(); }
+  pin(sx, sy, 16, BLUE);
+  pill(sx + 20, sy + 64, 'Tower Bridge', 1);
+  if (Q.get('dbg')) {
+    ov.font = '700 34px Inter';
+    const hw = (txt) => (ov.measureText(txt).width + 40) / 2;
+    const B = [];   // [x0,x1,y0,y1] of each visible thing
+    if (sp.length > 1) B.push([Math.min(...sp.map(q => q[0])) - 14, Math.max(...sp.map(q => q[0])) + 14, Math.min(...sp.map(q => q[1])) - 14, Math.max(...sp.map(q => q[1])) + 14]);
+    B.push([sx - 22, sx + 22, sy - 22, sy + 22], [sx + 20 - hw('Tower Bridge'), sx + 20 + hw('Tower Bridge'), sy + 36, sy + 92]);
+    if (ea > 0) B.push([ex - 23, ex + 23, ey - 23, ey + 23], [ex - hw("St Paul's Cathedral"), ex + hw("St Paul's Cathedral"), ey - 90, ey - 34]);
+    const f = (b) => b.map(v => v.toFixed(0)).join(',');
+    const rail = B.some(b => b[1] > 880 && b[3] > 1040 && b[2] < 1600);
+    const all = [Math.min(...B.map(b => b[0])), Math.max(...B.map(b => b[1])), Math.min(...B.map(b => b[2])), Math.max(...B.map(b => b[3]))];
+    console.log(`t=${t.toFixed(2)} all ${f(all)} rail=${rail} | ` + B.map(f).join(' | '));
+  }
+};
+await document.fonts.ready;
+await window.seek(0);
+window.__ready = true;
+</script>
+</body></html>

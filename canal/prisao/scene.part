@@ -1,0 +1,126 @@
+// ---------- o cenário (Blender) ----------
+const PR = await parseGLB(b64buf(PRISON), { plain: true, make: makeMat });
+scene.add(PR.root);
+const N = PR.nodes;
+const meshesOf = (name) => { const out = []; if (N[name]) N[name].traverse(o => { if (o.isMesh) out.push(o); }); return out; };
+const centerOf = (name) => { const b = new THREE.Box3().setFromObject(N[name]); return b.getCenter(v3(0, 0, 0)); };
+PR.root.updateMatrixWorld(true);
+['slab', 'subgrade', 'ceil', 'yard', 'gravel', 'field', 'fieldN', 'stripe', 'stripe2', 'lines', 'drains', 'corrGlow', 'cellGlow', 'poleGlow', 'fenceMesh', 'winGlass', 'trees', 'razor', 'towerIn_0', 'towerIn_1', 'towerGlass_0', 'towerGlass_1']
+  .forEach(k => meshesOf(k).forEach(m => { m.castShadow = false; }));
+['fenceMesh', 'razor', 'trees', 'field', 'fieldN'].forEach(k => meshesOf(k).forEach(m => { m.receiveShadow = k !== 'trees' ? m.receiveShadow : false; }));
+meshesOf('fenceMesh').forEach(m => m.renderOrder = 3);
+// pinos internos das barras (giram soltos)
+const pins = []; for (let i = 0; i < 17; i++) { const o = N['pin_' + i]; const c = centerOf('pin_' + i); const p = new THREE.Group(); p.position.copy(c); o.parent.add(p); p.add(o); o.position.sub(c); pins.push(p); }
+const pinMats = []; for (let i = 0; i < 17; i++) meshesOf('pin_' + i).forEach(m => { m.material = m.material.clone(); m.material.emissive = lin('#6fb4ff'); m.material.emissiveMap = m.material.map; m.material.emissiveIntensity = 0; pinMats.push(m.material); });
+// portas das pontas do corredor (abertas = escondidas dentro da parede)
+const doorW = N.doorW, doorE = N.doorE; const doorW0 = doorW.position.clone(), doorE0 = doorE.position.clone();
+const cableM = meshesOf('fenceCable')[0].material; const sensCableM = meshesOf('sensorCable')[0].material;
+
+// ---------- raio-x: casca fresnel + material original desvanecendo ----------
+const ghostM = (col) => new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 }, uC: { value: lin(col) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform float uK; uniform vec3 uC; varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); f = pow(f, 2.2); gl_FragColor = vec4(uC * (0.018 + 0.42 * f) * uK, 1.0); }' });
+function xray(names, col) {
+  const list = []; const gm = ghostM(col || '#7fc4ff');
+  names.forEach(nm => meshesOf(nm).forEach(m => { m.material = m.material.clone(); const g = new THREE.Mesh(m.geometry, gm); g.renderOrder = 6; g.visible = false; g.frustumCulled = false; m.add(g); list.push({ m, g, cs: m.castShadow }); }));
+  return { list, set(k) { gm.uniforms.uK.value = k; for (const e of list) { const on = k > 0.002; e.g.visible = on; e.m.material.transparent = on; e.m.material.opacity = 1 - 0.97 * k; e.m.material.depthWrite = k < 0.5; e.m.castShadow = e.cs && k < 0.4; e.m.visible = k < 0.995; } } };
+}
+const XBACK = xray(['backWall0']);
+const XBARS = xray(['bars0', 'flats0']);
+const XSLAB = xray(['slab', 'stripe', 'stripe2'], '#9fd0ff');
+const XROOF = xray(['roof', 'ceil', 'cellLamps', 'cellGlow', 'corrLamps', 'corrGlow']);
+
+// ondas de vibração (cascas que se expandem a partir de cada batida)
+const waveM = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform float uA; varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(vec3(1.0, 0.55, 0.15) * (0.06 + 1.3 * pow(f, 3.0)) * uA, 1.0); }' });
+const waves = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24, 0, PI * 2, PI / 2, PI / 2), waveM.clone()); m.visible = false; m.renderOrder = 7; scene.add(m); return m; });
+// LED do sensor sob a laje
+const ledM = new THREE.MeshStandardMaterial({ color: lin('#200606'), emissive: lin('#ff2414'), emissiveIntensity: 0, roughness: 0.2 });
+const led = new THREE.Mesh(new THREE.SphereGeometry(0.009, 14, 10), ledM); led.position.copy(B(0.43, 1.2, -0.35)); scene.add(led);
+
+// ---------- campo de micro-ondas (invisível, só no raio-x) ----------
+const fieldM = new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 }, uT: { value: 0 }, uR: { value: 0 }, uP: { value: new THREE.Vector3(0, 0, 0) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec3 vW; varying vec3 vL; void main(){ vL = position; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mv = viewMatrix * w; vN = normalize(normalMatrix * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+  fragmentShader: ['uniform float uK, uT, uR; uniform vec3 uP; varying vec3 vN; varying vec3 vV; varying vec3 vW; varying vec3 vL;',
+    'void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); f = pow(f, 1.6);',
+    ' float band = 0.5 + 0.5 * sin(vL.x * 18.0 - uT * 6.0); band = pow(band, 6.0);',
+    ' float near = exp(-pow(length(vW.xz - uP.xz) / 2.2, 2.0)) * uR;',
+    ' vec3 c = mix(vec3(0.25, 0.75, 1.0), vec3(1.0, 0.12, 0.06), clamp(uR * 0.6 + near, 0.0, 1.0));',
+    ' float cd = smoothstep(2.0, 8.0, length(vV)); gl_FragColor = vec4(c * (0.006 + 0.24 * f + 0.1 * band + 0.6 * near) * uK * cd, 1.0); }'].join('\n') });
+const FIELDS = [[-45, -15], [-15, 15], [15, 45]].map(([a, b], i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 24), i === 1 ? fieldM : fieldM.clone()); m.position.copy(B((a + b) / 2, 28.2, 1.2)); m.scale.set((b - a) / 2, 1.25, 1.6); m.renderOrder = 7; m.visible = false; scene.add(m); return m; });
+// lentes dos sensores (brilho fraco)
+const mwLed = [-45, -15, 15, 45].map(x => B(x, 28.06, 1.24));
+
+// ---------- holofotes das torres ----------
+const beamM = (col) => new THREE.ShaderMaterial({ uniforms: { uK: { value: 1 }, uC: { value: lin(col) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: 'varying float vY; varying vec3 vN; varying vec3 vV; void main(){ vY = position.z; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform float uK; uniform vec3 uC; varying float vY; varying vec3 vN; varying vec3 vV; void main(){ float d = abs(dot(normalize(vN), normalize(vV))); float a = pow(1.0 - vY, 1.6) * (0.25 + 0.75 * pow(d, 1.5)) * smoothstep(0.0, 0.04, vY); gl_FragColor = vec4(uC * a * 0.8 * uK, 1.0); }' });
+const SL = [[-16, 24.25], [18, 24.25]].map(([x, y], k) => {
+  const g = new THREE.Group(); g.position.copy(B(x, y, 12.45)); scene.add(g);
+  const yoke = new THREE.Group(); g.add(yoke);
+  const dark = new THREE.MeshStandardMaterial({ color: lin('#1a1c1f'), roughness: 0.45, metalness: 0.7 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.3, 20), dark); base.position.y = -0.4; g.add(base);
+  const head = new THREE.Group(); yoke.add(head);
+  const can = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.3, 0.62, 28, 1, true), dark); can.rotation.x = PI / 2; head.add(can);
+  const back = new THREE.Mesh(new THREE.CircleGeometry(0.3, 28), dark); back.position.z = -0.31; back.rotation.y = PI; head.add(back);
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.32, 28), new THREE.MeshBasicMaterial({ color: lin('#fffbe8'), toneMapped: false })); lens.position.z = 0.3; head.add(lens);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 1.0, 1, 32, 1, true).translate(0, -0.5, 0).rotateX(-PI / 2), beamM('#e4ecff'));
+  beam.renderOrder = 9; beam.frustumCulled = false; head.add(beam);
+  const sp = new THREE.SpotLight(lin('#eef3ff'), 0, 95, 0.075, 0.45, 1.0); sp.position.copy(g.position); scene.add(sp, sp.target);
+  if (k === 0) { sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -0.0005; sp.shadow.camera.near = 2; sp.shadow.camera.far = 90; }
+  return { g, head, beam, lens, sp, base: B(x, y, 12.45) };
+});
+function aimSL(s, tgt, on) {
+  s.head.lookAt(tgt); const L = s.base.distanceTo(tgt) + 2; s.beam.scale.set(0.045 * L, 0.045 * L, L);
+  s.sp.target.position.copy(tgt); s.sp.intensity = 22 * on; s.beam.material.uniforms.uK.value = on; s.lens.material.color.copy(lin('#fffbe8')).multiplyScalar(0.2 + 2.5 * on);
+}
+
+// ---------- ferramentas: serra de arco e colher afiada ----------
+const sawG = new THREE.Group(); scene.add(sawG);
+{ const blue = new THREE.MeshStandardMaterial({ color: lin('#2a4f8a'), roughness: 0.4, metalness: 0.5 }), bl = new THREE.MeshStandardMaterial({ color: lin('#a9adb2'), roughness: 0.3, metalness: 1 }), grip = new THREE.MeshStandardMaterial({ color: lin('#141414'), roughness: 0.8 });
+  const add = (geo, m, x, y, z, rz) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); if (rz) o.rotation.z = rz; o.castShadow = true; sawG.add(o); return o; };
+  add(new THREE.BoxGeometry(0.33, 0.012, 0.0008), bl, 0, 0, 0);                       // lâmina (eixo x), dentes para -y
+  add(new THREE.BoxGeometry(0.37, 0.014, 0.01), blue, 0, 0.1, 0);                      // barra superior
+  add(new THREE.BoxGeometry(0.012, 0.11, 0.01), blue, 0.18, 0.05, 0); add(new THREE.BoxGeometry(0.012, 0.11, 0.01), blue, -0.18, 0.05, 0);
+  add(new THREE.BoxGeometry(0.035, 0.11, 0.028), grip, -0.2, 0.02, 0, -0.5); }
+const spoonG = new THREE.Group(); scene.add(spoonG);
+{ const st = new THREE.MeshStandardMaterial({ color: lin('#b8bcc0'), roughness: 0.3, metalness: 1 });
+  const h = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.15, 0.004), st); h.position.y = 0.04; spoonG.add(h);
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 10), st); b.scale.set(0.9, 1.6, 0.35); b.position.y = -0.055; spoonG.add(b); spoonG.traverse(o => o.castShadow = true); }
+
+// ---------- travas das celas (LED + ferrolho) ----------
+const CXS = [-7.5, -5, -2.5, 0, 2.5, 5, 7.5];
+const lockLedM = new THREE.MeshStandardMaterial({ color: lin('#061206'), emissive: lin('#30ff60'), emissiveIntensity: 1.2, roughness: 0.3 });
+const LOCKS = [];
+for (const [yb, sg] of [[0, 1], [-2.6, -1]]) for (const cx of CXS) {
+  const p = B(cx + 0.8, yb - sg * 0.08, 1.305); const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 0.03), lockLedM); m.position.copy(p); scene.add(m);
+  const bolt = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.05), makeMat('steel', '_')); bolt.position.copy(B(cx + 1.02, yb - sg * 0.08, 1.12)); scene.add(bolt);
+  LOCKS.push({ p, bolt, x0: bolt.position.x });
+}
+
+// ---------- chuva (riscos) ----------
+const RAIN = 5200; const rainG = new THREE.BufferGeometry(); const rainP = new Float32Array(RAIN * 6); rainG.setAttribute('position', new THREE.BufferAttribute(rainP, 3));
+const rainA = new Float32Array(RAIN * 2); rainG.setAttribute('alpha', new THREE.BufferAttribute(rainA, 1));
+const rainM = new THREE.ShaderMaterial({ uniforms: { uK: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: 'attribute float alpha; varying float vA; void main(){ vA = alpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform float uK; varying float vA; void main(){ gl_FragColor = vec4(vec3(0.62, 0.68, 0.76) * vA * uK, 1.0); }' });
+const rain = new THREE.LineSegments(rainG, rainM); rain.frustumCulled = false; rain.renderOrder = 10; scene.add(rain);
+const rainSeed = []; { const r = rng(17); for (let i = 0; i < RAIN; i++) rainSeed.push([r(), r(), r(), r()]); }
+
+// ---------- luz ----------
+const hemi = new THREE.HemisphereLight(lin('#3a4a66'), lin('#101214'), 0.0); scene.add(hemi);
+const moon = new THREE.DirectionalLight(lin('#9db4dc'), 0.0); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); moon.shadow.bias = -0.0006; moon.shadow.normalBias = 0.03;
+const MSH = moon.shadow.camera; MSH.left = -22; MSH.right = 22; MSH.top = 22; MSH.bottom = -22; MSH.near = 1; MSH.far = 120; scene.add(moon, moon.target);
+const cellKey = new THREE.SpotLight(lin('#e9f1ff'), 0, 7, 1.1, 0.8, 1.5); cellKey.position.copy(B(0, 1.8, 2.7)); cellKey.target.position.copy(B(0, 1.6, 0));
+cellKey.castShadow = true; cellKey.shadow.mapSize.set(1024, 1024); cellKey.shadow.bias = -0.0004; cellKey.shadow.camera.near = 0.2; cellKey.shadow.camera.far = 6; scene.add(cellKey, cellKey.target);
+const corrKey = new THREE.SpotLight(lin('#d6e6ff'), 0, 9, 1.0, 0.7, 1.5); corrKey.position.copy(B(0.3, -1.4, 2.7)); corrKey.target.position.copy(B(-0.1, 1.6, 0));
+corrKey.castShadow = true; corrKey.shadow.mapSize.set(2048, 2048); corrKey.shadow.bias = -0.0003; corrKey.shadow.camera.near = 0.3; corrKey.shadow.camera.far = 8; scene.add(corrKey, corrKey.target);
+const corrL = [-5, 0, 5].map(x => { const l = new THREE.PointLight(lin('#d8e6ff'), 0, 9, 2); l.position.copy(B(x, -1.3, 2.6)); scene.add(l); return l; });
+const winL = new THREE.SpotLight(lin('#7f9cc8'), 0, 8, 0.5, 0.8, 1.5); winL.position.copy(B(0.35, 5.5, 3.6)); winL.target.position.copy(B(0.3, 2.0, 0)); scene.add(winL, winL.target);
+const yardL = [-12, 0, 12].map(x => { const l = new THREE.SpotLight(lin('#eef3ff'), 0, 40, 1.05, 0.7, 1.2); l.position.copy(B(x, 21.4, 8.7)); l.target.position.copy(B(x, 14, 0)); scene.add(l, l.target); return l; });
+const wallW = [[-6, 0.5], [6, -0.5]].map(([x, s]) => { const l = new THREE.SpotLight(lin('#c9d6ee'), 0, 30, 0.7, 0.8, 1.2); l.position.copy(B(x, 15, 7)); l.target.position.copy(B(x * 0.3, 24, 4)); scene.add(l, l.target); return l; });
+const redA = new THREE.PointLight(lin('#ff1a10'), 0, 12, 2); redA.position.copy(B(0, -1.3, 2.4)); scene.add(redA);
+const redB = new THREE.PointLight(lin('#ff1a10'), 0, 18, 1.6); redB.position.copy(B(1.5, 31.6, 4.8)); scene.add(redB);
+const sparkL = new THREE.PointLight(lin('#ffb05a'), 0, 1.5, 2); scene.add(sparkL);
+const fieldL = new THREE.PointLight(lin('#ff2a1a'), 0, 6, 2); scene.add(fieldL);

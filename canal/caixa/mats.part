@@ -1,0 +1,54 @@
+const B = (x, y, z) => v3(x, z, -y);   // coordenadas do Blender -> three
+// céu noturno de chuva (fundo e reflexos): nuvens alaranjadas da cidade, prédios, neon magenta e ciano
+const envTex = ctex(1024, 512, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#07080d'); gr.addColorStop(0.28, '#16141c'); gr.addColorStop(0.46, '#2a2226'); gr.addColorStop(0.5, '#141216'); gr.addColorStop(0.62, '#09090b'); gr.addColorStop(1, '#050506');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const r = rng(5); for (let i = 0; i < 160; i++) { const x = r() * w, y = h * (0.12 + r() * 0.3), s = 30 + r() * 90; const c = g.createRadialGradient(x, y, 0, x, y, s); c.addColorStop(0, 'rgba(110,80,70,0.09)'); c.addColorStop(1, 'rgba(110,80,70,0)'); g.fillStyle = c; g.fillRect(x - s, y - s, 2 * s, 2 * s); }
+  for (let i = 0; i < 26; i++) { const x = r() * w, bw = 20 + r() * 50, top = h * (0.3 + r() * 0.15); g.fillStyle = '#0a0a0d'; g.fillRect(x, top, bw, h * 0.5 - top);
+    for (let k = 0; k < 14; k++) if (r() > 0.55) { g.fillStyle = 'rgba(255,200,140,' + (0.25 + r() * 0.5) + ')'; g.fillRect(x + 3 + r() * (bw - 8), top + 4 + r() * (h * 0.5 - top - 8), 3, 3); } }
+  g.fillStyle = 'rgba(255,40,170,0.95)'; g.fillRect(w * 0.27, h * 0.44, 40, 5); g.fillStyle = 'rgba(40,190,255,0.95)'; g.fillRect(w * 0.7, h * 0.455, 36, 4);
+  for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(255,190,120,0.9)'; g.fillRect(i * w / 8 + 40, h * 0.38, 14, 4); }
+}, true);
+envTex.mapping = THREE.EquirectangularReflectionMapping;
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromEquirectangular(envTex).texture;
+const skyTex = envTex.clone(); skyTex.needsUpdate = true; skyTex.mapping = THREE.EquirectangularReflectionMapping; scene.background = skyTex;
+const knitB = ctex(64, 64, (g, w, h) => { for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) { const v = 90 + ((x / 4 + y / 4) % 2) * 60; g.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; g.fillRect(x, y, 4, 4); } }, false);
+
+// ---------- materiais por nome (mapas PBR + AO assado); UV0 do Blender em metros ----------
+const MT = {
+  asphalt: { t: 'asphalt', rep: 1 / 4, ns: 1.0, env: 1.6 }, pavers: { t: 'pavers', rep: 1 / 2, ns: 0.8, env: 1.5 }, brick: { t: 'brick', rep: 1 / 2, ns: 1.0, env: 1.2 },
+  brickDark: { t: 'brickDark', rep: 1 / 2, ns: 0.8 }, curb: { t: 'curb', rep: 1, ns: 0.8, env: 1.2 }, granite: { t: 'granite', rep: 1, ns: 0.4, env: 1.6 },
+  stone: { t: 'stone', rep: 1, ns: 0.8 }, steel: { t: 'steel', rep: 2, ns: 0.4, env: 1.4 }, steelDark: { t: 'steelDark', rep: 1, ns: 0.6 }, keys: { t: 'steel', rep: 6, ns: 0.3, env: 1.4 },
+  safePaint: { t: 'safePaint', rep: 1, ns: 0.6, env: 1.1 }, shutter: { t: 'shutter', rep: 1, ns: 1.0, env: 1.2 }, cassette: { t: 'cassette', rep: 2, ns: 0.6 },
+  notesEdge: { t: 'notesEdge', rep: 4, ns: 0.6 }, tire: { t: 'tire', rep: 2, ns: 0.8 }, poleGrey: { t: 'poleGrey', rep: 1, ns: 0.5, env: 1.2 }, paintW: { t: 'paintW', rep: 1, ns: 0.5, env: 1.4 },
+  binGreen: { t: 'binGreen', rep: 1, ns: 0.6 }, grate: { t: 'grate', rep: 1 / 0.6, ns: 0.8 }, alu: { t: 'brushed', rep: 2, ns: 0.3, env: 1.4 },
+};
+function makeMat(name, objName) {
+  const d = MT[name]; let m;
+  if (d) {
+    const T = TX[d.t] || {}; m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 1, envMapIntensity: d.env || 1 });
+    const rep = (tx) => { if (!tx) return null; const c = tx.clone(); c.needsUpdate = true; c.repeat.set(d.rep, d.rep); return c; };
+    m.map = rep(T.c); m.roughnessMap = rep(T.r); m.metalnessMap = m.roughnessMap; if (!T.r) { m.roughness = 0.5; m.metalness = 0; }
+    if (T.n) { m.normalMap = rep(T.n); m.normalScale.set(d.ns || 1, -(d.ns || 1)); }
+  } else {
+    const std = (c, r, mt, extra) => Object.assign(new THREE.MeshStandardMaterial({ color: lin(c), roughness: r, metalness: mt }), extra || {});
+    const em = (c, k) => new THREE.MeshStandardMaterial({ color: 0x000000, emissive: lin(c), emissiveIntensity: k, roughness: 0.4 });
+    const S = {
+      glassDark: () => std('#0b0f14', 0.04, 0.3, { envMapIntensity: 2.0 }),
+      carGlass: () => std('#06080b', 0.03, 0.4, { envMapIntensity: 2.2 }),
+      carWhite: () => new THREE.MeshPhysicalMaterial({ color: lin('#e6e8ea'), roughness: 0.32, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.3 }),
+      carBlack: () => new THREE.MeshPhysicalMaterial({ color: lin('#0d0e10'), roughness: 0.35, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.3 }),
+      rim: () => std('#9a9ea3', 0.28, 1.0), chrome: () => std('#c9ccd0', 0.12, 1.0, { envMapIntensity: 1.6 }), blackPlastic: () => std('#121315', 0.45, 0.0),
+      wire: () => std('#1a1b1d', 0.5, 0.0, { emissive: lin('#ff3020'), emissiveIntensity: 0 }), sensorBox: () => std('#26292d', 0.42, 0.2, { emissive: lin('#ff3020'), emissiveIntensity: 0 }),
+      sensorWhite: () => std('#d4d6d2', 0.38, 0.0, { emissive: lin('#ff3020'), emissiveIntensity: 0 }),
+      dyeCart: () => std('#3b1a52', 0.35, 0.2, { emissive: lin('#b040ff'), emissiveIntensity: 0 }),
+      screen: () => em('#7ab8ff', 1.6), ledB: () => em('#3aa0ff', 4), ledG: () => em('#30ff70', 3), signLit: () => em('#f2f4ff', 2.6), winLit: () => em('#ffcf98', 0.9),
+      neonMag: () => em('#ff2fb0', 9), neonCyan: () => em('#2fd0ff', 9), lampSt: () => em('#fff1dc', 8), headLamp: () => em('#f6f2e6', 0.3), tailLamp: () => em('#ff2010', 0.4),
+      barRed: () => em('#ff1a10', 0.2), barBlue: () => em('#1a50ff', 0.2),
+    };
+    m = (S[name] || (() => new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.6 })))();
+  }
+  if (AOT[objName] && !m.isMeshBasicMaterial) { m.aoMap = AOT[objName]; m.aoMapIntensity = 1.0; }
+  m.name = name; return m;
+}

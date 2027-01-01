@@ -1,0 +1,83 @@
+// ===================== movimento natural (biblioteca compartilhada) =====================
+// trajetória suavizada (sem trancos de velocidade), fase da passada integrada pela distância,
+// marcha/corrida com quadril, tronco, braços com atraso, cabeça estabilizada, respiração e
+// transferência de peso parado; camadas de pose com atraso por junta (sobreposição).
+const TAU = 2 * PI;
+const nz = (t, s) => 0.5 * Math.sin(t * 1.13 + s) + 0.3 * Math.sin(t * 2.31 + s * 1.7) + 0.2 * Math.sin(t * 0.57 + s * 2.9);
+const bump = (u, c, w) => { let d = ((u / TAU - c) % 1 + 1.5) % 1 - 0.5; return Math.exp(-d * d / (2 * w * w)); };
+const cycleLen = (sp) => sp <= 1.3 ? 0.85 + 0.55 * sp / 1.3 : lerp(1.4, 2.7, clamp((sp - 1.3) / 3.2));
+const runOf = (sp) => sstep(2.0, 3.4, sp);
+function motionTable(MP, dur, w = 0.3) {
+  const H = 1 / 120, N = Math.ceil((dur + 1) * H ** -1), T = { H, N, x: new Float32Array(N), y: new Float32Array(N), r: new Float32Array(N), d: new Float32Array(N), ph: new Float32Array(N), sp: new Float32Array(N) };
+  const K = [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1].map(k => [k * w, Math.exp(-k * k * 2.2)]); const sw = K.reduce((a, k) => a + k[1], 0);
+  for (let i = 0; i < N; i++) { let x = 0, y = 0, r = 0, d = 0; const t = i * H;
+    for (const [o, g] of K) { const p = pathOf(MP, t + o); x += p.x * g; y += p.y * g; r += p.r * g; d += p.dist * g; }
+    T.x[i] = x / sw; T.y[i] = y / sw; T.r[i] = r / sw; T.d[i] = d / sw; }
+  for (let i = 0; i < N; i++) { const a = T.d[Math.max(0, i - 2)], b = T.d[Math.min(N - 1, i + 2)]; T.sp[i] = (b - a) / ((Math.min(N - 1, i + 2) - Math.max(0, i - 2)) * H); }
+  let ph = 0; for (let i = 0; i < N; i++) { T.ph[i] = ph; ph += TAU * T.sp[i] / cycleLen(T.sp[i]) * H; }
+  return T;
+}
+function motionAt(T, t) {
+  const f = clamp(t / T.H, 0, T.N - 1.001), i = Math.floor(f), k = f - i, L = (a) => a[i] + (a[i + 1] - a[i]) * k;
+  return { x: L(T.x), y: L(T.y), r: L(T.r), dist: L(T.d), ph: L(T.ph), sp: L(T.sp) };
+}
+// pose de marcha/corrida contínua. ph = fase (0 = calcanhar esquerdo toca o chão), sp = m/s, t = tempo, seed = personalidade
+function gait(ph, sp, t, seed = 0) {
+  const A = sstep(0.05, 0.9, sp), R = runOf(sp), Wk = 1 - R;
+  const leg = (u) => {
+    const hip = lerp(0.36, 0.62, R) * Math.cos(u) + lerp(0.06, 0.18, R) * bump(u, 0.75, 0.12) + 0.04;
+    const knee = lerp(0.05, 0.15, R) + lerp(0.24, 0.55, R) * bump(u, lerp(0.13, 0.2, R), 0.09) + lerp(1.05, 1.85, R) * bump(u, lerp(0.72, 0.68, R), lerp(0.12, 0.13, R));
+    const dorsi = 0.14 * bump(u, 0.4, 0.12) - lerp(0.32, 0.5, R) * bump(u, lerp(0.62, 0.45, R), 0.07) + 0.12 * bump(u, 0.88, 0.1) - 0.08 * bump(u, 0.04, 0.04) * Wk;
+    return [hip, knee, dorsi];
+  };
+  const [hL, kL, aL] = leg(ph), [hR, kR, aR] = leg(ph + PI);
+  const lag = 0.35, armA = lerp(0.32, 0.62, R), c = Math.cos(ph - lag);
+  const yaw = -lerp(0.11, 0.07, R) * Math.cos(ph), roll = lerp(0.055, 0.03, R) * Math.sin(ph);
+  const lean = lerp(0.05, 0.26, R);
+  const o = {
+    hpL: [-hL * A, 0, 0.02], hpR: [-hR * A, 0, -0.02], knL: [kL * A + 0.03, 0, 0], knR: [kR * A + 0.03, 0, 0], anL: [-aL * A, 0, 0], anR: [aR * -A, 0, 0],
+    shL: [armA * c * A + 0.04, 0, 0.1 + 0.03 * R], shR: [-armA * c * A + 0.04, 0, -0.1 - 0.03 * R],
+    elL: [-(lerp(0.2, 1.35, R) + 0.28 * Math.max(0, -c)) * (0.4 + 0.6 * A) - 0.12, 0, 0], elR: [-(lerp(0.2, 1.35, R) + 0.28 * Math.max(0, c)) * (0.4 + 0.6 * A) - 0.12, 0, 0],
+    wrL: [-0.1, 0, 0], wrR: [-0.1, 0, 0],
+    spine: [lean * A + 0.02, (lerp(0.16, 0.12, R) * Math.cos(ph)) * A, -roll * 0.6 * A], neck: [-lean * 0.45 * A, -0.5 * (lerp(0.16, 0.12, R) * Math.cos(ph) + yaw) * A, 0], head: [-lean * 0.25 * A, 0, roll * 0.3 * A],
+    rootYaw: yaw * A, rootRoll: roll * A,
+    sway: lerp(0.022, 0.008, R) * Math.sin(ph) * A,
+    bob: (Wk * (-0.016 * Math.cos(2 * ph)) + R * (0.035 * Math.cos(2 * (ph - 0.2 * TAU) + PI) - 0.03)) * A,
+    curlL: -0.45 - 0.5 * R, curlR: -0.45 - 0.5 * R,
+  };
+  // vivo quando parado: respiração, peso que passa de uma perna para a outra, cabeça que olha em volta
+  const I = 1 - A, br = Math.sin(TAU * 0.26 * t + seed), ws = nz(t * 0.33, seed + 3);
+  o.spine[0] += 0.014 * br; o.neck[0] -= 0.008 * br; o.shL[2] += 0.012 * br * 0.5; o.shR[2] -= 0.012 * br * 0.5;
+  if (I > 0) {
+    const wsL = Math.max(0, ws), wsR = Math.max(0, -ws);
+    o.knL[0] += I * 0.16 * wsR; o.knR[0] += I * 0.16 * wsL; o.anL[0] += -I * 0.08 * wsR; o.anR[0] += -I * 0.08 * wsL;
+    o.hpL[0] += -I * 0.06 * wsR; o.hpR[0] += -I * 0.06 * wsL;
+    o.sway += I * 0.03 * ws; o.rootRoll += I * 0.035 * ws; o.spine[2] -= I * 0.03 * ws; o.bob -= I * 0.012 * (wsL + wsR);
+    o.neck[1] += I * 0.12 * nz(t * 0.21, seed + 7); o.head[0] += I * 0.05 * nz(t * 0.27, seed + 11); o.head[1] += I * 0.08 * nz(t * 0.19, seed + 13);
+    o.shL[0] += I * 0.03 * nz(t * 0.4, seed + 5); o.shR[0] += I * 0.03 * nz(t * 0.37, seed + 9);
+  }
+  return o;
+}
+// atraso por junta: o tronco começa, ombros e cabeça seguem, cotovelos e punhos chegam por último
+const LAG = { spine: 0, hpL: 0, hpR: 0, knL: 0, knR: 0, anL: 0.02, anR: 0.02, neck: 0.05, sh: 0.06, shL: 0.06, shR: 0.06, head: 0.09, elL: 0.1, elR: 0.1, wrL: 0.13, wrR: 0.13 };
+// mistura uma pose de ação com janela (a,b,c,d) e atraso por junta; sobra = leve passagem do ponto no fim do gesto
+function layer(o, p, t, a, b, c, d, over = 0.08) {
+  const r = Object.assign({}, o);
+  for (const key in p) { const lg = LAG[key] || 0, tt = t - lg;
+    let k = win(tt, a, b, c, d); if (over && tt > a && tt < b + 0.5) { const u = clamp((tt - a) / (b - a + 0.25)); k += over * Math.sin(PI * u) * sstep(0.5, 1, u); }
+    const x = o[key], y = p[key];
+    if (Array.isArray(y)) { const xx = x || ZERO[key] || [0, 0, 0]; r[key] = xx.map((v, i) => v + (y[i] - v) * k); }
+    else if (typeof y === 'number') r[key] = (x || 0) + (y - (x || 0)) * k; }
+  return r;
+}
+// aplica a pose ao personagem com a raiz (posição, rumo, balanço do quadril)
+const _AX = v3(1, 0, 0), _AY = v3(0, 1, 0), _AZ = v3(0, 0, 1), _QT = new THREE.Quaternion();
+function placeRig(P, mp, pos, yaw, baseY) {
+  pose(P, mp);
+  // ordem: rumo (Y) -> inclinação (X) -> balanço (Z) -> giro em torno do eixo do corpo (Y local, para rolar deitado)
+  const q = P.root.quaternion.setFromAxisAngle(_AY, yaw + (mp.rootYaw || 0));
+  q.multiply(_QT.setFromAxisAngle(_AX, mp.rootPitch || 0)).multiply(_QT.setFromAxisAngle(_AZ, mp.rootRoll || 0)).multiply(_QT.setFromAxisAngle(_AY, mp.rootSpin || 0));
+  const rg = v3(Math.cos(yaw), 0, -Math.sin(yaw));
+  P.root.position.set(pos.x, baseY + (mp.bob || 0), pos.z).addScaledVector(rg, mp.sway || 0);
+  P.root.updateMatrixWorld(true);
+}

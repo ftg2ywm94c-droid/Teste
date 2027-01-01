@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Picada de abelha</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0c1118}
+#stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:50% 50%;overflow:hidden;background:#8fa77e}
+#stage canvas{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+#cap{position:absolute;left:100px;width:880px;top:1240px;height:110px;line-height:110px;text-align:center;
+  font:800 72px Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;letter-spacing:-0.5px;white-space:nowrap;
+  -webkit-text-stroke:4px rgba(18,14,16,.8);paint-order:stroke fill;text-shadow:0 6px 16px rgba(0,0,0,.5)}
+#restart{position:fixed;right:12px;bottom:12px;z-index:5;font:600 13px Inter,system-ui,sans-serif;color:#e8eef5;
+  background:rgba(20,28,40,.7);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="stage"><div id="cap"></div></div>
+<button id="restart">Recomeçar</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// "O que acontece quando uma abelha te pica?" - zack-d-films, modo macro foto-real.
+// Plano A (0 a 3.0): um plano contínuo, a abelha pousada no antebraço, a câmera avança devagar e depois rápido.
+//   0.97 a 1.2 raio-x: a pele fica translúcida e aparecem vasos e nervos. 1.35 a 2.2 ela curva o abdômen.
+//   2.2 a 2.8 o ferrão entra; 2.8 o brilho do veneno acende na ponta.
+// Corte seco em 3.0 -> Plano C: ângulo baixo do outro lado. Ela puxa, as farpas seguram a pele (3.0 a 3.7),
+//   ela se solta e voa (3.7); o ferrão fica com a bolsa de veneno bombeando; vermelhidão e inchaço sobem.
+// Realismo: pelos em camadas (shells), desfoque de lente macro feito à mão (sem add-ons), granulação e vinheta.
+(function () {
+'use strict';
+const W = 1080, H = 1920, SS = 1.5; // supersample para pelos finos sem serrilhado
+window.DURATION = 6;
+
+// ---------- fatos ----------
+const PUMP_SECONDS = 60;               // a bolsa de veneno continua bombeando por até cerca de 60 s
+const PUMP_MIN = PUMP_SECONDS / 60;    // -> "1 minuto"
+const CAPS = [
+  [0.9, 1.6, 'ela pousa em você'],
+  [1.6, 2.2, 'curva o abdômen'],
+  [2.2, 3.0, 'e crava o ferrão'],
+  [3.0, 3.7, 'as farpas prendem'],
+  [3.7, 4.6, 'o ferrão fica'],
+  [4.6, 5.3, 'bombeando veneno'],
+  [5.3, 6.01, 'por até ' + PUMP_MIN + ' minuto'],
+];
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const easeIO = (k) => (k = clamp(k), k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const easeOut = (k) => 1 - Math.pow(1 - clamp(k), 3);
+const easeIn = (k) => Math.pow(clamp(k), 2);
+function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const UP = v3(0, 1, 0);
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), qI = new THREE.Quaternion();
+const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
+
+// ---------- palco ----------
+const stage = document.getElementById('stage');
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')'; }
+addEventListener('resize', fit); fit();
+
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;   // aplicado ao render target; a correção de gama vem no pós
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.05, 200);
+
+// ---------- texturas ----------
+function ctex(w, h, draw, srgb = true, rep = [1, 1]) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); if (srgb) t.encoding = THREE.sRGBEncoding;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); t.anisotropy = 8; return t;
+}
+// fundo: jardim desfocado (bokeh), o pós-processamento desfoca ainda mais
+function gardenTex(seed, tint) {
+  return ctex(540, 960, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, w * 0.4, h);
+    gr.addColorStop(0, tint[0]); gr.addColorStop(0.35, tint[1]); gr.addColorStop(0.7, tint[2]); gr.addColorStop(1, tint[3]);
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const r = rng(seed);
+    for (let i = 0; i < 40; i++) { // folhagem escura
+      const x = r() * w, y = h * (0.15 + r() * 0.8), s = 40 + r() * 120;
+      const gg = g.createRadialGradient(x, y, 0, x, y, s); gg.addColorStop(0, 'rgba(40,70,35,0.35)'); gg.addColorStop(1, 'rgba(40,70,35,0)');
+      g.fillStyle = gg; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill();
+    }
+    for (let i = 0; i < 70; i++) { // bolhas de luz
+      const x = r() * w, y = r() * h * 0.75, s = 6 + r() * 26;
+      const cols = ['255,250,225', '220,245,190', '255,235,170', '200,230,255'];
+      const c = cols[Math.floor(r() * cols.length)]; const a = 0.12 + r() * 0.3;
+      g.fillStyle = 'rgba(' + c + ',' + a + ')'; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(' + c + ',' + a * 0.8 + ')'; g.lineWidth = 1.5; g.stroke();
+    }
+  });
+}
+const bgA = gardenTex(3, ['#e9f0e6', '#b9cfa2', '#7f9c64', '#5c7449']);
+const bgC = gardenTex(9, ['#f1f3e4', '#c8d8a8', '#8aa66c', '#647d4e']);
+scene.background = bgA;
+
+const skinMap = ctex(1024, 1024, (g, w, h) => {
+  g.fillStyle = '#c98d74'; g.fillRect(0, 0, w, h); const r = rng(11);
+  for (let i = 0; i < 1400; i++) { const c = r() < .45 ? '196,112,96' : r() < .5 ? '232,180,150' : '214,150,110'; const s = 15 + r() * 80;
+    const gg = g.createRadialGradient(0, 0, 0, 0, 0, s); gg.addColorStop(0, 'rgba(' + c + ',0.10)'); gg.addColorStop(1, 'rgba(' + c + ',0)');
+    g.save(); g.translate(r() * w, r() * h); g.fillStyle = gg; g.beginPath(); g.arc(0, 0, s, 0, 7); g.fill(); g.restore(); }
+  for (let i = 0; i < 2500; i++) { g.fillStyle = 'rgba(150,90,78,0.10)'; g.beginPath(); g.arc(r() * w, r() * h, 0.8 + r() * 0.8, 0, 7); g.fill(); }
+  for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(140,70,60,0.18)'; g.beginPath(); g.arc(r() * w, r() * h, 1.5 + r() * 2.5, 0, 7); g.fill(); } // sardas
+}, true, [10, 19]);
+const skinBump = ctex(1024, 1024, (g, w, h) => {
+  g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); const r = rng(12);
+  g.strokeStyle = 'rgba(50,50,50,0.16)'; g.lineWidth = 1.4;
+  for (let i = 0; i < 700; i++) { // vincos em losango da pele
+    const x = r() * w, y = r() * h, a = (r() < .5 ? 0.62 : -0.62) + (r() - .5) * .25, L = 30 + r() * 90;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke();
+  }
+  for (let i = 0; i < 7000; i++) { g.fillStyle = 'rgba(40,40,40,' + (0.15 + r() * 0.25) + ')'; g.beginPath(); g.arc(r() * w, r() * h, 0.8 + r() * 1.4, 0, 7); g.fill(); }
+}, false, [10, 19]);
+const thoraxMap = ctex(512, 512, (g, w, h) => {
+  g.fillStyle = '#2a1c12'; g.fillRect(0, 0, w, h); const r = rng(21);
+  for (let i = 0; i < 3000; i++) { g.fillStyle = r() < .5 ? 'rgba(10,6,4,0.35)' : 'rgba(110,80,45,0.3)'; g.fillRect(r() * w, r() * h, 4, 2); }
+});
+const headMap = ctex(256, 256, (g, w, h) => {
+  g.fillStyle = '#1c130c'; g.fillRect(0, 0, w, h); const r = rng(22);
+  for (let i = 0; i < 1500; i++) { g.fillStyle = r() < .5 ? 'rgba(5,3,2,0.4)' : 'rgba(110,85,55,0.25)'; g.fillRect(r() * w, r() * h, 3, 2); }
+});
+// abdômen: topo do canvas = base (perto da cintura), fundo = ponta. 6 tergitos.
+const bandAt = (s) => { const k = Math.min(5, Math.floor(s * 6)); return { k, f: s * 6 - k }; };
+const abdMap = ctex(256, 1024, (g, w, h) => {
+  for (let py = 0; py < h; py++) {
+    const { k, f } = bandAt(py / h);
+    let col = k < 3 ? [158, 98, 34] : [56, 36, 22];
+    if (k === 2) col = [120, 74, 30];
+    const edge = sstep(0.68, 0.86, f);
+    col = col.map((c, i) => Math.round(lerp(c, [30, 18, 10][i], edge)));
+    g.fillStyle = 'rgb(' + col.join(',') + ')'; g.fillRect(0, py, w, 1);
+  }
+  const r = rng(31);
+  for (let i = 0; i < 2500; i++) { g.fillStyle = r() < .5 ? 'rgba(20,12,6,0.12)' : 'rgba(240,200,130,0.08)'; g.fillRect(r() * w, r() * h, 2, 2); }
+});
+const fineBump = ctex(512, 512, (g, w, h) => {
+  g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); const r = rng(24);
+  for (let i = 0; i < 9000; i++) { g.fillStyle = r() < .5 ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.18)'; g.beginPath(); g.arc(r() * w, r() * h, 1 + r(), 0, 7); g.fill(); }
+}, false, [2, 4]);
+const eyeBump = ctex(512, 512, (g, w, h) => {
+  g.fillStyle = '#1a1a1a'; g.fillRect(0, 0, w, h); g.fillStyle = '#e6e6e6';
+  for (let y = 0; y < 80; y++) for (let x = 0; x < 80; x++) { g.beginPath(); g.arc((x + (y % 2) * 0.5) * w / 80, y * h / 80, 2.6, 0, 7); g.fill(); }
+}, false, [2, 2]);
+const wingAlpha = ctex(512, 192, (g, w, h) => {
+  g.fillStyle = '#2c2c2c'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#d0d0d0'; g.lineCap = 'round';
+  g.lineWidth = 5; g.beginPath(); g.moveTo(0, h * 0.5); g.quadraticCurveTo(w * 0.5, h * 0.1, w * 0.86, h * 0.2); g.stroke();
+  g.lineWidth = 2;
+  const L = [[0.02, 0.52, 0.55, 0.4, 0.7, 0.42], [0.05, 0.56, 0.45, 0.6, 0.62, 0.58], [0.1, 0.6, 0.4, 0.78, 0.55, 0.8], [0.45, 0.4, 0.5, 0.5, 0.45, 0.6],
+    [0.62, 0.42, 0.66, 0.5, 0.62, 0.58], [0.55, 0.8, 0.58, 0.7, 0.62, 0.58], [0.7, 0.42, 0.78, 0.3, 0.86, 0.2], [0.3, 0.45, 0.33, 0.55, 0.3, 0.68]];
+  for (const [x0, y0, cx, cy, x1, y1] of L) { g.beginPath(); g.moveTo(x0 * w, y0 * h); g.quadraticCurveTo(cx * w, cy * h, x1 * w, y1 * h); g.stroke(); }
+  const r = rng(43); g.fillStyle = 'rgba(120,120,120,0.5)'; // microtríquias
+  for (let i = 0; i < 4000; i++) g.fillRect(r() * w, r() * h, 1, 1);
+}, false);
+// fios de pelo para as camadas (shells): cada ponto é um fio; o centro mais claro faz o fio afinar na ponta
+function strandTex(seed, n, rmin, rmax, keep, rep) {
+  return ctex(512, 512, (g, w, h) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h); const r = rng(seed);
+    for (let i = 0; i < n; i++) {
+      const x = r() * w, y = r() * h; if (keep && !keep(y / h, r)) continue;
+      const v = Math.round(255 * (0.45 + 0.55 * r())); const rad = rmin + r() * (rmax - rmin);
+      const gg = g.createRadialGradient(x, y, 0, x, y, rad); gg.addColorStop(0, 'rgb(' + v + ',' + v + ',' + v + ')'); gg.addColorStop(1, 'rgb(0,0,0)');
+      g.fillStyle = gg; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
+    }
+  }, false, rep);
+}
+const furThorax = strandTex(81, 16000, 2.2, 4, null, [7, 4]);
+const furHead = strandTex(82, 9000, 2, 3.4, null, [5, 3]);
+// abdômen: pelos só na faixa clara do começo de cada tergito
+const furAbd = strandTex(83, 22000, 1.8, 3, (s, r) => { const { f } = bandAt(1 - s); return f < 0.26 || r() < 0.1; }, [10, 1]);
+const furLeg = strandTex(84, 9000, 2, 3.2, null, [3, 6]);
+function glowTex(stops) {
+  return ctex(256, 256, (g, w, h) => { const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); stops.forEach(([k, c]) => gr.addColorStop(k, c)); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+}
+
+// níveis de corte compartilhados para as camadas de pelo (poucos programas de shader)
+const FUR_LEVELS = 12;
+const furCut = (k) => 0.05 + 0.85 * Math.round(clamp(k) * (FUR_LEVELS - 1)) / (FUR_LEVELS - 1);
+function furMat(tex, colInner, colOuter, k) {
+  return new THREE.MeshStandardMaterial({ color: lin(colInner).lerp(lin(colOuter), k), alphaMap: tex, alphaTest: furCut(k), roughness: 0.92 });
+}
+
+// ---------- luzes ----------
+const key = new THREE.DirectionalLight(0xffe7c8, 2.3);
+key.position.set(-5, 10, 6); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 30 });
+key.target.position.set(0.3, 0.5, 0); scene.add(key); scene.add(key.target);
+const fillA = new THREE.DirectionalLight(0xdbe8f5, 0.4); fillA.position.set(5, 3, 8); scene.add(fillA);
+const fillC = new THREE.DirectionalLight(0xe2ecf5, 0.6); fillC.position.set(6, 4, -7); scene.add(fillC);
+const rim = new THREE.DirectionalLight(0xfff0d8, 1.5); rim.position.set(2, 6, -9); scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xdfeaf0, 0x6a5a40, 0.65));
+const glowLight = new THREE.PointLight(0xffb050, 0, 2.5, 2); scene.add(glowLight);
+
+// ---------- geometria da cena (abelha, ponto da picada) ----------
+const R = 3.3, LEN = 40;
+const skinY = (z) => Math.sqrt(Math.max(0, R * R - z * z)) - R;   // topo do braço em y = 0, eixo do braço ao longo de x
+const BASEY = -0.28;                  // corpo mais perto da pele
+const P = v3(0.05, 0.95, 0);          // cintura (pivô do abdômen), no corpo
+const PW = v3(P.x, P.y + BASEY, 0);   // cintura no mundo, parada
+const LA = 1.5;                       // comprimento do abdômen
+const THC = -22 * Math.PI / 180;      // abdômen curvado para picar
+const T = v3(PW.x + LA * Math.cos(THC), PW.y + LA * Math.sin(THC), 0); // ponta do abdômen curvado
+const D = v3(0.25, -0.97, 0).normalize();   // direção do ferrão
+const SL = 0.7;                             // comprimento do ferrão
+const S0 = T.clone().addScaledVector(D, T.y / -D.y); // onde o ferrão entra na pele
+const restAng = -0.16;
+const tugPw = v3(PW.x - 0.08, PW.y + 0.16, 0);
+const tearAng = Math.atan2(T.y - tugPw.y, T.x - tugPw.x), tearStr = T.distanceTo(tugPw) / LA;
+
+// ---------- pele (antebraço) com raio-x, vermelhidão e inchaço ----------
+const armGeo = new THREE.CylinderGeometry(R, R, LEN, 420, 800, true);
+armGeo.rotateZ(-Math.PI / 2); armGeo.translate(0, -R, 0);
+const skinU = { uBite: { value: S0.clone().setY(0) }, uBump: { value: 0 }, uBumpR: { value: 0.3 }, uRed: { value: 0 }, uRedR: { value: 0.6 }, uXray: { value: 0 } };
+const mSkin = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: skinMap, bumpMap: skinBump, bumpScale: 0.22, roughness: 0.58, clearcoat: 0.12, clearcoatRoughness: 0.45, transparent: true });
+mSkin.onBeforeCompile = (sh) => {
+  Object.assign(sh.uniforms, skinU);
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nuniform vec3 uBite; uniform float uBump; uniform float uBumpR; varying vec3 vSkP;')
+    .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 bd = position - uBite; float bg = exp(-dot(bd,bd)/(uBumpR*uBumpR));\nvec3 tng = bd - objectNormal*dot(bd,objectNormal);\nobjectNormal = normalize(objectNormal + uBump*bg*2.0*tng/(uBumpR*uBumpR));')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal*uBump*bg; vSkP = position;');
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', '#include <common>\nuniform vec3 uBite; uniform float uRed; uniform float uRedR; uniform float uXray; varying vec3 vSkP;')
+    .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 rd = vSkP - uBite; float rg = exp(-dot(rd,rd)/(uRedR*uRedR));\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62,0.09,0.08), clamp(uRed*rg,0.0,0.75));\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95,0.5,0.42), uXray*0.55);\ndiffuseColor.a = 1.0 - 0.5*uXray;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat fres = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0);\ntotalEmissiveRadiance += vec3(0.30,0.07,0.04)*fres + vec3(0.22,0.05,0.03)*fres*uXray + vec3(0.35,0.03,0.02)*uRed*rg;');
+};
+const arm = new THREE.Mesh(armGeo, mSkin); arm.receiveShadow = true; arm.renderOrder = 1; scene.add(arm);
+// tecido por baixo da pele (só aparece no raio-x): derme rosada e músculo vermelho mais fundo
+const mFlesh = new THREE.MeshStandardMaterial({ color: lin(0x8a2a24), emissive: lin(0x3a0806), roughness: 0.6 });
+const flesh = new THREE.Mesh(new THREE.CylinderGeometry(R - 1.0, R - 1.0, LEN, 160, 1, true).rotateZ(-Math.PI / 2).translate(0, -R, 0), mFlesh); scene.add(flesh);
+const mDermis = new THREE.MeshStandardMaterial({ color: lin(0xe8a090), emissive: lin(0x2a0a06), roughness: 0.7, transparent: true, opacity: 0.32, depthWrite: false });
+const dermis = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.42, R - 0.42, LEN, 200, 1, true).rotateZ(-Math.PI / 2).translate(0, -R, 0), mDermis);
+dermis.renderOrder = 0; scene.add(dermis);
+
+// pelinhos do braço (finos, escuros, deitados)
+const skinHairGeo = new THREE.CylinderGeometry(0.0012, 0.003, 1, 4, 1); skinHairGeo.translate(0, 0.5, 0);
+{
+  const N = 260; const im = new THREE.InstancedMesh(skinHairGeo, new THREE.MeshStandardMaterial({ color: lin(0x4a3428), roughness: 0.5 }), N);
+  const r = rng(51);
+  for (let i = 0; i < N; i++) {
+    let x, z; do { x = -5 + r() * 11; z = (r() - .5) * 5.2; } while (Math.hypot(x - S0.x, z) < 0.6);
+    const n = v3(0, Math.sqrt(R * R - z * z), z).normalize();
+    const d = n.clone().multiplyScalar(0.12).add(v3(0.9, 0, (r() - .5) * 0.5)).normalize();
+    _q.setFromUnitVectors(UP, d); _m.compose(v3(x, skinY(z) - 0.005, z), _q, v3(1, 0.12 + r() * 0.22, 1)); im.setMatrixAt(i, _m);
+  }
+  im.castShadow = true; im.frustumCulled = false; scene.add(im);
+}
+
+// ---------- vasos e nervos (raio-x) ----------
+const xrayGroup = new THREE.Group(); scene.add(xrayGroup);
+const mArtery = new THREE.MeshPhysicalMaterial({ color: lin(0x8a0c14), emissive: lin(0x3a0206), roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+const mVein = new THREE.MeshPhysicalMaterial({ color: lin(0x4a1e3c), emissive: lin(0x14040e), roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+const mNerve = new THREE.MeshStandardMaterial({ color: lin(0xe8d49a), emissive: lin(0xffc94a), emissiveIntensity: 0.1, roughness: 0.5 });
+const surfPt = (x, th, d) => v3(x, (R - d) * Math.cos(th) - R, (R - d) * Math.sin(th));
+function addTube(pts, r0, r1, mat, parent) {
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const seg = Math.max(8, pts.length * 4), rs = 10;
+  const geo = new THREE.TubeGeometry(curve, seg, 1, rs, false);
+  const pos = geo.attributes.position;
+  for (let i = 0; i <= seg; i++) {
+    const c = curve.getPointAt(i / seg); const rr = lerp(r0, r1, i / seg);
+    for (let j = 0; j <= rs; j++) { const k = i * (rs + 1) + j; const p = v3(pos.getX(k), pos.getY(k), pos.getZ(k)).sub(c).multiplyScalar(rr).add(c); pos.setXYZ(k, p.x, p.y, p.z); }
+  }
+  geo.computeVertexNormals();
+  parent.add(new THREE.Mesh(geo, mat));
+}
+{
+  const vr = rng(61);
+  const branch = (x, th, ang, len, rad, d, level, mat) => {
+    const pts = []; let a = ang, cx = x, cth = th; const step = 0.2; const n = Math.max(3, Math.round(len / step)); const kids = [];
+    for (let i = 0; i <= n; i++) {
+      pts.push(surfPt(cx, cth, d));
+      a += (vr() - .5) * 0.45; cx += Math.cos(a) * step; cth += Math.sin(a) * step / R; d = clamp(d + (vr() - .5) * 0.04, 0.35, 0.95);
+      if (level < 2 && i > 1 && i < n - 1 && vr() < (level ? 0.05 : 0.09)) kids.push([cx, cth, a + (vr() < .5 ? 1 : -1) * (0.5 + vr() * 0.6), len * (0.25 + vr() * 0.3), rad * 0.5, d + 0.03, level + 1, mat]);
+    }
+    addTube(pts, rad, rad * (level ? 0.3 : 0.8), mat, xrayGroup);
+    for (const k of kids) branch(...k);
+  };
+  // vaso principal passa ao lado da ponta do ferrão
+  const trunk = []; for (let x = -7; x <= 9.01; x += 0.25) trunk.push(surfPt(x, 0.13 + 0.05 * Math.sin(x * 0.6), 0.62 + 0.04 * Math.sin(x * 1.3)));
+  addTube(trunk, 0.11, 0.1, mArtery, xrayGroup);
+  for (const [x, a] of [[-2.5, 0.7], [0.2, -0.8], [3.2, 0.9], [5.5, -0.6]]) branch(x, 0.13 + 0.05 * Math.sin(x * 0.6), a, 3.2, 0.045, 0.65, 1, mArtery);
+  branch(-8, 0.6, 0.05, 16, 0.09, 0.7, 0, mVein);
+  branch(9, -0.45, Math.PI, 16, 0.08, 0.55, 0, mArtery);
+  branch(-8, -1.0, 0.03, 16, 0.1, 0.75, 0, mVein);
+  // terminações nervosas finas perto da picada
+  const nr = rng(67);
+  for (let j = 0; j < 7; j++) {
+    const a0 = j / 7 * Math.PI * 2 + nr() * 0.5; const pts = []; let ax = S0.x + Math.cos(a0) * 0.12, as = Math.sin(a0) * 0.12, a = a0;
+    for (let i = 0; i < 9; i++) { pts.push(surfPt(ax, as / R, 0.3 + 0.04 * Math.sin(i))); a += (nr() - .5) * 0.6; ax += Math.cos(a) * 0.18; as += Math.sin(a) * 0.18; }
+    addTube(pts, 0.008, 0.004, mNerve, xrayGroup);
+  }
+}
+
+// ---------- abelha ----------
+const bee = new THREE.Group(); scene.add(bee);
+const mThorax = new THREE.MeshStandardMaterial({ map: thoraxMap, roughness: 0.8 });
+const mHead = new THREE.MeshPhysicalMaterial({ map: headMap, bumpMap: fineBump, bumpScale: 0.08, roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.3 });
+const mEye = new THREE.MeshPhysicalMaterial({ color: lin(0x3a332c), roughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.35, bumpMap: eyeBump, bumpScale: 0.15 });
+const mAbd = new THREE.MeshPhysicalMaterial({ map: abdMap, emissiveMap: abdMap, emissive: lin(0x3a1c06), bumpMap: fineBump, bumpScale: 0.04, roughness: 0.5, clearcoat: 0.4, clearcoatRoughness: 0.35 });
+const mGuard = new THREE.MeshStandardMaterial({ color: lin(0xb8925a), roughness: 0.7 });
+const mLeg = new THREE.MeshPhysicalMaterial({ color: lin(0x2a1c12), roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.4 });
+const mDark = new THREE.MeshPhysicalMaterial({ color: lin(0x15100b), roughness: 0.35, clearcoat: 0.6 });
+const cast = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
+
+// camadas de pelo sobre um corpo (elipsoide): cada camada um pouco maior, cortando mais fios
+function shells(parent, geo, pos, scl, rot, N, h, tex, cIn, cOut, comb) {
+  for (let i = 1; i <= N; i++) {
+    const k = i / N; const m = new THREE.Mesh(geo, furMat(tex, cIn, cOut, k));
+    m.position.copy(pos).addScaledVector(comb, k); m.scale.copy(scl).multiplyScalar(1 + h * k); if (rot) m.rotation.copy(rot);
+    m.receiveShadow = true; parent.add(m);
+  }
+}
+const sph = new THREE.SphereGeometry(1, 64, 48);
+const thorax = cast(new THREE.Mesh(sph, mThorax)); thorax.scale.set(0.48, 0.42, 0.42); thorax.position.set(-0.4, 1.05, 0); bee.add(thorax);
+shells(bee, sph, thorax.position, thorax.scale, null, 14, 0.36, furThorax, 0x2a1a0e, 0xd4a462, v3(0.03, -0.015, 0));
+const head = cast(new THREE.Mesh(sph, mHead)); head.scale.set(0.22, 0.34, 0.34); head.position.set(-1.0, 0.98, 0); head.rotation.z = 0.2; bee.add(head);
+shells(bee, sph, head.position, head.scale, head.rotation, 6, 0.22, furHead, 0x2a1a10, 0xc8a878, v3(-0.01, -0.01, 0));
+for (const sx of [-1, 1]) {
+  const eye = cast(new THREE.Mesh(sph, mEye)); eye.scale.set(0.17, 0.3, 0.12); eye.position.set(-1.0, 1.04, sx * 0.27); eye.rotation.y = sx * 0.15; bee.add(eye);
+  const mand = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.14, 8), mDark); mand.position.set(-1.12, 0.66, sx * 0.06); mand.rotation.z = Math.PI + 0.3; bee.add(mand);
+}
+for (const [x, y, z] of [[-0.98, 1.31, 0], [-0.94, 1.28, 0.07], [-0.94, 1.28, -0.07]]) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 8), mEye); o.position.set(x, y, z); bee.add(o); }
+const petiole = cast(new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12), mDark)); petiole.position.copy(P); bee.add(petiole);
+// antenas (cotovelo)
+const antennae = [];
+for (const sx of [-1, 1]) {
+  const piv = new THREE.Group(); piv.position.set(-1.18, 1.12, sx * 0.07); bee.add(piv);
+  const pts = [v3(0, 0, 0), v3(-0.22, 0.2, sx * 0.07), v3(-0.36, 0.33, sx * 0.13), v3(-0.6, 0.28, sx * 0.25), v3(-0.8, 0.06, sx * 0.35), v3(-0.87, -0.17, sx * 0.38)];
+  piv.add(cast(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.019, 8, false), mDark)));
+  antennae.push({ piv, sx });
+}
+// abdômen: lathe com 6 tergitos brilhantes + faixas de pelo
+function rAbd(s) { let r = 0.39 * Math.pow(Math.sin(Math.PI * Math.min(1, s * 0.9 + 0.1)), 0.62); const f = (s * 6) % 1; r *= 0.93 + 0.07 * sstep(0, 0.8, f); return Math.max(0.003, r); }
+const prof = []; for (let i = 120; i >= 0; i--) { const s = i / 120; prof.push(new THREE.Vector2(rAbd(s), -s * LA)); }
+const abdGeo = new THREE.LatheGeometry(prof, 64);
+const abdPivot = new THREE.Group(); abdPivot.position.copy(P); bee.add(abdPivot);
+const abdMesh = cast(new THREE.Mesh(abdGeo, mAbd)); abdMesh.rotation.z = Math.PI / 2; abdPivot.add(abdMesh);
+for (let i = 1; i <= 7; i++) { const k = i / 7; const m = new THREE.Mesh(abdGeo, furMat(furAbd, 0x6a4a28, 0xe2c48c, k)); const s = 1 + 0.09 * k; m.scale.set(s, 1, s); m.receiveShadow = true; abdMesh.add(m); }
+
+// pelos longos de contorno (poucos, finos) no tórax e na cabeça
+const hairGeo = new THREE.ConeGeometry(0.004, 1, 4, 1); hairGeo.translate(0, 0.5, 0);
+function hairMesh(defs, mat, parent) {
+  const im = new THREE.InstancedMesh(hairGeo, mat, defs.length);
+  defs.forEach(([p, d, L, w], i) => { _q.setFromUnitVectors(UP, d.clone().normalize()); _m.compose(p, _q, v3(w, L, w)); im.setMatrixAt(i, _m); });
+  im.castShadow = true; im.frustumCulled = false; parent.add(im); return im;
+}
+{
+  const r = rng(71); const defs = []; const C = thorax.position, RA = thorax.scale;
+  for (let i = 0; i < 420; i++) {
+    const u = r() * Math.PI * 2, c = 1 - r() * 1.5, s = Math.sqrt(1 - c * c);
+    const n = v3(s * Math.cos(u), c, s * Math.sin(u));
+    const p = n.clone().multiply(RA).add(C);
+    const d = n.clone().divide(RA).normalize().add(v3(0.3 + (r() - .5) * .5, (r() - .5) * .4, (r() - .5) * .5));
+    defs.push([p, d, 0.16 + r() * 0.1, 1]);
+  }
+  hairMesh(defs, mGuard, bee);
+  const hd = []; const HC = head.position, HR = head.scale;
+  while (hd.length < 120) {
+    const u = r() * Math.PI * 2, c = 1 - r() * 2, s = Math.sqrt(1 - c * c);
+    const n = v3(s * Math.cos(u), c, s * Math.sin(u));
+    if ((Math.abs(n.z) > 0.55 && n.y > -0.4) || n.x > 0.3) continue;
+    hd.push([n.clone().multiply(HR).add(HC), n.clone().add(v3(-0.3, -0.1, 0)), 0.08 + r() * 0.06, 0.9]);
+  }
+  hairMesh(hd, mGuard, bee);
+}
+// pernas: segmentos afinando, com mangas de pelo e garras
+const segGeo = new THREE.CylinderGeometry(0.75, 1, 1, 12, 1); segGeo.translate(0, 0.5, 0);
+const jointGeo = new THREE.SphereGeometry(1, 12, 10);
+const clawGeo = new THREE.ConeGeometry(0.008, 0.06, 6); clawGeo.translate(0, 0.03, 0);
+const LEGDEF = [
+  { hip: [-0.62, 0.82, 0.12], knee: [-0.98, 1.0, 0.5], foot: [-1.38, 0.74], r: [0.06, 0.05, 0.03], fur: [0x5a4028, 0xc8a878] },
+  { hip: [-0.42, 0.76, 0.16], knee: [-0.4, 1.06, 0.8], foot: [-0.32, 1.14], r: [0.064, 0.054, 0.032], fur: [0x5a4028, 0xc8a878] },
+  { hip: [-0.2, 0.8, 0.15], knee: [0.22, 1.04, 0.74], foot: [0.86, 1.0], r: [0.066, 0.08, 0.034], fur: [0x6a4a28, 0xe0c088] },
+];
+const legs = [];
+for (const sx of [-1, 1]) for (const L of LEGDEF) {
+  const segs = [0, 1, 2].map(() => {
+    const m = cast(new THREE.Mesh(segGeo, mLeg)); bee.add(m);
+    const sleeves = [0.3, 0.6].map((k) => { const s = new THREE.Mesh(segGeo, furMat(furLeg, L.fur[0], L.fur[1], k)); bee.add(s); return { s, k }; });
+    return { m, sleeves };
+  });
+  const joints = [0, 1, 2].map(() => { const m = cast(new THREE.Mesh(jointGeo, mLeg)); bee.add(m); return m; });
+  const claws = [-1, 1].map(() => { const m = new THREE.Mesh(clawGeo, mDark); bee.add(m); return m; });
+  legs.push({ sx, L, segs, joints, claws });
+}
+function placeSeg(seg, a, b, r) {
+  const d = b.clone().sub(a); const len = Math.max(1e-4, d.length());
+  _q.setFromUnitVectors(UP, d.multiplyScalar(1 / len));
+  seg.m.position.copy(a); seg.m.quaternion.copy(_q); seg.m.scale.set(r, len, r);
+  for (const { s, k } of seg.sleeves) { s.position.copy(a); s.quaternion.copy(_q); s.scale.set(r * (1 + 1.8 * k), len, r * (1 + 1.8 * k)); }
+}
+function updateLegs(fly, t) {
+  for (const lg of legs) {
+    const { sx, L } = lg;
+    const hip = v3(L.hip[0], L.hip[1], sx * L.hip[2]);
+    const kneeS = v3(L.knee[0], L.knee[1], sx * L.knee[2]);
+    const fz = sx * L.foot[1];
+    const footS = v3(L.foot[0], skinY(fz) + 0.02, fz).sub(bee.position);
+    const ankS = kneeS.clone().lerp(footS, 0.62).add(v3(0, 0.09, 0));
+    const sw = Math.sin(t * 3 + L.hip[0] * 5 + sx) * 0.05;
+    const kneeF = v3(hip.x + 0.08, hip.y - 0.26, sx * (L.hip[2] + 0.22));
+    const ankF = kneeF.clone().add(v3(0.22, -0.3, sx * 0.05));
+    const footF = ankF.clone().add(v3(0.2 + sw, -0.28, 0));
+    const knee = kneeS.lerp(kneeF, fly), ank = ankS.lerp(ankF, fly), foot = footS.lerp(footF, fly);
+    placeSeg(lg.segs[0], hip, knee, L.r[0]); placeSeg(lg.segs[1], knee, ank, L.r[1]); placeSeg(lg.segs[2], ank, foot, L.r[2]);
+    lg.joints[0].position.copy(knee); lg.joints[0].scale.setScalar(L.r[0] * 0.95);
+    lg.joints[1].position.copy(ank); lg.joints[1].scale.setScalar(L.r[1] * 0.85);
+    lg.joints[2].position.copy(foot); lg.joints[2].scale.setScalar(L.r[2] * 1.1);
+    const fdir = foot.clone().sub(ank).normalize();
+    lg.claws.forEach((c, i) => { c.position.copy(foot); _q.setFromUnitVectors(UP, fdir.clone().add(v3(0, 0, (i ? 1 : -1) * 0.5)).normalize()); c.quaternion.copy(_q); });
+  }
+}
+// asas (anterior e posterior, 3 cópias para o borrão do bater)
+function wingGeo(shape) {
+  const g = new THREE.ShapeGeometry(shape, 24); g.computeBoundingBox(); const bb = g.boundingBox, p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - bb.min.x) / (bb.max.x - bb.min.x), (p.getY(i) - bb.min.y) / (bb.max.y - bb.min.y));
+  g.rotateX(-Math.PI / 2); return g;
+}
+const fwS = new THREE.Shape(); fwS.moveTo(0, 0); fwS.bezierCurveTo(0.3, 0.16, 0.9, 0.26, 1.3, 0.12); fwS.bezierCurveTo(1.42, 0.04, 1.38, -0.12, 1.2, -0.18); fwS.bezierCurveTo(0.8, -0.26, 0.3, -0.14, 0, 0);
+const hwS = new THREE.Shape(); hwS.moveTo(0, 0); hwS.bezierCurveTo(0.2, 0.1, 0.6, 0.16, 0.88, 0.08); hwS.bezierCurveTo(0.96, 0.0, 0.92, -0.12, 0.78, -0.16); hwS.bezierCurveTo(0.5, -0.2, 0.2, -0.1, 0, 0);
+const fwG = wingGeo(fwS), hwG = wingGeo(hwS);
+const mWing = new THREE.MeshPhysicalMaterial({ color: lin(0xe6e2da), alphaMap: wingAlpha, transparent: true, opacity: 1, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05, side: THREE.DoubleSide, depthWrite: false });
+const wings = [];
+for (const sx of [-1, 1]) for (const [geo, pos, fold, ph] of [[fwG, [-0.3, 1.4, 0.2], 0.12, 0], [hwG, [-0.12, 1.36, 0.2], 0.24, 0.6]]) {
+  const piv = new THREE.Group(); piv.position.set(pos[0], pos[1], sx * pos[2]); bee.add(piv);
+  const copies = [];
+  for (let k = 0; k < 3; k++) {
+    const holder = new THREE.Group(); piv.add(holder);
+    const m = new THREE.Mesh(geo, mWing.clone()); m.scale.z = -sx; m.rotation.z = 0.08; m.renderOrder = 5; holder.add(m);
+    copies.push({ holder, m });
+  }
+  wings.push({ sx, fold, ph, copies });
+}
+
+// ---------- ferrão, farpas, bolsa de veneno ----------
+const mSting = new THREE.MeshPhysicalMaterial({ color: lin(0x2a1a0e), roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 });
+const mSac = new THREE.MeshPhysicalMaterial({ color: lin(0xf0e6cc), roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.55, depthWrite: false, emissive: lin(0x3a2a08), emissiveIntensity: 0.6 });
+const mVenomIn = new THREE.MeshStandardMaterial({ color: lin(0xd8b25a), emissive: lin(0x6a4a10), emissiveIntensity: 0.6, roughness: 0.3 });
+const mMuscle = new THREE.MeshPhysicalMaterial({ color: lin(0xc88a7c), roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.2 });
+const sting = new THREE.Group(); scene.add(sting);
+sting.quaternion.setFromUnitVectors(UP, D.clone().negate()); // y local negativo = direção do ferrão
+const shaftGeo = new THREE.CylinderGeometry(0.028, 0.002, 1, 14, 1); shaftGeo.translate(0, -0.5, 0);
+const shaft = cast(new THREE.Mesh(shaftGeo, mSting)); sting.add(shaft);
+const barbGeo = new THREE.ConeGeometry(0.009, 0.06, 6, 1); barbGeo.translate(0, 0.03, 0);
+const NB = 18; const barbs = new THREE.InstancedMesh(barbGeo, mSting, NB); barbs.frustumCulled = false; sting.add(barbs);
+const barbDefs = []; for (let i = 0; i < NB; i++) barbDefs.push([0.3 + 0.64 * (i / (NB - 1)), i % 2 ? 1 : -1]);
+const bulb = cast(new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 14), mSting)); bulb.position.set(0, 0.02, 0); bulb.scale.set(1, 1.3, 1); sting.add(bulb);
+const sac = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 30), mSac); sac.position.set(0, 0.19, 0); sac.renderOrder = 4; sting.add(sac);
+const venomIn = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), mVenomIn); venomIn.position.copy(sac.position); sting.add(venomIn);
+const muscles = [-1, 1].map((s) => { const m = cast(new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), mMuscle)); m.position.set(s * 0.06, 0.08, 0.02); m.rotation.z = s * 0.4; sting.add(m); return m; });
+const strand = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([v3(0, 0.3, 0), v3(-0.04, 0.38, 0.03), v3(0.02, 0.46, 0.0), v3(-0.02, 0.53, -0.02)]), 20, 0.006, 6, false), mMuscle);
+sting.add(strand);
+
+// gotas de veneno
+const NV = 46;
+const ven = new THREE.InstancedMesh(new THREE.SphereGeometry(0.016, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe2a0, transparent: true, opacity: 0.9, toneMapped: false }), NV);
+ven.renderOrder = 3; ven.frustumCulled = false; scene.add(ven);
+const vDefs = []; { const r = rng(5); for (let i = 0; i < NV; i++) { const a = r() * Math.PI * 2, el = (r() - .5) * 1.2; vDefs.push({ off: r(), sp: 0.55 + r() * 0.35, dir: v3(Math.cos(a) * Math.cos(el), Math.sin(el) * 0.6 - 0.1, Math.sin(a) * Math.cos(el)).normalize(), dist: 0.18 + r() * 0.42, size: 0.6 + r() * 0.8 }); } }
+
+// brilhos (sprites aditivos)
+function sprite(tex, order) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true, toneMapped: false })); s.renderOrder = order; scene.add(s); return s; }
+const glowCore = sprite(glowTex([[0, 'rgba(255,250,230,1)'], [0.2, 'rgba(255,220,140,0.8)'], [0.5, 'rgba(255,150,60,0.3)'], [1, 'rgba(255,90,30,0)']]), 11);
+const glowHalo = sprite(glowTex([[0, 'rgba(255,200,120,0.4)'], [0.45, 'rgba(255,130,50,0.16)'], [1, 'rgba(255,80,30,0)']]), 10);
+const cloud = sprite(glowTex([[0, 'rgba(255,210,110,0.4)'], [0.5, 'rgba(255,160,70,0.15)'], [1, 'rgba(255,120,40,0)']]), 9);
+
+// ---------- pós: lente macro (profundidade de campo), vinheta, granulação ----------
+const rt = new THREE.WebGLRenderTarget(Math.round(W * SS), Math.round(H * SS), { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+rt.depthTexture = new THREE.DepthTexture(Math.round(W * SS), Math.round(H * SS)); rt.depthTexture.type = THREE.UnsignedIntType;
+const post = new THREE.ShaderMaterial({
+  uniforms: { tColor: { value: rt.texture }, tDepth: { value: rt.depthTexture }, uOut: { value: new THREE.Vector2(W, H) },
+    uNear: { value: camera.near }, uFar: { value: camera.far }, uFocus: { value: 5 }, uK: { value: 34 }, uMax: { value: 22 }, uSeed: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: [
+    'uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uOut; uniform float uNear, uFar, uFocus, uK, uMax, uSeed; varying vec2 vUv;',
+    'float vz(vec2 uv){ float z = texture2D(tDepth, uv).x * 2.0 - 1.0; return 2.0*uNear*uFar/(uFar + uNear - z*(uFar - uNear)); }',
+    'float coc(vec2 uv){ float z = vz(uv); return min(uMax, uK*abs(z - uFocus)/z); }',
+    'float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + uSeed)*43758.5453); }',
+    'void main(){',
+    '  vec2 px = 1.0/uOut; float c0 = coc(vUv);',
+    '  vec3 col = 0.25*(texture2D(tColor, vUv + px*vec2(-.25,-.25)).rgb + texture2D(tColor, vUv + px*vec2(.25,-.25)).rgb + texture2D(tColor, vUv + px*vec2(-.25,.25)).rgb + texture2D(tColor, vUv + px*vec2(.25,.25)).rgb);',
+    '  if (c0 > 0.7) { float ws = 1.0;',
+    '    for (int i = 0; i < 40; i++) { float fi = float(i) + 0.5; float r = sqrt(fi/40.0)*c0; float a = fi*2.39996323;',
+    '      vec2 uv = vUv + vec2(cos(a), sin(a))*r*px; vec3 s = texture2D(tColor, uv).rgb; float cs = coc(uv);',
+    '      float w = smoothstep(r - 1.5, r + 0.5, cs); float l = dot(s, vec3(0.299,0.587,0.114)); w *= 1.0 + 3.0*smoothstep(0.7, 1.0, l);',
+    '      col += s*w; ws += w; }',
+    '    col /= ws; }',
+    '  vec2 q = vUv - 0.5; q.x *= 0.62; col *= 1.0 - 0.3*smoothstep(0.2, 0.75, length(q));',
+    '  col = pow(max(col, 0.0), vec3(1.0/2.2));',
+    '  col = mix(col, col*vec3(1.03,1.0,0.95), 0.6);',
+    '  col += (hash(floor(vUv*uOut)) - 0.5)*0.035;',
+    '  gl_FragColor = vec4(col, 1.0);',
+    '}'].join('\n'),
+  depthTest: false, depthWrite: false,
+});
+const postScene = new THREE.Scene(); const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
+
+// ---------- legendas ----------
+const capEl = document.getElementById('cap'); let lastCap = null;
+function setCap(t) { const c = CAPS.find(([a, b]) => t >= a && t < b); const s = c ? c[2] : ''; if (s !== lastCap) { capEl.textContent = s; lastCap = s; } }
+
+// ---------- câmeras ----------
+const KK = [[0, 0], [0.9, 0.12], [1.2, 0.2], [1.6, 0.3], [2.2, 0.68], [2.8, 0.88], [3.0, 0.9]];
+function keyK(t) { for (let i = 0; i < KK.length - 1; i++) if (t < KK[i + 1][0]) { const [a0, k0] = KK[i], [a1, k1] = KK[i + 1]; const u = (t - a0) / (a1 - a0); return k0 + (k1 - k0) * (u * u * (3 - 2 * u) * 0.5 + u * 0.5); } return KK[KK.length - 1][1]; }
+function camLerp(p0, l0, p1, l1, k, fov) {
+  const look = l0.clone().lerp(l1, k);
+  const d0 = p0.clone().sub(l0), d1 = p1.clone().sub(l1);
+  const dist = Math.exp(lerp(Math.log(d0.length()), Math.log(d1.length()), k));
+  const dir = d0.normalize().lerp(d1.normalize(), k).normalize();
+  camera.position.copy(look).addScaledVector(dir, dist);
+  camera.up.set(0, 1, 0); camera.fov = fov; camera.lookAt(look);
+  return dist;
+}
+const A0p = v3(0.2, 2.6, 18), A0l = v3(-0.15, 0.6, 0), A1p = v3(2.25, 0.48, 4.4), A1l = v3(1.45, -0.42, 0);
+const C0p = v3(4.6, 1.5, -6.4), C0l = v3(0.95, 0.0, 0), C1p = v3(3.1, 0.5, -4.1), C1l = v3(1.5, -0.42, 0);
+
+// ---------- seek: cada quadro é função só de t ----------
+window.seek = function (tt) {
+  const t = ((tt % 6) + 6) % 6;
+  const A = t < 3.0;
+  let bx = 0, by = 0, bz = 0, rz = 0;
+  let curl = 0, e = 0, xray = 0, glowK = 0, venom = 0, flap = 0, spread = 0, red = 0, swell = 0, tent = 0, ratchet = 0, fly = 0, torn = 0, pulse = 0.5;
+  const breath = Math.sin(t * 2.4) * 0.008;
+
+  if (A) {
+    by = 0.24 * (1 - easeOut(t / 0.6)) + breath;           // termina de pousar
+    spread = 1 - sstep(0.3, 0.62, t); flap = 1 - sstep(0.36, 0.62, t);
+    curl = easeIO((t - 1.35) / 0.85);                        // curva o abdômen até 2.2
+    e = easeIO((t - 2.2) / 0.6);                             // ferrão entra até 2.8
+    xray = sstep(0.97, 1.2, t);
+    glowK = sstep(2.76, 2.82, t) * (0.6 + 0.4 * easeOut((t - 2.8) / 0.2)) * (1 + 0.06 * Math.sin(t * 20));
+    venom = sstep(2.82, 3.0, t);
+  } else {
+    curl = 1; e = 1; xray = 0.75; venom = 1; glowK = 1;
+    torn = t >= 3.7 ? 1 : 0;
+    const tug = sstep(3.0, 3.3, t) * (1 - torn);
+    bx = -0.08 * tug; by = 0.16 * tug + 0.022 * Math.sin(t * 2 * Math.PI * 9) * tug + breath * (1 - tug);
+    flap = sstep(3.0, 3.12, t); spread = flap;
+    tent = 0.11 * sstep(3.0, 3.35, t) * (1 - sstep(3.7, 3.9, t)); // a pele é puxada pelas farpas
+    if (torn) {
+      const f = t - 3.7; const k = easeIn(f / 1.3);
+      bx = -0.08 - 3.4 * k - 0.25 * f; by = 0.16 + 0.32 * easeOut(f / 0.3) + 4.4 * k; bz = 1.0 * k;
+      rz = -0.4 * easeOut(f / 0.6); fly = easeIO(f / 0.35);
+      pulse = 0.5 + 0.5 * Math.sin(2 * Math.PI * 2.4 * f - Math.PI / 2);
+    }
+    red = 0.7 * sstep(4.1, 5.5, t);
+    swell = 0.2 * easeOut((t - 4.3) / 1.7);
+    ratchet = 0.07 * easeIO((t - 3.8) / 2.2);                 // as farpas fazem o ferrão afundar um pouco
+  }
+
+  bee.position.set(bx, by + BASEY, bz); bee.rotation.set(0, 0, rz);
+
+  // abdômen
+  let ang, str = 1;
+  if (!torn) {
+    const Pw = v3(bx + PW.x, by + PW.y, bz);
+    const tgt = v3(Pw.x + LA * Math.cos(restAng), Pw.y + LA * Math.sin(restAng), 0).lerp(T, curl);
+    const d = tgt.sub(Pw); ang = Math.atan2(d.y, d.x); str = d.length() / LA;
+  } else {
+    const k = easeOut((t - 3.7) / 0.45); ang = lerp(tearAng, restAng, k); str = lerp(tearStr, 1, k);
+  }
+  abdPivot.rotation.z = ang; abdMesh.scale.set(1, str, 1);
+
+  updateLegs(fly, t);
+  for (const a of antennae) a.piv.rotation.set(a.sx * 0.05 * Math.sin(t * 2.6 + a.sx), 0, 0.08 * Math.sin(t * 3.1 + a.sx * 1.3));
+
+  for (const w of wings) w.copies.forEach(({ holder, m }, k) => {
+    const yaw = -w.sx * (w.fold + spread * 1.05);
+    const ph = Math.sin(t * 2 * Math.PI * 13 + k * 2.1 + w.ph);
+    const stroke = flap * (0.75 * ph + (k - 1) * 0.45);
+    holder.rotation.set(-w.sx * stroke, yaw, 0);
+    m.visible = k === 0 || flap > 0.01;
+    m.material.opacity = k === 0 ? lerp(1, 0.5, flap) : 0.4 * flap;
+  });
+
+  // ferrão
+  const lift = tent + swell;
+  const base = T.clone().addScaledVector(D, ratchet); base.y += lift;
+  sting.position.copy(base);
+  const vis = SL * e;
+  shaft.visible = e > 0.001; shaft.scale.set(1, Math.max(vis, 0.001), 1);
+  barbDefs.forEach(([f, side], i) => {
+    const y = f * SL; const on = e > 0.001 && y <= vis;
+    const rs = lerp(0.028, 0.002, clamp(y / Math.max(vis, 1e-3)));
+    _q.setFromUnitVectors(UP, v3(side * 0.5, 1, 0).normalize());
+    _m.compose(v3(side * rs * 0.85, -y, 0), _q, on ? v3(1, 1, 1) : v3(0, 0, 0)); barbs.setMatrixAt(i, _m);
+  });
+  barbs.instanceMatrix.needsUpdate = true;
+  const em = torn ? easeOut((t - 3.7) / 0.2) : 0;
+  bulb.visible = sac.visible = venomIn.visible = strand.visible = torn === 1;
+  muscles.forEach((m) => { m.visible = torn === 1; m.scale.set(0.03 * em, 0.07 * em * (1 - 0.1 * pulse), 0.03 * em); });
+  sac.scale.set(0.1 * em * (1 - 0.16 * pulse), 0.13 * em * (1 - 0.1 * pulse), 0.1 * em * (1 - 0.16 * pulse));
+  venomIn.scale.copy(sac.scale).multiplyScalar(0.72);
+  strand.scale.setScalar(Math.max(em, 0.001));
+  mVenomIn.emissiveIntensity = 0.4 + 0.6 * pulse;
+  const tip = base.clone().addScaledVector(D, vis);
+
+  // brilho do veneno
+  const gs = A ? 0.1 + 0.15 * glowK : 0.22 * (1 + 0.15 * pulse);
+  glowCore.visible = glowHalo.visible = glowK > 0;
+  glowCore.position.copy(tip); glowCore.scale.set(gs, gs, 1); glowCore.material.opacity = clamp(glowK);
+  glowHalo.position.copy(tip); glowHalo.scale.set(gs * 2.2, gs * 2.2, 1); glowHalo.material.opacity = 0.6 * clamp(glowK);
+  cloud.visible = !A;
+  const cs = (0.45 + 0.6 * sstep(3.0, 6.0, t)) * (1 + 0.08 * pulse);
+  cloud.position.copy(tip); cloud.scale.set(cs, cs * 0.75, 1); cloud.material.opacity = 0.3 + 0.12 * pulse;
+  glowLight.position.copy(tip).add(v3(0, 0.25, 0)); glowLight.intensity = 2.0 * glowK * (A ? 1 : 0.8 + 0.4 * pulse);
+
+  ven.visible = venom > 0;
+  if (venom > 0) {
+    const spreadK = A ? 0.4 : lerp(0.5, 1.2, sstep(3.0, 6.0, t));
+    vDefs.forEach((d, i) => {
+      const u = (d.off + t * d.sp) % 1; let p, s;
+      if (u < 0.4) { p = base.clone().addScaledVector(D, vis * (u / 0.4)); s = 0.7; }
+      else { const q = (u - 0.4) / 0.6; p = tip.clone().addScaledVector(d.dir, d.dist * spreadK * easeOut(q)); s = 1 - q * 0.85; }
+      s *= venom * d.size;
+      _m.compose(p, qI, v3(s, s, s)); ven.setMatrixAt(i, _m);
+    });
+    ven.instanceMatrix.needsUpdate = true;
+  }
+
+  // pele
+  skinU.uXray.value = xray; mSkin.depthWrite = xray < 0.5;
+  xrayGroup.visible = flesh.visible = dermis.visible = xray > 0;
+  mDermis.opacity = 0.32 * xray;
+  xrayGroup.position.y = A ? -0.15 * (1 - sstep(0.97, 1.25, t)) : 0;
+  if (tent > 1e-4) { skinU.uBump.value = tent; skinU.uBumpR.value = 0.2; } else { skinU.uBump.value = swell; skinU.uBumpR.value = 0.75; }
+  skinU.uRed.value = red; skinU.uRedR.value = lerp(0.5, 0.95, sstep(4.0, 6.0, t));
+  mNerve.emissiveIntensity = A ? 0.1 : 0.1 + 0.9 * sstep(3.2, 3.9, t) * (0.6 + 0.4 * pulse);
+
+  // câmera + foco
+  let focus;
+  if (A) {
+    const k = keyK(t);
+    focus = camLerp(A0p, A0l, A1p, A1l, k, lerp(28, 34, k));
+    camera.rotateZ(0.03);
+    scene.background = bgA;
+  } else {
+    const u = clamp((t - 3.0) / 3.0); const k = 0.5 * u + 0.5 * u * u * (3 - 2 * u);
+    focus = camLerp(C0p, C0l, C1p, C1l, k, lerp(34, 31, k));
+    camera.rotateZ(-0.04);
+    scene.background = bgC;
+  }
+  camera.updateProjectionMatrix();
+  post.uniforms.uFocus.value = focus;
+  post.uniforms.uSeed.value = Math.floor(t * 30) * 0.731;
+
+  setCap(t);
+  renderer.setRenderTarget(rt); renderer.render(scene, camera);
+  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+};
+
+// ---------- reprodução ----------
+let t0 = performance.now();
+document.getElementById('restart').addEventListener('click', () => { t0 = performance.now(); });
+window.seek(0);
+if (!/[?&]render\b/.test(location.search)) {
+  const frame = (now) => { window.seek(((now - t0) / 1000) % window.DURATION); requestAnimationFrame(frame); };
+  requestAnimationFrame(frame);
+}
+window.__ready = true;
+})();
+</script>
+</body>
+</html>

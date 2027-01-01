@@ -1,0 +1,43 @@
+const B = (x, y, z) => v3(x, z, -y);   // coordenadas do Blender -> three
+// céu de fim de tarde de inverno: azul frio no alto, faixa pêssego e o sol baixo atrás dos pinheiros
+const SUN_DIR = v3(-0.62, 0.11, -1).normalize();
+const envTex = ctex(2048, 1024, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h);
+  [[0, '#2c3c66'], [0.2, '#56709c'], [0.36, '#9fb0c8'], [0.44, '#e7c8ae'], [0.48, '#f6b88a'], [0.5, '#e9a77e'], [0.52, '#7d7e8c'], [0.7, '#c9cfda'], [1, '#e2e6ee']].forEach(([o, c]) => gr.addColorStop(o, c));
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const u = (Math.atan2(SUN_DIR.z, SUN_DIR.x) / (2 * PI) + 0.5) * w, v = (0.5 - Math.asin(SUN_DIR.y) / PI) * h;
+  for (const [r, a, c] of [[520, 0.35, '255,170,110'], [180, 0.6, '255,200,140'], [40, 1, '255,240,210'], [14, 1, '255,252,240']]) {
+    const gg = g.createRadialGradient(u, v, 0, u, v, r); gg.addColorStop(0, 'rgba(' + c + ',' + a + ')'); gg.addColorStop(1, 'rgba(' + c + ',0)'); g.fillStyle = gg; g.fillRect(u - r, v - r, 2 * r, 2 * r); }
+  const R = rng(9); for (let i = 0; i < 70; i++) { const x = R() * w, y = h * (0.18 + R() * 0.2), s = 60 + R() * 220; g.fillStyle = 'rgba(255,215,190,' + (0.03 + R() * 0.05) + ')'; g.beginPath(); g.ellipse(x, y, s, s * 0.14, 0, 0, 2 * PI); g.fill(); }
+  // silhueta distante de mata no horizonte
+  g.fillStyle = '#5a5f6e'; for (let x = 0; x < w; x += 7) { const hh = 4 + 6 * Math.abs(Math.sin(x * 0.013)) + 5 * R(); g.beginPath(); g.moveTo(x - 6, h * 0.5 + 1); g.lineTo(x, h * 0.5 - hh); g.lineTo(x + 6, h * 0.5 + 1); g.fill(); }
+}, true);
+envTex.mapping = THREE.EquirectangularReflectionMapping;
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromEquirectangular(envTex).texture;
+const skyTex = envTex.clone(); skyTex.needsUpdate = true; skyTex.mapping = THREE.EquirectangularReflectionMapping; scene.background = skyTex;
+const knitB = ctex(64, 64, (g, w, h) => { for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) { const v = 90 + ((x / 4 + y / 4) % 2) * 60; g.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; g.fillRect(x, y, 4, 4); } }, false);
+
+// ---------- materiais por nome (mapas PBR + AO assado); UV0 do Blender em metros ----------
+const MT = {
+  ice: { t: 'ice', rep: 1 / 4, ns: 0.7, env: 1.5 }, snow: { t: 'snow', rep: 1 / 2, ns: 0.9, env: 0.6 }, bark: { t: 'bark', rep: 1, ns: 1.2 },
+  rock: { t: 'rock', rep: 1, ns: 1.0 }, pine: { t: 'needle', rep: 2, ns: 1.0 }, reed: { t: 'reed', rep: 1, ns: 0.5 },
+};
+function makeMat(name, objName) {
+  const d = MT[name]; let m;
+  if (d) {
+    const T = TX[d.t] || {}; m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 1, envMapIntensity: d.env || 1 });
+    const rep = (tx) => { if (!tx) return null; const c = tx.clone(); c.needsUpdate = true; c.repeat.set(d.rep, d.rep); return c; };
+    m.map = rep(T.c); m.roughnessMap = rep(T.r); m.metalnessMap = m.roughnessMap; if (!T.r) { m.roughness = 0.5; m.metalness = 0; }
+    if (T.n) { m.normalMap = rep(T.n); m.normalScale.set(d.ns || 1, -(d.ns || 1)); }
+    if (name === 'pine') { m.vertexColors = true; m.onBeforeCompile = (s) => {   // neve por cima dos galhos (cor do vértice R = neve)
+      s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', 'float snowK = vColor.r; diffuseColor.rgb = mix(diffuseColor.rgb * (0.75 + 0.5 * vColor.g), vec3(0.86, 0.9, 0.96), snowK);')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.65, vColor.r);'); }; }
+  } else {
+    const std = (c, r, mt, extra) => Object.assign(new THREE.MeshStandardMaterial({ color: lin(c), roughness: r, metalness: mt }), extra || {});
+    const S = { bed: () => std('#0a1214', 0.9, 0) };
+    m = (S[name] || (() => new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.6 })))();
+  }
+  if (AOT[objName] && !m.isMeshBasicMaterial) { m.aoMap = AOT[objName]; m.aoMapIntensity = 1.0; }
+  m.name = name; return m;
+}

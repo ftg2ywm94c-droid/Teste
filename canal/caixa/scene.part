@@ -1,0 +1,130 @@
+// ---------- o cenário (Blender) ----------
+const PR = await parseGLB(b64buf(STREET), { plain: true, make: makeMat });
+scene.add(PR.root);
+const N = PR.nodes;
+const meshesOf = (name) => { const out = []; if (N[name]) N[name].traverse(o => { if (o.isMesh) out.push(o); }); return out; };
+const matOf = (name) => meshesOf(name)[0].material;
+PR.root.updateMatrixWorld(true);
+['road', 'side', 'lines', 'drains', 'gutterGrate', 'winGlass', 'bldgWin', 'lampGlow', 'neonA', 'neonB', 'screen', 'fasciaLed', 'cardLed', 'atmSign', 'sideFar']
+  .forEach(k => meshesOf(k).forEach(m => { m.castShadow = false; }));
+const FY = 1.44, SY0 = 1.52, SY1 = 2.38, SZ0 = 0.31, SZ1 = 0.95;
+// pivôs: painel inferior (cai), porta do cofre (dobradiça), porta da viatura, rodas
+function pivot(name, p) { const o = N[name]; const g = new THREE.Group(); g.position.copy(p); o.parent.add(g); o.updateMatrixWorld(true); const wp = o.getWorldPosition(v3(0, 0, 0)); g.updateMatrixWorld(true); g.add(o); o.position.copy(g.worldToLocal(wp)); return g; }
+const lowPv = pivot('fasciaLow', B(0, FY, 0.3)); const lipPv = N.fasciaLowLip; lowPv.add(lipPv); lipPv.position.copy(lowPv.worldToLocal(B(0, FY - 0.003, 0.9425)));
+const doorPv = pivot('safeDoor', B(-0.39, SY0 - 0.0175, 0.63));
+['safeDial', 'bolts'].forEach(n => { const o = N[n]; o.updateMatrixWorld(true); const wp = o.getWorldPosition(v3(0, 0, 0)); doorPv.add(o); o.position.copy(doorPv.worldToLocal(wp)); });
+const car = N.car; const carDoor = N.carDoor; const wheels = [0, 1, 2, 3].map(k => N['wheel' + k]);
+carDoor.rotation.order = 'YXZ';
+
+// ---------- raio-x: casca fresnel + material original desvanecendo ----------
+const ghostM = (col) => new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 }, uC: { value: lin(col) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform float uK; uniform vec3 uC; varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); f = pow(f, 2.2); gl_FragColor = vec4(uC * (0.018 + 0.42 * f) * uK, 1.0); }' });
+function xray(names, col) {
+  const list = []; const gm = ghostM(col || '#7fc4ff');
+  names.forEach(nm => meshesOf(nm).forEach(m => { m.material = m.material.clone(); const g = new THREE.Mesh(m.geometry, gm); g.renderOrder = 6; g.visible = false; g.frustumCulled = false; m.add(g); list.push({ m, g, cs: m.castShadow }); }));
+  return { list, set(k) { gm.uniforms.uK.value = k; for (const e of list) { const on = k > 0.002; e.g.visible = on; e.m.material.transparent = on; e.m.material.opacity = 1 - 0.97 * k; e.m.material.depthWrite = k < 0.5; e.m.castShadow = e.cs && k < 0.4; e.m.visible = k < 0.995; } } };
+}
+const XFRONT = xray(['wallATM', 'fascia', 'fasciaLow', 'fasciaLowLip', 'bezel', 'screen', 'hood', 'hoodSides', 'shelf', 'keys', 'cardSlot', 'receipt', 'privacy', 'camDome', 'fasciaLed', 'trimATM', 'trimFrame', 'unit', 'atmSign', 'atmSignBox', 'dispenser', 'pc']);
+const XSAFE = xray(['safe', 'safeDoor', 'safeDial', 'bolts', 'hinges'], '#9fd0ff');
+const XCAS = xray(['cas0', 'cas1', 'cas2', 'pusher0', 'pusher1', 'pusher2', 'handle0', 'handle1', 'handle2'], '#b8e0ff');
+const notesM = [0, 1, 2].map(i => { const m = meshesOf('notes' + i)[0]; m.material = m.material.clone(); m.material.emissive = lin('#cfe8ff'); m.material.emissiveIntensity = 0; return m.material; });
+const dyeM = [0, 1, 2].map(i => { const m = meshesOf('dye' + i)[0]; m.material = m.material.clone(); return m.material; });
+const SENS = ['sVib', 'sHeat', 'sDoor'].map(n => { const m = meshesOf(n)[0]; m.material = m.material.clone(); return { m: m.material, p: (() => { const b = new THREE.Box3().setFromObject(N[n]); return b.getCenter(v3(0, 0, 0)); })() }; });
+const WIRES = ['wireVib', 'wireHeat', 'wireDoor'].map(n => { const m = meshesOf(n)[0]; m.material = m.material.clone(); return m.material; });
+const alarmM = (() => { const m = meshesOf('alarm')[0]; m.material = m.material.clone(); return m.material; })();
+const ANT = B(0.3, 2.2, 1.81);
+const barRM = matOf('barR'), barBM = matOf('barB'), headM = matOf('carHead0'), tailM = matOf('carTail0');
+meshesOf('carHead1').forEach(m => m.material = headM); meshesOf('carTail1').forEach(m => m.material = tailM);
+
+// ondas de rádio do alarme silencioso (anéis subindo da antena)
+const ringM = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform float uA; varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(vec3(1.0, 0.22, 0.12) * (0.08 + 1.2 * pow(f, 2.5)) * uA, 1.0); }' });
+const rings = [0, 1, 2, 3, 4].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 16, 0, PI * 2, 0, PI / 2.2), ringM.clone()); m.visible = false; m.renderOrder = 7; scene.add(m); return m; });
+
+// ---------- pé de cabra ----------
+const barG = new THREE.Group(); scene.add(barG);
+{ const paint = new THREE.MeshStandardMaterial({ color: lin('#7a1712'), roughness: 0.38, metalness: 0.35 }), raw = new THREE.MeshStandardMaterial({ color: lin('#5c5f63'), roughness: 0.3, metalness: 1 });
+  const crv = new THREE.CatmullRomCurve3([v3(0, 0, 0), v3(0, 0.3, 0), v3(0, 0.56, 0), v3(0, 0.6, 0.012), v3(0, 0.625, 0.04)]);
+  const shaft = new THREE.Mesh(new THREE.TubeGeometry(crv, 40, 0.0095, 6, false), paint); barG.add(shaft);
+  const hook = new THREE.CatmullRomCurve3([v3(0, 0, 0), v3(0, -0.03, 0.02), v3(0, -0.04, 0.06), v3(0, -0.02, 0.09), v3(0, 0.01, 0.095)]);
+  const h = new THREE.Mesh(new THREE.TubeGeometry(hook, 20, 0.0095, 6, false), paint); barG.add(h);
+  const tip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.025, 0.006), raw); tip.position.set(0, 0.63, 0.05); tip.rotation.x = 0.9; barG.add(tip);
+  barG.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
+// ---------- cédulas genéricas (sem desenho real) com mancha ----------
+const noteTex = (stain) => ctex(256, 116, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#c9d6c0'); gr.addColorStop(0.5, '#dfe6d2'); gr.addColorStop(1, '#c4d2c8'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(70,110,100,0.35)'; g.lineWidth = 1; for (let i = 0; i < 40; i++) { g.beginPath(); for (let x = 0; x <= w; x += 4) g.lineTo(x, h / 2 + Math.sin(x * 0.05 + i * 0.4) * (10 + i * 1.1)); g.stroke(); }
+  g.fillStyle = 'rgba(60,100,95,0.5)'; g.beginPath(); g.arc(w * 0.78, h * 0.5, 30, 0, 7); g.fill(); g.strokeStyle = 'rgba(40,70,70,0.6)'; g.lineWidth = 3; g.strokeRect(5, 5, w - 10, h - 10);
+  if (stain) { const r = rng(stain); for (let i = 0; i < 26; i++) { const x = r() * w, y = r() * h, s = 10 + r() * 60; const c = g.createRadialGradient(x, y, 0, x, y, s); c.addColorStop(0, 'rgba(92,20,150,0.95)'); c.addColorStop(0.7, 'rgba(110,30,170,0.7)'); c.addColorStop(1, 'rgba(110,30,170,0)'); g.fillStyle = c; g.fillRect(x - s, y - s, 2 * s, 2 * s); } }
+}, true);
+const noteMats = [11, 12, 13, 14].map(s => new THREE.MeshStandardMaterial({ map: noteTex(s), roughness: 0.75, side: THREE.DoubleSide }));
+const noteClean = new THREE.MeshStandardMaterial({ map: noteTex(0), roughness: 0.75, side: THREE.DoubleSide });
+const NOTE_G = new THREE.PlaneGeometry(0.156, 0.07, 6, 1);
+{ const p = NOTE_G.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.006 * Math.sin(p.getX(i) * 30)); NOTE_G.computeVertexNormals(); }
+const NOTES = [];
+{ const r = rng(77); for (let i = 0; i < 34; i++) { const m = new THREE.Mesh(NOTE_G, noteMats[i % 4]); m.castShadow = true; m.visible = false; scene.add(m);
+    NOTES.push({ m, t0: 20.62 + r() * 0.5, p0: B(0.3 + r() * 0.08, 1.48 - r() * 0.05, 0.4 + r() * 0.5), v: B(0.4 + r() * 1.4, -(1.0 + r() * 2.2), 0.6 + r() * 1.6), ph: r() * 6, w: 2 + r() * 3, rz: r() * 6.28, sp: 4 + r() * 8 }); } }
+// nota que o ladrão pega e solta
+const heldNote = new THREE.Mesh(NOTE_G, noteMats[0]); heldNote.castShadow = true; heldNote.visible = false; scene.add(heldNote);
+// luvas tiradas (caem no chão)
+const gloveDrop = [0, 1].map(() => { const g = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), new THREE.MeshStandardMaterial({ color: lin('#3a1450'), roughness: 0.3 }));
+  g.scale.set(1.5, 0.45, 0.9); g.castShadow = true; g.visible = false; scene.add(g); return g; });
+
+// ---------- tinta: gotas balísticas pré-calculadas (gravidade + arrasto + colisões) ----------
+const T_FIRE = 20.55;
+const inkSplatM = new THREE.MeshStandardMaterial({ color: lin('#2c0846'), roughness: 0.08, metalness: 0.0, transparent: true, depthWrite: false, envMapIntensity: 1.8,
+  alphaMap: ctex(128, 128, (g, w, h) => { const r = rng(9); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { const a = r() * 6.28, d = r() * 26, s = 18 + r() * 26; const c = g.createRadialGradient(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, 0, 64 + Math.cos(a) * d, 64 + Math.sin(a) * d, s); c.addColorStop(0, '#fff'); c.addColorStop(0.75, '#fff'); c.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = c; g.fillRect(0, 0, w, h); } }, false),
+  polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+const INK = []; const NSPL = 900;
+const splats = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), inkSplatM, NSPL); splats.frustumCulled = false; splats.renderOrder = 2; scene.add(splats); splats.count = 0;
+function thiefAt(t) { return pathAt(t); }
+{ const r = rng(301); const g = 9.81, k = 1.6, dt = 1 / 240;
+  const src = [];
+  for (let i = 0; i < 520; i++) src.push({ p: B(0.37 + r() * 0.03, 1.47 - r() * 0.03, 0.35 + r() * 0.58), v: B(0.8 + r() * 2.5, -(1.2 + r() * 4.2), 0.2 + r() * 2.6), d: r() * 0.35 });  // fresta da porta
+  for (let i = 0; i < 240; i++) src.push({ p: B(-0.2 + r() * 0.38, FY - 0.005, 1.0), v: B((r() - .5) * 2.2, -(1.5 + r() * 3.6), 0.4 + r() * 1.8), d: 0.05 + r() * 0.4 });         // boca das notas
+  for (let i = 0; i < 240; i++) src.push({ p: B(-0.38 + r() * 0.76, FY - 0.01, 0.32 + r() * 0.62), v: B((r() - .5) * 3, -(0.8 + r() * 3.4), r() * 2.4), d: 0.02 + r() * 0.3 });   // frente do cofre aberto
+  for (const s of src) {
+    const p = s.p.clone(), v = s.v.clone(); let tt = 0, hit = null, kind = 0, n = 0; const path = [p.clone()];
+    while (tt < 3) { v.y -= g * dt; v.multiplyScalar(1 - k * dt); p.addScaledVector(v, dt); tt += dt; if (++n % 8 === 0) path.push(p.clone());
+      if (p.y <= 0.122 && -p.z < 1.5 && -p.z > -2.2) { p.y = 0.122; hit = p.clone(); kind = 1; break; }
+      if (p.y <= 0.0 && -p.z <= -2.2) { p.y = 0.0; hit = p.clone(); kind = 1; break; }
+      const th = thiefAt(T_FIRE + s.d + tt); const tp = B(th.x, th.y, 0); const dx = p.x - tp.x, dz = p.z - tp.z;
+      if (p.y > 0.15 && p.y < 1.65 && dx * dx + dz * dz < 0.2 * 0.2 && tt > 0.05) { hit = p.clone(); kind = 2; break; }
+    }
+    path.push(p.clone());
+    INK.push({ p0: s.p, d: s.d, th: tt, hit, kind, path, size: 0.025 + r() * 0.07, rot: r() * 6.28 });
+  } }
+// poça grande que cresce em frente ao caixa + escorridos na parede
+const pool = new THREE.Mesh(new THREE.CircleGeometry(1, 48), inkSplatM.clone()); pool.rotation.x = -PI / 2; pool.position.copy(B(0.15, 1.0, 0.123)); pool.scale.setScalar(0.001); pool.renderOrder = 2; scene.add(pool);
+// marcas de pegadas e mão roxas
+const prints = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), inkSplatM, 60); prints.frustumCulled = false; prints.count = 0; prints.renderOrder = 2; scene.add(prints);
+const handPrint = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.17), new THREE.MeshStandardMaterial({ color: lin('#3a0d5c'), roughness: 0.15, transparent: true, depthWrite: false,
+  alphaMap: ctex(64, 100, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(32, 64, 22, 28, 0, 0, 7); g.fill(); [[12, 30, 6], [24, 16, 6], [36, 14, 6], [48, 22, 5]].forEach(([x, y, r]) => { g.beginPath(); g.ellipse(x, y + 8, r, 16, 0, 0, 7); g.fill(); }); g.beginPath(); g.ellipse(58, 64, 6, 14, -0.6, 0, 7); g.fill(); }, false) }));
+handPrint.visible = false; scene.add(handPrint);
+
+// ---------- chuva (riscos) ----------
+const RAIN = 5600; const rainG = new THREE.BufferGeometry(); const rainP = new Float32Array(RAIN * 6); rainG.setAttribute('position', new THREE.BufferAttribute(rainP, 3));
+const rainA = new Float32Array(RAIN * 2); rainG.setAttribute('alpha', new THREE.BufferAttribute(rainA, 1));
+const rainM = new THREE.ShaderMaterial({ uniforms: { uK: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: 'attribute float alpha; varying float vA; void main(){ vA = alpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform float uK; varying float vA; void main(){ gl_FragColor = vec4(vec3(0.66, 0.66, 0.74) * vA * uK, 1.0); }' });
+const rain = new THREE.LineSegments(rainG, rainM); rain.frustumCulled = false; rain.renderOrder = 10; scene.add(rain);
+const rainSeed = []; { const r = rng(17); for (let i = 0; i < RAIN; i++) rainSeed.push([r(), r(), r(), r()]); }
+
+// ---------- luz ----------
+const hemi = new THREE.HemisphereLight(lin('#3a3446'), lin('#0e0d10'), 0.7); scene.add(hemi);
+const moon = new THREE.DirectionalLight(lin('#8a9cc8'), 0.25); scene.add(moon, moon.target);
+const lamps = [-10.5, 10.5].map((x, k) => { const l = new THREE.SpotLight(lin('#ffe2bc'), 0, 22, 1.15, 0.6, 1.2); l.position.copy(B(x, -0.8, 6.3)); l.target.position.copy(B(x, -0.8, 0)); scene.add(l, l.target);
+  if (k === 0) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.0005; l.shadow.camera.near = 1; l.shadow.camera.far = 14; } return l; });
+const atmKey = new THREE.SpotLight(lin('#dfe9ff'), 0, 9, 0.9, 0.7, 1.4); atmKey.position.copy(B(0.2, -1.6, 3.2)); atmKey.target.position.copy(B(0, 1.2, 0.9));
+atmKey.castShadow = true; atmKey.shadow.mapSize.set(2048, 2048); atmKey.shadow.bias = -0.0004; atmKey.shadow.camera.near = 0.5; atmKey.shadow.camera.far = 9; scene.add(atmKey, atmKey.target);
+const signL = new THREE.PointLight(lin('#eef2ff'), 0, 3.2, 2); signL.position.copy(B(0, 1.1, 2.1)); scene.add(signL);
+const screenL = new THREE.PointLight(lin('#6aaeff'), 0, 1.6, 2); screenL.position.copy(B(0, 1.25, 1.33)); scene.add(screenL);
+const neonAL = new THREE.PointLight(lin('#ff2fb0'), 0, 7, 1.6); neonAL.position.copy(B(-2.6, 1.0, 3.2)); scene.add(neonAL);
+const neonBL = new THREE.PointLight(lin('#2fd0ff'), 0, 7, 1.6); neonBL.position.copy(B(2.9, 1.0, 2.6)); scene.add(neonBL);
+const sirR = new THREE.PointLight(lin('#ff1a10'), 0, 16, 1.5), sirB = new THREE.PointLight(lin('#1a50ff'), 0, 16, 1.5); scene.add(sirR, sirB);
+const headL = new THREE.SpotLight(lin('#fff4e0'), 0, 30, 0.45, 0.6, 1.2); scene.add(headL, headL.target);
+const inkL = new THREE.PointLight(lin('#b040ff'), 0, 2.5, 2); inkL.position.copy(B(0.1, 1.1, 0.7)); scene.add(inkL);
+const xrL = new THREE.PointLight(lin('#9fd0ff'), 0, 1.4, 2); xrL.position.copy(B(0, 1.9, 0.65)); scene.add(xrL);
