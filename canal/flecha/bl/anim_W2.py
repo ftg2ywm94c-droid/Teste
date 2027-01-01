@@ -371,7 +371,9 @@ if MODE == 'T6':
         caps = capsula(); ds = min(d_shaft(p_) - r_ for p_, r_ in caps); pen = max(max(0.0, r_ + 0.004 - sd_torso(p_)) for p_, r_ in caps)
         return snap(), ds, pen
     HOVER, ds_h, pen_h = pose_afastada(0.080, 0.030, (22, 26, 16), (8, 12, 8))
-    PRE, ds_p, pen_p = pose_afastada(0.060, 0.012, (6, 8, 5), (2, 4, 2))
+    PRE, ds_p, pen_p = pose_afastada(0.060, 0.026, (6, 8, 5), (2, 4, 2))       # pausa longe da camiseta (check_corpo)
+    MID, ds_m, pen_m = pose_afastada(0.0, 0.016, (6, 8, 5), (2, 4, 2))         # ponto de passagem: palma sobre a haste, dedos abertos
+    print('POSES B: passagem folga mão→haste %.1f mm invade %.1f mm' % (ds_m * 1000, pen_m * 1000))
     print('POSES B: afastada folga mão→haste %.1f mm invade %.1f mm | pré-pega folga %.1f mm invade %.1f mm' % (ds_h * 1000, pen_h * 1000, ds_p * 1000, pen_p * 1000))
     for k, m in GRIP.items(): P[k].matrix_basis = m
     upd()
@@ -448,7 +450,9 @@ def fase_mao_B(t, t_solta=T_SOLTA, t_segura=T_SEGURA):
     if t < t_segura - 0.63: return HOVER, HOVER, 0.0, 0.0, 1.0
     if t < t_segura - 0.23: w = EZ('pico_suave', t_segura - 0.63, t_segura - 0.23, t); return HOVER, PRE, w, w, 0.8
     if t < t_segura: return PRE, PRE, 0.0, 0.0, 1.0                      # antecipação: para a ~6 cm, tremendo
-    return PRE, GRIP, EZ('freio', t_segura, t_segura + 0.30, t), EZ('pico_suave', t_segura + 0.16, t_segura + 0.45, t), 0.45
+    u = EZ('freio', t_segura, t_segura + 0.32, t); wd = EZ('pico_suave', t_segura + 0.18, t_segura + 0.45, t)
+    if u < 0.6: return PRE, MID, u / 0.6, 0.0, 0.45                      # chega por cima da haste (não corta a haste no caminho)
+    return MID, GRIP, (u - 0.6) / 0.4, wd, 0.45
 _SB0 = []
 def pose_at(f):
     t = f / FPS
@@ -876,7 +880,7 @@ if SEG == 'B':
     sc.frame_set(F_T); upd()
     AXm = (arrow.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized(); Em = arrow.matrix_world.translation - AXm * DEPTH
     def m2l(M): return [list(r_) for r_ in M]
-    json.dump({'GRIP': {k: m2l(v) for k, v in GRIP.items()}, 'HOVER': {k: m2l(v) for k, v in HOVER.items()}, 'PRE': {k: m2l(v) for k, v in PRE.items()},
+    json.dump({'GRIP': {k: m2l(v) for k, v in GRIP.items()}, 'HOVER': {k: m2l(v) for k, v in HOVER.items()}, 'PRE': {k: m2l(v) for k, v in PRE.items()}, 'MID': {k: m2l(v) for k, v in MID.items()},
                'CORPO': {k: m2l(v) for k, v in pose_at(F_T).items()}, 'ARM_MW': m2l(arm.matrix_world), 'E': list(Em), 'AX': list(AXm),
                'ESCALA': ESCALA, 'T_SOLTA': T_SOLTA, 'T_SEGURA': T_SEGURA}, open(os.path.join(CACHE_DIR, 'mao_W3.json'), 'w'))
     print('CACHE mão W3 gravado')
@@ -901,16 +905,40 @@ if CHECK:
         dg = bpy.context.evaluated_depsgraph_get(); eb = body.evaluated_get(dg); mb = eb.to_mesh()
         co = [body.matrix_world @ v.co for v in mb.vertices if any(g.group in hand_idx and g.weight > 0.4 for g in v.groups)]; eb.to_mesh_clear()
         gap = min(d_shaft(p) for p in co) - 0.0037; LM.append((f, gap))
+    # confirmação por paridade de raio (dentro = número ímpar de cruzamentos), mais rigorosa que a normal do ponto mais próximo
+    from mathutils.bvhtree import BVHTree
+    def _dentro(tr, p):
+        n_, o_ = 0, p.copy()
+        for _ in range(40):
+            hit = tr.ray_cast(o_, Vector((0.0, 0.0, 1.0)))
+            if hit[0] is None: break
+            n_ += 1; o_ = hit[0] + Vector((0, 0, 1e-5))
+        return n_ % 2 == 1
+    PAR = []
+    for f in range(FR0, FR1, 3):
+        sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
+        ep = proxy.evaluated_get(dg); mp = ep.to_mesh(); tr = BVHTree.FromPolygons([proxy.matrix_world @ v.co for v in mp.vertices], [tuple(q.vertices) for q in mp.polygons]); ep.to_mesh_clear()
+        es = shirt.evaluated_get(dg); ms = es.to_mesh(); pts = [shirt.matrix_world @ v.co for v in ms.vertices]; es.to_mesh_clear()
+        worst, wp = 0.0, None
+        for p_ in pts[::2]:
+            loc_, n_, i_, d_ = tr.find_nearest(p_, 0.05)
+            if loc_ is None or d_ < 0.0006: continue
+            if _dentro(tr, p_) and d_ > worst: worst, wp = d_, p_
+        PAR.append((f, worst, wp))
+    Lpar = ['| %d | %.2f | %.1f | %s |' % (f, f / FPS, w * 1000, ('(%.3f, %.3f, %.3f)' % tuple(p_)) if p_ else '—') for f, w, p_ in PAR]
+    ok_par = all(w <= 0.0006 for f, w, p_ in PAR)
     ok_ck = CK.report(os.path.join(OUT, 'check_W2%s_contato.md' % SEG), 'Contato — W2 segmento %s (quadros %d–%d, a cada 3)' % (SEG, FR0, FR1 - 1))
     seg_grip = [(f, g) for f, g in LM if SEG == 'B' and (f / FPS < T_SOLTA or f / FPS > T_SEGURA + 0.45)]
     seg_livre = [(f, g) for f, g in LM if (f, g) not in seg_grip]
     okm = all(g > -0.0003 for f, g in LM) and all(g <= 0.0030 for f, g in seg_grip) and all(g > 0.005 for f, g in seg_livre if SEG == 'A' or T_SOLTA + 0.4 < f / FPS < T_SEGURA)
     Lr = ['# Checagem W2 segmento %s (quadros %d–%d)' % (SEG, FR0, FR1 - 1), '',
           '- check_contact (camiseta × corpo, camiseta × haste, fiapos, sangue, menisco, câmera) a cada 3 quadros: **%s** (check_W2%s_contato.md)' % ('PASSOU' if ok_ck else 'FALHOU', SEG),
+          '- camiseta × corpo por paridade de raio (a cada 3 quadros): pior %.1f mm — **%s**' % (max(w for f, w, p_ in PAR) * 1000, 'PASSOU' if ok_par else 'FALHOU'),
           '- check_corpo (autocolisão do corpo inteiro + roupa) em **todos os %d quadros**: **%s**' % (FR1 - FR0, 'PASSOU' if okc else 'FALHOU'),
           '- Mão direita × haste: menor folga %.1f mm (nunca atravessa); %s' % (min(g for f, g in LM) * 1000,
               ('segurando: %.1f a %.1f mm' % (min(g for f, g in seg_grip) * 1000, max(g for f, g in seg_grip) * 1000)) if seg_grip else 'sem pega neste segmento') + ' — **%s**' % ('PASSOU' if okm else 'FALHOU'),
           '', '| quadro | t (s) | folga mão × haste (mm) |', '|---|---|---|'] + ['| %d | %.2f | %.1f |' % (f, f / FPS, g * 1000) for f, g in LM[::6]]
+    Lr += ['', '## Camiseta × corpo (paridade de raio)', '', '| quadro | t (s) | mais fundo (mm) | onde |', '|---|---|---|---|'] + Lpar
     if LCk: Lr += ['', '## Quadros reprovados no check_corpo', ''] + LCk[:60]
     open(os.path.join(OUT, 'check_W2%s.md' % SEG), 'w').write('\n'.join(Lr) + '\n'); print('\n'.join(Lr[:6])); raise SystemExit
 
