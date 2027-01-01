@@ -205,6 +205,7 @@ LOOK_SKY.storm = {stops: [[0, '#26334a'], [0.4, '#3d5069'], [0.7, '#5d738c'], [0
 LOOK_CHAR_TINT.storm = '#f1f5fa'; LOOK_HALO.storm = {color: '#a9c4e6', opacity: 0.1}; LOOK_BG.storm = '#5d7086';
 LOOK_GRADE.storm = {...LOOK_GRADE.day, sat: [1.0, 1.15, 1.05]};
 if (LOOK_COLOUR) LOOK_COLOUR.storm = LOOK_COLOUR.day;
+if (process.env.VIDEO === '07_quinze') LOOK_GRADE.golden = {...LOOK_GRADE.golden, sat: [1.05, 1.36, 1.2]};   // QUINZE: entardecer rico, não pastel
 LOOK_SKY.indoor = LOOK_SKY.day;
 LOOK_CHAR_TINT.indoor = LOOK_CHAR_TINT.day;
 LOOK_HALO.indoor = LOOK_HALO.day;
