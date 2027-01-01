@@ -7,8 +7,8 @@ run() { nome=$1; shift; [ -f $C/$nome.ok ] && return; echo "== $nome $(date +%H:
 while pgrep -f "anim_W2.py -- $C 768" > /dev/null; do sleep 30; done          # checagem do W2B (grava mao_W3.json)
 [ -f $C/check_W2B.md ] || run check_W2B CHECK=1 $B -b -P anim_W2.py -- $C 768 1020
 run check_W3 CHECK=1 $B -b -P anim_W3.py -- $C 90 768
-run check_W2A CHECK=1 $B -b -P anim_W2.py -- $C 47 108
-run mov_W2A MOVIMENTO=1 $B -b -P anim_W2.py -- $C 47 108
+run check_W2A CHECK=1 $B -b -P anim_W2.py -- $C 48 108
+run mov_W2A MOVIMENTO=1 $B -b -P anim_W2.py -- $C 48 108
 run mov_W2B MOVIMENTO=1 $B -b -P anim_W2.py -- $C 768 1020
 while pgrep -f "render_cenas.sh $S/fl/rasc W1" > /dev/null; do sleep 30; done
 for c in W2A W3a W3b W2B W1; do RES=540x960 SPP=12 THREADS=4 ./render_cenas.sh $S/fl/rasc $c; done

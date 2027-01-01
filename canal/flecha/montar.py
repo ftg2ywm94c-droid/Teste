@@ -7,11 +7,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from overlay import cap_at, draw_text
 SRC, OUT, W, H = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); LIMPO = '--limpo' in sys.argv
 N = 1020                                                   # 34,0 s a 30 fps
-CENAS = [('W1', 0, 47), ('W2A', 47, 108), ('W3a', 90, 405), ('W3b', 405, 768), ('W2B', 768, 1020)]
+CENAS = [('W1', 0, 47), ('W2A', 48, 108), ('W3a', 90, 405), ('W3b', 405, 768), ('W2B', 768, 1020)]
 MUNDO = {'W1': 'W1', 'W2A': 'W2', 'W3a': 'W3', 'W3b': 'W3', 'W2B': 'W2'}
 FUSOES = [('W2', 'W3', 3.00, 3.60)]
 def sm(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
 def quadro(mundo, f):
+    if mundo == 'W2' and f == 47: f = 48          # quadro do golpe: segura o 48 por 1/30 s (no 47 o pano ainda não reagiu)
     for c, a, b in CENAS:
         if MUNDO[c] == mundo and a <= f < b:
             p = os.path.join(SRC, 'cena_' + c, 'f_%04d.png' % f)

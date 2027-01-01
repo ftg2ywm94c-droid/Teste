@@ -139,6 +139,7 @@ for i, p in enumerate(SV):
     z = p[2]; w = np.clip((z - (zc - 0.30)) / 0.25, 0, 1) * 0.55
     d = (Vector(p) - E).length; w = max(w, np.clip(1 - (d - 0.012) / 0.03, 0, 1))   # borda do furo presa ao ombro
     if z > zc - 0.06: w = 0.85 if abs(p[0]) < 0.075 else max(w, 0.6)
+    if abs(p[0]) > 0.19 and z < zc - 0.06: w *= 0.25     # mangas soltas (Seção 16: chegam 2–4 quadros depois do braço)
     if SIMPLES:      # região do furo (7 cm) presa ao corpo; o resto do tecido continua simulado
         w = max(w, float(np.clip(1 - (d - 0.05) / 0.025, 0, 1)))     # gola rígida; ombros seguem o corpo mas a colisão ainda empurra o tecido
     pin.add([i], float(w), 'REPLACE')
@@ -386,8 +387,8 @@ if MODE == 'T6':
             ps_, d1, d2 = pose_afastada(o0[0] + (o1[0] - o0[0]) * k, o0[1] + (o1[1] - o0[1]) * k, L_(a0, a1), L_(p0, p1))
             print('  caminho %.2f folga %.1f invade %.1f' % (k, d1 * 1000, d2 * 1000)); out.append(ps_)
         return out
-    HP = [HOVER] + caminho((0.080, 0.060), (0.060, 0.045), (22, 26, 16), (6, 8, 5), (8, 12, 8), (2, 4, 2), 2) + [PRE]
-    GP = [PRE] + caminho((0.060, 0.045), (0.030, 0.008), (6, 8, 5), (2, 2, 2), (2, 4, 2), (-10, 0, 0), 4) + [MID]
+    HPATH = [HOVER] + caminho((0.080, 0.060), (0.060, 0.045), (22, 26, 16), (6, 8, 5), (8, 12, 8), (2, 4, 2), 2) + [PRE]
+    GPATH = [PRE] + caminho((0.060, 0.045), (0.030, 0.008), (6, 8, 5), (2, 2, 2), (2, 4, 2), (-10, 0, 0), 4) + [MID]
     print('POSES B: passagem folga mão→haste %.1f mm invade %.1f mm' % (ds_m * 1000, pen_m * 1000))
     print('POSES B: afastada folga mão→haste %.1f mm invade %.1f mm | pré-pega folga %.1f mm invade %.1f mm' % (ds_h * 1000, pen_h * 1000, ds_p * 1000, pen_p * 1000))
     for k, m in GRIP.items(): P[k].matrix_basis = m
@@ -466,12 +467,12 @@ def fase_mao_B(t, t_solta=T_SOLTA, t_segura=T_SEGURA):
     if t < t_solta + 0.45:                                                  # solta: dedos abrem primeiro, a mão sai pelo mesmo trajeto resolvido por IK
         ua = EZ('freio', t_solta + 0.08, t_solta + 0.45, t); wd = EZ('pico_suave', t_solta, t_solta + 0.25, t)
         if ua < 0.25: return GRIP, MID, ua / 0.25, wd, 1.0
-        A_, B_, w = _trecho([MID] + GP[::-1][1:] + HP[::-1][1:], (ua - 0.25) / 0.75); return A_, B_, w, w, 1.0
+        A_, B_, w = _trecho([MID] + GPATH[::-1][1:] + HPATH[::-1][1:], (ua - 0.25) / 0.75); return A_, B_, w, w, 1.0
     if t < t_segura - 0.63: return HOVER, HOVER, 0.0, 0.0, 1.0
-    if t < t_segura - 0.23: A_, B_, w = _trecho(HP, EZ('pico_suave', t_segura - 0.63, t_segura - 0.23, t)); return A_, B_, w, w, 0.8
+    if t < t_segura - 0.23: A_, B_, w = _trecho(HPATH, EZ('pico_suave', t_segura - 0.63, t_segura - 0.23, t)); return A_, B_, w, w, 0.8
     if t < t_segura: return PRE, PRE, 0.0, 0.0, 1.0                      # antecipação: para a ~6 cm, tremendo
     u = EZ('freio', t_segura, t_segura + 0.32, t); wd = EZ('pico_suave', t_segura + 0.18, t_segura + 0.45, t)
-    if u < 0.6: A_, B_, w = _trecho(GP, u / 0.6); return A_, B_, w, w, 0.45    # chega de frente para a haste, por IK ponto a ponto
+    if u < 0.6: A_, B_, w = _trecho(GPATH, u / 0.6); return A_, B_, w, w, 0.45    # chega de frente para a haste, por IK ponto a ponto
     return MID, GRIP, (u - 0.6) / 0.4, wd, 0.45
 _SB0 = []
 def pose_at(f):
@@ -829,7 +830,7 @@ if os.environ.get('MOVIMENTO'):
     ref.modifiers.remove(ref.modifiers['Tecido'])
     c0 = np.array([v.co[:] for v in shirt.data.vertices]); zmin, zmax = c0[:, 2].min(), c0[:, 2].max()
     REG = {'barra': [i for i, p in enumerate(c0) if p[2] < zmin + 0.08 * (zmax - zmin)],
-           'manga E': [i for i, p in enumerate(c0) if p[2] > 1.30 and p[0] > 0.21], 'manga D': [i for i, p in enumerate(c0) if p[2] > 1.30 and p[0] < -0.21]}
+           'manga E': [i for i, p in enumerate(c0) if p[2] > 1.30 and p[0] > 0.22 and (Vector(p) - E).length > 0.085], 'manga D': [i for i, p in enumerate(c0) if p[2] > 1.30 and p[0] < -0.22]}
     TR = {k: ([], []) for k in REG}; MAO, ROT = [], []
     q0 = None
     for f in range(SIM0, SIM1 + 1):
@@ -900,7 +901,7 @@ if SEG == 'B':
     sc.frame_set(F_T); upd()
     AXm = (arrow.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized(); Em = arrow.matrix_world.translation - AXm * DEPTH
     def m2l(M): return [list(r_) for r_ in M]
-    json.dump({'GRIP': {k: m2l(v) for k, v in GRIP.items()}, 'HOVER': {k: m2l(v) for k, v in HOVER.items()}, 'PRE': {k: m2l(v) for k, v in PRE.items()}, 'MID': {k: m2l(v) for k, v in MID.items()}, 'HP': [{k: m2l(v) for k, v in q.items()} for q in HP], 'GP': [{k: m2l(v) for k, v in q.items()} for q in GP],
+    json.dump({'GRIP': {k: m2l(v) for k, v in GRIP.items()}, 'HOVER': {k: m2l(v) for k, v in HOVER.items()}, 'PRE': {k: m2l(v) for k, v in PRE.items()}, 'MID': {k: m2l(v) for k, v in MID.items()}, 'HP': [{k: m2l(v) for k, v in q.items()} for q in HPATH], 'GP': [{k: m2l(v) for k, v in q.items()} for q in GPATH],
                'CORPO': {k: m2l(v) for k, v in pose_at(F_T).items()}, 'ARM_MW': m2l(arm.matrix_world), 'E': list(Em), 'AX': list(AXm),
                'ESCALA': ESCALA, 'T_SOLTA': T_SOLTA, 'T_SEGURA': T_SEGURA}, open(os.path.join(CACHE_DIR, 'mao_W3.json'), 'w'))
     print('CACHE mão W3 gravado')
