@@ -83,7 +83,7 @@ const GOLDEN_C2 = {
 /** CHEQUE: tempestade. Sol fraco e frio atrás das nuvens, sombra larga e escura; cor vem do céu, sem véu leitoso */
 const STORM = {sun: '#cfdcec', sunI: 2.5, sunOff: [8, 8.2, 7.8] as [number, number, number], skyFill: '#8ba3c0', groundFill: '#7c7f84', hemiI: 0.95, amb: '#aeb8c6', ambI: 0.13, rim: '#cfe0f4', rimI: 0.75, bounce: '#b8c4d0', bounceI: 0.1, shadowRadius: XV('shr', 12)};
 export const LOOK_LIGHT = {
-  storm: STORM,
+  storm: process.env.VIDEO === '07_quinze' ? {...STORM, sun: '#ece8dc', sunI: 2.2, skyFill: '#a9b2b8', amb: '#bcbab4', bounce: '#c8c2b4'} : STORM,   // QUINZE: chuva neutra, com as lâmpadas do escritório acesas
   day: V4 ? DAY_V4 : V5 ? DAY_PREM : DAY_C2,
   golden: V5 ? GOLDEN_V4 : GOLDEN_C2,
   indoor: V4 ? DAY_V4 : V5 ? DAY_PREM : DAY_C2,
@@ -236,7 +236,7 @@ export const LOOK_PREM = V4 ? {
   ao: {strength: 1.0, radius: 0.9, gain: 6, color: '#33261c', scale: 0.5}, pool: {gain: 0.08, edge: 0.0, radius: 0.45},
   ink: {farOpacity: 0.5, fadeNear: 9, fadeFar: 26}, interior: (V5 ? {sun: 0.45, sky: 0.45, amb: 0.6, rim: 0.4, lamp: 60, cool: 0} : {sun: 0.28, sky: 0.24, amb: 0.34, rim: 0.3, lamp: 70, cool: 24}) as null | {sun: number; sky: number; amb: number; rim: number; lamp: number; cool: number},
   // Colour v2: ground less yellow-grey (part of the sepia veil): asphalt a touch cooler, sidewalk neutral grey-beige
-  asphalt: V5 ? '#67616a' : process.env.VIDEO === '06_rua' ? '#586166' : '#605e5e', sidewalk: V5 ? '#b4ada0' : process.env.VIDEO === '06_rua' ? '#8c989e' : '#a59c92',   /* v18: warmer asphalt, darker warm sidewalk (was #625f6c / #a8a4a2) */ macroGround: 1.6,
+  asphalt: V5 ? '#67616a' : (process.env.VIDEO === '06_rua' || process.env.VIDEO === '07_quinze') ? '#586166' : '#605e5e', sidewalk: V5 ? '#b4ada0' : (process.env.VIDEO === '06_rua' || process.env.VIDEO === '07_quinze') ? '#8c989e' : '#a59c92',   /* v18: warmer asphalt, darker warm sidewalk (was #625f6c / #a8a4a2) */ macroGround: 1.6,
 };
 
 /** story-driven time of day: the story lists [start seconds, tod] in '@story/look' TOD (the change always happens on a cut).

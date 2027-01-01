@@ -25,7 +25,7 @@ const INK_DX = 0.005, INK_DY = 0.007;   // SHAPE: brush weight - ink is heavier 
 const LIMB = '#3a2a2c';                 // stick limbs (reference: dark sticks + ball hands)
 const LIMB_INK = 0.0105;                // limb/hand/foot outline (was 9 mm)
 
-export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop' | 'oldman' | 'baker' | 'mechanic' | 'florista' | 'pescador' | 'professora' | 'youngterno' | 'guarda' | 'guarda2' | 'guarda3' | 'padeiro' | 'prefeito' | `${string}_b` | `${string}_c`;
+export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop' | 'oldman' | 'baker' | 'mechanic' | 'florista' | 'pescador' | 'professora' | 'youngterno' | 'guarda' | 'guarda2' | 'guarda3' | 'heroi' | 'heroi2' | 'heroi3' | 'chefe' | 'padeiro' | 'prefeito' | `${string}_b` | `${string}_c`;
 export type View = 'front' | 'side' | 'back';
 type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave';
 type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater' | 'gorro';
@@ -42,6 +42,10 @@ export const LOOKS: Record<Who, Look> = <any>{
   man: {skin: '#f2d6bd', hair: '#2a1f1a', hairStyle: 'part', hat: 'cap', hatCol: '#5a5866', outfit: 'overalls', main: '#ece0c6', second: '#4f7fa0', accent: '#f2b234', bigArms: true, mustache: true, wide: 1.18, shoe: '#3a2620'},
   grandma: {skin: '#f8e9dc', hair: '#dedbe4', hairStyle: 'bun', outfit: 'dress', main: '#6f8a5c', second: '#f7f0e2', accent: '#f2b234', lace: true, glasses: true, scale: 0.95, shoe: '#2a1d1a'},
   youngman: {skin: '#f0d2b6', hair: '#2a1f1a', hairStyle: 'slick', hat: 'boater', hatCol: '#e8c878', hatBand: '#d0532f', outfit: 'vest', main: '#f2b234', second: '#f4ead6', accent: '#2f6f73', pants: '#384a6b', shoe: '#3a2620'},
+  heroi: {skin: '#f0d2b6', hair: '#2a1f1a', hairStyle: 'part', hat: 'fedora', hatCol: '#7f8f9c', hatBand: '#26323a', outfit: 'vest', main: '#2f6a4c', second: '#fbf3e0', accent: '#d0532f', pants: '#37465a', mustache: true, shoe: '#2a1d1a'},   // QUINZE: ele, preto / grisalho / branco
+  heroi2: {skin: '#f0d2b6', hair: '#8f8a88', hairStyle: 'part', hat: 'fedora', hatCol: '#7f8f9c', hatBand: '#26323a', outfit: 'vest', main: '#2f6a4c', second: '#fbf3e0', accent: '#d0532f', pants: '#37465a', mustache: true, shoe: '#2a1d1a'},
+  heroi3: {skin: '#f0d2b6', hair: '#f4f1ec', hairStyle: 'part', hat: 'fedora', hatCol: '#7f8f9c', hatBand: '#26323a', outfit: 'vest', main: '#2f6a4c', second: '#fbf3e0', accent: '#d0532f', pants: '#37465a', mustache: true, shoe: '#2a1d1a'},
+  chefe: {skin: '#f7e4d2', hair: '#3a2a22', hairStyle: 'part', outfit: 'suit', main: '#2b4a78', second: '#fbf3e0', accent: '#d0332a', pants: '#223a60', glasses: true, wide: 1.14, shoe: '#16161c'},
   guarda: {skin: '#f0d2b6', hair: '#2a1f1a', hairStyle: 'part', hat: 'cap', hatCol: '#2f62a8', outfit: 'vest', main: '#c8432a', second: '#fbf3e0', accent: '#f2b234', pants: '#384a6b', mustache: true, shoe: '#2a1d1a'},   // RUA: o cobrador, 20 anos antes / grisalho / velho; o boné é o mesmo
   guarda2: {skin: '#f0d2b6', hair: '#8f8a88', hairStyle: 'part', hat: 'cap', hatCol: '#2f62a8', outfit: 'vest', main: '#c8432a', second: '#fbf3e0', accent: '#f2b234', pants: '#384a6b', mustache: true, shoe: '#2a1d1a'},
   guarda3: {skin: '#f0d2b6', hair: '#f4f1ec', hairStyle: 'part', hat: 'cap', hatCol: '#2f62a8', outfit: 'vest', main: '#c8432a', second: '#fbf3e0', accent: '#f2b234', pants: '#384a6b', mustache: true, shoe: '#2a1d1a'},
@@ -75,6 +79,7 @@ export const SHAPES: Record<Who, Shape> = <any>{   // FACES: all heads are balls
   man:        {w: 1.05, h: 0.97, jaw: 0.12, sq: 2.45, sk: 0.02, lean: 0.0, tilt: -0.13},     // squarish ball, strong
   grandma:    {w: 1.02, h: 0.96, jaw: 0.14, sq: 2.05, sk: -0.02, lean: 0.022, tilt: 0.0},    // soft pear
   youngman:   {w: 1.0, h: 1.0, jaw: -0.03, sq: 2.2, sk: 0.04, lean: -0.022, tilt: -0.2},     // ball, rakish boater
+  heroi: {w: 1.0, h: 1.0, jaw: 0.02, sq: 2.2, sk: 0.03, lean: -0.012, tilt: 0.12}, heroi2: {w: 1.0, h: 1.0, jaw: 0.02, sq: 2.2, sk: 0.03, lean: -0.012, tilt: 0.12}, heroi3: {w: 1.0, h: 1.0, jaw: 0.02, sq: 2.2, sk: 0.03, lean: -0.012, tilt: 0.12}, chefe: {w: 1.06, h: 0.96, jaw: 0.14, sq: 2.3, sk: 0.02, lean: 0.018, tilt: 0},
   guarda: {w: 1.02, h: 0.99, jaw: 0.06, sq: 2.25, sk: 0.03, lean: -0.014, tilt: -0.14}, guarda2: {w: 1.02, h: 0.99, jaw: 0.06, sq: 2.25, sk: 0.03, lean: -0.014, tilt: -0.14}, guarda3: {w: 1.02, h: 0.99, jaw: 0.06, sq: 2.25, sk: 0.03, lean: -0.014, tilt: -0.14},
   padeiro: {w: 1.05, h: 0.97, jaw: 0.12, sq: 2.4, sk: -0.02, lean: 0.01, tilt: 0.06}, prefeito: {w: 1.05, h: 0.96, jaw: 0.12, sq: 2.3, sk: 0.02, lean: 0.018, tilt: 0.06},
   youngterno: {w: 1.0, h: 1.0, jaw: -0.03, sq: 2.2, sk: 0.04, lean: -0.022, tilt: -0.2},

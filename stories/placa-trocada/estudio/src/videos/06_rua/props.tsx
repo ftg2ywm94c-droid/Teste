@@ -5,12 +5,12 @@ import {lookToon} from '../../engine/look/look';
 import {drawWood, drawBrick, drawTiles} from '../../engine/look/draw';
 import {B, faixa as X, mat, tex, cv, once, SEMTINTA, box, cyl, sph, plane, circ, FONT} from '../02_placa/props';
 import {FZ, LOJA, VAO, PREF, GUI, PORTA_P, GW, GD, GH, CANY, CANL, SOIS, MAR_Z, type V3} from './world';
-const H = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-const fit = (g: CanvasRenderingContext2D, t: string, w: number, fs: number) => { g.font = `900 ${fs}px ${FONT}`; while (g.measureText(t).width > w) { fs -= 2; g.font = `900 ${fs}px ${FONT}`; } };
-const rep = (t: THREE.Texture, x: number, y: number) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(x, y); return t; };
+export const H = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+export const fit = (g: CanvasRenderingContext2D, t: string, w: number, fs: number) => { g.font = `900 ${fs}px ${FONT}`; while (g.measureText(t).width > w) { fs -= 2; g.font = `900 ${fs}px ${FONT}`; } };
+export const rep = (t: THREE.Texture, x: number, y: number) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(x, y); return t; };
 const LT = new Map<string, THREE.Material>();
 /** letreiro pintado; linhas empilhadas, a última maior quando `dest` */
-const placa = (L: string[], bg: string, fg: string, r: number, dest = false) => { const k = L.join('|') + bg; if (!LT.has(k)) { const w = 1024, h = Math.round(w / r), c = cv(w, h), g = c.getContext('2d')!; g.fillStyle = bg; g.fillRect(0, 0, w, h); g.lineWidth = Math.min(22, h * 0.05); g.strokeStyle = fg; g.strokeRect(g.lineWidth * 1.4, g.lineWidth * 1.4, w - g.lineWidth * 2.8, h - g.lineWidth * 2.8);
+export const placa = (L: string[], bg: string, fg: string, r: number, dest = false) => { const k = L.join('|') + bg; if (!LT.has(k)) { const w = 1024, h = Math.round(w / r), c = cv(w, h), g = c.getContext('2d')!; g.fillStyle = bg; g.fillRect(0, 0, w, h); g.lineWidth = Math.min(22, h * 0.05); g.strokeStyle = fg; g.strokeRect(g.lineWidth * 1.4, g.lineWidth * 1.4, w - g.lineWidth * 2.8, h - g.lineWidth * 2.8);
   g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; (g as any).letterSpacing = dest ? '14px' : '9px'; const P = L.length === 1 ? [1] : dest ? [0.42, 0.58] : L.map(() => 1 / L.length); let y = h * 0.09; const uh = h * 0.82; L.forEach((t, i) => { fit(g, t, w * (dest ? 0.88 : 0.84), uh * P[i] * 0.88); g.fillText(t, w / 2, y + uh * P[i] * 0.54); y += uh * P[i]; });
   const m = tex(c); LT.set(k, lookToon({map: m, emissive: '#ffffff', emissiveMap: m, emissiveIntensity: bg === '#f4f1e6' ? 0.5 : 0.12} as any)); } return LT.get(k)!; };
 const MAD = '#8a5a3a', MADE = '#6e432a';
@@ -74,7 +74,7 @@ export const Fio: React.FC<{a: V3; b: V3}> = ({a, b}) => { const k = [...a, ...b
 // ---------- loja de chapéus (frente aberta) ----------
 const LM = once(() => { const fl = rep(drawTiles(), 7.6, 6), pp = cv(256, 256), g = pp.getContext('2d')!; g.fillStyle = '#a9c4cc'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#95b4be'; for (let i = 0; i < 4; i++) g.fillRect(i * 64, 0, 26, 256);
   const w = drawWood('#5f7d8c', {planks: 5, vertical: true, seed: 9}); return {fl: lookToon({map: fl}), pp: lookToon({map: rep(tex(pp), 4, 1)}), wd: lookToon({map: rep(w, 1.6, 1)}), ct: lookToon({map: drawWood('#7a4a34', {planks: 3, seed: 6})}), br: lookToon({map: rep(drawBrick('#8fa3a8', '#c9d3d2'), 8.2, 3)}), pr: lookToon({map: rep(drawBrick('#a3b2b6', '#cfd8da'), 8, 6)}), prC: lookToon({map: rep(drawBrick('#a3b2b6', '#cfd8da'), 0.9, 6)}), prB: lookToon({map: rep(drawBrick('#a3b2b6', '#cfd8da'), 3.6, 0.8)}), prA: lookToon({map: rep(drawBrick('#a3b2b6', '#cfd8da'), 3.6, 3.5)})}; });
-const Chapeu: React.FC<{p: V3; c: string; f: string}> = ({p, c, f}) => <group position={p}><B c={c} g={cyl} p={[0, 0.012, 0]} s={[0.19, 0.022, 0.16]} /><B c={f} g={cyl} p={[0, 0.045, 0]} s={[0.118, 0.05, 0.1]} /><B c={c} g={cyl} p={[0, 0.115, 0]} s={[0.112, 0.1, 0.095]} /></group>;
+export const Chapeu: React.FC<{p: V3; c: string; f: string}> = ({p, c, f}) => <group position={p}><B c={c} g={cyl} p={[0, 0.012, 0]} s={[0.19, 0.022, 0.16]} /><B c={f} g={cyl} p={[0, 0.045, 0]} s={[0.118, 0.05, 0.1]} /><B c={c} g={cyl} p={[0, 0.115, 0]} s={[0.112, 0.1, 0.095]} /></group>;
 export const Loja: React.FC<{fora: boolean}> = ({fora}) => { const m = LM(), [x0, x1] = LOJA, zf = FZ - 0.25, h = 3.1; return <group>
   <mesh geometry={plane} material={m.fl} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 1.1]} scale={[x1 - x0, 6, 1]} receiveShadow /><B m={m.pp} {...X(x0, x1, 0, h, -1.6, -1.4)} /><B m={m.pp} {...X(x0, x0 + 0.12, 0, h, -1.5, zf)} /><B m={m.pp} {...X(x1 - 0.12, x1, 0, h, -1.5, zf)} /><B c="#4f6a78" {...X(x0, x1, 0, 0.8, -1.42, -1.34)} />
   <B m={m.wd} {...X(x0, VAO[0], 0, h, zf, FZ)} /><B m={m.wd} {...X(VAO[1], x1, 0, h, zf, FZ)} /><B c="#4f6a78" {...X(VAO[0], VAO[1], 2.5, h, zf, FZ)} /><B m={m.br} {...X(x0, x1, h, 7.6, -1.6, FZ)} /><B c="#dfe6ea" {...X(x0, x1, 7.5, 7.8, -1.6, FZ + 0.18)} /><B c="#dfe6ea" {...X(x0, x1, h - 0.06, h + 0.1, zf, FZ + 0.14)} />
