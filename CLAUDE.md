@@ -60,6 +60,7 @@ Escreva o roteiro COMPLETO antes de qualquer cena no Blender. Sem roteiro aprova
 - Só entram: **ferimento pequeno + corpo se conserta**, ou **bicho que entra na casa brasileira**.
 - Tema distante ou abstrato não entra na fila.
 - **Exceção aberta pelo Bruno (20/12/2026):** tubarão ("O que acontece se você for mordido por um tubarão e sobreviver?"). Exceção só para este tema; a fila continua a mesma.
+- **Exceção aberta pelo Bruno (01/01/2027):** tiro ("O que acontece se você levar um tiro"), no mesmo molde da flecha. Avisado do risco de restrição de idade/anúncios no YouTube; tratar sem gore. Entra depois do rascunho da flecha. Exceção só para este tema.
 
 ## 4. Regras duras de roteiro
 
