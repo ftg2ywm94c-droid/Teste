@@ -150,7 +150,7 @@ for i, p in enumerate(SV):
     z = p[2]; w = np.clip((z - (zc - 0.30)) / 0.25, 0, 1) * 0.55
     d = (Vector(p) - E).length; w = max(w, np.clip(1 - (d - 0.012) / 0.03, 0, 1))   # borda do furo presa ao ombro
     if z > zc - 0.06: w = 0.85 if abs(p[0]) < 0.075 else max(w, 0.6)
-    if abs(p[0]) > 0.19 and z < zc - 0.06: w *= 0.25     # mangas soltas (Seção 16: chegam 2–4 quadros depois do braço)
+    if abs(p[0]) > 0.19 and z < zc - 0.06: w *= 0.6      # mangas meio soltas (Seção 16: chegam 2–4 quadros depois do braço, sem atravessar)
     if SIMPLES:      # região do furo (7 cm) presa ao corpo; o resto do tecido continua simulado
         w = max(w, float(np.clip(1 - (d - 0.05) / 0.025, 0, 1)))     # gola rígida; ombros seguem o corpo mas a colisão ainda empurra o tecido
     pin.add([i], float(w), 'REPLACE')
@@ -567,7 +567,7 @@ sc.frame_start, sc.frame_end = SIM0, SIM1
 
 
 # ---------------- proposta SIMPLES: furo cortado na posição real da haste no quadro final (camiseta presa ao corpo ali)
-R_CUT = 0.0064
+R_CUT = 0.0075   # folga de ~3,8 mm em volta da haste (no golpe a pele e a camiseta ainda se acomodam)
 if SIMPLES:
     SUBS3 = next((m for m in shirt.modifiers if m.type == 'SUBSURF'), None); lv3 = SUBS3.levels if SUBS3 else 0
     if SUBS3: SUBS3.levels = 0
@@ -631,7 +631,7 @@ fol = shirt.modifiers.new('Folga', 'DISPLACE'); fol.strength = 0.005; fol.mid_le
 while shirt.modifiers.find('Folga') > shirt.modifiers.find('Armature') + 1: bpy.ops.object.modifier_move_up(modifier='Folga')
 cl = shirt.modifiers.new('Tecido', 'CLOTH')
 while shirt.modifiers.find('Tecido') > shirt.modifiers.find('Folga') + 1: bpy.ops.object.modifier_move_up(modifier='Tecido')
-cs = cl.settings; cs.quality = 8; cs.mass = 0.15; cs.tension_stiffness = 15; cs.compression_stiffness = 15; cs.shear_stiffness = 5; cs.bending_stiffness = 0.05
+cs = cl.settings; cs.quality = 14; cs.mass = 0.15; cs.tension_stiffness = 15; cs.compression_stiffness = 15; cs.shear_stiffness = 5; cs.bending_stiffness = 0.05
 cs.air_damping = 1.0; cs.vertex_group_mass = 'pino'; cs.pin_stiffness = 0.6
 cc = cl.collision_settings; cc.distance_min = 0.0045; cc.use_self_collision = False; cc.collision_quality = 10
 cl.point_cache.frame_start = SIM0; cl.point_cache.frame_end = SIM1
