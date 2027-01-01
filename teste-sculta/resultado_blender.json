@@ -1,0 +1,13 @@
+{
+ "medida_mm": [
+  43.0,
+  22.0,
+  6.0
+ ],
+ "apoio_inclinacao": 15.0,
+ "folga_fio_mm": 0.2078515149652958,
+ "folga_haste_mm": 0.2,
+ "check_contact": true,
+ "check_corpo": true,
+ "tempo_quadro_s": 1528.065325975418
+}

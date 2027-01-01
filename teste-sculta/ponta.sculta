@@ -1,0 +1,11 @@
+# Ponta de flecha de caça — "Nunca arranque uma flecha" — milímetros, escala real. Eixo da flecha = +X (ponta em +X).
+units("mm")
+# lâmina plana 1,2 mm: dois gumes na frente (ponta x=28 até as farpas em x=0, largura máx. 22) e farpas traseiras voltadas para trás
+_chapa = extrude2d([(28,0), (0,11), (5,4.5), (-2,2.4), (-2,-2.4), (5,-4.5), (0,-11)], -0.6, 0.6)
+# corpo de afiação: mesmas linhas dos gumes, afinando de 1,2 mm no meio para 0,2 mm no fio (chanfro de ~2 mm nas duas faces)
+_fio = loft([(-0.6, [(22.53,0), (-6,11.21), (-6,-11.21)]), (-0.1, [(28,0), (-6,13.357), (-6,-13.357)]), (0.1, [(28,0), (-6,13.357), (-6,-13.357)]), (0.6, [(22.53,0), (-6,11.21), (-6,-11.21)])])
+lamina = _chapa | intersect(_fio)
+# haste de encaixe Ø6 x 15 mm atrás da lâmina, com furo transversal Ø2
+haste = cyl(3, 15, segs=48, axis=x, at=(-7.5,0,0)) | cut(cyl(1, 8, segs=24, axis=z, at=(-7.5,0,0)))
+ponta = lamina | add(haste) | mat("aco", color=(0.62, 0.63, 0.65), metallic=1.0, roughness=0.3)
+features(ponta)
