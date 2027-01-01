@@ -1,0 +1,11 @@
+units("mm")
+# Frente de uma pistola genérica (sem marca): ferrolho, cano, armação com trilho e guia da mola. Eixo do cano = +x, boca do cano em x = 0.
+_pf = fillet2d([(-12.5,-7,1.5),(12.5,-7,1.5),(12.5,10,3),(8,15,2.5),(-8,15,2.5),(-12.5,10,3)], segs=6)
+_fer = extrude2d(_pf, -95, -2.5, plane="yz")
+_serr = union([box(1.2,1.4,14,at=(-70 - i*2.6, 12.4, 2)) for i in range(8)] + [box(1.2,1.4,14,at=(-70 - i*2.6, -12.4, 2)) for i in range(8)])
+ferrolho = _fer | cut(cyl(5.8,100,segs=64,axis=x,at=(-47,0,0)))
+ferrolho = ferrolho | cut(_serr) | mat("aco_oxidado", color=(0.08,0.08,0.09), metallic=1, roughness=0.35)
+_pa = fillet2d([(-11,-19,2),(11,-19,2),(11,-7.6,0.5),(-11,-7.6,0.5)], segs=4)
+armacao = extrude2d(_pa, -95, -9, plane="yz") | cut(cyl(3.4,40,segs=48,axis=x,at=(-25,0,-11.8))) | cut(box(80,1.6,2.4) | move(-55, 11, -15)) | cut(box(80,1.6,2.4) | move(-55, -11, -15)) | mat("polimero", color=(0.05,0.05,0.055), metallic=0, roughness=0.6)
+cano = cyl(5.5,95,segs=64,axis=x,at=(-47.5,0,0)) | cut(cyl(4.5,100,segs=64,axis=x,at=(-47.5,0,0))) | mat("aco_cano", color=(0.35,0.35,0.37), metallic=1, roughness=0.25)
+guia = cyl(3.0,12,segs=48,axis=x,at=(-15,0,-11.8)) | cut(cyl(1.2,14,segs=24,axis=x,at=(-15,0,-11.8))) | mat("aco_oxidado", color=(0.08,0.08,0.09), metallic=1, roughness=0.35)
