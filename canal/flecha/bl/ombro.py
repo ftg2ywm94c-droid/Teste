@@ -158,9 +158,10 @@ def construir(pull=0.0, open_=0.0, sangue=0.0, seed=3):
         for sgn in (1, -1):
             gap = r_loc + 0.00025 + open_ * 0.0024
             zs = np.concatenate([np.linspace(0, 1, 40) ** 2 * 0.012, np.linspace(0.0125, ZH - gap, 50)])
-            def larg(z):                     # meia-largura do vaso ao longo de z (a partir da ponta)
-                if open_ > 0: return r * (1.0 + 0.25 * open_ * (1 - sstep(z / (2.5 * r))))
-                return r * (0.30 + 0.70 * sstep(z / (3.2 * r)) ** 0.7)       # achatado e fechado na ponta
+            def larg(z):                     # meia-largura do vaso ao longo de z (a partir da ponta); contínua em open_ (animação)
+                fech = r * (0.30 + 0.70 * sstep(z / (3.2 * r)) ** 0.7)       # achatado e fechado na ponta
+                aber = r * (1.0 + 0.25 * (1 - sstep(z / (2.5 * r))))
+                return fech + (aber - fech) * open_
             def cx(z): return x + 0.0010 * math.sin((z + gap) * sgn * 38 + ph) * sstep(z / 0.010)
             for part in ('parede', 'luz'):
                 bm = bmesh.new(); rows = []
@@ -172,7 +173,8 @@ def construir(pull=0.0, open_=0.0, sangue=0.0, seed=3):
                         if part == 'parede':                     # meia-cana externa (parede) bem rasa, na frente do tecido
                             xx = c + (u * 2 - 1) * w; yy = -0.00018 - 0.00035 * math.sqrt(max(0.0, 1 - (u * 2 - 1) ** 2))
                         else:                                     # sangue dentro: mais estreito, menisco abaulado para fora
-                            wi = w * 0.74 if (open_ > 0 or z > 2.0 * r) else w * 0.74 * sstep(z / (2.0 * r)) ** 0.5
+                            wf = w * 0.74 if z > 2.0 * r else w * 0.74 * sstep(z / (2.0 * r)) ** 0.5
+                            wi = wf + (w * 0.74 - wf) * open_
                             xx = c + (u * 2 - 1) * wi; yy = -0.00030 - 0.00050 * math.sqrt(max(0.0, 1 - (u * 2 - 1) ** 2)) * (1 + 0.6 * open_ * (1 - sstep(z / (3 * r))))
                         row.append(bm.verts.new((xx, yy, sgn * (gap + z))))
                     rows.append(row)
@@ -204,25 +206,26 @@ def construir(pull=0.0, open_=0.0, sangue=0.0, seed=3):
     for name, x, r, kind in VASOS:           # sangue represado: poça achatada na ponta de cada vaso, espremida contra a haste
         r_loc = 0.0044 if (tip - 0.058) < x < tip else R_SH
         for sgn in (1, -1):
-            if open_ == 0:
-                gota((x, -0.0005, sgn * (r_loc + 0.0010)), r * 1.5, (1.25, 0.28, 0.55))
-            else:                              # aberto: a boca do vaso despeja no canal
-                for j in range(6):
+            if open_ < 0.15:
+                gota((x, -0.0005, sgn * (r_loc + 0.0010 + open_ * 0.0024)), r * 1.5, (1.25, 0.28, 0.55))
+            else:                              # aberto: a boca do vaso despeja no canal (mais gotas conforme abre)
+                for j in range(max(1, int(round(6 * min(1.0, open_))))):
                     gota((x - 0.0012 * j, -0.0005, sgn * (r_loc + 0.0012 + 0.0016 * (1 - j / 6))), r * (1.1 - 0.08 * j), (1.0, 0.25, 0.55))
     if sangue > 0:                             # escorre pelo canal, em direção à pele, colado na haste (filme contínuo)
-        x = VASOS[-1][1]
-        while x > -0.001:
+        x = VASOS[-1][1]; x_fim = VASOS[-1][1] - (VASOS[-1][1] + 0.001) * min(1.0, sangue / 0.6)   # avança com o tempo
+        while x > x_fim:
             for sgn in (1, -1):
                 gota((x, -0.0005, sgn * (R_SH + 0.0011 + rng.normal(0, 0.00015))), 0.0013 + 0.0004 * rng.random(), (1.6, 0.25, 0.5))
             x -= 0.0012
         # sai pela boca do ferimento e escorre para baixo pela pele/camiseta (gravidade): coluna contínua que afina
         z = -(R_SH + 0.0015)
-        for k in range(40):
+        n_esc = int(round(40 * min(1.0, max(0.0, (sangue - 0.6) / 0.4))))    # sai pela boca e escorre (gravidade) depois que o filme chega na pele
+        for k in range(n_esc):
             u = k / 39
             gota((-0.0034 - 0.0004 * math.sin(u * 5), -0.0006, z - 0.035 * u), 0.0016 * (1 - 0.45 * u), (0.7, 0.35, 1.4))
-        gota((-0.0034, -0.0006, z - 0.037), 0.0019, (0.8, 0.5, 1.0))     # gota pendurada na ponta do filete
-    if sangue == 0:
-        bm = bmesh.new(); L_ = tip - 0.010 - 0.0065
+        if n_esc >= 40: gota((-0.0034, -0.0006, z - 0.037), 0.0019, (0.8, 0.5, 1.0))     # gota pendurada na ponta do filete
+    if sangue < 0.58:                          # sangue represado em volta da haste: encurta a partir do fundo enquanto escapa
+        bm = bmesh.new(); L_ = (tip - 0.010 - 0.0065) * (1.0 - sangue / 0.6)
         bmesh.ops.create_cone(bm, cap_ends=True, segments=48, radius1=0.0043, radius2=0.0043, depth=L_)
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'Y'))
         bmesh.ops.translate(bm, verts=bm.verts, vec=(0.0065 + L_ / 2, 0, 0))
