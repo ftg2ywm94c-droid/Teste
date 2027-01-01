@@ -631,7 +631,7 @@ fol = shirt.modifiers.new('Folga', 'DISPLACE'); fol.strength = 0.005; fol.mid_le
 while shirt.modifiers.find('Folga') > shirt.modifiers.find('Armature') + 1: bpy.ops.object.modifier_move_up(modifier='Folga')
 cl = shirt.modifiers.new('Tecido', 'CLOTH')
 while shirt.modifiers.find('Tecido') > shirt.modifiers.find('Folga') + 1: bpy.ops.object.modifier_move_up(modifier='Tecido')
-cs = cl.settings; cs.quality = 14; cs.mass = 0.15; cs.tension_stiffness = 15; cs.compression_stiffness = 15; cs.shear_stiffness = 5; cs.bending_stiffness = 0.05
+cs = cl.settings; cs.quality = 8; cs.mass = 0.15; cs.tension_stiffness = 15; cs.compression_stiffness = 15; cs.shear_stiffness = 5; cs.bending_stiffness = 0.05
 cs.air_damping = 1.0; cs.vertex_group_mass = 'pino'; cs.pin_stiffness = 0.6
 cc = cl.collision_settings; cc.distance_min = 0.0045; cc.use_self_collision = False; cc.collision_quality = 10
 cl.point_cache.frame_start = SIM0; cl.point_cache.frame_end = SIM1
