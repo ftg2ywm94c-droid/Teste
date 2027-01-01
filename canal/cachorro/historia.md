@@ -20,3 +20,10 @@ Tem 79 palavras. Na voz Mark a 2,47–2,77 pal/s, dá uns 29–32 s de fala.
 Fontes lidas nas buscas: Cleveland Clinic, Harvard Health, MSD Manuals, Nationwide Children's, PDSA, Dove Press RRFMS, dvm360. **Links para conferir na íntegra** antes da narração, como no tiro.
 
 **Números exatos no texto:** 0.
+
+## Decisão do Bruno (01/01/2027)
+- O texto fica **exatamente como foi mandado**, sem as trocas sugeridas. Ele viu a tabela acima, inclusive as frases 2–5 sem fonte ou com fonte parcial.
+- O pedido dele vale como exceção, do jeito que foi mandado:
+  - tema fora da fila;
+  - rebobinar e "volta o tempo";
+  - personagem correndo de corpo inteiro, com órbita de 180°.
