@@ -370,14 +370,24 @@ if MODE == 'T6':
         _dedos(angs, polegar)
         caps = capsula(); ds = min(d_shaft(p_) - r_ for p_, r_ in caps); pen = max(max(0.0, r_ + 0.004 - sd_torso(p_)) for p_, r_ in caps)
         return snap(), ds, pen
-    HOVER, ds_h, pen_h = pose_afastada(0.080, 0.030, (22, 26, 16), (8, 12, 8))
-    PRE, ds_p, pen_p = pose_afastada(0.060, 0.026, (6, 8, 5), (2, 4, 2))       # pausa longe da camiseta (check_corpo)
+    HOVER, ds_h, pen_h = pose_afastada(0.080, 0.060, (22, 26, 16), (8, 12, 8))     # afastada também ao longo da haste: antebraço longe do peito
+    PRE, ds_p, pen_p = pose_afastada(0.060, 0.045, (6, 8, 5), (2, 4, 2))       # pausa longe da camiseta (check_corpo)
     MID, ds_m, pen_m = pose_afastada(0.030, 0.008, (2, 2, 2), (-10, 0, 0))     # ponto de passagem: palma a 3 cm da haste, de frente, dedos e polegar abertos (folga 10 mm)
     if os.environ.get('PROBE'):
         for cand in ((0.030, 0.008), (0.040, 0.008), (0.030, 0.020), (0.045, 0.015), (0.022, 0.025)):
             for th in (((6, 8, 5), (2, 4, 2)), ((2, 2, 2), (-10, 0, 0))):
                 _, a1, a2 = pose_afastada(cand[0], cand[1], th[0], th[1]); print('PROBE', cand, th[1], 'folga %.1f invade %.1f' % (a1 * 1000, a2 * 1000))
         raise SystemExit
+    def caminho(o0, o1, a0, a1, p0, p1, n):
+        # trajeto resolvido por IK ponto a ponto (a mão anda em linha reta no espaço, sem cortar haste nem manga)
+        out = []
+        for i in range(1, n + 1):
+            k = i / (n + 1); L_ = lambda x, y: tuple(xa + (ya - xa) * k for xa, ya in zip(x, y))
+            ps_, d1, d2 = pose_afastada(o0[0] + (o1[0] - o0[0]) * k, o0[1] + (o1[1] - o0[1]) * k, L_(a0, a1), L_(p0, p1))
+            print('  caminho %.2f folga %.1f invade %.1f' % (k, d1 * 1000, d2 * 1000)); out.append(ps_)
+        return out
+    HP = [HOVER] + caminho((0.080, 0.060), (0.060, 0.045), (22, 26, 16), (6, 8, 5), (8, 12, 8), (2, 4, 2), 2) + [PRE]
+    GP = [PRE] + caminho((0.060, 0.045), (0.030, 0.008), (6, 8, 5), (2, 2, 2), (2, 4, 2), (-10, 0, 0), 4) + [MID]
     print('POSES B: passagem folga mão→haste %.1f mm invade %.1f mm' % (ds_m * 1000, pen_m * 1000))
     print('POSES B: afastada folga mão→haste %.1f mm invade %.1f mm | pré-pega folga %.1f mm invade %.1f mm' % (ds_h * 1000, pen_h * 1000, ds_p * 1000, pen_p * 1000))
     for k, m in GRIP.items(): P[k].matrix_basis = m
@@ -448,15 +458,20 @@ def k_recuo(t):                  # golpe: sem antecipação, pico em 0,17 s, ass
     if t < 2.10: return 1.12 + (1.00 - 1.12) * EZ('pico_suave', 1.72, 2.10, t)
     return 1.00 + (0.90 - 1.00) * EZ('pico_suave', 2.10, 3.70, t)
 T_SOLTA, T_SEGURA = 26.17, 29.50     # B: hesitação antes de soltar (25,93–26,17) e antes de agarrar (29,27–29,50)
+def _trecho(L_, u):
+    x = min(max(u, 0.0), 1.0) * (len(L_) - 1); i = min(int(x), len(L_) - 2); return L_[i], L_[i + 1], x - i
 def fase_mao_B(t, t_solta=T_SOLTA, t_segura=T_SEGURA):
     """devolve (poseA, poseB, w_braco, w_dedos, tremor) para a mão direita: segura → solta → afasta → volta → hesita → agarra."""
     if t < t_solta: return GRIP, GRIP, 0.0, 0.0, (0.35 if t < t_solta - 0.24 else 1.0)
-    if t < t_solta + 0.45: return GRIP, HOVER, EZ('freio', t_solta + 0.08, t_solta + 0.45, t), EZ('pico_suave', t_solta, t_solta + 0.25, t), 1.0
+    if t < t_solta + 0.45:                                                  # solta: dedos abrem primeiro, a mão sai pelo mesmo trajeto resolvido por IK
+        ua = EZ('freio', t_solta + 0.08, t_solta + 0.45, t); wd = EZ('pico_suave', t_solta, t_solta + 0.25, t)
+        if ua < 0.25: return GRIP, MID, ua / 0.25, wd, 1.0
+        A_, B_, w = _trecho([MID] + GP[::-1][1:] + HP[::-1][1:], (ua - 0.25) / 0.75); return A_, B_, w, w, 1.0
     if t < t_segura - 0.63: return HOVER, HOVER, 0.0, 0.0, 1.0
-    if t < t_segura - 0.23: w = EZ('pico_suave', t_segura - 0.63, t_segura - 0.23, t); return HOVER, PRE, w, w, 0.8
+    if t < t_segura - 0.23: A_, B_, w = _trecho(HP, EZ('pico_suave', t_segura - 0.63, t_segura - 0.23, t)); return A_, B_, w, w, 0.8
     if t < t_segura: return PRE, PRE, 0.0, 0.0, 1.0                      # antecipação: para a ~6 cm, tremendo
     u = EZ('freio', t_segura, t_segura + 0.32, t); wd = EZ('pico_suave', t_segura + 0.18, t_segura + 0.45, t)
-    if u < 0.6: return PRE, MID, u / 0.6, 0.0, 0.45                      # chega por cima da haste (não corta a haste no caminho)
+    if u < 0.6: A_, B_, w = _trecho(GP, u / 0.6); return A_, B_, w, w, 0.45    # chega de frente para a haste, por IK ponto a ponto
     return MID, GRIP, (u - 0.6) / 0.4, wd, 0.45
 _SB0 = []
 def pose_at(f):
@@ -885,7 +900,7 @@ if SEG == 'B':
     sc.frame_set(F_T); upd()
     AXm = (arrow.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized(); Em = arrow.matrix_world.translation - AXm * DEPTH
     def m2l(M): return [list(r_) for r_ in M]
-    json.dump({'GRIP': {k: m2l(v) for k, v in GRIP.items()}, 'HOVER': {k: m2l(v) for k, v in HOVER.items()}, 'PRE': {k: m2l(v) for k, v in PRE.items()}, 'MID': {k: m2l(v) for k, v in MID.items()},
+    json.dump({'GRIP': {k: m2l(v) for k, v in GRIP.items()}, 'HOVER': {k: m2l(v) for k, v in HOVER.items()}, 'PRE': {k: m2l(v) for k, v in PRE.items()}, 'MID': {k: m2l(v) for k, v in MID.items()}, 'HP': [{k: m2l(v) for k, v in q.items()} for q in HP], 'GP': [{k: m2l(v) for k, v in q.items()} for q in GP],
                'CORPO': {k: m2l(v) for k, v in pose_at(F_T).items()}, 'ARM_MW': m2l(arm.matrix_world), 'E': list(Em), 'AX': list(AXm),
                'ESCALA': ESCALA, 'T_SOLTA': T_SOLTA, 'T_SEGURA': T_SEGURA}, open(os.path.join(CACHE_DIR, 'mao_W3.json'), 'w'))
     print('CACHE mão W3 gravado')

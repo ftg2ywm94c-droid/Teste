@@ -44,6 +44,9 @@ if MAO:
     while BODY.modifiers.find('SoMao') > 0: BODY.modifiers.move(BODY.modifiers.find('SoMao'), 0)
     def _mat(L_): return Matrix([list(r_) for r_ in L_])
     POSES = {k: {n: _mat(m) for n, m in J[k].items()} for k in ('GRIP', 'HOVER', 'PRE', 'MID', 'CORPO')}
+    HP = [{n: _mat(m) for n, m in q.items()} for q in J['HP']]; GP = [{n: _mat(m) for n, m in q.items()} for q in J['GP']]
+    def _trecho(L_, u):
+        x = min(max(u, 0.0), 1.0) * (len(L_) - 1); i = min(int(x), len(L_) - 2); return L_[i], L_[i + 1], x - i
     def _fr(o, x, up):
         x = Vector(x).normalized(); z = (Vector(up) - x * Vector(up).dot(x)).normalized(); y = z.cross(x)
         M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = Vector(o); return M
@@ -59,10 +62,10 @@ if MAO:
     def fase_W3(t):
         G, H, Pp = POSES['GRIP'], POSES['HOVER'], POSES['PRE']
         if t < T_SEG3 - 0.63: return H, H, 0.0, 0.0, 1.0
-        if t < T_SEG3 - 0.23: w = E('pico_suave', T_SEG3 - 0.63, T_SEG3 - 0.23, t); return H, Pp, w, w, 0.8
+        if t < T_SEG3 - 0.23: A_, B_, w = _trecho(HP, E('pico_suave', T_SEG3 - 0.63, T_SEG3 - 0.23, t)); return A_, B_, w, w, 0.8
         if t < T_SEG3: return Pp, Pp, 0.0, 0.0, 1.0
         M_ = POSES['MID']; u = E('freio', T_SEG3, T_SEG3 + 0.32, t); wd = E('pico_suave', T_SEG3 + 0.18, T_SEG3 + 0.45, t)
-        if u < 0.6: return Pp, M_, u / 0.6, 0.0, 0.45
+        if u < 0.6: A_, B_, w = _trecho(GP, u / 0.6); return A_, B_, w, w, 0.45
         return M_, G, (u - 0.6) / 0.4, wd, 0.45
     def pose_mao(t, pull):
         A_, B_, wb, wd, trem = fase_W3(t)
