@@ -12,12 +12,12 @@ export const N0: NTake[] = [
     {at: T('mesa', 'contratou') + 0.1, dur: 2.7, curve: 'suave', look: [-4.45, 0.98, 0.5], az: -24, el: 12, d: 3.5, fov: 46, sub: ['heroi'], size: 'MS'},
     {at: R.chuva, dur: 1.6, curve: 'suave', look: [-4.5, 0.96, 0.5], az: -20, el: 12, d: 3.3, fov: 46, sub: ['heroi'], size: 'MS'}]},
   {name: 'chuva', t0: R.chuva, poses: [
-    {at: R.chuva, dur: 0, look: [-7.3, 1.1, -1.8], az: 23, el: 13, d: 6.74, fov: 44, sub: ['heroi'], size: 'WS'},
-    {at: T('chuva', 'falar.') + 0.1, dur: 3.75, curve: 'suave', look: [-6.7, 1.02, 0.1], az: -8, el: 14, d: 4.38, fov: 44, sub: ['heroi'], size: 'FS'},
-    {at: T('chuva', 'atrasado!"'), dur: 4.49, curve: 'suave', look: [-6.27, 0.98, 0.1], az: -4, el: 13, d: 3.94, fov: 44, sub: ['heroi', 'chefe'], size: 'MS'},
-    {at: T('chuva', 'olhou') + 0.5, dur: 3.01, curve: 'suave', look: [-6.45, 1.0, 0.15], az: 8, el: 9, d: 3.28, fov: 44, sub: ['heroi'], size: 'MS'},
-    {at: T('chuva', 'sentou.') + 0.3, dur: 2.52, curve: 'suave', look: [-4.75, 0.92, 0.6], az: 13, el: 18, d: 3.7, fov: 44, sub: ['heroi'], size: 'FS'},
-    {at: R.anos, dur: 2, curve: 'suave', look: [-4.7, 0.92, 0.6], az: -3, el: 14, d: 3.25, fov: 44, sub: ['heroi'], size: 'FS'}]},
+    {at: R.chuva, dur: 0, look: [-7.3, 1.1, -1.8], az: 23, el: 15, d: 6.85, fov: 44, sub: ['heroi'], size: 'WS'},
+    {at: T('chuva', 'falar.') + 0.1, dur: 3.16, curve: 'suave', look: [-6.7, 1.02, 0.1], az: -3, el: 12, d: 4.19, fov: 44, sub: ['heroi'], size: 'FS'},
+    {at: T('chuva', 'atrasado!"'), dur: 3.81, curve: 'suave', look: [-6.27, 0.98, 0.1], az: -5, el: 12, d: 3.94, fov: 44, sub: ['heroi', 'chefe'], size: 'MS'},
+    {at: T('chuva', 'olhou') + 0.5, dur: 1.9, curve: 'suave', look: [-6.45, 1.0, 0.15], az: 3, el: 11, d: 3.45, fov: 44, sub: ['heroi'], size: 'MS'},
+    {at: T('chuva', 'sentou.') + 0.3, dur: 1.6, curve: 'suave', look: [-4.75, 0.92, 0.6], az: 6, el: 16, d: 3.9, fov: 44, sub: ['heroi'], size: 'FS'},
+    {at: R.anos, dur: 1.6, curve: 'suave', look: [-4.7, 0.92, 0.6], az: 4, el: 16, d: 3.42, fov: 44, sub: ['heroi'], size: 'FS'}]},
   {name: 'anos', t0: R.anos, poses: [
     {at: R.anos, dur: 0, look: [-4.5, 1.05, 0.5], az: 10, el: 13, d: 4.81, fov: 44, sub: ['heroi'], size: 'FS'},
     {at: T('anos', 'mesa.') + 0.1, dur: 2.78, curve: 'suave', look: [-4.5, 1.0, 0.6], az: 3, el: 12, d: 4.18, fov: 44, sub: ['heroi'], size: 'FS'},
