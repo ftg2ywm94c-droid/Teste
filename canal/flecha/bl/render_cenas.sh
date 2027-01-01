@@ -10,7 +10,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 export CACHE_DIR=${CACHE_DIR:-/tmp/claude-0/-home-user-Teste/75ff0b99-2c2f-5544-a27b-445f0a9300f0/scratchpad/fl}
 B=${B:-/tmp/claude-0/-home-user-Teste/75ff0b99-2c2f-5544-a27b-445f0a9300f0/scratchpad/blender/blender-5.2.6-linux-x64/blender}
 # cena  script  quadro_inicial  quadro_final(exclusivo)
-CENAS=("W1 anim_W1.py 0 47")
+CENAS=("W1 anim_W1.py 0 47" "W2A anim_W2.py 47 108" "W3a anim_W3.py 90 405" "W3b anim_W3.py 405 768" "W2B anim_W2.py 768 1020")
 status() {
   for c in "${CENAS[@]}"; do set -- $c
     n=$(ls "$OUT/cena_$1"/f_*[0-9].png 2>/dev/null | wc -l); tot=$(( $4 - $3 ))
