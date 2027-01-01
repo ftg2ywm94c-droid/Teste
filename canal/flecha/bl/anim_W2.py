@@ -95,7 +95,7 @@ _tri = [_ord[0]]
 for i in _ord[1:]:
     if len(_tri) == 1 and (BV[i] - BV[_tri[0]]).length > 0.008: _tri.append(i)
     elif len(_tri) == 2 and (BV[i] - BV[_tri[0]]).cross(BV[_tri[1]] - BV[_tri[0]]).length > 0.00006: _tri.append(i); break
-arrow.parent = arm; arrow.parent_type = 'BONE'; arrow.parent_bone = 'upperarm01.L'; upd()
+arrow.parent = body; arrow.parent_type = 'VERTEX_3'; arrow.parent_vertices = _tri; upd()     # presa a 3 vértices da pele na entrada: acompanha a pele (furo da camiseta não desalinha no recuo)
 arrow.matrix_world = mw; upd()
 SHAFT = bpy.data.objects['Flecha_haste']
 
@@ -149,7 +149,7 @@ proxy = body.copy(); proxy.data = body.data.copy(); sc.collection.objects.link(p
 for m in list(proxy.modifiers):          # tira as máscaras de roupa e a subdivisão; MANTÉM 'Hide helpers' (a malha-ajudante do MPFB fica na altura da roupa)
     if (m.type == 'MASK' and m.name != 'Hide helpers') or m.type in ('SUBSURF', 'NODES'): proxy.modifiers.remove(m)
 proxy.hide_render = True; proxy.visible_camera = False
-proxy.modifiers.new('Colisao', 'COLLISION'); proxy.collision.thickness_outer = 0.004; proxy.collision.cloth_friction = 6
+proxy.modifiers.new('Colisao', 'COLLISION'); proxy.collision.thickness_outer = 0.006; proxy.collision.cloth_friction = 6
 SHAFT.modifiers.new('Colisao', 'COLLISION'); SHAFT.collision.thickness_outer = 0.0028
 for o in (SUIT,):
     o.modifiers.new('Colisao', 'COLLISION'); o.collision.thickness_outer = 0.002
@@ -619,7 +619,7 @@ cl = shirt.modifiers.new('Tecido', 'CLOTH')
 while shirt.modifiers.find('Tecido') > shirt.modifiers.find('Folga') + 1: bpy.ops.object.modifier_move_up(modifier='Tecido')
 cs = cl.settings; cs.quality = 8; cs.mass = 0.15; cs.tension_stiffness = 15; cs.compression_stiffness = 15; cs.shear_stiffness = 5; cs.bending_stiffness = 0.05
 cs.air_damping = 1.0; cs.vertex_group_mass = 'pino'; cs.pin_stiffness = 0.6
-cc = cl.collision_settings; cc.distance_min = 0.0035; cc.use_self_collision = False; cc.collision_quality = 6
+cc = cl.collision_settings; cc.distance_min = 0.0045; cc.use_self_collision = False; cc.collision_quality = 10
 cl.point_cache.frame_start = SIM0; cl.point_cache.frame_end = SIM1
 t0 = time.time()
 for f in range(SIM0, SIM1 + 1):
@@ -775,7 +775,7 @@ fio = bpy.data.objects.new('Fiapos', cu); sc.collection.objects.link(fio); cu.ma
 # ---------------- sangue e fiapos acompanham o ombro (presos ao osso, como a flecha); no segmento A o sangue aparece aos poucos
 sc.frame_set(F_T); upd()
 for ob_ in (blood, tor, drip, escorre, fio):
-    mw_ = ob_.matrix_world.copy(); ob_.parent = arm; ob_.parent_type = 'BONE'; ob_.parent_bone = 'upperarm01.L'; upd(); ob_.matrix_world = mw_
+    mw_ = ob_.matrix_world.copy(); ob_.parent = body; ob_.parent_type = 'VERTEX_3'; ob_.parent_vertices = _tri; upd(); ob_.matrix_world = mw_
 upd()
 def _build(ob_, f0, dur):
     md_ = ob_.modifiers.new('Cresce', 'BUILD'); md_.frame_start = f0; md_.frame_duration = dur
