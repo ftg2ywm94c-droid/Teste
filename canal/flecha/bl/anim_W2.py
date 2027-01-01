@@ -372,7 +372,12 @@ if MODE == 'T6':
         return snap(), ds, pen
     HOVER, ds_h, pen_h = pose_afastada(0.080, 0.030, (22, 26, 16), (8, 12, 8))
     PRE, ds_p, pen_p = pose_afastada(0.060, 0.026, (6, 8, 5), (2, 4, 2))       # pausa longe da camiseta (check_corpo)
-    MID, ds_m, pen_m = pose_afastada(0.0, 0.016, (6, 8, 5), (2, 4, 2))         # ponto de passagem: palma sobre a haste, dedos abertos
+    MID, ds_m, pen_m = pose_afastada(0.030, 0.008, (2, 2, 2), (-10, 0, 0))     # ponto de passagem: palma a 3 cm da haste, de frente, dedos e polegar abertos (folga 10 mm)
+    if os.environ.get('PROBE'):
+        for cand in ((0.030, 0.008), (0.040, 0.008), (0.030, 0.020), (0.045, 0.015), (0.022, 0.025)):
+            for th in (((6, 8, 5), (2, 4, 2)), ((2, 2, 2), (-10, 0, 0))):
+                _, a1, a2 = pose_afastada(cand[0], cand[1], th[0], th[1]); print('PROBE', cand, th[1], 'folga %.1f invade %.1f' % (a1 * 1000, a2 * 1000))
+        raise SystemExit
     print('POSES B: passagem folga mão→haste %.1f mm invade %.1f mm' % (ds_m * 1000, pen_m * 1000))
     print('POSES B: afastada folga mão→haste %.1f mm invade %.1f mm | pré-pega folga %.1f mm invade %.1f mm' % (ds_h * 1000, pen_h * 1000, ds_p * 1000, pen_p * 1000))
     for k, m in GRIP.items(): P[k].matrix_basis = m
