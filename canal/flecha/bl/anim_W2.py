@@ -95,7 +95,18 @@ _tri = [_ord[0]]
 for i in _ord[1:]:
     if len(_tri) == 1 and (BV[i] - BV[_tri[0]]).length > 0.008: _tri.append(i)
     elif len(_tri) == 2 and (BV[i] - BV[_tri[0]]).cross(BV[_tri[1]] - BV[_tri[0]]).length > 0.00006: _tri.append(i); break
-arrow.parent = body; arrow.parent_type = 'VERTEX_3'; arrow.parent_vertices = _tri; upd()     # presa a 3 vértices da pele na entrada: acompanha a pele (furo da camiseta não desalinha no recuo)
+def tri_frame():
+    # referencial da pele no ponto de entrada: 3 vértices da malha do corpo (sem subdivisão e sem máscaras, como em BV)
+    lv_ = SUBB.levels; SUBB.levels = 0
+    for m_ in MASKS: m_.show_viewport = False
+    upd(); e_ = body.evaluated_get(bpy.context.evaluated_depsgraph_get()); m__ = e_.to_mesh()
+    p0, p1, p2 = [body.matrix_world @ m__.vertices[i].co for i in _tri]; e_.to_mesh_clear()
+    SUBB.levels = lv_
+    for m_ in MASKS: m_.show_viewport = True
+    x = (p1 - p0).normalized(); z = x.cross(p2 - p0).normalized(); y = z.cross(x)
+    M_ = Matrix((x, y, z)).transposed().to_4x4(); M_.translation = p0; return M_
+for m_ in MASKS: m_.show_viewport = True
+TRI0 = tri_frame(); ARROW_LOCAL = TRI0.inverted() @ mw     # a flecha acompanha a pele em cada quadro (chaves gravadas depois das poses)
 arrow.matrix_world = mw; upd()
 SHAFT = bpy.data.objects['Flecha_haste']
 
@@ -172,6 +183,7 @@ recuo(1.12); POSE_REC_OVER = snap()
 exec(open('/home/user/Teste/tools/check_corpo.py').read())
 apply(POSE_REC)
 bpy.ops.object.mode_set(mode='OBJECT'); upd()
+arrow.matrix_world = tri_frame() @ ARROW_LOCAL; upd()      # a flecha na pose do recuo, presa à pele (a busca da mão mira a flecha onde ela vai estar)
 _TV, _TF = [], []
 for ob_ in (shirt, body):
     for k_, (V_, F_, T_) in _malha_partes(ob_, arm).items():
@@ -540,15 +552,17 @@ for ob in FACE_OBS:
 print('POSES %.0f s' % tp)
 print('CHAVES %d quadros em %.0f s' % (SIM1 - SIM0 + 1, time.time() - tk))
 for o in _vis: o.hide_viewport = False
+# flecha: chave por quadro presa ao referencial da pele na entrada (o furo da camiseta acompanha a pele, não um osso só);
+# no segmento B, depois que a mão solta, oscilação amortecida em volta da entrada (±4 mm na ponta de fora)
+tk2 = time.time(); arrow.rotation_mode = 'QUATERNION'; ent = Vector((-DEPTH, 0, 0))
+for f in range(SIM0, SIM1 + 1):
+    t = f / FPS; th = 0.0
+    if SEG == 'B' and t > T_SOLTA + 0.12: th = 0.0060 * math.exp(-(t - T_SOLTA - 0.12) / 0.45) * math.sin(2 * math.pi * 2.3 * (t - T_SOLTA - 0.12))
+    sc.frame_set(f)
+    arrow.matrix_world = tri_frame() @ ARROW_LOCAL @ Matrix.Translation(ent) @ Matrix.Rotation(th, 4, 'Z') @ Matrix.Rotation(0.6 * th, 4, 'Y') @ Matrix.Translation(-ent); upd()
+    arrow.keyframe_insert('location', frame=f); arrow.keyframe_insert('rotation_quaternion', frame=f)
+print('FLECHA presa à pele: %d chaves em %.0f s' % (SIM1 - SIM0 + 1, time.time() - tk2))
 bpy.ops.object.mode_set(mode='OBJECT')
-# flecha balança depois que a mão solta (B): oscilação amortecida em volta da entrada, ±4 mm na ponta de fora
-if SEG == 'B':
-    MB0 = arrow.matrix_basis.copy(); ent = Vector((-DEPTH, 0, 0))
-    for f in range(SIM0, SIM1 + 1):
-        t = f / FPS; th = 0.0
-        if t > T_SOLTA + 0.12: th = 0.0060 * math.exp(-(t - T_SOLTA - 0.12) / 0.45) * math.sin(2 * math.pi * 2.3 * (t - T_SOLTA - 0.12))
-        arrow.matrix_basis = MB0 @ Matrix.Translation(ent) @ Matrix.Rotation(th, 4, 'Z') @ Matrix.Rotation(0.6 * th, 4, 'Y') @ Matrix.Translation(-ent)
-        arrow.keyframe_insert('location', frame=f); arrow.keyframe_insert('rotation_euler', frame=f)
 sc.frame_start, sc.frame_end = SIM0, SIM1
 
 
@@ -775,7 +789,7 @@ fio = bpy.data.objects.new('Fiapos', cu); sc.collection.objects.link(fio); cu.ma
 # ---------------- sangue e fiapos acompanham o ombro (presos ao osso, como a flecha); no segmento A o sangue aparece aos poucos
 sc.frame_set(F_T); upd()
 for ob_ in (blood, tor, drip, escorre, fio):
-    mw_ = ob_.matrix_world.copy(); ob_.parent = body; ob_.parent_type = 'VERTEX_3'; ob_.parent_vertices = _tri; upd(); ob_.matrix_world = mw_
+    mw_ = ob_.matrix_world.copy(); ob_.parent = arrow; upd(); ob_.matrix_world = mw_
 upd()
 def _build(ob_, f0, dur):
     md_ = ob_.modifiers.new('Cresce', 'BUILD'); md_.frame_start = f0; md_.frame_duration = dur
