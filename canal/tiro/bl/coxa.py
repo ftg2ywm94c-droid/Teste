@@ -1,0 +1,167 @@
+# Tiro — a coxa (escala real, 1 unidade = 1 m). Eixo da bala = +X; a pele fica em x = 0 (virada para -X); o corte é o plano y = 0,
+# virado para a câmera (-Y). Camadas em +X: epiderme, derme, gordura, músculo (fibras verticais), fêmur ao fundo.
+# Reaproveita os materiais e a caixa do ombro em corte da flecha (mesma pele e camadas aprovadas).
+import bpy, bmesh, math, os, sys
+import numpy as np
+from mathutils import Vector, Matrix
+FL = '/home/user/Teste/canal/flecha/bl'; sys.path.insert(0, FL)
+import ombro as O, flecha_obj as F
+GLB = '/home/user/Teste/canal/tiro/sculta/projetil.glb'
+LAY = [('Epiderme', 0.0, 0.0016), ('Derme', 0.0016, 0.0045), ('Gordura', 0.0045, 0.0200), ('Musculo', 0.0200, 0.0800), ('Osso', 0.0800, 0.1100)]
+ZH = 0.07; YD = 0.05
+L_B = 0.0155; R_B = 0.0045       # projétil do Sculta: 15,5 mm x 9,0 mm
+
+
+def mat_cobre():
+    return F.mat_aco('Cobre', rough=0.24, tint=(0.93, 0.56, 0.38))
+
+
+def mat_simples(name, c, rough, sss=0.3, coat=0.0):
+    m = bpy.data.materials.get(name)
+    if m: return m
+    m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Roughness'].default_value = rough
+    b.inputs['Subsurface Weight'].default_value = sss; b.inputs['Subsurface Radius'].default_value = (0.003, 0.0008, 0.0006); b.inputs['Subsurface Scale'].default_value = 0.003
+    b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = 0.08
+    return m
+
+
+def mat_tunel():            # fibras esmagadas: vermelho-escuro úmido (cor fixa do túnel no vídeo inteiro)
+    return O.mat_tecido('Tunel', (0.16, 0.010, 0.012), (0.30, 0.025, 0.022), 0.18, 0.3, (0.003, 0.0006, 0.0004), 2600, wet=1.0)
+
+
+def mat_cicatriz():         # cicatriz: branco-perolado fibroso (cor fixa)
+    return O.mat_tecido('Cicatriz', (0.74, 0.64, 0.60), (0.92, 0.86, 0.82), 0.30, 0.7, (0.004, 0.0030, 0.0025), 2200, fiber=True, wet=0.45)
+
+
+def projetil(tip_x, y=0.0, z=0.0):
+    """Importa o GLB do Sculta (eixo z, base em z=0) e deita no eixo +X com a ponta em tip_x."""
+    antes = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=GLB)
+    novos = [o for o in bpy.data.objects if o not in antes and o.type == 'MESH']
+    b = novos[0]; b.name = 'Projetil'
+    for o in bpy.data.objects:
+        if o not in antes and o is not b and o.type != 'MESH': bpy.data.objects.remove(o)
+    b.parent = None; bpy.context.view_layer.objects.active = b
+    for o in bpy.context.selected_objects: o.select_set(False)
+    b.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    # o glTF sai em Y-up: devolve o eixo da peça para Z pelo bbox (o lado comprido é o eixo)
+    co = np.array([v.co[:] for v in b.data.vertices]); ext = co.max(0) - co.min(0); ax = int(np.argmax(ext))
+    assert abs(ext[ax] - L_B) < 2e-4, ('escala do GLB', ext)
+    # ponta = lado estreito do eixo comprido
+    lo, hi = co[:, ax].min(), co[:, ax].max(); perto_hi = co[co[:, ax] > hi - 0.001]; perto_lo = co[co[:, ax] < lo + 0.001]
+    rad = lambda P: np.linalg.norm(np.delete(P, ax, 1) - np.delete(co.mean(0), ax), axis=1).max()
+    sgn = 1 if rad(perto_hi) < rad(perto_lo) else -1
+    tipv = co.mean(0).copy(); tipv[ax] = hi if sgn > 0 else lo
+    d = Vector((0, 0, 0)); d[ax] = sgn
+    M = Matrix.Translation((tip_x, y, z)) @ d.to_track_quat('X', 'Z').to_matrix().to_4x4().inverted() @ Matrix.Translation(-Vector(tipv))
+    b.data.transform(M); b.data.update()
+    b.data.materials.clear(); b.data.materials.append(mat_cobre())
+    for p in b.data.polygons: p.use_smooth = True
+    b.modifiers.new('Suave', 'WEIGHTED_NORMAL')
+    return b
+
+
+def nariz_x(r):
+    """Distância (m) da ponta até a superfície do nariz no raio r (perfil do Sculta: r = 4,5·(1-u^2,1)^0,5 em 9,3 mm)."""
+    r = min(r, R_B); u = max(0.0, 1 - (r / R_B) ** 2) ** (1 / 2.1); return 0.0093 * (1 - u)
+
+
+def pele_externa(dent=0.0, tip_x=None, hair=True, size=0.14, n=300):
+    """Pele vista de fora (W1): placa com 2,5 mm, afundada em cone onde a ponta encosta (dent = profundidade)."""
+    M = O.materiais()
+    bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=n, y_segments=n, size=size / 2)
+    for v in bm.verts:
+        y, z = v.co.x, v.co.y; r = math.hypot(y, z)
+        x = dent * math.exp(-(r / 0.0062) ** 2)
+        if tip_x is not None and r < R_B: x = max(x, tip_x - nariz_x(r) + 0.00018)   # a pele fica sempre à frente do nariz (cede, não é atravessada)
+        v.co = Vector((x, y, z))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        if f.normal.x > 0: f.normal_flip()
+    ob = F._obj('PeleExterna', bm, [M['Epiderme']])
+    so = ob.modifiers.new('Esp', 'SOLIDIFY'); so.thickness = 0.0025; so.offset = -1.0
+    if hair:
+        ps = ob.modifiers.new('Pelos', 'PARTICLE_SYSTEM').particle_system.settings
+        ps.type = 'HAIR'; ps.count = 2600; ps.hair_length = 0.0022; ps.render_type = 'PATH'
+        ps.root_radius = 0.00004; ps.tip_radius = 0.00001; ps.radius_scale = 1.0; ps.use_advanced_hair = True
+        ps.brownian_factor = 0.0006; ps.roughness_2 = 0.0004
+        mh = mat_simples('Pelo', (0.16, 0.10, 0.06), 0.4, 0.0); ob.data.materials.append(mh); ps.material = 2
+    return ob
+
+
+def bloco_corte(tunel_ate=None, tip_x=None, cavidade=None, cicatriz=False):
+    """Coxa em corte (W2). tunel_ate: x da base da bala (o túnel vai da pele até ela); tip_x: bala dentro (encaixe do nariz);
+    cavidade: (cx, rx, rr) cavidade temporária; cicatriz: casca perolada em volta da bala e túnel fechado."""
+    M = O.materiais(); obs = {}
+    for name, x0, x1 in LAY:
+        obs[name] = O._box(name, x0, x1, -ZH, ZH, 0.0, YD, M[name], segx=6, segz=80)
+    cut = []
+    if tunel_ate is not None and not cicatriz:
+        bm = bmesh.new(); L = tunel_ate + 0.01
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=48, radius1=R_B + 0.0004, radius2=R_B + 0.0004, depth=L)
+        bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'Y'))
+        bmesh.ops.translate(bm, verts=bm.verts, vec=(tunel_ate - L / 2 + 0.0002, 0, 0))
+        c = F._obj('CortadorTunel', bm, [mat_tunel()]); cut.append(c)
+    if tip_x is not None:        # encaixe do nariz: o tecido em volta da bala cede no formato dela (folga de 0,2 mm)
+        bm = bmesh.new(); prof = []
+        for i in range(25):
+            r = R_B * i / 24; prof.append((r + 0.0002, tip_x + 0.0002 - nariz_x(r)))
+        prof.append((R_B + 0.0002, tip_x - L_B - 0.0005)); prof.append((0.0, tip_x - L_B - 0.0005))
+        verts = []
+        for k in range(48):
+            a = 2 * math.pi * k / 48; ring = []
+            for r, x in prof: ring.append(bm.verts.new((x, r * math.cos(a), r * math.sin(a))))
+            verts.append(ring)
+        for k in range(48):
+            A, B = verts[k], verts[(k + 1) % 48]
+            for i in range(len(prof) - 1): bm.faces.new((A[i], A[i + 1], B[i + 1], B[i]))
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7); bmesh.ops.holes_fill(bm, edges=bm.edges)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        c = F._obj('CortadorNariz', bm, [mat_tunel()]); cut.append(c)
+    if cavidade:
+        cx, rx, rr = cavidade
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=1.0)
+        bmesh.ops.scale(bm, vec=(rx, rr, rr), verts=bm.verts); bmesh.ops.translate(bm, verts=bm.verts, vec=(cx, 0, 0))
+        c = F._obj('CortadorCavidade', bm, [O.mat_tecido('Estirado', (0.55, 0.10, 0.10), (0.78, 0.30, 0.28), 0.22, 0.45, (0.004, 0.001, 0.0008), 900, fiber=True, wet=0.9)]); cut.append(c)
+    for c in cut: c.hide_render = True; c.display_type = 'WIRE'
+    for name, x0, x1 in LAY:
+        for c in cut:
+            md = obs[name].modifiers.new('B_' + c.name, 'BOOLEAN'); md.object = c; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'; md.material_mode = 'TRANSFER'
+    if cicatriz and tip_x is not None:
+        cxp = tip_x - L_B / 2
+        # casca: elipsoide oco (de fora 2,6–3,4 mm além da bala), só a metade de trás (y >= 0): o corte mostra a bala dentro dela
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=96, v_segments=48, radius=1.0)
+        rng_ = np.random.default_rng(5)
+        for v in bm.verts:     # superfície levemente irregular (fibras assentando)
+            n = v.co.copy(); v.co = Vector((n.x * (L_B / 2 + 0.0034), n.y * (R_B + 0.0026), n.z * (R_B + 0.0026))) + n * 0.00025 * math.sin(n.x * 9 + n.z * 13)
+        bmesh.ops.translate(bm, verts=bm.verts, vec=(cxp, 0, 0))
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(0, -1, 0), clear_outer=True)
+        cas = F._obj('Casca', bm, [mat_cicatriz()])
+        so = cas.modifiers.new('Esp', 'SOLIDIFY'); so.thickness = 0.0013; so.offset = 1.0; so.use_rim = True
+        obs['casca'] = cas
+        # o tecido em volta da casca: o músculo encosta por fora dela (a casca ocupa o lugar do túnel perto da bala)
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=1.0)
+        bmesh.ops.scale(bm, vec=(L_B / 2 + 0.0035, R_B + 0.0027, R_B + 0.0027), verts=bm.verts); bmesh.ops.translate(bm, verts=bm.verts, vec=(cxp, 0, 0))
+        oc = F._obj('CortadorCasca', bm, [mat_cicatriz()]); oc.hide_render = True; oc.display_type = 'WIRE'
+        # linha de cicatriz onde era o túnel (fechou): faixa fina perolada da pele até a casca
+        bm = bmesh.new(); L = cxp - L_B / 2
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=32, radius1=0.0011, radius2=0.0011, depth=L)
+        bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'Y'))
+        bmesh.ops.translate(bm, verts=bm.verts, vec=(L / 2, 0, 0))
+        lc = F._obj('CortadorLinha', bm, [mat_cicatriz()]); lc.hide_render = True; lc.display_type = 'WIRE'
+        for name, x0, x1 in LAY:
+            for c in (oc, lc):
+                md = obs[name].modifiers.new('B_' + c.name, 'BOOLEAN'); md.object = c; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'; md.material_mode = 'TRANSFER'
+    return obs
+
+
+def luzes(center, quente=True):
+    sc = bpy.context.scene; C = Vector(center)
+    w = bpy.data.worlds.new('Mundo'); sc.world = w; w.use_nodes = True
+    bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (0.40, 0.37, 0.34, 1) if quente else (0.20, 0.16, 0.14, 1); bg.inputs[1].default_value = 0.7
+    def area(name, loc, size, energy, color):
+        l = bpy.data.lights.new(name, 'AREA'); l.size = size; l.energy = energy; l.color = color
+        o = bpy.data.objects.new(name, l); sc.collection.objects.link(o); o.location = C + Vector(loc)
+        o.rotation_euler = (C - o.location).to_track_quat('-Z', 'Y').to_euler(); return o
+    return area

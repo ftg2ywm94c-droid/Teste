@@ -212,6 +212,7 @@ NÃO POSTAR nada sem o ok do Bruno. Nenhum render final sem aprovação.
 ### Música e efeitos
 - Música de biblioteca, calma, ~105 BPM, bem abaixo da voz (a voz manda). Do primeiro ao último frame, sem começar no meio do vídeo.
 - Efeitos sonoros reais do processo (clique, estalo, jato de tinta, alarme). Efeito tem que combinar com o que aparece na tela, no mesmo frame.
+- **Efeitos sonoros — REGRA PERMANENTE (Bruno, 01/01/2027):** todo e qualquer efeito sonoro, quando precisar gerar, é feito no **ElevenLabs** (gerador de efeitos sonoros, pela conexão já ligada). Não usar outro gerador de efeitos. Registrar no relatório o texto usado para gerar cada efeito e onde ele entra (timestamp).
 - Sem música alta por cima da explicação. Se a música atrapalha entender uma palavra, abaixar a música.
 
 ## 8. Pipeline no Claude Code (do zero, via código)

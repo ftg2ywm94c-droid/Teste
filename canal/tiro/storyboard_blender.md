@@ -7,12 +7,13 @@
 
 **Regras do vídeo**
 - Rótulos: 0. Números exatos: 0.
-- Sem gore: sem arma em cena, sem sangue esguichando, sem rosto. O vídeo começa com a bala já chegando na pele.
+- Sem gore: sem sangue esguichando e sem rosto. **A arma aparece no 1º segundo (pedido do Bruno, 01/01)**: só a boca do cano, genérica, sem marca e sem pessoa segurando. Há risco de restrição de idade no YouTube.
 - Estilo abelha: só a coxa, em macro. Nenhum personagem de corpo inteiro.
 - Sem música, como na flecha: só voz (−14 LUFS) e efeitos 6–10 dB abaixo, com ducking. Se preferir música mínima, é só dizer.
 - Legendas de 1–2 palavras na faixa inferior segura (y ≈ 1640 de 1920), nunca sobre a bala.
 
 ## Dois mundos, um só bloco contínuo
+- **W0 — o tiro (0,00–2,30 s):** a frente de uma pistola genérica (Sculta, sem marca); a bala em voo num fundo de rua de bairro desfocado; luz de dia.
 - **W1 — a coxa por fora (macro)**
   - bloco da coxa (~14 cm) com a mesma pele do personagem fixo (poros, pelos finos, SSS);
   - barra de bermuda jeans desfocada no alto do quadro e sala desfocada ao fundo;
@@ -28,7 +29,7 @@
   - sujeira: grãos marrons e fiapos;
   - bactérias: bastonetes translúcidos verde-oliva, em tamanho exagerado.
 
-**Cortes secos: 0.** Tudo é câmera viajando e o bloco abrindo e fechando.
+**Cortes secos: 0.** Tudo é câmera viajando: do cano, junto da bala, até a coxa, e depois o bloco abrindo e fechando.
 - **Cena do gancho:** beat 1.
 - **Cena mais escura:** beats 3–6 (interior do músculo). Testada com brilho de 50%.
 
@@ -36,7 +37,9 @@
 
 | # | Tempo | Narração | Imagem | Câmera (números) | Frame-herói | Contato e física | Som |
 |---|---|---|---|---|---|---|---|
-| 1 | 0,00–3,50 | "Isso é o que acontece quando você leva um tiro (2,39) na coxa (2,82)." | W1, câmera lenta extrema. O 1º quadro já tem a bala em voo a ~4 cm da pele, grande (~45% da altura), com a ponta vindo para a câmera. No "tiro", a ponta encosta; a pele afunda em cone antes de furar. No "coxa", a bala entra e a pele fecha em volta dela. | M1 0,00→2,00 pico_suave, escala 1,00→1,10, deslize → 2 cm. M2 1,70→2,82 pico, push-in 1,10→1,45 chegando no "coxa". | **2,60 s:** bala encostada na pele que afunda (thumb-1) | A pele cede antes de furar (deformação por proxy); a bala nunca fica dentro da pele sem o furo aberto; `check_contact` a cada quadro em 2,2–3,2 s | Sopro grave de câmera lenta; impacto seco abafado no 2,82 (sem estampido) |
+| 1a | 0,00–1,20 | "Isso é o que acontece (1,35)" | **Pedido do Bruno (01/01): a bala sai da arma e viaja, como a flecha.** Câmera lenta extrema. O 1º quadro já mostra a boca do cano de uma pistola genérica (sem marca, feita no Sculta), em macro, de três-quartos, com a bala já saindo. Junto saem gás e um clarão curto e pequeno. Ninguém segura a arma em cena; só a frente do ferrolho e o cano. | M1 0,00→1,35 pico_suave: recuo lateral de 4 cm acompanhando a bala, escala 1,00→1,10. | **0,50 s:** a bala saindo do cano, com o gás (candidato a thumb) | A bala sai pelo centro do cano sem tocar a borda (folga medida); o gás é volume/partícula com fumaça que se abre | Estampido abafado, grave, em câmera lenta |
+| 1b | 1,20–2,30 | "quando você leva (2,15)" | A bala viaja girando sobre o eixo, como a flecha no voo. A câmera corre ao lado dela, perto, e o fundo (rua e muro desfocados) rola. A coxa aparece desfocada à frente, crescendo. | M2 1,05→2,20 pico_suave: travelling paralelo à bala (deslize ←, o único movimento linear é a rolagem do fundo), escala 1,10→1,18. | 1,80 s: a bala em voo, grande, com o fundo em rolagem | A bala gira em volta do próprio eixo (as estrias do cano); a trajetória é reta e cai de leve com a gravidade | Zumbido grave da bala passando |
+| 1c | 2,30–3,50 | "um tiro (2,39) na coxa (2,82)." | A câmera desacelera e a bala chega à pele da coxa em macro. No "tiro", a ponta encosta e a pele afunda em cone antes de furar. No "coxa", a bala entra e a pele fecha em volta dela. | M3 1,95→2,82 pico: push-in 1,18→1,45 chegando no "coxa", deslize → 1,5 cm (alterna com o M2). | **2,60 s:** a bala encostada na pele que afunda (thumb-1) | A pele cede antes de furar (deformação por proxy); a bala nunca fica dentro da pele sem o furo aberto; `check_contact` a cada quadro em 2,2–3,2 s | Impacto seco abafado no 2,82 |
 | 2 | 3,50–7,40 | "Mas (3,62), muitas vezes (4,85), o médico nem tira a bala (7,33)." | W1→W2 sem corte: o bloco abre em seção a partir da entrada; a bala avança devagar pela gordura e entra no músculo. | M3 2,90→4,85 pico, pull-out de revelação 1,45→1,00, chegando no "vezes". M4 4,20→7,33 pico_suave, escala 1,00→1,10, deslize ← 3 cm (alterna com o M1). | 6,80 s: as camadas visíveis e a bala no meio do músculo | Seção limpa, sem a câmera atravessar a pele; a bala empurra as fibras (deslocamento), não passa por dentro delas | Rasgo de pano fino abafado na abertura da seção |
 | 3 | 7,40–9,70 | "A bala esmaga (8,08) um túnel no músculo (9,12)." | W2: as fibras atrás da bala ficam esmagadas, num túnel vermelho-escuro úmido (cavidade permanente). | M5 6,80→9,12 pico_suave, acompanhando a bala: escala 1,10→1,22 e subida de 1,5 cm (troca o deslize por subida). | **8,90 s:** a bala grande no túnel com as fibras esmagadas (thumb-2) | O túnel só existe onde a bala já passou; as fibras se deformam em volta, nada atravessa | Esmagamento úmido curto, fibroso |
 | 4 | 9,70–13,50 | "Em volta, o tecido estica (11,39) de uma vez, e volta (12,86)." | O músculo em volta do túnel infla de uma vez, como um balão (cavidade temporária), e volta, com ondulação amortecida. Sem sangue esguichando. | M6 9,40→11,39 pico, pull-out 1,22→1,00, chegando no "estica". M7 11,00→13,40 pico_suave, escala 1,00→1,10, deslize → 2 cm. | 11,40 s: o músculo no pico do estiramento | Deformação por shape key, volume preservado, volta com easing e 2 oscilações amortecidas | Estiramento elástico grave + estalo suave na volta |
@@ -71,6 +74,7 @@ Os três saem do render limpo, com o sujeito em 40–60% da altura, margem de 8%
 - **Reutiliza:** pele e camadas do corte; a mão do rig do personagem fixo (com luva); `camtest`, `check_contact`, `check_corpo`; render por cena; legenda, overlay, montagem e mixagem da flecha.
 - **Novo:**
   - o projétil (Sculta);
+  - a frente da pistola (Sculta), com gás e clarão de saída;
   - o bloco da coxa com o fêmur;
   - o túnel animável;
   - a cavidade temporária (shape keys);
@@ -80,7 +84,8 @@ Os três saem do render limpo, com o sujeito em 40–60% da altura, margem de 8%
 
 ## Ordem de produção (a próxima etapa espera o seu ok)
 1. **Quadros de teste** em 1080x1920, com `check_contact`, `check_corpo` (na mão de luva), zoom nos contatos e teste de brilho em 50%:
-   - T1: beat 1, bala afundando a pele (gancho);
+   - T0: beat 1a, a bala saindo do cano (gancho);
+   - T1: beat 1c, bala afundando a pele;
    - T2: beat 3, túnel no músculo (cena mais escura);
    - T3: beat 4, pico da cavidade temporária;
    - T4: beat 7, luva + jato de soro;
