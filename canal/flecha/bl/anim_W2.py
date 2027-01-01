@@ -555,6 +555,8 @@ for o in _vis: o.hide_viewport = False
 # flecha: chave por quadro presa ao referencial da pele na entrada (o furo da camiseta acompanha a pele, não um osso só);
 # no segmento B, depois que a mão solta, oscilação amortecida em volta da entrada (±4 mm na ponta de fora)
 tk2 = time.time(); arrow.rotation_mode = 'QUATERNION'; ent = Vector((-DEPTH, 0, 0))
+_cl_on = [(m, m.show_viewport) for m in shirt.modifiers if m.type == 'CLOTH']
+for m, _ in _cl_on: m.show_viewport = False        # o pano não simula durante as chaves da flecha (senão o cache grava a flecha fora do lugar)
 for f in range(SIM0, SIM1 + 1):
     t = f / FPS; th = 0.0
     if SEG == 'B' and t > T_SOLTA + 0.12: th = 0.0060 * math.exp(-(t - T_SOLTA - 0.12) / 0.45) * math.sin(2 * math.pi * 2.3 * (t - T_SOLTA - 0.12))
@@ -562,6 +564,8 @@ for f in range(SIM0, SIM1 + 1):
     arrow.matrix_world = tri_frame() @ ARROW_LOCAL @ Matrix.Translation(ent) @ Matrix.Rotation(th, 4, 'Z') @ Matrix.Rotation(0.6 * th, 4, 'Y') @ Matrix.Translation(-ent); upd()
     arrow.keyframe_insert('location', frame=f); arrow.keyframe_insert('rotation_quaternion', frame=f)
 print('FLECHA presa à pele: %d chaves em %.0f s' % (SIM1 - SIM0 + 1, time.time() - tk2))
+for m, v in _cl_on: m.show_viewport = v; m.point_cache.frame_start = m.point_cache.frame_start   # cache do pano recomeça limpo
+bpy.ops.ptcache.free_bake_all()
 bpy.ops.object.mode_set(mode='OBJECT')
 sc.frame_start, sc.frame_end = SIM0, SIM1
 
