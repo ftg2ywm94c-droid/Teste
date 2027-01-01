@@ -62,6 +62,12 @@ def projetil(tip_x, y=0.0, z=0.0):
     return b
 
 
+def superelip(bm, A, B, e=0.6, amp=0.0):
+    for v in bm.verts:
+        n = v.co.normalized(); f = lambda c: math.copysign(abs(c) ** e, c)
+        v.co = Vector((f(n.x) * A, f(n.y) * B, f(n.z) * B)) + n * amp * math.sin(n.x * 9 + n.z * 13)
+
+
 def nariz_x(r):
     """Distância (m) da ponta até a superfície do nariz no raio r (perfil do Sculta: r = 4,5·(1-u^2,1)^0,5 em 9,3 mm)."""
     r = min(r, R_B); u = max(0.0, 1 - (r / R_B) ** 2) ** (1 / 2.1); return 0.0093 * (1 - u)
@@ -73,13 +79,14 @@ def pele_externa(dent=0.0, tip_x=None, hair=True, size=0.14, n=300):
     bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=n, y_segments=n, size=size / 2)
     for v in bm.verts:
         y, z = v.co.x, v.co.y; r = math.hypot(y, z)
-        x = dent * math.exp(-(r / 0.0062) ** 2)
+        x = dent * math.exp(-(r / 0.0080) ** 2)
         if tip_x is not None and r < R_B: x = max(x, tip_x - nariz_x(r) + 0.00018)   # a pele fica sempre à frente do nariz (cede, não é atravessada)
         v.co = Vector((x, y, z))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for f in bm.faces:
         if f.normal.x > 0: f.normal_flip()
-    ob = F._obj('PeleExterna', bm, [M['Epiderme']])
+    pe = O.mat_tecido('PeleExt', (0.80, 0.53, 0.42), (0.70, 0.44, 0.34), 0.42, 0.55, (0.005, 0.0018, 0.0012), 1400, poroso=True)
+    ob = F._obj('PeleExterna', bm, [pe])
     so = ob.modifiers.new('Esp', 'SOLIDIFY'); so.thickness = 0.0025; so.offset = -1.0
     if hair:
         ps = ob.modifiers.new('Pelos', 'PARTICLE_SYSTEM').particle_system.settings
@@ -103,22 +110,10 @@ def bloco_corte(tunel_ate=None, tip_x=None, cavidade=None, cicatriz=False):
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'Y'))
         bmesh.ops.translate(bm, verts=bm.verts, vec=(tunel_ate - L / 2 + 0.0002, 0, 0))
         c = F._obj('CortadorTunel', bm, [mat_tunel()]); cut.append(c)
-    if tip_x is not None:        # encaixe do nariz: o tecido em volta da bala cede no formato dela (folga de 0,2 mm)
-        bm = bmesh.new(); prof = []
-        for i in range(25):
-            r = R_B * i / 24; prof.append((r + 0.0002, tip_x + 0.0002 - nariz_x(r)))
-        prof.append((R_B + 0.0002, tip_x - L_B - 0.0005)); prof.append((0.0, tip_x - L_B - 0.0005))
-        verts = []
-        for k in range(48):
-            a = 2 * math.pi * k / 48; ring = []
-            for r, x in prof: ring.append(bm.verts.new((x, r * math.cos(a), r * math.sin(a))))
-            verts.append(ring)
-        for k in range(48):
-            A, B = verts[k], verts[(k + 1) % 48]
-            for i in range(len(prof) - 1): bm.faces.new((A[i], A[i + 1], B[i + 1], B[i]))
-        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7); bmesh.ops.holes_fill(bm, edges=bm.edges)
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        c = F._obj('CortadorNariz', bm, [mat_tunel()]); cut.append(c)
+    if tip_x is not None:        # encaixe: cópia da bala 2% maior (folga ~0,1 mm em volta; o tecido cede no formato dela)
+        bb = projetil(tip_x); bb.name = 'CortadorNariz'; bb.modifiers.clear()
+        c0 = Vector((tip_x - L_B / 2, 0, 0)); bb.data.transform(Matrix.Translation(c0) @ Matrix.Diagonal((1.02, 1.025, 1.025, 1)) @ Matrix.Translation(-c0))
+        bb.data.materials.clear(); bb.data.materials.append(mat_tunel()); cut.append(bb)
     if cavidade:
         cx, rx, rr = cavidade
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=1.0)
@@ -133,16 +128,15 @@ def bloco_corte(tunel_ate=None, tip_x=None, cavidade=None, cicatriz=False):
         # casca: elipsoide oco (de fora 2,6–3,4 mm além da bala), só a metade de trás (y >= 0): o corte mostra a bala dentro dela
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=96, v_segments=48, radius=1.0)
         rng_ = np.random.default_rng(5)
-        for v in bm.verts:     # superfície levemente irregular (fibras assentando)
-            n = v.co.copy(); v.co = Vector((n.x * (L_B / 2 + 0.0034), n.y * (R_B + 0.0026), n.z * (R_B + 0.0026))) + n * 0.00025 * math.sin(n.x * 9 + n.z * 13)
+        superelip(bm, L_B / 2 + 0.0034, R_B + 0.0026, amp=0.00008)     # superfície levemente irregular (fibras assentando)
         bmesh.ops.translate(bm, verts=bm.verts, vec=(cxp, 0, 0))
         bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(0, -1, 0), clear_outer=True)
         cas = F._obj('Casca', bm, [mat_cicatriz()])
-        so = cas.modifiers.new('Esp', 'SOLIDIFY'); so.thickness = 0.0013; so.offset = 1.0; so.use_rim = True
+        so = cas.modifiers.new('Esp', 'SOLIDIFY'); so.thickness = 0.0013; so.offset = -1.0; so.use_rim = True
         obs['casca'] = cas
         # o tecido em volta da casca: o músculo encosta por fora dela (a casca ocupa o lugar do túnel perto da bala)
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=1.0)
-        bmesh.ops.scale(bm, vec=(L_B / 2 + 0.0035, R_B + 0.0027, R_B + 0.0027), verts=bm.verts); bmesh.ops.translate(bm, verts=bm.verts, vec=(cxp, 0, 0))
+        superelip(bm, L_B / 2 + 0.00345, R_B + 0.00265); bmesh.ops.translate(bm, verts=bm.verts, vec=(cxp, 0, 0))
         oc = F._obj('CortadorCasca', bm, [mat_cicatriz()]); oc.hide_render = True; oc.display_type = 'WIRE'
         # linha de cicatriz onde era o túnel (fechou): faixa fina perolada da pele até a casca
         bm = bmesh.new(); L = cxp - L_B / 2

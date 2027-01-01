@@ -18,16 +18,16 @@ def look(loc, tgt, lens, fstop, foco=None, up=(0, 0, 1)):
     cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = fstop; cam_d.dof.focus_distance = foco or (Vector(tgt) - Vector(loc)).length
 tecido = []
 if MODE == 'T1':
-    DENT = 0.0030; TIP = DENT
+    DENT = 0.0045; TIP = DENT
     pele = X.pele_externa(dent=DENT, tip_x=TIP); b = X.projetil(TIP); tecido = [pele]
     area = X.luzes((0, 0, 0))
-    area('Janela', (-0.30, -0.25, 0.22), 0.5, 7.0, (1.0, 0.95, 0.88)); area('Fill', (-0.20, 0.30, -0.10), 0.5, 5.0, (0.88, 0.92, 1.0))
+    area('Janela', (-0.025, -0.05, 0.28), 0.25, 9.0, (1.0, 0.94, 0.86)); area('Fill', (-0.20, 0.30, -0.10), 0.5, 5.0, (0.88, 0.92, 1.0))
     area('Rim', (0.02, 0.18, 0.16), 0.12, 6.0, (1.0, 0.96, 0.9))
     # barra da bermuda jeans desfocada no alto, atrás
     import bpy as _b
     m = bpy.data.materials.new('Jeans'); m.use_nodes = True; bb = m.node_tree.nodes['Principled BSDF']; bb.inputs['Base Color'].default_value = (0.10, 0.16, 0.30, 1); bb.inputs['Roughness'].default_value = 0.9
     bpy.ops.mesh.primitive_cube_add(size=1, location=(-0.004, 0.0, 0.085)); j = bpy.context.object; j.scale = (0.01, 0.16, 0.03); j.data.materials.append(m)
-    t = Vector((TIP - 0.006, 0, 0)); look(t + Vector((-0.062, -0.058, 0.030)), t, 100, 16)
+    t = Vector((TIP - 0.007, 0, 0.0)); look(t + Vector((-0.040, -0.064, 0.0)), t, 100, 18, up=(-1, 0, 0))
     parts = [b]
 else:
     if MODE == 'T2': TIP = 0.0560; obs = X.bloco_corte(tunel_ate=TIP - X.L_B, tip_x=TIP)
@@ -41,7 +41,7 @@ else:
     bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0.05, 0.2, 0.0), rotation=(math.radians(90), 0, 0)); bpy.context.object.data.materials.append(m)
     c = Vector((TIP - X.L_B * 0.55, 0, 0))
     UP = (-1, 0, 0)          # quadro em pé: a pele fica em cima e a bala desce (o eixo +X aponta para baixo na tela)
-    if MODE == 'T2': t = Vector((0.034, 0, 0)); look(t + Vector((0.0, -0.150, 0.018)), t, 50, 11, up=UP)
+    if MODE == 'T2': t = Vector((0.036, 0, 0)); look(t + Vector((0.0, -0.118, 0.016)), t, 55, 11, up=UP)
     elif MODE == 'T3': t = Vector((0.040, 0, 0)); look(t + Vector((0.0, -0.150, 0.014)), t, 50, 11, up=UP)
     else: t = Vector((0.050, 0, 0)); look(t + Vector((0.004, -0.115, 0.016)), t, 50, 11, up=UP)
     if 'casca' in obs: tecido.append(obs['casca'])
