@@ -30,7 +30,7 @@ def laco(n,t0,t1,g,i=.4,o=.5,lo=60,hi=12000):   # fundo contínuo: emenda cruzad
     while k<len(y): m=min(len(f),len(y)-k); y[k:k+m]+=f[:m]; k+=len(f)-r
     y=y[:int((t1-t0)*SR)]; u=np.arange(len(y))/SR; P(t0,y*np.clip(np.minimum(u/i,(t1-t0-u)/o),0,1),g)
 # fundos: sol e chuva acompanham a imagem, sem buraco
-laco('ruasol',0,2.95,.16,.05,.5); laco('chuvaforte',2.5,4.95,.10,.4,.15); laco('ruasol',4.8,13.3,.16,.15,.7); laco('chuvaforte',12.5,31.95,.10,.8,.15); laco('chuvamar',31.8,34.6,.13,.15,.15); laco('chuvaforte',34.45,43.7,.09,.15,.15); laco('ruasol',43.55,47.5,.16,.15,.3); laco('goteja',47.2,49.7,.02,.3,.3); laco('chuvaforte',49.55,56.56,.09,.15,.2)
+laco('ruasol',0,2.95,.16,.05,.5,300); laco('chuvaforte',2.5,4.95,.10,.4,.15); laco('ruasol',4.8,13.3,.16,.15,.7,300); laco('chuvaforte',12.5,31.95,.10,.8,.15); laco('chuvamar',31.8,34.6,.13,.15,.15); laco('chuvaforte',34.45,43.7,.09,.15,.15); laco('ruasol',43.55,47.5,.16,.15,.3,300); laco('goteja',47.2,49.7,.02,.3,.3); laco('chuvaforte',49.55,56.56,.09,.15,.2)
 # 1 chuva chega, fecha
 A('trovoada',Tw('Começava')+.25,.16); A('guardafecha',Tw('chover,')+.1,.20); A('portadesce',Tw('fechava')+.05,.26)
 # 2 risada, moeda, papel
@@ -49,7 +49,7 @@ A('vazio',Tw('acabou.')+.2,.28); A('fabricapara',32.0,.18); A('golpe',Tw('parou.
 # 8 abre, entrega
 A('portasobe',Tw('abriu.')-.1,.22); A('golpe',Tw('nenhum.')+.3,.14); A('guardaabre',Tw('entregou.')+.12,.26)
 # 9 papel aberto e a cidade toda
-A('papelabre',39.15,.20); A('alegria',Tw('faltar."')+.15,.15)
+A('papelabre',39.15,.20); A('alegria',Tw('faltar."')+.3,.12)
 # 10 carroça e porão
 F('carroca',2.5,44.9,.15,.3,.4); A('porao',Tw('porão.')-.05,.20)
 # 11 atravessa, pede, resposta
