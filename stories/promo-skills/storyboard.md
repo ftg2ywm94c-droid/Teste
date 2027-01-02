@@ -27,3 +27,8 @@ Mãos: erro máximo 2,8 px em 540x960. Câmera dentro de algo: 0. Legenda sobre 
 Altura da lente fora de 2,2–3,5 m: 0. Velocidade mínima entre picos: 16 % (limite 10 %).
 Exceção registrada: 22 quadros com a personagem no ar (13,3–14,0 s), porque ela sai voando da janela, como pede o roteiro.
 Herói do beat 3: 16,9 s, personagem com 41 % da altura.
+
+## Prévia v1 (540x960), 02/01/2027
+Corrigido na conferência: a árvore entrava na casa verde, as casas raspavam na janela de chat e a caixa SKILLS passava pela cabeça dele. Peças reposicionadas e arremesso refeito.
+Teste novo `check/colisao09.ts` (peças que voam x peças, janela e pessoas): versão anterior com 6 pares em falha, atual com 0. Os demais testes foram repetidos nos 900 quadros e passaram.
+Som: `relatorio-som.md`.
