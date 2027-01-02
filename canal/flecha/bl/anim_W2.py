@@ -152,7 +152,7 @@ for i, p in enumerate(SV):
     z = p[2]; w = np.clip((z - (zc - 0.30)) / 0.25, 0, 1) * 0.55
     d = (Vector(p) - E).length; w = max(w, np.clip(1 - (d - 0.012) / 0.03, 0, 1))   # borda do furo presa ao ombro
     if z > zc - 0.06: w = 0.85 if abs(p[0]) < 0.075 else max(w, 0.6)
-    if abs(p[0]) > 0.19 and z < zc - 0.06: w *= float(os.environ.get('MANGA_W', '0.25'))      # mangas meio soltas (Seção 16: chegam 2–4 quadros depois do braço, sem atravessar)
+    if abs(p[0]) > 0.19 and z < zc - 0.06: w *= float(os.environ.get('MANGA_W', '0.05'))      # mangas meio soltas (Seção 16: chegam 2–4 quadros depois do braço, sem atravessar)
     if SIMPLES:      # região do furo (7 cm) presa ao corpo; o resto do tecido continua simulado
         w = max(w, float(np.clip(1 - (d - 0.05) / 0.025, 0, 1)))     # gola rígida; ombros seguem o corpo mas a colisão ainda empurra o tecido
     pin.add([i], float(w), 'REPLACE')
@@ -658,22 +658,22 @@ if MANGA_FOLGA > 0:
     fol.show_viewport = True
     _zc = W('neck01').z; gfm = shirt.vertex_groups.new(name='folga_manga'); gpin = shirt.vertex_groups['pino']; _nm = 0
     for i, p_ in enumerate(_P):
-        if abs(p_.x) > 0.19 and p_.z > _zc - 0.30:          # manga inteira (os braços estão abertos: a barra da manga fica ACIMA de zc-6 cm)
+        if abs(p_.x) > 0.19 and p_.z < _zc - 0.06:          # manga (abaixo do ombro)
             rp = float(np.clip((abs(p_.x) - 0.19) / 0.04, 0, 1)); gfm.add([i], rp, 'REPLACE'); _nm += 1
             d_ = (p_ - E).length
             try: w0 = gpin.weight(i)
             except RuntimeError: w0 = 0.0
-            wl = max(0.02 * float(os.environ.get('MANGA_W', '0.25')) / 0.25, float(np.clip(1 - (d_ - FURO_MANGA) / 0.012, 0, 1)))
+            wl = max(0.02 * float(os.environ.get('MANGA_W', '0.05')) / 0.25, float(np.clip(1 - (d_ - FURO_MANGA) / 0.012, 0, 1)))
             gpin.add([i], w0 * (1 - rp) + wl * rp, 'REPLACE')
     fm = shirt.modifiers.new('FolgaManga', 'DISPLACE'); fm.strength = MANGA_FOLGA; fm.mid_level = 0.0; fm.direction = 'NORMAL'; fm.vertex_group = 'folga_manga'
     while shirt.modifiers.find('FolgaManga') > shirt.modifiers.find('Folga') + 1: bpy.ops.object.modifier_move_up(modifier='FolgaManga')
     print('MANGAS: %d vértices com folga de %.1f mm; pino do furo na manga só até %.0f mm da entrada' % (_nm, MANGA_FOLGA * 1000, (FURO_MANGA + 0.012) * 1000))
 cl = shirt.modifiers.new('Tecido', 'CLOTH')
 while shirt.modifiers.find('Tecido') > max(shirt.modifiers.find('Folga'), shirt.modifiers.find('FolgaManga')) + 1: bpy.ops.object.modifier_move_up(modifier='Tecido')
-proxy.collision.cloth_friction = float(os.environ.get('PANO_ATRITO', '6')); proxy.collision.thickness_outer = float(os.environ.get('PANO_ESPESSURA', '0.006'))   # mangas deslizam sobre o braço
-cs = cl.settings; cs.quality = 8; cs.mass = float(os.environ.get('PANO_MASSA', '0.15')); cs.tension_stiffness = 15; cs.compression_stiffness = 15; cs.shear_stiffness = 5; cs.bending_stiffness = 0.05
-cs.air_damping = float(os.environ.get('PANO_AR', '3')); cs.vertex_group_mass = 'pino'; cs.pin_stiffness = 0.6
-cs.bending_stiffness = float(os.environ.get('PANO_DOBRA', '1.5')); cs.tension_damping = float(os.environ.get('PANO_AMORT', '25')); cs.bending_damping = float(os.environ.get('PANO_AMORT_D', '2'))
+proxy.collision.cloth_friction = float(os.environ.get('PANO_ATRITO', '0.2')); proxy.collision.thickness_outer = float(os.environ.get('PANO_ESPESSURA', '0.004'))   # mangas deslizam sobre o braço
+cs = cl.settings; cs.quality = 8; cs.mass = float(os.environ.get('PANO_MASSA', '0.6')); cs.tension_stiffness = 15; cs.compression_stiffness = 15; cs.shear_stiffness = 5; cs.bending_stiffness = 0.05
+cs.air_damping = float(os.environ.get('PANO_AR', '5')); cs.vertex_group_mass = 'pino'; cs.pin_stiffness = 0.6
+cs.bending_stiffness = float(os.environ.get('PANO_DOBRA', '1.5')); cs.tension_damping = float(os.environ.get('PANO_AMORT', '40')); cs.bending_damping = float(os.environ.get('PANO_AMORT_D', '4'))
 cc = cl.collision_settings; cc.distance_min = float(os.environ.get('PANO_DIST', '0.0045')); cc.use_self_collision = False; cc.collision_quality = 10
 cl.point_cache.frame_start = SIM0; cl.point_cache.frame_end = SIM1
 t0 = time.time()
