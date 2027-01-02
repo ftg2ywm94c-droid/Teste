@@ -32,3 +32,7 @@ Herói do beat 3: 16,9 s, personagem com 41 % da altura.
 Corrigido na conferência: a árvore entrava na casa verde, as casas raspavam na janela de chat e a caixa SKILLS passava pela cabeça dele. Peças reposicionadas e arremesso refeito.
 Teste novo `check/colisao09.ts` (peças que voam x peças, janela e pessoas): versão anterior com 6 pares em falha, atual com 0. Os demais testes foram repetidos nos 900 quadros e passaram.
 Som: `relatorio-som.md`.
+
+## Final (1080x1920), 02/01/2027
+900 quadros, 30,000 s, h264 + aac (`entregas/ffprobe-final.txt`). Som: -14,1 LUFS, pico -3,4 dBFS. Piscada máxima 1,1 (limite 1,5), depois de desacelerar as asas da abelha.
+Thumbs, todas do beat 3 e sem legenda: thumb-1 = 17,47 s; thumb-2 = 15,07 s (corte de 1,09x); thumb-3 = 16,47 s. NÃO POSTAR sem ok.

@@ -1,0 +1,17 @@
+codec_name=h264
+profile=High
+width=1080
+height=1920
+pix_fmt=yuv420p
+color_space=bt709
+r_frame_rate=30/1
+duration=30.000000
+nb_frames=900
+codec_name=aac
+profile=LC
+r_frame_rate=0/0
+duration=30.000000
+nb_frames=1408
+duration=30.000000
+size=42109230
+bit_rate=11229128
