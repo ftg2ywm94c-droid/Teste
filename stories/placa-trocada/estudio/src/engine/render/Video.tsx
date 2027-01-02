@@ -161,10 +161,10 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   if (ci < 0) return null;
   const [a, b] = CAPS[ci], end = WORDS[b][2] + 0.6, next = CAPS[ci + 1] ? WORDS[CAPS[ci + 1][0]][1] : 1e9;
   if (t > Math.min(end, next)) return null;
-  const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '').toLowerCase();
+  const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '')[process.env.VIDEO === '10_promo2' ? 'toUpperCase' : 'toLowerCase']();
   const k = width / 1080;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: height * ((process.env.VIDEO === '06_rua' || process.env.VIDEO === '07_quinze' || (process.env.VIDEO === '08_guardachuva' || process.env.VIDEO === '09_promo')) ? (process.env.VIDEO === '09_promo' ? 0.83 : 0.8) : 0.703), transform: 'translateY(-50%)', textAlign: 'center',
+    <div style={{position: 'absolute', left: 0, right: 0, top: height * ((process.env.VIDEO === '06_rua' || process.env.VIDEO === '07_quinze' || (process.env.VIDEO === '08_guardachuva' || process.env.VIDEO === '09_promo' || process.env.VIDEO === '10_promo2')) ? (process.env.VIDEO === '10_promo2' ? 0.86 : process.env.VIDEO === '09_promo' ? 0.83 : 0.8) : 0.703), transform: 'translateY(-50%)', textAlign: 'center',
       fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.1, color: '#fff', letterSpacing: 0.5 * k,
       WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${50 * k}px`}}>{txt}</div>
   );

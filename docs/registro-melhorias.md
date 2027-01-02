@@ -40,3 +40,5 @@ sem pedir antes. Item novo entra aqui com data e origem. O CLAUDE.md traz a vers
 - 02/01/2027 (Bruno): promo das skills de 30 s (`stories/promo-skills`) é exceção única de formato: propaganda, fora da grade do canal sem ok, sem render final sem ok. Câmera entre 2,2 e 3,5 m.
 - 02/01/2027 (Bruno): no promo, personagem do próprio animated-shorts-kit (`youngman`) no lugar do Rafael. Reforçado: animated-shorts-kit é sempre a ferramenta principal (regra já em CLAUDE.md).
 - 02/01/2027 (Bruno): no promo, o fundo de borbulho de aquário soou estranho. Trocado por ar de janela bem baixo (-32 dB); estalinhos de bolha dos textos trocados por batida curta.
+
+- 02/01/2027: **Promo 2 no formato da referência** (pedido do Bruno: "Consegue refazer desta forma?"; texto e ~40 s aprovados). Um personagem comanda o mundo, tomada contínua, legenda de uma palavra em maiúsculas. Só o formato: nada do vídeo de terceiros é copiado. O promo 1 fica intacto. Etapas: quadros de teste, prévia 540x960, final, cada uma com ok.

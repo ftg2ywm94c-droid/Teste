@@ -55,7 +55,7 @@ export const sunOffset = (sunOff: M3, sw = 0) => new THREE.Vector3((sunOff[0] + 
 export function setFaceLight(tod: Tod, k = 0, sun?: THREE.Vector3) {
   if (sun) FACE_U.fSun.value.copy(sun).normalize();
   const a = FACE_LIGHT[tod], b = FACE_LIGHT.night, L = (x: M3, y: M3) => new THREE.Vector3(...x).lerp(new THREE.Vector3(...y), k);
-  FACE_U.fLitMul.value.copy(L(a.lit, b.lit)); FACE_U.fRimMul.value.copy(L(a.rim, b.rim)); if (process.env.VIDEO === '06_rua' || process.env.VIDEO === '07_quinze' || (process.env.VIDEO === '08_guardachuva' || process.env.VIDEO === '09_promo')) { FACE_U.fLitMul.value.multiplyScalar(1.4); FACE_U.fRimMul.value.multiplyScalar(1.12); }   // RUA: rosto mais branco (medido contra o Rick)
+  FACE_U.fLitMul.value.copy(L(a.lit, b.lit)); FACE_U.fRimMul.value.copy(L(a.rim, b.rim)); if (process.env.VIDEO === '06_rua' || process.env.VIDEO === '07_quinze' || (process.env.VIDEO === '08_guardachuva' || process.env.VIDEO === '09_promo' || process.env.VIDEO === '10_promo2')) { FACE_U.fLitMul.value.multiplyScalar(1.4); FACE_U.fRimMul.value.multiplyScalar(1.12); }   // RUA: rosto mais branco (medido contra o Rick)
   FACE_U.fCastMul.value.copy(L(a.cast, b.cast)); FACE_U.fCastRimMul.value.copy(L(a.castRim, b.castRim));
   const s = a.shape; FACE_U.fShape.value.set(XV('fT0', s[0]), XV('fT1', s[1]), XV('fz', s[2]), XV('fbrim', s[3]));
   FACE_U.fCastK.value = XV('fcast', tod === 'workshop' ? 0.5 : 1); FACE_U.fChinK.value = XV('fchin', 0.75); FACE_U.fFormK.value = XV('fform', 0.7); FACE_U.fDirK.value = XV('fdir', 0.75); FACE_U.fDbg.value = XV('fdbg', 0);

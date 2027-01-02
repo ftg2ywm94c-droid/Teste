@@ -43,6 +43,38 @@ export const PREM = {
   premSky: {value: new THREE.Color('#bcd2f0')},                            // fresnel sheen colour
 };
 
+/** PROMO 2: o mundo vira blocos cinza de código (ondas esféricas) e troca de cor. Só compila no vídeo 10. */
+export const CINZA_ON = process.env.VIDEO === '10_promo2';
+export const CZ = {czC: {value: new THREE.Vector4(0, 0, 0, 0)}, czV: {value: new THREE.Vector4(0, 0, 0, 0)}, corC: {value: new THREE.Vector4(0, 0, 0, 0)}, corV: {value: new THREE.Vector4(0, 0, 0, 0)}, czI: {value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -50, 0, 0))}};
+const CZ_DECL = /* glsl */ `
+uniform vec4 czC; uniform vec4 czV; uniform vec4 corC; uniform vec4 corV; uniform vec4 czI[4];
+float czH(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+vec3 czHue(vec3 c, float a) { vec3 k = vec3(0.57735); float s = sin(a), q = cos(a); return max(vec3(0.0), c * q + cross(k, c) * s + k * dot(k, c) * (1.0 - q)); }
+vec3 cinza(vec3 c, vec3 P) {
+  if (corC.w > 0.0) { float d = distance(P, corC.xyz); float on = step(d, corC.w) * step(corV.x, d); c = mix(c, czHue(c, corV.y) * 1.08, on); c += vec3(1.0, 0.75, 0.3) * 0.9 * smoothstep(0.35 + d * 0.03, 0.0, abs(d - corC.w)) * step(corV.x, 0.01); }
+  if (czC.w > 0.0) {
+    for (int i = 0; i < 4; i++) if (P.y > 0.03 && distance(P, czI[i].xyz) < czI[i].w) return c;
+    float far = distance(P, czC.xyz), sz = far > 60.0 ? 6.0 : 0.5; vec3 Q = P / sz + 0.013, ce = floor(Q), f = fract(Q);
+    float d = distance((ce + 0.5) * sz, czC.xyz) + (czH(ce) - 0.5) * (0.5 + far * 0.08);
+    float on = step(d, czC.w) * step(czV.x, d);
+    vec3 dx = abs(dFdx(P)) + abs(dFdy(P)); vec3 w = clamp(dx / sz * 1.1, 0.012, 0.4); vec3 e = min(f, 1.0 - f);
+    vec3 n = normalize(cross(dFdx(P), dFdy(P))); vec3 an = step(abs(n), vec3(0.7));
+    float lin = 1.0 - min(min(mix(1.0, smoothstep(0.0, w.x * 1.6, e.x), an.x), mix(1.0, smoothstep(0.0, w.y * 1.6, e.y), an.y)), mix(1.0, smoothstep(0.0, w.z * 1.6, e.z), an.z));
+    lin *= 1.0 - smoothstep(0.12, 0.38, max(w.x * an.x, max(w.y * an.y, w.z * an.z)));
+    float l = dot(c, vec3(0.3, 0.59, 0.11)); float g = mix(0.2, sqrt(clamp(l, 0.0, 1.0)) * 0.62, 0.6) * (0.84 + 0.32 * czH(ce + 3.0));
+    vec3 gr = vec3(g) * vec3(0.95, 0.98, 1.04); gr = mix(gr, gr * 0.42, lin);
+    c = mix(c, gr, on);
+    float fr = max(smoothstep(0.5 + far * 0.05, 0.0, czC.w - d) * step(d, czC.w), smoothstep(0.5 + far * 0.05, 0.0, d - czV.x) * step(czV.x, d) * step(0.01, czV.x));
+    c += vec3(1.5, 0.62, 0.14) * fr * on * (0.35 + lin);
+  }
+  return c;
+}
+`;
+/** materiais básicos (céu, vidro, luz) entram na mesma onda */
+export function patchCinza(m: THREE.Material) { const q = m as any; if (!CINZA_ON || q.userData.premium || q.userData.cz) return; q.userData.cz = true;
+  m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, CZ); sh.vertexShader = VERT_DECL + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + VERT_BODY); sh.fragmentShader = VERT_DECL + CZ_DECL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = cinza(diffuseColor.rgb, vPremW);'); };
+  m.customProgramCacheKey = () => 'cz1'; m.needsUpdate = true; }
+
 const VERT_DECL = 'varying vec3 vPremW;\n';
 const VERT_BODY = /* glsl */ `
   { vec4 pw = vec4(transformed, 1.0);
@@ -106,6 +138,7 @@ export function patchToon<T extends THREE.Material>(m: T, gloss = 0): T {
 		directLight.color *= premSunK;
 		if (premGloss > 0.0) { vec3 hh = normalize(directLight.direction + geometryViewDir); float sp = pow(saturate(dot(geometryNormal, hh)), 40.0); premSpec += directLight.color * smoothstep(0.35, 0.6, sp) * 0.55; }`));
   };
+  if (CINZA_ON) { const a = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { a.call(m, sh, r); Object.assign(sh.uniforms, CZ); sh.fragmentShader = sh.fragmentShader.replace('void main() {', CZ_DECL + '\nvoid main() {').replace('#include <lights_toon_fragment>', 'diffuseColor.rgb = cinza(diffuseColor.rgb, vPremW);\n#include <lights_toon_fragment>'); }; }
   m.customProgramCacheKey = () => 'prem1';
   m.needsUpdate = true;
   return m;

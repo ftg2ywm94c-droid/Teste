@@ -174,7 +174,7 @@ export const Town: React.FC<{tod?: Tod}> = ({tod = 'day'}) => {
     // grocery: upper storey + side returns so it sits in the row
     // towers
     // COLOUR v2: towers become a lower distant skyline (x0.5 height, min 11 m) so sky opens above the rows (v5: they filled the top of almost every frame)
-    TOWERS.forEach((t, i) => { const h = V5 ? t[4] : Math.max(11, t[4] * 0.5); b.box('tower', ['#e8c8a8', '#d8dce4', '#c8a890', '#e4d8c0', '#b8c4cc'][i % 5], [(t[0] + t[1]) / 2, h / 2, (t[2] + t[3]) / 2], [t[1] - t[0], h, t[3] - t[2]], undefined, [3, 3.4]); });
+    TOWERS.forEach((t, i) => { if (process.env.VIDEO === '10_promo2' && i === 1) return;   /* PROMO 2: fim da rua aberto para o céu */ const h = V5 ? t[4] : Math.max(11, t[4] * 0.5); b.box('tower', ['#e8c8a8', '#d8dce4', '#c8a890', '#e4d8c0', '#b8c4cc'][i % 5], [(t[0] + t[1]) / 2, h / 2, (t[2] + t[3]) / 2], [t[1] - t[0], h, t[3] - t[2]], undefined, [3, 3.4]); });
     // ground: sidewalks, curbs, asphalt, cross streets
     const g = (k: string, col: string, x0: number, x1: number, z0: number, z1: number, y: number, h: number, uvs?: [number, number]) => b.box(k, col, [(x0 + x1) / 2, y - h / 2, (z0 + z1) / 2], [x1 - x0, h, z1 - z0], undefined, uvs);
     g('walk', '#ffffff', -46, 46, 4.2, CURB_N, 0, 0.06, [1.4, 1.4]); g('walk', '#ffffff', -46, 46, CURB_F, FAR_Z + 0.2, 0, 0.06, [1.4, 1.4]);
