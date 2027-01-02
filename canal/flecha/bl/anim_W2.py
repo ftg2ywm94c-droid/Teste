@@ -193,6 +193,8 @@ for ob_ in (shirt, body):
             o_ = len(_TV); _TV += V_; _TF += [tuple(i + o_ for i in f) for f in F_]
 TORSO = BVHTree.FromPolygons(_TV, _TF)
 bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='POSE')
+FOLGA_TRONCO = float(os.environ.get('FOLGA_TRONCO', '0.004' if SEG == 'A' else '0.014'))   # A: 4 mm (com 14 mm a mão do W2A subiu por outro caminho e prensou a axila)
+#   # mão/antebraço × tronco: pele + camiseta (~8 mm) + folga; com 4 mm o antebraço atravessava a camiseta no W2B
 def sd_torso(p):
     loc, n, i_, d_ = TORSO.find_nearest(p, 0.5)
     return (p - loc).dot(n) if loc is not None else 1.0
@@ -255,7 +257,7 @@ def ik_mao(tgt, pole_off, pole_ang):
     for b in CADEIA_R: P[b].matrix = M_[b]; upd()
 def avalia(tgt):
     pc, n = palm_c(); caps = capsula()
-    pen = max(max(0.0, r + 0.004 - sd_torso(p)) for p, r in caps)
+    pen = max(max(0.0, r + FOLGA_TRONCO - sd_torso(p)) for p, r in caps)
     ds = min(d_shaft(p) - r for p, r in caps)
     return (pc - tgt).length, pen, ds
 if MODE == 'T2':
@@ -276,7 +278,7 @@ if MODE == 'T2':
 if MODE == 'T6':
     # pega cuidadosa: a palma por baixo da haste, a 5 cm da pele, dedos fechando por cima até encostar (sem atravessar)
     A_ = arrow.matrix_world.translation; X_ = (arrow.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized(); E_ = A_ - X_ * DEPTH
-    G = E_ - X_ * float(os.environ.get('PEGA_D', '0.085'))
+    G = E_ - X_ * float(os.environ.get('PEGA_D', '0.105'))
     dn = Vector((0, 0, -1)); dn = (dn - X_ * dn.dot(X_)).normalized(); sd = X_.cross(dn).normalized()
     if sd.x > 0: sd = -sd                                            # lado de dentro (para o centro do corpo)
     od = (dn * 0.85 + sd * 0.5).normalized(); PALMA = G + od * float(os.environ.get('PALMA_OFF', '0.0235')); n_des = -od * float(os.environ.get('PSIGN', '-1'))
@@ -383,7 +385,7 @@ if MODE == 'T6':
         for it_ in range(5):
             ik_mao(t_, PO_, PA_); orienta(); pc, _ = palm_c(); t_ += alvo - pc
         _dedos(angs, polegar)
-        caps = capsula(); ds = min(d_shaft(p_) - r_ for p_, r_ in caps); pen = max(max(0.0, r_ + 0.004 - sd_torso(p_)) for p_, r_ in caps)
+        caps = capsula(); ds = min(d_shaft(p_) - r_ for p_, r_ in caps); pen = max(max(0.0, r_ + FOLGA_TRONCO - sd_torso(p_)) for p_, r_ in caps)
         return snap(), ds, pen
     HOVER, ds_h, pen_h = pose_afastada(0.080, 0.060, (22, 26, 16), (8, 12, 8))     # afastada também ao longo da haste: antebraço longe do peito
     PRE, ds_p, pen_p = pose_afastada(0.060, 0.045, (6, 8, 5), (2, 4, 2))       # pausa longe da camiseta (check_corpo)
@@ -668,14 +670,44 @@ if MANGA_FOLGA > 0:
     fm = shirt.modifiers.new('FolgaManga', 'DISPLACE'); fm.strength = MANGA_FOLGA; fm.mid_level = 0.0; fm.direction = 'NORMAL'; fm.vertex_group = 'folga_manga'
     while shirt.modifiers.find('FolgaManga') > shirt.modifiers.find('Folga') + 1: bpy.ops.object.modifier_move_up(modifier='FolgaManga')
     print('MANGAS: %d vértices com folga de %.1f mm; pino do furo na manga só até %.0f mm da entrada' % (_nm, MANGA_FOLGA * 1000, (FURO_MANGA + 0.012) * 1000))
+# Seção 16: o braço direito subindo prensa o pano entre o braço e o peito (camiseta × corpo até 17–48 mm no W2A);
+# regra: prender ao corpo SÓ a região do problema (peito/axila direita, fora da manga) e mostrar ao Bruno. Barra e mangas seguem livres.
+PIN_AXILA = float(os.environ.get('PIN_AXILA', '0'))   # testado 0,95: piorou (o pino segue a camiseta esfolada, que entra na axila)
+if PIN_AXILA > 0:
+    _gp = shirt.vertex_groups['pino']; _na = 0
+    for i, p_ in enumerate(SV):
+        x_, y_, z_ = p_
+        if -0.19 < x_ < -0.04 and zc - 0.19 < z_ < zc - 0.02 and y_ < 0.05:
+            k_ = min(np.clip((x_ + 0.19) / 0.02, 0, 1), np.clip((-0.04 - x_) / 0.02, 0, 1), np.clip((z_ - (zc - 0.19)) / 0.02, 0, 1), np.clip((zc - 0.02 - z_) / 0.02, 0, 1))
+            try: w0 = _gp.weight(i)
+            except RuntimeError: w0 = 0.0
+            _gp.add([i], max(w0, PIN_AXILA * float(k_)), 'REPLACE'); _na += 1
+    print('PINO AXILA D: %d vértices presos ao corpo (peso %.2f)' % (_na, PIN_AXILA))
 cl = shirt.modifiers.new('Tecido', 'CLOTH')
 while shirt.modifiers.find('Tecido') > max(shirt.modifiers.find('Folga'), shirt.modifiers.find('FolgaManga')) + 1: bpy.ops.object.modifier_move_up(modifier='Tecido')
 proxy.collision.cloth_friction = float(os.environ.get('PANO_ATRITO', '0.2')); proxy.collision.thickness_outer = float(os.environ.get('PANO_ESPESSURA', '0.004'))   # mangas deslizam sobre o braço
-cs = cl.settings; cs.quality = 8; cs.mass = float(os.environ.get('PANO_MASSA', '0.6')); cs.tension_stiffness = 15; cs.compression_stiffness = 15; cs.shear_stiffness = 5; cs.bending_stiffness = 0.05
+cs = cl.settings; cs.quality = int(os.environ.get('PANO_QUAL', '8')); cs.mass = float(os.environ.get('PANO_MASSA', '0.6')); cs.tension_stiffness = 15; cs.compression_stiffness = 15; cs.shear_stiffness = 5; cs.bending_stiffness = 0.05
 cs.air_damping = float(os.environ.get('PANO_AR', '5')); cs.vertex_group_mass = 'pino'; cs.pin_stiffness = 0.6
 cs.bending_stiffness = float(os.environ.get('PANO_DOBRA', '1.5')); cs.tension_damping = float(os.environ.get('PANO_AMORT', '40')); cs.bending_damping = float(os.environ.get('PANO_AMORT_D', '4'))
-cc = cl.collision_settings; cc.distance_min = float(os.environ.get('PANO_DIST', '0.0045')); cc.use_self_collision = False; cc.collision_quality = 10
+cc = cl.collision_settings; cc.distance_min = float(os.environ.get('PANO_DIST', '0.0045')); cc.use_self_collision = False; cc.collision_quality = int(os.environ.get('PANO_CQUAL', '10'))
 cl.point_cache.frame_start = SIM0; cl.point_cache.frame_end = SIM1
+# nada atravessa: depois do pano, o vértice que ficou DENTRO do corpo (pano prensado entre braço e peito) volta para a pele + 1,5 mm;
+# vértice que já está fora não se mexe (o pano continua livre na barra e nas mangas)
+FORA_MM = float(os.environ.get('PANO_FORA_MM', '1.5'))
+if FORA_MM > 0:
+    # alvo: corpo inteiro (só o tronco, FORA_TRONCO=1, deixou a axila sem proteção e piorou); o antebraço agora fica a 14 mm do tronco (FOLGA_TRONCO)
+    tronco = proxy.copy(); tronco.data = proxy.data.copy(); sc.collection.objects.link(tronco); tronco.name = 'TroncoFora'
+    tronco.hide_render = True; tronco.visible_camera = False
+    for m_ in [m_ for m_ in tronco.modifiers if m_.type == 'COLLISION']: tronco.modifiers.remove(m_)   # não entra na simulação do pano
+    _gi = {g.index for g in tronco.vertex_groups if any(g.name.startswith(k_) for k_ in ('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal', 'hand'))}
+    gt = tronco.vertex_groups.new(name='so_tronco'); _keep = [v.index for v in tronco.data.vertices if sum(g.weight for g in v.groups if g.group in _gi) < 0.35]
+    gt.add(_keep, 1.0, 'REPLACE'); mk = tronco.modifiers.new('SoTronco', 'MASK'); mk.vertex_group = 'so_tronco'
+    # borda do furo fora do empurrão (o pano ali fica preso à pele em volta da haste; empurrado, encostava na haste)
+    gf = shirt.vertex_groups.new(name='fora_corpo')
+    for i, p_ in enumerate(SV): gf.add([i], float(np.clip(((Vector(p_) - E).length - 0.025) / 0.020, 0, 1)), 'REPLACE')
+    swf = shirt.modifiers.new('ForaDoCorpo', 'SHRINKWRAP'); swf.target = tronco if os.environ.get('FORA_TRONCO', '0') == '1' else proxy; swf.wrap_method = 'NEAREST_SURFACEPOINT'; swf.wrap_mode = 'OUTSIDE'; swf.offset = FORA_MM / 1000; swf.vertex_group = 'fora_corpo'
+    shirt.modifiers.move(shirt.modifiers.find('ForaDoCorpo'), shirt.modifiers.find('Tecido') + 1)
+    print('PANO: ForaDoCorpo depois do Tecido (offset %.1f mm); ordem %s' % (FORA_MM, [m.name for m in shirt.modifiers]))
 t0 = time.time()
 for f in range(SIM0, SIM1 + 1):
     sc.frame_set(f)
