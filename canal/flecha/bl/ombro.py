@@ -61,6 +61,12 @@ def mat_tecido(name, c1, c2, rough, sss, sss_r, scale, fiber=False, lobulo=False
 
 
 def materiais():
+    if os.environ.get('TEX_ANTIGA') != '1':      # texturas caprichadas do corpo por dentro (Bruno, 02/01/2027), as mesmas do tiro
+        import sys as _s; _s.path.insert(0, '/home/user/Teste/canal/tiro/bl'); import tecidos as T
+        M_ = T.materiais(LAY)
+        M_.update(art=T.parede('ParedeArteriaR', (0.78, 0.20, 0.17), 0.16), vei=T.parede('ParedeVeiaR', (0.26, 0.10, 0.24), 0.10),
+                  Sangue=T.sangue('SangueArterialR', (0.42, 0.012, 0.014)), SangueV=T.sangue('SangueVenosoR', (0.17, 0.008, 0.028)))
+        return M_
     return dict(
         Epiderme=mat_tecido('Epiderme', (0.78, 0.55, 0.45), (0.86, 0.64, 0.53), 0.45, 0.5, (0.004, 0.0015, 0.001), 1800),
         Derme=mat_tecido('Derme', (0.86, 0.48, 0.48), (0.93, 0.60, 0.58), 0.5, 0.6, (0.004, 0.0012, 0.0008), 1200, wet=0.25),

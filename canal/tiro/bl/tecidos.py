@@ -122,28 +122,27 @@ def gordura():
     g.l(g.bump(h, 0.55, 0.0006), g.b.inputs['Normal']); return m
 
 
-def musculo():
+def musculo(x0=0.0200):
     m, new = _new('MusculoR')
     if not new: return m
     g = _G(m); x = g.sep.outputs['X']
-    vf = g.mapping((1, 1, 0.045))                                   # fascículos alongados ao longo de Z (o eixo da coxa)
-    fas = g.voro(330, 'F1', vec=vf); per = g.voro(330, 'DISTANCE_TO_EDGE', vec=vf)
-    fib = g.voro(1500, 'DISTANCE_TO_EDGE', vec=g.mapping((1, 1, 0.03)))            # fibras dentro do fascículo
+    vf = g.mapping((1, 1, 0.05))                                    # fascículos longos ao longo de Z (o eixo do membro)
+    fas = g.voro(300, 'F1', vec=vf); per = g.voro(300, 'DISTANCE_TO_EDGE', vec=vf)
+    fib = g.wave(700, 'X', 4.0, vec=g.mapping((1, 1, 0.15)), detail=6)          # fibras paralelas (faixas finas)
     est = g.wave(9000, 'Z', 0.6, detail=1)                                          # estrias transversais finas
-    tone = g.ramp(fas.outputs['Color'], [(0.0, (0.26, 0.018, 0.020)), (0.5, (0.36, 0.030, 0.030)), (1.0, (0.46, 0.050, 0.045))])
-    tone = g.mix(g.rng(fib.outputs['Distance'], 0.0, 0.08, 0.35, 0.0), tone, (0.22, 0.012, 0.016))   # vão escuro entre fibras
-    tone = g.mix(g.rng(est.outputs['Fac'], 0.6, 1.0, 0.0, 0.10), tone, (0.70, 0.18, 0.16))
-    peri = g.rng(per.outputs['Distance'], 0.0, 0.012, 0.7, 0.0)
-    col = g.mix(g.math('MULTIPLY', peri, 0.6), tone, (0.55, 0.20, 0.19))                     # perimísio (tecido conjuntivo claro entre os fascículos)
-    # fáscia: faixa branco-perolada de ~0,8 mm no topo do músculo (encosta na gordura)
-    fa = g.rng(x, 0.0200, 0.0209, 1.0, 0.0)
+    tone = g.ramp(fas.outputs['Color'], [(0.0, (0.30, 0.024, 0.026)), (0.5, (0.36, 0.032, 0.032)), (1.0, (0.42, 0.045, 0.042))])
+    tone = g.mix(g.rng(fib.outputs['Fac'], 0.35, 1.0, 0.0, 0.45), tone, (0.18, 0.010, 0.013))    # vão escuro entre fibras
+    tone = g.mix(g.rng(fib.outputs['Fac'], 0.0, 0.25, 0.25, 0.0), tone, (0.55, 0.09, 0.08))     # fibra iluminada (brilho úmido)
+    tone = g.mix(g.rng(est.outputs['Fac'], 0.6, 1.0, 0.0, 0.08), tone, (0.70, 0.18, 0.16))
+    peri = g.rng(per.outputs['Distance'], 0.0, 0.008, 0.30, 0.0)
+    col = g.mix(peri, tone, (0.62, 0.30, 0.28))                     # perimísio fino e claro entre os fascículos
+    fa = g.rng(x, x0, x0 + 0.0009, 1.0, 0.0)                        # fáscia branco-perolada no topo do músculo
     col = g.mix(fa, col, (0.82, 0.74, 0.70))
     g.base(col, g.rng(fa, 0.0, 1.0, 0.38, 0.25), 0.3, (0.005, 0.0009, 0.0006), coat=0.25, coat_r=0.2)
-    h = g.math('ADD', per.outputs['Distance'], g.math('MULTIPLY', fib.outputs['Distance'], 0.25))
-    g.l(g.bump(h, 0.25, 0.0003), g.b.inputs['Normal']); return m
+    g.l(g.bump(fib.outputs['Fac'], 0.35, 0.0002), g.b.inputs['Normal']); return m
 
 
-def osso():
+def osso(x0=0.0800):
     m, new = _new('OssoR')
     if not new: return m
     g = _G(m); x = g.sep.outputs['X']
@@ -151,7 +150,7 @@ def osso():
     pit = g.voro(1800, 'F1')                                        # canais de Havers (pontinhos)
     col = g.mix(g.rng(lam.outputs['Fac'], 0.3, 1.0, 0.0, 0.25), (0.90, 0.84, 0.70), (0.97, 0.93, 0.84))
     col = g.mix(g.rng(pit.outputs['Distance'], 0.0, 0.09, 0.8, 0.0), col, (0.62, 0.48, 0.36))
-    col = g.mix(g.rng(x, 0.0800, 0.0806, 1.0, 0.0), col, (0.86, 0.52, 0.48))     # periósteo rosado no topo do osso
+    col = g.mix(g.rng(x, x0, x0 + 0.0006, 1.0, 0.0), col, (0.86, 0.52, 0.48))     # periósteo rosado no topo do osso
     g.base(col, 0.5, 0.2, (0.003, 0.002, 0.0015), coat=0.1)
     g.l(g.bump(pit.outputs['Distance'], 0.5, 0.0003), g.b.inputs['Normal']); return m
 
@@ -188,8 +187,9 @@ def estirado():
     g.l(g.bump(per.outputs['Distance'], 0.3, 0.0003), g.b.inputs['Normal']); return m
 
 
-def materiais():
-    return dict(Epiderme=epiderme(), Derme=derme(), Gordura=gordura(), Musculo=musculo(), Osso=osso())
+def materiais(lay=None):
+    x0 = {n: a for n, a, b in lay} if lay else {'Musculo': 0.0200, 'Osso': 0.0800}
+    return dict(Epiderme=epiderme(), Derme=derme(), Gordura=gordura(), Musculo=musculo(x0['Musculo']), Osso=osso(x0['Osso']))
 
 
 def parede(name, c, coat=0.15):
