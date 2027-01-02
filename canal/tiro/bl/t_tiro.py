@@ -17,7 +17,16 @@ def look(loc, tgt, lens, fstop, foco=None, up=(0, 0, 1)):
     cam.matrix_world = Matrix.Translation(loc) @ Matrix((r_, u_, -f)).transposed().to_4x4(); cam_d.lens = lens
     cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = fstop; cam_d.dof.focus_distance = foco or (Vector(tgt) - Vector(loc)).length
 tecido = []
-if MODE == 'T1':
+if MODE == 'T0':
+    partes, lo, hi = X.pistola(); TIP = 0.0185
+    b = X.projetil(TIP); parts = [b]; tecido = partes
+    X.gas_e_clarao()
+    w = bpy.data.worlds.new('Rua'); sc.world = w; w.use_nodes = True; N = w.node_tree.nodes
+    env = N.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(X.HDRI_RUA); w.node_tree.links.new(env.outputs[0], N['Background'].inputs[0]); N['Background'].inputs[1].default_value = 1.0
+    area = X.luzes((0, 0, 0)); sc.world = w
+    area('Key', (0.05, -0.25, 0.25), 0.3, 6.0, (1.0, 0.95, 0.88)); area('FillP', (-0.15, -0.20, -0.05), 0.4, 4.0, (0.85, 0.9, 1.0)); area('Rim', (0.10, 0.20, 0.12), 0.15, 8.0, (1.0, 0.95, 0.9))
+    t = Vector((0.000, 0, 0.0)); look(t + Vector((0.055, -0.125, 0.040)), t, 85, 11, up=(0.55, 0, 0.83))
+elif MODE == 'T1':
     DENT = 0.0045; TIP = DENT
     pele = X.pele_externa(dent=DENT, tip_x=TIP); b = X.projetil(TIP); tecido = [pele]
     area = X.luzes((0, 0, 0))

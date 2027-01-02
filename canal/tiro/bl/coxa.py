@@ -159,3 +159,51 @@ def luzes(center, quente=True):
         o = bpy.data.objects.new(name, l); sc.collection.objects.link(o); o.location = C + Vector(loc)
         o.rotation_euler = (C - o.location).to_track_quat('-Z', 'Y').to_euler(); return o
     return area
+
+
+PISTOLA = '/home/user/Teste/canal/tiro/sculta/pistola.glb'
+HDRI_RUA = '/tmp/claude-0/s/911050853812/scratchpad/tiro/tex/urban_street_01_2k.hdr'     # Poly Haven, CC0
+
+
+def pistola():
+    """Frente da pistola genérica (Sculta). Boca do cano em x = 0, eixo do cano = +X. Materiais finais aqui no Blender."""
+    antes = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=PISTOLA)
+    novos = [o for o in bpy.data.objects if o not in antes]
+    mats = {'ferrolho': F.mat_aco('AcoOxidado', rough=0.32, tint=(0.045, 0.045, 0.05)),
+            'cano': F.mat_aco('AcoCano', rough=0.22, tint=(0.42, 0.42, 0.44)),
+            'guia': F.mat_aco('AcoOxidado', rough=0.32, tint=(0.045, 0.045, 0.05)),
+            'armacao': mat_simples('Polimero', (0.035, 0.035, 0.038), 0.62, 0.0)}
+    partes = []
+    for o in novos:
+        if o.type != 'MESH': continue
+        mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw
+        nome = next((k for k in mats if k in o.name.lower()), None)
+        o.data.materials.clear(); o.data.materials.append(mats[nome or 'armacao'])
+        for p in o.data.polygons: p.use_smooth = False
+        o.modifiers.new('Bisel', 'BEVEL').width = 0.0002
+        partes.append(o)
+    for o in novos:
+        if o.type != 'MESH': bpy.data.objects.remove(o)
+    # o glTF sai em Y-up: confere o eixo do cano pelo bbox (comprimento 95 mm) e a boca em x = 0
+    co = np.array([(o.matrix_world @ v.co)[:] for o in partes for v in o.data.vertices])
+    ext = co.max(0) - co.min(0)
+    return partes, co.min(0), co.max(0)
+
+
+def gas_e_clarao(x0=0.0, k=1.0):
+    """Gás de saída (volume com ruído, cinza claro) e clarão curto (emissão laranja), pequenos, na boca do cano."""
+    m = bpy.data.materials.new('Gas'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; N.remove(N['Principled BSDF'])
+    out = N['Material Output']; v = N.new('ShaderNodeVolumePrincipled'); v.inputs['Color'].default_value = (0.82, 0.80, 0.78, 1)
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 110; nz.inputs['Detail'].default_value = 10; nz.inputs['Roughness'].default_value = 0.65
+    gr = N.new('ShaderNodeTexGradient'); gr.gradient_type = 'SPHERICAL'
+    tc = N.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['Object'], gr.inputs['Vector']); nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
+    mu = N.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; nt.links.new(gr.outputs['Fac'], mu.inputs[0]); nt.links.new(nz.outputs['Fac'], mu.inputs[1])
+    mr = N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = 0.42; mr.inputs['To Max'].default_value = 140 * k; nt.links.new(mu.outputs[0], mr.inputs['Value'])
+    nt.links.new(mr.outputs['Result'], v.inputs['Density']); nt.links.new(v.outputs[0], out.inputs['Volume'])
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=(x0 + 0.012, 0, 0)); g = bpy.context.object; g.name = 'Gas'; g.scale = (0.026, 0.020, 0.020); g.data.materials.append(m)
+    e = bpy.data.materials.new('Clarao'); e.use_nodes = True; N = e.node_tree.nodes; N.remove(N['Principled BSDF'])
+    em = N.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, 0.55, 0.18, 1); em.inputs['Strength'].default_value = 25 * k
+    e.node_tree.links.new(em.outputs[0], N['Material Output'].inputs['Surface'])
+    bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.0045, radius2=0.0002, depth=0.010, location=(x0 + 0.004, 0, 0), rotation=(0, math.radians(90), 0))
+    c = bpy.context.object; c.name = 'Clarao'; c.data.materials.append(e)
+    return g, c
