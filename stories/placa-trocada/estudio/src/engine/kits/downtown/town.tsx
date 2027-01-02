@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {LOOK_SKY, LOOK_RAMP as ramp, lookColor, lookToon, lookHex, LOOK_PREM, X, V5, lookPal, type Tod} from '../../look/look';   // LOOK
 import {drawBrick, drawAsphalt, drawSidewalk} from '../../look/draw';
-import {UNITS, Unit, unitH, GF, FLH, DEPTH, NEAR_Z, FAR_Z, CURB_N, CURB_F, TOWERS, LAMPS_N, LAMPS_F, CLOCK, HYDRANTS, MAILBOX, BINS} from './townData';
+import {UNITS, Unit, unitH, GF, FLH, DEPTH, NEAR_Z, FAR_Z, CURB_N, CURB_F, TOWERS, LAMPS_N, LAMPS_F, CLOCK, HYDRANTS, MAILBOX, BINS, LZ, V8} from './townData';
 
 const INK = '#2b2118', FONT = '"Archivo Black", Impact, sans-serif';
 const cv = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -177,15 +177,15 @@ export const Town: React.FC<{tod?: Tod}> = ({tod = 'day'}) => {
     TOWERS.forEach((t, i) => { const h = V5 ? t[4] : Math.max(11, t[4] * 0.5); b.box('tower', ['#e8c8a8', '#d8dce4', '#c8a890', '#e4d8c0', '#b8c4cc'][i % 5], [(t[0] + t[1]) / 2, h / 2, (t[2] + t[3]) / 2], [t[1] - t[0], h, t[3] - t[2]], undefined, [3, 3.4]); });
     // ground: sidewalks, curbs, asphalt, cross streets
     const g = (k: string, col: string, x0: number, x1: number, z0: number, z1: number, y: number, h: number, uvs?: [number, number]) => b.box(k, col, [(x0 + x1) / 2, y - h / 2, (z0 + z1) / 2], [x1 - x0, h, z1 - z0], undefined, uvs);
-    g('walk', '#ffffff', -46, 46, 4.2, CURB_N, 0, 0.06, [1.4, 1.4]); g('walk', '#ffffff', -46, 46, CURB_F, 22.2, 0, 0.06, [1.4, 1.4]);
+    g('walk', '#ffffff', -46, 46, 4.2, CURB_N, 0, 0.06, [1.4, 1.4]); g('walk', '#ffffff', -46, 46, CURB_F, FAR_Z + 0.2, 0, 0.06, [1.4, 1.4]);
     g('col', '#b8ad98', -46, 46, CURB_N - 0.15, CURB_N + 0.15, 0.02, 0.18); g('col', '#b8ad98', -46, 46, CURB_F - 0.15, CURB_F + 0.15, 0.02, 0.18);
     g('street', '#ffffff', -80, 80, CURB_N, CURB_F, -0.03, 0.06, [3, 3]);
     for (const s of [-1, 1]) { g('street', '#ffffff', s > 0 ? 46 : -52, s > 0 ? 52 : -46, -60, 80, -0.03, 0.06, [3, 3]); g('walk', '#ffffff', s > 0 ? 52 : -66, s > 0 ? 66 : -52, -60, 80, -0.01, 0.06, [1.4, 1.4]); }
     g('col', '#c9b48e', -300, 300, -300, 300, -0.12, 0.05);
-    for (let x = -44; x < 44; x += 4) g('col', '#e9d79a', x, x + 2.2, 13.0, 13.1, 0.003, 0.01);   // centre dashes
-    for (let x = -36; x <= 36; x += 4.5) { g('col', '#ece6d6', x - 0.04, x + 0.04, CURB_N + 0.15, 10.5, 0.003, 0.01); }
+    for (let x = -44; x < 44; x += 4) g('col', '#e9d79a', x, x + 2.2, V8 ? 9.05 : 13.0, V8 ? 9.15 : 13.1, 0.003, 0.01);   // centre dashes
+    if (!V8) for (let x = -36; x <= 36; x += 4.5) { g('col', '#ece6d6', x - 0.04, x + 0.04, CURB_N + 0.15, 10.5, 0.003, 0.01); }
     // furniture
-    LAMPS_N.forEach((x) => Lamp(b, x, 7.9)); LAMPS_F.forEach((x) => Lamp(b, x, 18.5));
+    LAMPS_N.forEach((x) => Lamp(b, x, LZ[0])); LAMPS_F.forEach((x) => Lamp(b, x, LZ[1]));
     b.base = new THREE.Matrix4();
     HYDRANTS.forEach((h) => { b.geo('col', TAPER, '#c8432a', [h[0], 0.3, h[2]], [0.14, 0.56, 0.14]); b.geo('col', SPH, '#c8432a', [h[0], 0.58, h[2]], [0.1, 0.11, 0.1]); b.box('col', '#c8432a', [h[0], 0.36, h[2]], [0.32, 0.07, 0.07]); b.geo('col', CYL, '#2e2a33', [h[0], 0.04, h[2]], [0.15, 0.08, 0.15]); });
     { const [x, , z] = MAILBOX; b.box('col', '#2a5f9a', [x, 0.75, z], [0.5, 0.7, 0.44]); b.geo('col', CYL, '#2a5f9a', [x, 1.1, z], [0.25, 0.5, 0.22], [0, 0, Math.PI / 2]); for (const a of [-0.2, 0.2]) b.box('col', INK, [x + a, 0.2, z], [0.06, 0.4, 0.3]); b.box('col', '#f2e3c0', [x, 0.85, z + 0.225], [0.3, 0.08, 0.01]); }

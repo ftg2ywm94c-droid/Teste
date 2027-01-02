@@ -43,13 +43,15 @@ const shaftTex = (() => { if (typeof document === 'undefined') return null as an
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 const LAMPS: V3[] = [[0, 2.95, -10], [0, 2.95, -6], [0, 2.95, -2], [0, 2.95, 1.5]];
 
-const Lights: React.FC<{f: number; extra: string[]; at: THREE.Vector3}> = ({f, extra, at}) => {
+/** GUARDA-CHUVA: mistura contínua entre a luz do dia e a da tempestade */
+const nublado = (a: any, k: number) => { const b: any = LOOK_LIGHT.storm, o: any = {}; for (const q in a) o[q] = typeof a[q] === 'number' ? a[q] + (b[q] - a[q]) * k : typeof a[q] === 'string' ? '#' + col(a[q]).lerp(col(b[q]), k).getHexString() : a[q]; return o as typeof LOOK_LIGHT.day; };
+const Lights: React.FC<{f: number; extra: string[]; at: THREE.Vector3; nub?: number}> = ({f, extra, at, nub = 0}) => {
   const k = moodAt(f), spotT = useMemo(() => new THREE.Object3D(), []), keyT = useMemo(() => new THREE.Object3D(), []), poolT = useMemo(() => new THREE.Object3D(), []);
   const sh = shotAt(f), wk = !!INTERIOR && INTERIOR.shots.includes(sh.name), ox = wk ? INTERIOR.centre[0] : Math.max(-40, Math.min(40, at.x)), oz = wk ? INTERIOR.centre[1] : Math.max(2, Math.min(16, at.z));
   const sw = extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0;   // time-lapse: the sun swings across the street
   const P = LOOK_PREM, IN = wk ? P.interior : null;   // PREMIUM: the workshop is an interior lit by its practical lamp
   keyT.position.set(ox, 0, oz); poolT.position.set(...(IN ? INTERIOR.pool : [2.6, 0, 2.7]) as V3);
-  const L0 = LOOK_LIGHT[todAt(f)];   // LOOK rig
+  const L0 = nub > 0 ? nublado(LOOK_LIGHT[todAt(f)], nub) : LOOK_LIGHT[todAt(f)];   // LOOK rig
   const L = {...L0, hemiI: L0.hemiI * XV('fill', 1), ambI: L0.ambI * XV('fill', 1), sunI: L0.sunI * XV('sun', 1)};   // XV: A/B overrides only
   { const ev = XV('ev', 1); L.sunI *= ev; L.hemiI *= ev; L.ambI *= ev; L.rimI *= ev; L.bounceI *= ev; }
   if (process.env.VIDEO === '07_quinze' && !IN) { L.hemiI *= 0.56; L.ambI *= 0.52; }   // QUINZE: sombra mais funda no escritório
@@ -103,7 +105,7 @@ const FX: React.FC<{f: number; people: {p: V3}[]; carts: {p: V3}[]; cam: THREE.V
   return (<>
     {carts.map((c, i) => <mesh key={'c' + i} geometry={plane} material={mats.contact} rotation={[-Math.PI / 2, 0, 0]} position={[c.p[0], 0.008, c.p[2]]} scale={[1.0, 0.7, 1]} renderOrder={1} />)}
     {people.map((p, i) => <group key={'p' + i}>
-      <mesh geometry={plane} material={mats.contact} rotation={[-Math.PI / 2, 0, 0]} position={[p.p[0], 0.009, p.p[2]]} scale={[0.95, 0.55, 1]} renderOrder={1} />
+      <mesh geometry={plane} material={mats.contact} rotation={[-Math.PI / 2, 0, 0]} position={[p.p[0], 0.009 + ((p as any).chao ?? 0), p.p[2]]} scale={[0.95, 0.55, 1]} renderOrder={1} />
       <mesh geometry={plane} material={mats.halo} rotation={[0, ry(p.p), 0]} position={[p.p[0] - Math.sin(ry(p.p)) * 0.12, 0.95, p.p[2] - Math.cos(ry(p.p)) * 0.12]} scale={[1.7, 2.3, 1]} renderOrder={-1} />
     </group>)}
     {!semLuz && LAMPS.map((l, i) => <mesh key={'l' + i} geometry={plane} material={mats.lamp} position={[l[0], l[1] - 0.12, l[2] + 0.2]} rotation={[0, ry(l), 0]} scale={1.3} />)}
@@ -160,7 +162,7 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '').toLowerCase();
   const k = width / 1080;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: height * ((process.env.VIDEO === '06_rua' || process.env.VIDEO === '07_quinze') ? 0.8 : 0.703), transform: 'translateY(-50%)', textAlign: 'center',
+    <div style={{position: 'absolute', left: 0, right: 0, top: height * ((process.env.VIDEO === '06_rua' || process.env.VIDEO === '07_quinze' || process.env.VIDEO === '08_guardachuva') ? 0.8 : 0.703), transform: 'translateY(-50%)', textAlign: 'center',
       fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.1, color: '#fff', letterSpacing: 0.5 * k,
       WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${50 * k}px`}}>{txt}</div>
   );
@@ -182,7 +184,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
   const tod = todAt(f), FG = LOOK_FOG[tod];   // LOOK
   setCharTint(new THREE.Color(LOOK_CHAR_TINT[tod]).lerp(new THREE.Color('#a3aedb'), k));
   { const sh = shotAt(f), sw = st.extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0; setFaceLight(tod, k, sunOffset(LOOK_LIGHT[tod].sunOff, sw)); }   // engine v2
-  const bg = new THREE.Color(LOOK_BG[tod]).lerp(new THREE.Color('#1a2350'), k), fogC = new THREE.Color(FG.color).lerp(new THREE.Color('#1a2350'), k);
+  const bg = new THREE.Color(LOOK_BG[tod]).lerp(new THREE.Color('#1a2350'), k), nb = (st as any).w?.nub ?? 0, fogC = new THREE.Color(FG.color).lerp(new THREE.Color((LOOK_FOG as any).storm.color), nb).lerp(new THREE.Color('#1a2350'), k);
   const voice = (getInputProps() as any).voice !== false;
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
@@ -191,9 +193,9 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       <div style={{position: 'absolute', inset: 0, filter: cc.blur > 0.5 ? `blur(${cc.blur}px)` : undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
       <ThreeCanvas width={width} height={height} shadows="percentage" gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: 450}}>
         <color attach="background" args={[bg]} />
-        {!X('nofog') && <fog attach="fog" args={[fogC, FG.near, FG.far]} />}
+        {!X('nofog') && <fog attach="fog" args={[fogC, FG.near + nb * 4, FG.far]} />}
         <Rig c={cc} />
-        <Lights f={f} extra={st.extra} at={cc.anchor} />
+        <Lights f={f} extra={st.extra} at={cc.anchor} nub={(st as any).w?.nub} />
         <SetBefore d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
         {st.people.map((p, i) => (!p.bg || Math.abs(p.p[0] - cam.x) < 32) && <Character key={i} c={p} f={f} cam={cam} vel={vel[i]} />)}
         <SetAfter d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />

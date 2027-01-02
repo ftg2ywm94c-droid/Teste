@@ -25,15 +25,15 @@ const INK_DX = 0.005, INK_DY = 0.007;   // SHAPE: brush weight - ink is heavier 
 const LIMB = '#3a2a2c';                 // stick limbs (reference: dark sticks + ball hands)
 const LIMB_INK = 0.0105;                // limb/hand/foot outline (was 9 mm)
 
-export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop' | 'oldman' | 'baker' | 'mechanic' | 'florista' | 'pescador' | 'professora' | 'youngterno' | 'guarda' | 'guarda2' | 'guarda3' | 'heroi' | 'heroi2' | 'heroi3' | 'chefe' | 'padeiro' | 'prefeito' | `${string}_b` | `${string}_c`;
+export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop' | 'oldman' | 'baker' | 'mechanic' | 'florista' | 'pescador' | 'professora' | 'youngterno' | 'guarda' | 'guarda2' | 'guarda3' | 'heroi' | 'heroi2' | 'heroi3' | 'chefe' | 'padeiro' | 'prefeito' | 'sol' | 'rival' | 'rival2' | `${string}_b` | `${string}_c`;
 export type View = 'front' | 'side' | 'back';
 type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave';
-type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater' | 'gorro';
-type Outfit = 'suit' | 'vest' | 'overalls' | 'dress' | 'kid';
+type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater' | 'gorro' | 'cartola';
+type Outfit = 'suit' | 'vest' | 'overalls' | 'dress' | 'kid' | 'susp';
 export type Look = {
   skin: string; hair: string; hairStyle: HairStyle; hat?: HatKind; hatCol?: string; hatBand?: string;
   outfit: Outfit; main: string; second: string; accent: string; pants?: string; apron?: boolean; dots?: string; lace?: boolean;
-  glasses?: boolean; mustache?: boolean; bigArms?: boolean; scale?: number; headK?: number; wide?: number; shoe?: string;
+  glasses?: boolean; mustache?: boolean; bigArms?: boolean; scale?: number; headK?: number; wide?: number; shoe?: string; /** dente de ouro */ ouro?: boolean;
 };
 // 1930s Oklahoma cast, palette kept to the set's oranges / teals / creams
 export const LOOKS: Record<Who, Look> = <any>{
@@ -51,6 +51,9 @@ export const LOOKS: Record<Who, Look> = <any>{
   guarda3: {skin: '#f0d2b6', hair: '#f4f1ec', hairStyle: 'part', hat: 'cap', hatCol: '#2f62a8', outfit: 'vest', main: '#c8432a', second: '#fbf3e0', accent: '#f2b234', pants: '#384a6b', mustache: true, shoe: '#2a1d1a'},
   padeiro: {skin: '#f2d6bd', hair: '#5a3220', hairStyle: 'part', hat: 'gorro', hatCol: '#fbf7f0', outfit: 'overalls', main: '#7fa8b8', second: '#fbf7f0', accent: '#d0532f', bigArms: true, mustache: true, wide: 1.16, shoe: '#3a2620'},
   prefeito: {skin: '#f7e4d2', hair: '#3a2a22', hairStyle: 'part', hat: 'fedora', hatCol: '#26242c', hatBand: '#e0a030', outfit: 'suit', main: '#26304a', second: '#fbf3e0', accent: '#d0332a', pants: '#1e2638', glasses: true, mustache: true, wide: 1.12, shoe: '#16161c'},
+  sol: {skin: '#f0d2b6', hair: '#4a2c1c', hairStyle: 'part', hat: 'boater', hatCol: '#e6bd62', hatBand: '#c8321f', outfit: 'susp', main: '#fbf3e0', second: '#c8321f', accent: '#e0a030', pants: '#3a5a78', mustache: true, shoe: '#4a2a1a'},   // GUARDA-CHUVA: ele; rival antes e depois de enriquecer
+  rival: {skin: '#f2d6bd', hair: '#17130f', hairStyle: 'slick', outfit: 'suit', main: '#6f7a82', second: '#f4ead6', accent: '#3a4a58', pants: '#56616a', wide: 1.08, shoe: '#16161c'},
+  rival2: {skin: '#f2d6bd', hair: '#17130f', hairStyle: 'slick', hat: 'cartola', hatCol: '#26222a', hatBand: '#e0a030', outfit: 'suit', main: '#8a1f2c', second: '#fbf3e0', accent: '#e0a030', pants: '#4a141c', wide: 1.16, shoe: '#16161c', ouro: true},
   youngterno: {skin: '#f0d2b6', hair: '#2a1f1a', hairStyle: 'slick', hat: 'boater', hatCol: '#e8c878', hatBand: '#d0532f', outfit: 'suit', main: '#2a4f86', second: '#fbf5ea', accent: '#d0532f', pants: '#223f6c', shoe: '#1c1612'},
   youngwoman: {skin: '#fbeadb', hair: '#e0a040', hairStyle: 'wave', outfit: 'dress', main: '#3f9a8c', second: '#f4ead6', accent: '#2f6f73', dots: '#bfe3d8', scale: 0.97, shoe: '#7a3b22'},
   shopper: {skin: '#f7e4d2', hair: '#4a2a1e', hairStyle: 'bob', hat: 'cloche', hatCol: '#d0532f', hatBand: '#f2b234', outfit: 'dress', main: '#5b7fb5', second: '#f4ead6', accent: '#2c3449', dots: '#e9dcc0', shoe: '#2a1d1a'},
@@ -82,6 +85,7 @@ export const SHAPES: Record<Who, Shape> = <any>{   // FACES: all heads are balls
   heroi: {w: 1.0, h: 1.0, jaw: 0.02, sq: 2.2, sk: 0.03, lean: -0.012, tilt: 0.12}, heroi2: {w: 1.0, h: 1.0, jaw: 0.02, sq: 2.2, sk: 0.03, lean: -0.012, tilt: 0.12}, heroi3: {w: 1.0, h: 1.0, jaw: 0.02, sq: 2.2, sk: 0.03, lean: -0.012, tilt: 0.12}, chefe: {w: 1.06, h: 0.96, jaw: 0.14, sq: 2.3, sk: 0.02, lean: 0.018, tilt: 0},
   guarda: {w: 1.02, h: 0.99, jaw: 0.06, sq: 2.25, sk: 0.03, lean: -0.014, tilt: -0.14}, guarda2: {w: 1.02, h: 0.99, jaw: 0.06, sq: 2.25, sk: 0.03, lean: -0.014, tilt: -0.14}, guarda3: {w: 1.02, h: 0.99, jaw: 0.06, sq: 2.25, sk: 0.03, lean: -0.014, tilt: -0.14},
   padeiro: {w: 1.05, h: 0.97, jaw: 0.12, sq: 2.4, sk: -0.02, lean: 0.01, tilt: 0.06}, prefeito: {w: 1.05, h: 0.96, jaw: 0.12, sq: 2.3, sk: 0.02, lean: 0.018, tilt: 0.06},
+  sol: {w: 1.0, h: 1.0, jaw: 0.0, sq: 2.1, sk: -0.03, lean: 0.012, tilt: -0.16}, rival: {w: 0.99, h: 1.0, jaw: 0.1, sq: 2.35, sk: 0.03, lean: -0.014, tilt: 0}, rival2: {w: 0.99, h: 1.0, jaw: 0.1, sq: 2.35, sk: 0.03, lean: -0.014, tilt: 0.1},
   youngterno: {w: 1.0, h: 1.0, jaw: -0.03, sq: 2.2, sk: 0.04, lean: -0.022, tilt: -0.2},
   youngwoman: {w: 1.0, h: 0.99, jaw: -0.06, sq: 2.0, sk: -0.03, lean: 0.018, tilt: 0.0},     // round egg
   shopper:    {w: 1.02, h: 0.98, jaw: 0.03, sq: 2.1, sk: 0.025, lean: 0.014, tilt: -0.16},   // round
@@ -363,7 +367,7 @@ export function sackFor(who: Who, view: View): Sack {
     case 'suit': return {t: wt / 2, m: wb / 2 * 1.04, my: 0.6, b: wb / 2 * 0.95, us: 0.2, ub: 0.07, hem: 0.006, lean: ln, fr, bk};
     case 'dress': return {t: wt / 2 * 0.88, m: wb / 2 * 0.98, my: 0.97, b: wb / 2, us: 0.24, ub: 0.03, hem: 0.016, lean: ln, fr: side ? 0.06 : 0, bk: side ? 0.05 : 0};
     case 'overalls': return {t: wt / 2 * 1.04, m: wb / 2 * 1.05, my: 0.45, b: wb / 2 * 0.9, us: 0.17, ub: 0.14, hem: 0.004, lean: ln, fr: side ? 0.12 : 0, bk};
-    case 'vest': return {t: wt / 2 * 0.98, m: wb / 2 * 1.02, my: 0.58, b: wb / 2 * 0.9, us: 0.26, ub: 0.16, hem: 0.004, lean: ln, fr, bk};
+    case 'susp': case 'vest': return {t: wt / 2 * 0.98, m: wb / 2 * 1.02, my: 0.58, b: wb / 2 * 0.9, us: 0.26, ub: 0.16, hem: 0.004, lean: ln, fr, bk};
     default: return {t: wt / 2, m: wb / 2 * 1.06, my: 0.55, b: wb / 2 * 0.88, us: 0.32, ub: 0.2, hem: 0.0, lean: ln, fr, bk};
   }
 }
@@ -426,6 +430,12 @@ export function bodyTex(who: Who, view: View): PartTex {
         g.beginPath(); g.arc(bx, top + 0.047, 0.013, 0, 7); fillInk(g, L.accent, 0.005);
       }
       lineP([[-0.5, -0.06], [0.5, -0.06]], 0.016, '#5a3a24'); g.fillStyle = '#e8c060'; if (!back) g.fillRect((side ? 0.1 : 0) - 0.014, -0.069, 0.028, 0.018);
+    } else if (L.outfit === 'susp') {   // GUARDA-CHUVA: camisa clara, suspensório e calça
+      band(-0.075, bot + 0.1, L.pants!);
+      const su = (x0: number, x1: number) => { g.beginPath(); g.moveTo(x0, top - 0.01); g.lineTo(x1, -0.07); g.lineWidth = 0.048; g.strokeStyle = INK; g.stroke(); g.lineWidth = 0.035; g.strokeStyle = L.second; g.stroke(); };
+      if (back) { su(-0.12, 0.07); su(0.12, -0.07); } else if (side) su(0.0, 0.06); else { su(-0.115, -0.095); su(0.115, 0.095); }
+      if (!back) { const cx = side ? 0.09 : 0; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * 0.075, top + 0.01); g.lineTo(cx, top + 0.055); g.lineTo(cx + s * 0.045, top + 0.085); g.closePath(); fillInk(g, '#ffffff', 0.006); } for (const y of [top + 0.13, top + 0.21, top + 0.29, top + 0.37]) { g.beginPath(); g.arc(cx, y, 0.008, 0, 7); fillInk(g, '#e8dcc0', 0.004); } if (!side) for (const s of [-1, 1]) { g.beginPath(); g.rect(s * 0.095 - 0.02, -0.095, 0.04, 0.03); fillInk(g, L.accent, 0.005); } }
+      lineP([[-0.5, -0.06], [0.5, -0.06]], 0.014, '#4a2a1a');
     } else if (L.outfit === 'overalls') {
       // collar of the work shirt
       if (!back) { g.beginPath(); const cx = side ? 0.09 : 0; g.moveTo(cx - 0.08, top + 0.01); g.lineTo(cx - 0.01, top + 0.07); g.lineTo(cx - 0.05, top + 0.09); g.closePath(); fillInk(g, '#f6eedc', 0.006);
@@ -614,6 +624,11 @@ export function hatTex(who: Who, view: View): PartTex | null {
       const fx = sd ? -rx * 0.45 : rx * 0.62; // flower
       for (let i = 0; i < 5; i++) { const a = i * 1.2566; g.beginPath(); g.arc(fx + Math.cos(a) * 0.022, by - 0.04 + Math.sin(a) * 0.022, 0.019, 0, 7); fillInk(g, '#f2e3c0', 0.005); }
       g.beginPath(); g.arc(fx, by - 0.04, 0.014, 0, 7); fillInk(g, '#f2b234', 0.005);
+    } else if (L.hat === 'cartola') {   // GUARDA-CHUVA: cartola do rival rico
+      lens(sd * 0.02, rx * 1.22, 0.034, 0.02, false);
+      const C = () => { g.moveTo(-rx * 0.68, by); g.quadraticCurveTo(-rx * 0.6, by - 0.14, -rx * 0.74, by - 0.25); g.quadraticCurveTo(0, by - 0.275, rx * 0.74, by - 0.25); g.quadraticCurveTo(rx * 0.6, by - 0.14, rx * 0.68, by); g.closePath(); };
+      inkUnder(g, C, 0.6); g.beginPath(); C(); g.fillStyle = col; g.fill(); g.save(); g.beginPath(); C(); g.clip(); g.fillStyle = band; g.fillRect(-rx, by - 0.07, rx * 2, 0.05); g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(rx * 0.3, by - 0.3, 0.03, 0.3); g.restore(); g.beginPath(); C(); inkS(g);
+      lens(sd * 0.02, rx * 1.22, 0.034, 0.02, true);
     } else if (L.hat === 'gorro') {   // RUA: gorro de padeiro, três gomos sobre uma faixa
       const C = () => { g.moveTo(-rx * 0.8, by - 0.05); g.bezierCurveTo(-rx * 1.35, by - 0.12, -rx * 1.05, by - 0.29, -rx * 0.5, by - 0.235); g.bezierCurveTo(-rx * 0.35, by - 0.34, rx * 0.35, by - 0.34, rx * 0.5, by - 0.235); g.bezierCurveTo(rx * 1.05, by - 0.29, rx * 1.35, by - 0.12, rx * 0.8, by - 0.05); g.closePath(); };
       inkUnder(g, C, 0.6); g.beginPath(); C(); g.fillStyle = col; g.fill(); g.beginPath(); C(); inkS(g);
@@ -694,14 +709,14 @@ export function browsTex(k: BrowK): PartTex {
     }
   });
 }
-export function mouthTex(m: MouthK, v: Vis): PartTex {
-  return mk(`mouth2:${m}:${v}`, 0.28, 0.2, 0.14, 0.08, 1300, (g) => {
+export function mouthTex(m: MouthK, v: Vis, ouro = false): PartTex {
+  return mk(`mouth2:${m}:${v}${ouro ? ':o' : ''}`, 0.28, 0.2, 0.14, 0.08, 1300, (g) => {
     const L = 0.0095; g.strokeStyle = INK; g.lineWidth = L;
     const openD = (w: number, h: number, teeth = true) => { // open "D" mouth with tongue + top teeth
       const P = () => { g.moveTo(-w, -0.012); g.quadraticCurveTo(0, -0.022, w, -0.012); g.quadraticCurveTo(w * 0.95, h, 0, h); g.quadraticCurveTo(-w * 0.95, h, -w, -0.012); g.closePath(); };
       g.beginPath(); P(); g.fillStyle = '#6a1e2a'; g.fill();
       g.save(); g.beginPath(); P(); g.clip(); g.beginPath(); ell(g, 0, h, w * 0.65, h * 0.5); g.fillStyle = '#e8737a'; g.fill();
-      if (teeth) { g.fillStyle = '#fff'; g.fillRect(-w, -0.03, w * 2, 0.026); }
+      if (teeth) { g.fillStyle = '#fff'; g.fillRect(-w, -0.03, w * 2, 0.026); if (ouro) { g.fillStyle = '#f2b21e'; g.fillRect(w * 0.12, -0.03, w * 0.42, 0.03); g.strokeStyle = INK; g.lineWidth = 0.004; g.strokeRect(w * 0.12, -0.034, w * 0.42, 0.034); } }
       g.restore(); g.beginPath(); P(); inkS(g, L);
     };
     const teethBox = (w: number, h: number, gap: number) => { // rounded box of teeth (reference "grin")

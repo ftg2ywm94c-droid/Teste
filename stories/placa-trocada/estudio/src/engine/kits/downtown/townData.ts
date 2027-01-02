@@ -4,7 +4,9 @@
 export type V3 = [number, number, number];
 export type Unit = {x0: number; x1: number; side: 1 | -1; floors: number; wall: 'brickR' | 'brickY' | 'brickD' | string; trim: string;
   sign: string; signBg: string; signFg: string; awn?: [string, string]; door?: number; disp: number; blade?: string; interior?: boolean; tank?: boolean};
-export const NEAR_Z = 4.12, FAR_Z = 22.0, CURB_N = 8.3, CURB_F = 18.15, LANE_E = 11.7, LANE_W = 14.4, PARK_F = 16.95;
+// GUARDA-CHUVA: rua estreita, as duas lojas frente a frente a 10 m
+export const V8 = process.env.VIDEO === '08_guardachuva';
+export const NEAR_Z = 4.12, FAR_Z = V8 ? 14 : 22.0, CURB_N = V8 ? 6.9 : 8.3, CURB_F = V8 ? 11.3 : 18.15, LANE_E = V8 ? 8 : 11.7, LANE_W = V8 ? 10 : 14.4, PARK_F = V8 ? 10.3 : 16.95;
 const U = (x0: number, x1: number, side: 1 | -1, floors: number, wall: string, trim: string, sign: string, signBg: string, signFg: string, o: Partial<Unit> = {}): Unit =>
   ({x0, x1, side, floors, wall, trim, sign, signBg, signFg, disp: 0, ...o});
 export const UNITS: Unit[] = [
@@ -45,6 +47,8 @@ if (V5C) { const del = ['JORNAL DA CIDADE', 'CAFÉ', 'BARBEARIA']; for (let i = 
 const V6 = process.env.VIDEO === '06_rua';
 if (V6) { for (let i = UNITS.length - 1; i >= 0; i--) if (UNITS[i].side === 1 && UNITS[i].sign === 'CAFÉ') UNITS.splice(i, 1);
   UNITS.forEach((u) => { if (u.sign === 'CHAPÉUS E TECIDOS') Object.assign(u, {sign: 'TECIDOS', wall: '#8fb0c0'}); if (u.sign === 'JORNAL DA CIDADE') Object.assign(u, {interior: false, sign: 'CAMISARIA', blade: undefined, wall: '#8fb0c0', trim: '#f2e3c0', signBg: '#2a4f86', signFg: '#fbf3e0', disp: 1, awn: ['#2a4f86', '#fbf3e0']}); if (u.sign === 'PADARIA') Object.assign(u, {wall: '#a9c4cc', awn: ['#2f6f86', '#fbf3e0'], signBg: '#a8341f'}); if (u.wall === 'brickY') u.wall = '#9db8c4'; if (u.wall === '#e9b0a0' || u.wall === '#f2d27a') u.wall = '#b4c8cc'; }); }
+if (V8) { const del = ['LAVANDERIA', 'LIVRARIA']; for (let i = UNITS.length - 1; i >= 0; i--) if (del.includes(UNITS[i].sign)) UNITS.splice(i, 1);
+  UNITS.forEach((u) => { if (u.sign === 'CHAPÉUS E TECIDOS') Object.assign(u, {x0: 2.4, sign: 'TECIDOS', wall: '#8fb0c0'}); if (u.sign === 'PADARIA') Object.assign(u, {x1: -2.4, wall: '#a9c4cc'}); if (u.sign === 'LANCHONETE') u.x1 = -2.4; if (u.sign === 'MÚSICA') u.x0 = 2.4; if (u.wall === 'brickY') u.wall = '#9db8c4'; if (u.interior) Object.assign(u, {interior: false, blade: undefined}); }); }
 export const GF = 4.6, FLH = 3.4;   // ground floor height, upper floor height
 export const unitH = (u: Unit) => GF + (u.floors - 1) * FLH + 0.7;
 export const DEPTH = 6;
@@ -55,12 +59,13 @@ export const TOWERS: [number, number, number, number, number][] = [
   [-24, -10, 30, 44, 24], [4, 18, 32, 46, 30], [26, 40, 30, 44, 20], [-46, -32, 30, 42, 26],
 ];
 // street furniture
-export const LAMPS_N: number[] = V6 ? [-33.75, -24.75, -15.75, 37.2] : V5C ? [-33.75, -24.75, -15.75, 37.2] : [-33.75, -24.75, -15.75, -6.75, 14.2, 31.0];
-export const LAMPS_F: number[] = [-38.25, -29.25, -20.25, -11.25, -2.25, 6.75, 15.75, 24.75, 33.75];
-export const CLOCK: V3 = V5C || V6 ? [-12.8, 0, 7.75] : [10.6, 0, 7.75];
-export const HYDRANTS: V3[] = [[-11.6, 0, 7.6], [-18.6, 0, 7.6], [-8.6, 0, 18.75], [12.4, 0, 18.75]];
-export const MAILBOX: V3 = [-12.5, 0, 7.55];
-export const BINS: V3[] = [[V5C || V6 ? -17 : 13.1, 0, 7.6], [-27.6, 0, 7.6], [2.6, 0, 18.75], [-23.5, 0, 18.75]];
+export const LAMPS_N: number[] = V8 ? [-33.75, -24.75, -15.75, -7.2, 7.2, 15.75, 31] : V6 ? [-33.75, -24.75, -15.75, 37.2] : V5C ? [-33.75, -24.75, -15.75, 37.2] : [-33.75, -24.75, -15.75, -6.75, 14.2, 31.0];
+export const LAMPS_F: number[] = V8 ? [-29.25, -20.25, -8.6, 8.6, 15.75, 24.75, 33.75] : [-38.25, -29.25, -20.25, -11.25, -2.25, 6.75, 15.75, 24.75, 33.75];
+export const CLOCK: V3 = V8 ? [-12.8, 0, 6.5] : V5C || V6 ? [-12.8, 0, 7.75] : [10.6, 0, 7.75];
+export const LZ: [number, number] = V8 ? [6.6, 11.6] : [7.9, 18.5];
+export const HYDRANTS: V3[] = V8 ? [[-11.6, 0, 6.4], [-18.6, 0, 6.4], [12.4, 0, 11.8]] : [[-11.6, 0, 7.6], [-18.6, 0, 7.6], [-8.6, 0, 18.75], [12.4, 0, 18.75]];
+export const MAILBOX: V3 = V8 ? [-5.6, 0, 6.4] : [-12.5, 0, 7.55];
+export const BINS: V3[] = V8 ? [[6.2, 0, 6.4], [-27.6, 0, 6.4], [-5.2, 0, 11.8]] : [[V5C || V6 ? -17 : 13.1, 0, 7.6], [-27.6, 0, 7.6], [2.6, 0, 18.75], [-23.5, 0, 18.75]];
 /** far-side parked cars (static) */
 export const FAR_CARS: {x: number; col: string}[] = [35.5].map((x, i) => ({x, col: ['#5a3a5a', '#2f4f6a', '#c9a24a', '#3f6a4a', '#7a2f2a', '#2b2a33', '#a8443a', '#2f4f6a', '#3f6a4a', '#c9a24a'][i]}));
 /** near-side parked cars outside the four story spaces (x of space centres) */
@@ -79,8 +84,8 @@ export function townSolids(): Box[] {
     if (u.awn) o.push(u.side === 1 ? [u.x0, u.x1, 2.4, 3.05, NEAR_Z, NEAR_Z + 1.25, 'awning ' + u.sign] : [u.x0, u.x1, 2.4, 3.05, FAR_Z - 1.25, FAR_Z, 'awning ' + u.sign]);
   }
   for (const t of TOWERS) o.push([t[0], t[1], 0, t[4], t[2], t[3], 'tower']);
-  for (const x of LAMPS_N) o.push([x - 0.12, x + 0.12, 0, 3.6, 7.78, 8.02, 'lamp']);
-  for (const x of LAMPS_F) o.push([x - 0.12, x + 0.12, 0, 3.6, 18.38, 18.62, 'lamp']);
+  for (const x of LAMPS_N) o.push([x - 0.12, x + 0.12, 0, 3.6, LZ[0] - 0.12, LZ[0] + 0.12, 'lamp']);
+  for (const x of LAMPS_F) o.push([x - 0.12, x + 0.12, 0, 3.6, LZ[1] - 0.12, LZ[1] + 0.12, 'lamp']);
   o.push([CLOCK[0] - 0.14, CLOCK[0] + 0.14, 0, 3.0, CLOCK[2] - 0.14, CLOCK[2] + 0.14, 'clock post'], [CLOCK[0] - 0.42, CLOCK[0] + 0.42, 3.0, 3.85, CLOCK[2] - 0.2, CLOCK[2] + 0.2, 'clock']);
   for (const h of HYDRANTS) o.push([h[0] - 0.16, h[0] + 0.16, 0, 0.62, h[2] - 0.12, h[2] + 0.12, 'hydrant']);
   for (const b of BINS) o.push([b[0] - 0.25, b[0] + 0.25, 0, 0.8, b[2] - 0.25, b[2] + 0.25, 'bin']);
