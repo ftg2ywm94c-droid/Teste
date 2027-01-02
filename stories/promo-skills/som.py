@@ -19,15 +19,15 @@ def E(nome,t,oque,d=None,lo=90,hi=11000,ataque=False,fim=.08):
 def fundo(nome,t0,t1,nivel,lo=150):
     x=bp(ler(f'audio/efeitos/{nome}.mp3'),lo,9000); r=int(.5*SR); f=x.copy(); f[:r]*=np.linspace(0,1,r)**.5; f[-r:]*=np.linspace(1,0,r)**.5; y=np.zeros(int((t1-t0)*SR)); k=0
     while k<len(y): m=min(len(f),len(y)-k); y[k:k+m]+=f[:m]; k+=len(f)-r
-    u=np.arange(len(y))/SR; y*=np.clip(np.minimum(u/.08,(t1-t0-u)/.08),0,1); y*=RV*10**(nivel/20)/np.sqrt((y**2).mean()); i=int(t0*SR); fx[i:i+len(y)]+=y; REL.append((t0,nome,f'fundo do quarto até {t1:.1f} s'.replace('.',','),db(np.sqrt((y**2).mean())/RV),True))
+    u=np.arange(len(y))/SR; y*=np.clip(np.minimum(u/.08,(t1-t0-u)/.08),0,1); y*=RV*10**(nivel/20)/np.sqrt((y**2).mean()); i=int(t0*SR); fx[i:i+len(y)]+=y; REL.append((t0,nome,f'ar da janela até {t1:.1f} s'.replace('.',','),db(np.sqrt((y**2).mean())/RV),True))
 G,DS=t_('gamer,'),t_('desenhar,'); JO,SK,CL=t_('joguei'),t_('skills'),t_('Claude,'); PE,CE,CA,LE=t_('personagem,'),t_('cenário,'),t_('câmera,'),t_('legenda.'); LI=t_('link')
-fundo('quarto',0,17.6,-27); fundo('quarto',21.6,29.95,-27)
+fundo('ruasol',0,17.6,-32,300); fundo('ruasol',21.6,29.95,-32,300)   # v2 (Bruno): sem borbulho de aquário; só o ar da janela, bem baixo
 E('surpresa',.12,'cara de surpresa'); E('carimbo',t_('feito')+.1,'"FEITO PELO" na tela',ataque=True); E('carimbo',t_('feito')+.42,'"CELULAR" na tela',ataque=True)
 E('pcdesliga',G+.12,'PC apaga',d=.5); E('fumaca',G+.55,'fumaça do PC',ataque=True); E('fumaca',DS+.6,'fumaça da prancheta',ataque=True)
 E('digita',9.3,'janela de chat abre',d=.7); E('arremesso',SK+.1,'caixa SKILLS no ar'); E('engole',CL,'janela engole a caixa',ataque=True)
-E('voapouso',PE-.25,'personagem sai e pousa'); E('casas',CE+.35,'casas pousam',ataque=True); E('estalo',CE+.75,'árvore pousa',ataque=True); E('camera',CA+.3,'câmera de cinema roda',ataque=True,d=.9); E('placa',LE+.35,'placa "legenda" pousa',ataque=True); E('tada',LE+.45,'comemoração',d=17.6-LE-.45)
+E('voapouso',PE-.25,'personagem sai e pousa'); E('casas',CE+.35,'casas pousam',ataque=True); E('casas',CE+.75,'árvore pousa',ataque=True); E('camera',CA+.3,'câmera de cinema roda',ataque=True,d=.9); E('placa',LE+.35,'placa "legenda" pousa',ataque=True); E('tada',LE+.45,'comemoração',d=17.6-LE-.45)
 E('ruanoite',17.6,'rua escura',d=1); E('abelha',18.6,'abelha gigante',d=1); E('baleia',19.6,'baleia salta',d=1); E('armadura',20.6,'armadura vira a cabeça',d=1)
-E('estalo',21.72,'"QUER APRENDER"',ataque=True); E('estalo',22.07,'"A FAZER VÍDEOS"',ataque=True); E('estalo',22.52,'"ASSIM?"',ataque=True); E('risco',LI-.1,'seta desenhada'); E('carimbo',LI+.05,'"O LINK TÁ NA BIO"',ataque=True); E('sino',29.02,'fecho no quadro congelado',ataque=True,d=.9,fim=.3)
+E('carimbo',21.72,'"QUER APRENDER"',ataque=True); E('carimbo',22.07,'"A FAZER VÍDEOS"',ataque=True); E('carimbo',22.52,'"ASSIM?"',ataque=True); E('risco',LI-.1,'seta desenhada'); E('carimbo',LI+.05,'"O LINK TÁ NA BIO"',ataque=True); E('sino',29.02,'fecho no quadro congelado',ataque=True,d=.9,fim=.3)
 m=voz+fx; m=m*.7/np.abs(m).max(); w=wave.open('audio/b.wav','wb'); w.setparams((1,2,SR,0,'NONE','')); w.writeframes((m*32767).astype('<i2').tobytes()); w.close()
 # ganho único + limitador: a relação voz/efeito medida acima não muda
 def lufs(p,af='anull'):

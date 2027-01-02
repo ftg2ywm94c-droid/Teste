@@ -36,3 +36,5 @@ Som: `relatorio-som.md`.
 ## Final (1080x1920), 02/01/2027
 900 quadros, 30,000 s, h264 + aac (`entregas/ffprobe-final.txt`). Som: -14,1 LUFS, pico -3,4 dBFS. Piscada máxima 1,1 (limite 1,5), depois de desacelerar as asas da abelha.
 Thumbs, todas do beat 3 e sem legenda: thumb-1 = 17,47 s; thumb-2 = 15,07 s (corte de 1,09x); thumb-3 = 16,47 s. NÃO POSTAR sem ok.
+
+Final v2: mesma imagem, som novo sem borbulho de aquário nem estalinhos (`entregas/promo-skills_final_1080_v2.mp4`).
