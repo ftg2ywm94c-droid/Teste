@@ -199,7 +199,7 @@ def parede(name, c, coat=0.15):
     g = _G(m); nz = g.noise(1800, 4); vv = g.voro(700, 'DISTANCE_TO_EDGE', vec=g.mapping((1, 1, 0.3)))
     col = g.mix(g.rng(nz.outputs['Fac'], 0.3, 0.7, 0.0, 0.18), c, tuple(min(1.0, k * 1.25 + 0.05) for k in c))
     col = g.mix(g.rng(vv.outputs['Distance'], 0.0, 0.02, 0.5, 0.0), col, (0.45, 0.03, 0.04))
-    g.base(col, 0.32, 0.75, (0.003, 0.0009, 0.0007), sc=0.003, coat=coat * 2.5, coat_r=0.12, spec=0.35)
+    g.base(col, 0.42, 0.75, (0.003, 0.0009, 0.0007), sc=0.003, coat=coat, coat_r=0.2, spec=0.25)
     g.l(g.bump(nz.outputs['Fac'], 0.25, 0.0002), g.b.inputs['Normal']); return m
 
 
@@ -209,7 +209,7 @@ def sangue(name, c):
     if not new: return m
     g = _G(m); nz = g.noise(900, 3)
     col = g.mix(g.rng(nz.outputs['Fac'], 0.35, 0.7, 0.0, 0.25), c, tuple(min(1.0, k * 1.5) for k in c))
-    g.base(col, 0.14, 0.35, (0.002, 0.0004, 0.0003), sc=0.003, coat=0.35, coat_r=0.08)
+    g.base(col, 0.22, 0.4, (0.002, 0.0004, 0.0003), sc=0.003, coat=0.18, coat_r=0.12)
     return m
 
 

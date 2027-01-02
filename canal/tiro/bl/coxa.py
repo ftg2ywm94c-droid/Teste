@@ -130,6 +130,20 @@ def bloco_corte(tunel_ate=None, tip_x=None, cavidade=None, cicatriz=False):
     for c in cut: c.hide_render = True; c.display_type = 'WIRE'
     vas, vcut = vasos()
     obs['vasos'] = vas
+    if tunel_ate is not None and not cicatriz:      # sangue saindo das pontas dos vasos que a bala cortou (gotas na parede do túnel)
+        SA_, SV_ = T.sangue('SangueArterialR', (0.42, 0.012, 0.014)), T.sangue('SangueVenosoR', (0.17, 0.008, 0.028))
+        for (tp, xv, rv) in (('veia', 0.0107, 0.0017), ('art', 0.0163, 0.00085), ('art', 0.0237, 0.0012), ('veia', 0.0267, 0.0015)):
+            if xv > tunel_ate - 0.002: continue
+            for sg in (-1, 1):
+                bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=1.0)
+                bmesh.ops.scale(bm, vec=(rv * 1.6, rv * 1.0, 0.0016), verts=bm.verts)
+                bmesh.ops.translate(bm, verts=bm.verts, vec=(xv + rv * 0.6, 0.0004, sg * (R_B + 0.0004 - 0.0006)))
+                # escorre para baixo (para +x, fundo do túnel): cauda da gota
+                for v in bm.verts:
+                    if v.co.x > xv + rv * 0.6: v.co.x += (v.co.x - xv - rv * 0.6) * 1.2
+                bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(0, -1, 0), clear_outer=True)
+                bmesh.ops.holes_fill(bm, edges=bm.edges[:], sides=0)
+                g_ = F._obj('GotaVaso', bm, [SA_ if tp == 'art' else SV_]); vas.append(g_)
     for name, x0, x1 in LAY:
         for c in vcut:
             md = obs[name].modifiers.new('B_' + c.name, 'BOOLEAN'); md.object = c; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'

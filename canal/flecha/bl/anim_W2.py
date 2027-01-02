@@ -647,7 +647,8 @@ while shirt.modifiers.find('Folga') > shirt.modifiers.find('Armature') + 1: bpy.
 cl = shirt.modifiers.new('Tecido', 'CLOTH')
 while shirt.modifiers.find('Tecido') > shirt.modifiers.find('Folga') + 1: bpy.ops.object.modifier_move_up(modifier='Tecido')
 cs = cl.settings; cs.quality = 8; cs.mass = 0.15; cs.tension_stiffness = 15; cs.compression_stiffness = 15; cs.shear_stiffness = 5; cs.bending_stiffness = 0.05
-cs.air_damping = 1.0; cs.vertex_group_mass = 'pino'; cs.pin_stiffness = 0.6
+cs.air_damping = float(os.environ.get('PANO_AR', '1.0')); cs.vertex_group_mass = 'pino'; cs.pin_stiffness = 0.6
+cs.bending_stiffness = float(os.environ.get('PANO_DOBRA', '0.05')); cs.tension_damping = float(os.environ.get('PANO_AMORT', '5')); cs.bending_damping = float(os.environ.get('PANO_AMORT_D', '0.5'))
 cc = cl.collision_settings; cc.distance_min = 0.0045; cc.use_self_collision = False; cc.collision_quality = 10
 cl.point_cache.frame_start = SIM0; cl.point_cache.frame_end = SIM1
 t0 = time.time()
@@ -702,6 +703,7 @@ sw = escorre.modifiers.new('Cola', 'SHRINKWRAP'); sw.target = shirt; sw.wrap_met
 _dp = escorre.modifiers.new('Fora', 'DISPLACE'); _dp.direction = 'Y'; _dp.space = 'GLOBAL'; _dp.mid_level = 0.0; _dp.strength = -0.0032   # 3,2 mm para a frente (a camiseta ali olha para −Y)
 _so = escorre.modifiers.new('Esp', 'SOLIDIFY'); _so.thickness = 0.0011; _so.offset = 0.0
 escorre.modifiers.new('Liso', 'SUBSURF').levels = 2
+escorre.hide_render = True; escorre.hide_viewport = True   # o sangue que transborda embebe o algodão (mancha que escorre no shader), sem filete por cima do tecido
 
 # ---------------- estampa "Raio X / Curioso" (tinta no tecido, segue a dobra: coordenadas de repouso do próprio tecido)
 mt = shirt.material_slots[0].material; nt = mt.node_tree; N = nt.nodes; L = nt.links.new; bsdf = N['Principled BSDF']
@@ -812,7 +814,7 @@ def _build(ob_, f0, dur):
     while ob_.modifiers.find('Cresce') > 0: ob_.modifiers.move(ob_.modifiers.find('Cresce'), 0)
 RMN = mt.node_tree.nodes['RaioMancha'].outputs[0]
 if SEG == 'A':
-    _build(drip, 53, 22); _build(escorre, 66, 30)
+    _build(drip, 53, 22)
     SB0, ST0 = blood.scale.copy(), tor.scale.copy()
     for f_, s_ in ((SIM0, 0.001), (F_IMP, 0.001), (F_IMP + 2, 0.45), (F_IMP + 9, 1.0)):
         blood.scale = (SB0.x * s_, SB0.y * s_, SB0.z); blood.keyframe_insert('scale', frame=f_)
@@ -942,7 +944,7 @@ if CHECK:
     exec(open('/home/user/Teste/tools/check_contact.py').read())
     CK = ContactCheck(fps=FPS, tol_mm=0.3, unit_mm=1000)
     CK.pair('camiseta × corpo', shirt, [proxy]); CK.pair('camiseta × haste', shirt, [SHAFT], mode='ray')
-    CK.pair('fiapos × haste', fio, [SHAFT], mode='ray'); CK.pair('sangue escorrendo × camiseta', escorre, [shirt]); CK.pair('menisco × haste', tor, [SHAFT])
+    CK.pair('fiapos × haste', fio, [SHAFT], mode='ray'); CK.pair('menisco × haste', tor, [SHAFT])
     CK.camera(cam, [body, shirt, SUIT, SHAFT])
     gi = {g.name: g.index for g in body.vertex_groups}
     hand_idx = {gi[n] for n in gi if n.endswith('.R') and (n.startswith('finger') or n.startswith('wrist') or n.startswith('metacarpal'))}
