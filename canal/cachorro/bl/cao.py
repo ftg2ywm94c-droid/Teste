@@ -28,9 +28,9 @@ def mat_pelo():
         if n.type != 'OUTPUT_MATERIAL': N.remove(n)
     h = N.new('ShaderNodeBsdfHairPrincipled'); h.parametrization = 'MELANIN'
     at = N.new('ShaderNodeAttribute'); at.attribute_name = 'escuro'
-    mr = N.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 0.42; mr.inputs['To Max'].default_value = 0.92
+    mr = N.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 0.58; mr.inputs['To Max'].default_value = 0.95
     L(at.outputs['Fac'], mr.inputs['Value']); L(mr.outputs['Result'], h.inputs['Melanin'])
-    h.inputs['Melanin Redness'].default_value = 0.78; h.inputs['Roughness'].default_value = 0.38; h.inputs['Radial Roughness'].default_value = 0.55
+    h.inputs['Melanin Redness'].default_value = 0.88; h.inputs['Roughness'].default_value = 0.38; h.inputs['Radial Roughness'].default_value = 0.55
     h.inputs['Random Color'].default_value = 0.12; h.inputs['Random Roughness'].default_value = 0.2
     L(h.outputs[0], N['Material Output'].inputs['Surface'])
     return m
@@ -176,9 +176,9 @@ def pelo(ob):
     put('child_type', 'INTERPOLATED'); put('child_percent', 4); put('rendered_child_count', 12); put('child_length', 1.0)
     put('clump_factor', 0.15); put('roughness_1', 0.002); put('roughness_endpoint', 0.0015)
     put('root_radius', 0.18); put('tip_radius', 0.04); put('radius_scale', 0.001)
-    put('factor_random', 0.3); put('normal_factor', 1.0)
+    put('factor_random', 0.0008); put('normal_factor', 0.0035)
     # pelo deitado para trás e para baixo (cachorro de pelo curto)
-    put('use_rotations', True); put('rotation_mode', 'NOR_TAN'); put('object_align_factor', (-0.010, 0.0, -0.005))
+    put('use_rotations', True); put('rotation_mode', 'NOR_TAN'); put('object_align_factor', (-0.0055, 0.0, -0.0028))
     put('material_slot', 'PeloCao')
     return ps
 
