@@ -863,6 +863,10 @@ if os.environ.get('MOVIMENTO'):
     c0 = np.array([v.co[:] for v in shirt.data.vertices]); zmin, zmax = c0[:, 2].min(), c0[:, 2].max()
     REG = {'barra': [i for i, p in enumerate(c0) if p[2] < zmin + 0.08 * (zmax - zmin)],
            'manga E': [i for i, p in enumerate(c0) if p[2] > 1.30 and p[0] > 0.22 and (Vector(p) - E).length > 0.085], 'manga D': [i for i, p in enumerate(c0) if p[2] > 1.30 and p[0] < -0.22]}
+    # a manga que conta é a barra da manga (a borda solta, os 2,5 cm mais de fora), não o pano colado no ombro
+    for k_, sg_ in (('manga E', 1), ('manga D', -1)):
+        xs_ = [sg_ * c0[i][0] for i in REG[k_]]; xm_ = max(xs_)
+        REG[k_] = [i for i in REG[k_] if sg_ * c0[i][0] > xm_ - 0.025]
     TR = {k: ([], []) for k in REG}; MAO, ROT = [], []
     q0 = None
     for f in range(SIM0, SIM1 + 1):
