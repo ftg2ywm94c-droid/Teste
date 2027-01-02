@@ -16,7 +16,7 @@ export const N0: NTake[] = [
     {at: T('riso', 'sorria.'), dur: 2.0, curve: 'suave', look: [0.25, 1.2, 5.4], az: -3, el: 8, d: 2.9, fov: 42, sub: ['sol'], size: 'MS'}]},
   {name: 'rival', t0: R.rival, poses: [
     {at: R.rival, dur: 0, look: [0.3, 1.25, 5.3], az: 14, el: 11, d: 3.6, fov: 46, sub: ['sol'], size: 'FS'},
-    {at: T('rival', 'rival') + 0.3, dur: 1.75, curve: 'pico', look: [0.1, 1.55, 12.9], az: 168, el: 10, d: 5.3, fov: 46, sub: ['rival'], size: 'FS'},
+    {at: T('rival', 'rival') + 0.3, dur: 1.75, curve: 'pico', arc: -0.45, look: [0.1, 1.55, 12.9], az: 168, el: 10, d: 5.3, fov: 46, sub: ['rival'], size: 'FS'},
     {at: T('rival', 'dez.'), dur: 3.2, curve: 'suave', look: [0.12, 1.2, 13.0], az: 184, el: 8, d: 3.5, fov: 44, sub: ['rival'], size: 'MS'}]},
   {name: 'rico', t0: R.rico, poses: [
     {at: R.rico, dur: 0, look: [-0.5, 1.15, 12.5], az: 160, el: 14, d: 5.0, fov: 46, sub: ['rival', 'woman'], size: 'FS'},
@@ -28,7 +28,7 @@ export const N0: NTake[] = [
   {name: 'provoca', t0: R.provoca, poses: [
     {at: R.provoca, dur: 0, look: [0.05, 1.35, 13.0], az: 196, el: 9, d: 4.6, fov: 46, sub: ['rival2'], size: 'FS'},
     {at: T('provoca', '"Aprende,') + 0.1, dur: 1.5, curve: 'suave', look: [0.1, 1.3, 12.95], az: 184, el: 8, d: 2.9, fov: 44, sub: ['rival2'], size: 'MS'},
-    {at: T('provoca', 'Guarda-chuva') + 0.5, dur: 1.5, curve: 'pico', look: [-0.9, 1.05, 4.9], az: 12, el: 10, d: 3.3, fov: 44, sub: ['sol'], size: 'MS'},
+    {at: T('provoca', 'Guarda-chuva') + 0.5, dur: 1.5, curve: 'pico', arc: -0.45, look: [-0.9, 1.05, 4.9], az: 12, el: 10, d: 3.3, fov: 44, sub: ['sol'], size: 'MS'},
     {at: R.mes, dur: 1.9, curve: 'suave', look: [-0.98, 1.05, 4.9], az: 2, el: 9, d: 2.7, fov: 44, sub: ['sol'], size: 'MS'}]},
   {name: 'mes', t0: R.mes, poses: [
     {at: R.mes, dur: 0, look: [-0.3, 1.2, 12.5], az: 166, el: 13, d: 5.0, fov: 46, sub: ['rival2', 'woman'], size: 'FS'},

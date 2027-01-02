@@ -84,7 +84,7 @@ export function stage(f: number): Stage {
     const pa = T('fabrica', 'parou.'); w.agua = FAB.agua; w.fumo = 1 - ramp(t, pa - 0.6, pa + 0.5); const bx = L(-1.5, 0.3, ramp(t, R.fabrica - 1, R.abre)), y = w.agua - 0.06, q: V3 = [bx - 0.05, y + 0.24 - 0.425, 3.12], m = mao(q, 0.34, 0.9, 10); w.barco = {p: [bx, y, 3.2]}; w.remo = {a: [m[0], m[1] + 0.15, m[2]], b: [bx + 0.45, w.agua - 0.2, 3.75]};
     add({who: 'mechanic', p: q, chao: q[1], sit: true, ...act(t, [[0, 'idle', 'worried'], [pa, 'idle', 'sad']]), gaze: [0, 4, 0], reach: {R: m, L: mao(q, -0.2, 1.2, 10)}});
   }
-  const freg: [Who, number, number, number][] = [['woman', -0.75, 6.1, 2], ['grandma', -1.5, 6.35, 3], ['cop', 0.95, 6.3, 0], ['baker', 1.48, 6.1, 4], ['kid', 0.5, 6.7, 5]];
+  const freg: [Who, number, number, number][] = [['woman', -0.75, 6.1, 2], ['grandma', -1.5, 6.35, 3], ['cop', 0.95, 6.3, 0], ['baker', 1.48, 6.1, 4], ['kid', 0.66, 6.62, 5]];
   if (n === 'abre' || n === 'papel') {
     const ab = T('abre', 'abriu.'), ve = T('abre', 'vendeu'), nen = T('abre', 'nenhum.'), en = T('abre', 'entregou.'), va = T('papel', '"Vale'), fa = T('papel', 'faltar."'); w.agua = 0.24; w.portaS = ramp(t, ab - 0.35, ab + 0.45); w.estC = 0; w.cadeira = null;
     const h = path(t, [[ab + 0.35, 0.35, 3.7], [ab + 1.05, -0.02, 5.1]]), p: V3 = [h.p[0], DK, h.p[2]], W: V3 = [-0.75, 0, 6.1], m0 = mao(p, -0.34, 0.9), mw: V3 = [-0.42, 0.98, 5.95], u = ramp(t, en - 0.35, en + 0.05), aberto = pop(t, en + 0.05), nega = t > ve - 0.1 && t < nen + 0.5;
