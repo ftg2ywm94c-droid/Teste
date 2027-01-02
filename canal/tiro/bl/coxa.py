@@ -128,7 +128,7 @@ def bloco_corte(tunel_ate=None, tip_x=None, cavidade=None, cicatriz=False):
         # casca: elipsoide oco (de fora 2,6–3,4 mm além da bala), só a metade de trás (y >= 0): o corte mostra a bala dentro dela
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=96, v_segments=48, radius=1.0)
         rng_ = np.random.default_rng(5)
-        superelip(bm, L_B / 2 + 0.0034, R_B + 0.0026, amp=0.00008)     # superfície levemente irregular (fibras assentando)
+        superelip(bm, L_B / 2 + 0.0034, R_B + 0.0026)     # superfície levemente irregular (fibras assentando)
         bmesh.ops.translate(bm, verts=bm.verts, vec=(cxp, 0, 0))
         bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(0, -1, 0), clear_outer=True)
         cas = F._obj('Casca', bm, [mat_cicatriz()])
@@ -136,7 +136,7 @@ def bloco_corte(tunel_ate=None, tip_x=None, cavidade=None, cicatriz=False):
         obs['casca'] = cas
         # o tecido em volta da casca: o músculo encosta por fora dela (a casca ocupa o lugar do túnel perto da bala)
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=1.0)
-        superelip(bm, L_B / 2 + 0.00345, R_B + 0.00265); bmesh.ops.translate(bm, verts=bm.verts, vec=(cxp, 0, 0))
+        superelip(bm, L_B / 2 + 0.00352, R_B + 0.00272); bmesh.ops.translate(bm, verts=bm.verts, vec=(cxp, 0, 0))
         oc = F._obj('CortadorCasca', bm, [mat_cicatriz()]); oc.hide_render = True; oc.display_type = 'WIRE'
         # linha de cicatriz onde era o túnel (fechou): faixa fina perolada da pele até a casca
         bm = bmesh.new(); L = cxp - L_B / 2
