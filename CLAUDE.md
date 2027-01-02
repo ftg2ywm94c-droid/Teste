@@ -1,6 +1,13 @@
-# Projeto E se? (animation-engine)
+# Projeto E se? (animated-shorts-kit)
 
-> **SESSÃO NOVA: reaplicar o patch do vidro translúcido na engine antes de qualquer render**
+> **FERRAMENTA PRINCIPAL (Bruno, 02/01/2027): animated-shorts-kit em todo vídeo novo, sem pedir exceção vídeo a vídeo.**
+> Estúdio: `stories/placa-trocada/estudio` (Three.js + Remotion, luz Full); partir do vídeo mais recente em `src/videos/`.
+> Personagens: os do kit, com figurino novo quando precisar. A animation-engine e o Blender ficam só para mexer nos vídeos antigos.
+> Onde uma regra abaixo citar animation-engine, Blender, `engine.characters` ou `tools/*.py`, ela vale para os vídeos antigos;
+> o princípio (contato, câmera numérica, render por cena, thumbs, voz, aprovações) vale igual no kit, com os testes de
+> `estudio/src/engine/check/`.
+
+> **SESSÃO NOVA, só para mexer em vídeo antigo da animation-engine: reaplicar o patch do vidro translúcido na engine antes de qualquer render**
 > (`cd /home/user/nocodehack/animation-engine && git apply /home/user/Teste/tools/engine-patches/vidro-translucido.patch`;
 > conferir com `git status`: `engine/renderer/__init__.py` e `model.frag.glsl` modificados). Sem ele, cenas com
 > `scene.glass` (Freou sozinho e todo veículo novo) saem sem vidro. Detalhes em `tools/engine-patches/README.md`.
@@ -24,7 +31,8 @@
 - Calibração privada: NÃO POSTAR nada.
 
 ## FERRAMENTAS OFICIAIS
-- animation-engine (skill) + Blender 5.2.6 LTS são as ferramentas oficiais do projeto (decisão do Bruno, 19/12/2026).
+- **animated-shorts-kit é a ferramenta principal de todo vídeo novo (decisão do Bruno, 02/01/2027).**
+- animation-engine (skill) + Blender 5.2.6 LTS: só para os vídeos antigos feitos nelas (eram as oficiais desde 19/12/2026).
 - cartoon-shorts-kit está fora do projeto: não procurar, não instalar, não usar.
 - Personagens de "Ele pagou caro pra perder": iguais aos do vídeo da vila do silêncio (bonecos da engine, `engine.characters`),
   decisão do Bruno de 19/12/2026 que substitui o personagem 2D chapado do brief. Rafael = figurino "waiter" (camisa clara,
@@ -90,6 +98,7 @@ prontas e as que faltam; o relatório diz isso. NÃO POSTAR sem ok do Bruno; nen
   ruído serrilhado). Referência: `stories/perdeu-a-perna` (domo do céu, `unfog`, mar e areia).
 
 ## PERSONAGENS FIXOS DO E SE? (regra permanente, Bruno, 19/12/2026)
+- **Desde 02/01/2027 (Bruno): vídeo novo usa os personagens do animated-shorts-kit. Os itens abaixo valem para os vídeos antigos.**
 - Todo vídeo do E se? usa SEMPRE os bonecos da animation-engine no estilo da vila do silêncio e da rodovia
   ("Ele pagou caro pra perder"): `pose()` de `engine.characters`, com os presets e o traço de tinta da engine.
 - Vale mesmo que o brief peça "personagem 2D chapado", "recorte", cartoon-shorts-kit ou outro estilo: usar os bonecos
