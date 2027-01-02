@@ -1,0 +1,10 @@
+import {shotAt} from '../../engine/core/clock';
+import {FZ, FL} from '../08_guardachuva/world';
+import {QX, QZ, QH, type Box} from './world';
+const QUARTO: Box[] = [[-QX, QX, 0, QH, QZ - 0.2, QZ, 'parede'], [-QX - 0.2, -QX, 0, QH, QZ, 1.2, 'parede'], [QX, QX + 0.2, 0, QH, QZ, 1.2, 'parede']];
+const RUA: Box[] = [[-40, 40, 0, 8, 0, FZ, 'prédio'], [-40, 40, 0, 8, FL, 18, 'prédio']];
+const SALA: Box[] = [[-3.4, 3.4, 0, 5, -2.2, -2, 'parede']];
+export const solidsAt = (f: number): Box[] => { const n = shotAt(f).name; return n === 'rua' ? RUA : n === 'armadura' ? SALA : n === 'abelha' || n === 'baleia' ? [] : QUARTO; };
+export const SOLIDS: Box[] = [];
+export const LOGIC_SOLIDS: Box[] = [];
+export const GATE_WAIVERS: {key: string; kind: string; why: string}[] = [{key: 'solucao2~', kind: 'FLOOR', why: 'personagem sai voando da janela de chat (0,6 s), pedido do roteiro'}];

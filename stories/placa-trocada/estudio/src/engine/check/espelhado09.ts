@@ -1,0 +1,9 @@
+// PROMO: texto nunca espelhado nem de cabeça para baixo (caixa SKILLS, janela de chat, placa "legenda", tela do celular), em todos os quadros.
+import * as THREE from 'three'; import {TOTAL, oldF} from '../core/clock'; import {stage} from '@story/stage'; import {camAt} from '../camera/camera'; import {JAN} from '@story/world';
+const M = (p: number[], r: number[] = [0, 0, 0], k = 1) => new THREE.Matrix4().compose(new THREE.Vector3(...(p as any)), new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0], r[1], r[2], 'YXZ')), new THREE.Vector3(k, k, k)), T = (x: number, y: number, z: number, ry = 0) => M([x, y, z], [0, ry, 0]);
+const cam = new THREE.PerspectiveCamera(), bad: string[] = []; let n = 0;
+for (let f = 0; f < TOTAL; f++) { const c = camAt(f / 30), w = (stage(oldF(f / 30)) as any).w; cam.position.copy(c.p); cam.lookAt(c.l); cam.fov = c.fov; cam.aspect = 9 / 16; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); const L: [string, THREE.Matrix4, number, number][] = [];
+  if (w.chat) L.push(['chat', T(JAN.p[0], JAN.y0 + JAN.h / 2, JAN.p[2]), JAN.w, JAN.h]); if (w.leg) L.push(['legenda', M(w.leg.p, w.leg.r, w.leg.k).multiply(T(0, 0.24, 0.032)), 0.91, 0.32]); if (w.tel) L.push(['celular', M(w.tel.p, [-0.1, w.tel.ry, 0]).multiply(T(0, 0.64, 0.004)), 0.6, 1.06]);
+  if (w.caixa) for (const a of [0, Math.PI]) L.push(['SKILLS', M(w.caixa.p, w.caixa.r, w.caixa.k).multiply(T(0, 0, a ? -0.193 : 0.193, a)), 0.455, 0.335]);
+  for (const [k, m, W, H] of L) { const P = [[-1, 1], [1, 1], [-1, -1]].map(([a, b]) => new THREE.Vector3(a * W / 2, b * H / 2, 0).applyMatrix4(m)); if (new THREE.Vector3(0, 0, 1).transformDirection(m).dot(c.p.clone().sub(P[0])) <= 0) continue; const q = P.map((v) => v.clone().project(cam)); n++; if (q[1].x <= q[0].x || q[2].y >= q[0].y) bad.push(`f${f} ${k}`); } }
+console.log(`texto espelhado: ${n} medidas, ${bad.length} falhas ${bad.slice(0, 8).join(', ')}`); process.exit(bad.length ? 1 : 0);

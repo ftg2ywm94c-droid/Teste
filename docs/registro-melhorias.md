@@ -37,3 +37,5 @@ sem pedir antes. Item novo entra aqui com data e origem. O CLAUDE.md traz a vers
 - Recibo ou papel citado na narração: inteiro no quadro e legível.
 - Figurante de fundo com rosto legível, nunca rosto vazio.
 - Legenda a 80 % da altura neste vídeo, fora do corpo quando der e nunca sobre rosto.
+- 02/01/2027 (Bruno): promo das skills de 30 s (`stories/promo-skills`) é exceção única de formato: propaganda, fora da grade do canal sem ok, sem render final sem ok. Câmera entre 2,2 e 3,5 m.
+- 02/01/2027 (Bruno): no promo, personagem do próprio animated-shorts-kit (`youngman`) no lugar do Rafael. Reforçado: animated-shorts-kit é sempre a ferramenta principal (regra já em CLAUDE.md).

@@ -5,7 +5,7 @@ export type V3 = [number, number, number];
 export type Unit = {x0: number; x1: number; side: 1 | -1; floors: number; wall: 'brickR' | 'brickY' | 'brickD' | string; trim: string;
   sign: string; signBg: string; signFg: string; awn?: [string, string]; door?: number; disp: number; blade?: string; interior?: boolean; tank?: boolean};
 // GUARDA-CHUVA: rua estreita, as duas lojas frente a frente a 10 m
-export const V8 = process.env.VIDEO === '08_guardachuva';
+export const V8 = (process.env.VIDEO === '08_guardachuva' || process.env.VIDEO === '09_promo');
 export const NEAR_Z = 4.12, FAR_Z = V8 ? 14 : 22.0, CURB_N = V8 ? 6.9 : 8.3, CURB_F = V8 ? 11.3 : 18.15, LANE_E = V8 ? 8 : 11.7, LANE_W = V8 ? 10 : 14.4, PARK_F = V8 ? 10.3 : 16.95;
 const U = (x0: number, x1: number, side: 1 | -1, floors: number, wall: string, trim: string, sign: string, signBg: string, signFg: string, o: Partial<Unit> = {}): Unit =>
   ({x0, x1, side, floors, wall, trim, sign, signBg, signFg, disp: 0, ...o});

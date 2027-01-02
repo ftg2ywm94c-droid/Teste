@@ -18,6 +18,8 @@ import {setFaceLight, sunOffset} from '../chars/faceLight';   // engine v2: face
 import {WORDS, CAPS} from '@story/timeline';
 import {INTERIOR} from '@story/look';
 import {AUDIO, SetBefore, SetAfter, useSetData} from '@story/set';
+import * as STORY_SET from '@story/set';
+const Textos = (STORY_SET as any)['Textos'] as React.FC<{t: number; width: number}> | undefined;   // PROMO: textos grandes na tela (opcional)
 import {moodAt} from '../kits/grocery/store';
 export {TOTAL};
 const plane = new THREE.PlaneGeometry(1, 1);
@@ -162,7 +164,7 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '').toLowerCase();
   const k = width / 1080;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: height * ((process.env.VIDEO === '06_rua' || process.env.VIDEO === '07_quinze' || process.env.VIDEO === '08_guardachuva') ? 0.8 : 0.703), transform: 'translateY(-50%)', textAlign: 'center',
+    <div style={{position: 'absolute', left: 0, right: 0, top: height * ((process.env.VIDEO === '06_rua' || process.env.VIDEO === '07_quinze' || (process.env.VIDEO === '08_guardachuva' || process.env.VIDEO === '09_promo')) ? (process.env.VIDEO === '09_promo' ? 0.83 : 0.8) : 0.703), transform: 'translateY(-50%)', textAlign: 'center',
       fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.1, color: '#fff', letterSpacing: 0.5 * k,
       WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${50 * k}px`}}>{txt}</div>
   );
@@ -172,7 +174,7 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
 const fontsReady = typeof document !== 'undefined' ? document.fonts.load('400 80px "Archivo Black"').then(() => document.fonts.ready) : Promise.resolve();
 /** the composition every video renders (story = @story) */
 export const Video: React.FC = () => {
-  const f = useCurrentFrame(), {width, height} = useVideoConfig();
+  const f0 = useCurrentFrame(), {width, height} = useVideoConfig(), f = process.env.VIDEO === '09_promo' ? Math.min(f0, 870) : f0;   // PROMO: último segundo congelado
   const [ready, setReady] = useState(false);
   const [h] = useState(() => delayRender('fonts'));
   useEffect(() => { fontsReady.then(() => { setReady(true); continueRender(h); }); }, [h]);
@@ -204,6 +206,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       </ThreeCanvas>
       </div>
       {fl > 0 && <AbsoluteFill style={{backgroundColor: '#fff', opacity: fl}} />}
+      {Textos && !process.env.SEM_LEGENDA && <Textos t={rt} width={width} />}
       {!process.env.SEM_LEGENDA && <Caption f={f} width={width} height={height} />}
     </AbsoluteFill>
   );
