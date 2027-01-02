@@ -27,16 +27,17 @@ if MODE == 'T0':
     area('Key', (0.05, -0.25, 0.25), 0.3, 6.0, (1.0, 0.95, 0.88)); area('FillP', (-0.15, -0.20, -0.05), 0.4, 4.0, (0.85, 0.9, 1.0)); area('Rim', (0.10, 0.20, 0.12), 0.15, 8.0, (1.0, 0.95, 0.9))
     t = Vector((0.000, 0, 0.0)); look(t + Vector((0.055, -0.125, 0.040)), t, 85, 11, up=(0.55, 0, 0.83))
 elif MODE == 'T1':
-    DENT = 0.0045; TIP = DENT
+    DENT = 0.0060; TIP = DENT
     pele = X.pele_externa(dent=DENT, tip_x=TIP); b = X.projetil(TIP); tecido = [pele]
     area = X.luzes((0, 0, 0))
-    area('Janela', (-0.025, -0.05, 0.28), 0.25, 9.0, (1.0, 0.94, 0.86)); area('Fill', (-0.20, 0.30, -0.10), 0.5, 5.0, (0.88, 0.92, 1.0))
+    w = sc.world; N = w.node_tree.nodes; env = N.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(X.HDRI_RUA); w.node_tree.links.new(env.outputs[0], N['Background'].inputs[0]); N['Background'].inputs[1].default_value = 0.8
+    area('Janela', (-0.06, -0.12, 0.20), 0.25, 7.0, (1.0, 0.90, 0.78)); area('Fill', (-0.20, 0.30, -0.10), 0.5, 5.0, (0.88, 0.92, 1.0))
     area('Rim', (0.02, 0.18, 0.16), 0.12, 6.0, (1.0, 0.96, 0.9))
     # barra da bermuda jeans desfocada no alto, atrás
     import bpy as _b
     m = bpy.data.materials.new('Jeans'); m.use_nodes = True; bb = m.node_tree.nodes['Principled BSDF']; bb.inputs['Base Color'].default_value = (0.10, 0.16, 0.30, 1); bb.inputs['Roughness'].default_value = 0.9
     bpy.ops.mesh.primitive_cube_add(size=1, location=(-0.004, 0.0, 0.085)); j = bpy.context.object; j.scale = (0.01, 0.16, 0.03); j.data.materials.append(m)
-    t = Vector((TIP - 0.007, 0, 0.0)); look(t + Vector((-0.040, -0.064, 0.0)), t, 100, 18, up=(-1, 0, 0))
+    t = Vector((TIP - 0.007, 0, 0.0)); look(t + Vector((-0.017, -0.085, 0.004)), t + Vector((0.004, 0, 0)), 100, 22, up=(-1, 0, 0))
     parts = [b]
 else:
     if MODE == 'T2': TIP = 0.0560; obs = X.bloco_corte(tunel_ate=TIP - X.L_B, tip_x=TIP)

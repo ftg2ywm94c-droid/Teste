@@ -79,13 +79,14 @@ def pele_externa(dent=0.0, tip_x=None, hair=True, size=0.14, n=300):
     bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=n, y_segments=n, size=size / 2)
     for v in bm.verts:
         y, z = v.co.x, v.co.y; r = math.hypot(y, z)
-        x = dent * math.exp(-(r / 0.0080) ** 2)
+        x = dent * math.exp(-(r / 0.0095) ** 2) + y * y / (2 * 0.085)       # coxa: superfície curva (raio ~8,5 cm) + cratera onde a ponta empurra
         if tip_x is not None and r < R_B: x = max(x, tip_x - nariz_x(r) + 0.00018)   # a pele fica sempre à frente do nariz (cede, não é atravessada)
         v.co = Vector((x, y, z))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for f in bm.faces:
         if f.normal.x > 0: f.normal_flip()
-    pe = O.mat_tecido('PeleExt', (0.80, 0.53, 0.42), (0.70, 0.44, 0.34), 0.42, 0.55, (0.005, 0.0018, 0.0012), 1400, poroso=True)
+    pe = O.mat_tecido('PeleExt', (0.50, 0.25, 0.155), (0.42, 0.20, 0.125), 0.40, 0.18, (0.004, 0.0014, 0.0009), 2600, poroso=True)
+    bp_ = pe.node_tree.nodes['Principled BSDF']; bp_.inputs['Roughness'].default_value = 0.62; bp_.inputs['Specular IOR Level'].default_value = 0.22   # sem brilho de plástico no ângulo rasante
     ob = F._obj('PeleExterna', bm, [pe])
     so = ob.modifiers.new('Esp', 'SOLIDIFY'); so.thickness = 0.0025; so.offset = -1.0
     if hair:
