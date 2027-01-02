@@ -108,7 +108,7 @@ def tri_frame():
 for m_ in MASKS: m_.show_viewport = True
 TRI0 = tri_frame(); ARROW_LOCAL = TRI0.inverted() @ mw     # a flecha acompanha a pele em cada quadro (chaves gravadas depois das poses)
 arrow.matrix_world = mw; upd()
-FLECHA_VERT = os.environ.get('FLECHA_VERT', '1') == '1'     # teste: flecha presa por VERTEX_3 (sem chaves por quadro)
+FLECHA_VERT = os.environ.get('FLECHA_VERT', '0') == '1'     # VERTEX_3 falha no modo -b ("Evaluated mesh is needed to solve parenting": a flecha ia parar fora do ombro); padrão = chaves por quadro presas à pele
 if FLECHA_VERT: arrow.parent = body; arrow.parent_type = 'VERTEX_3'; arrow.parent_vertices = _tri; upd(); arrow.matrix_world = mw; upd()
 SHAFT = bpy.data.objects['Flecha_haste']
 
@@ -477,14 +477,14 @@ def _trecho(L_, u):
     x = min(max(u, 0.0), 1.0) * (len(L_) - 1); i = min(int(x), len(L_) - 2); return L_[i], L_[i + 1], x - i
 def fase_mao_B(t, t_solta=T_SOLTA, t_segura=T_SEGURA):
     """devolve (poseA, poseB, w_braco, w_dedos, tremor) para a mão direita: segura → solta → afasta → volta → hesita → agarra."""
-    if t < t_solta: return GRIP, GRIP, 0.0, 0.0, (0.35 if t < t_solta - 0.24 else 1.0)
+    if t < t_solta: return GRIP, GRIP, 0.0, 0.0, (0.35 if t < t_solta - 0.26 else 0.22)   # hesita ~0,26 s quase parada, tremor leve
     if t < t_solta + 0.45:                                                  # solta: dedos abrem primeiro, a mão sai pelo mesmo trajeto resolvido por IK
         ua = EZ('freio', t_solta + 0.08, t_solta + 0.45, t); wd = EZ('pico_suave', t_solta, t_solta + 0.25, t)
         if ua < 0.25: return GRIP, MID, ua / 0.25, wd, 1.0
         A_, B_, w = _trecho([MID] + GPATH[::-1][1:] + HPATH[::-1][1:], (ua - 0.25) / 0.75); return A_, B_, w, w, 1.0
-    if t < t_segura - 0.63: return HOVER, HOVER, 0.0, 0.0, 1.0
-    if t < t_segura - 0.23: A_, B_, w = _trecho(HPATH, EZ('pico_suave', t_segura - 0.63, t_segura - 0.23, t)); return A_, B_, w, w, 0.8
-    if t < t_segura: return PRE, PRE, 0.0, 0.0, 1.0                      # antecipação: para a ~6 cm, tremendo
+    if t < t_segura - 0.70: return HOVER, HOVER, 0.0, 0.0, 1.0
+    if t < t_segura - 0.27: A_, B_, w = _trecho(HPATH, EZ('pico_suave', t_segura - 0.70, t_segura - 0.27, t)); return A_, B_, w, w, 0.8
+    if t < t_segura: return PRE, PRE, 0.0, 0.0, 0.22                     # antecipação: para a ~6 cm por ~0,27 s, tremor leve
     u = EZ('freio', t_segura, t_segura + 0.32, t); wd = EZ('pico_suave', t_segura + 0.18, t_segura + 0.45, t)
     if u < 0.6: A_, B_, w = _trecho(GPATH, u / 0.6); return A_, B_, w, w, 0.45    # chega de frente para a haste, por IK ponto a ponto
     return MID, GRIP, (u - 0.6) / 0.4, wd, 0.45

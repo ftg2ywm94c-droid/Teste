@@ -61,9 +61,9 @@ if MAO:
     T_SEG3 = 19.50            # agarra aqui (hesita 19,27–19,50 a ~6 cm, tremendo); antes disso a mão paira perto da haste
     def fase_W3(t):
         G, H, Pp = POSES['GRIP'], POSES['HOVER'], POSES['PRE']
-        if t < T_SEG3 - 0.63: return H, H, 0.0, 0.0, 1.0
-        if t < T_SEG3 - 0.23: A_, B_, w = _trecho(HP, E('pico_suave', T_SEG3 - 0.63, T_SEG3 - 0.23, t)); return A_, B_, w, w, 0.8
-        if t < T_SEG3: return Pp, Pp, 0.0, 0.0, 1.0
+        if t < T_SEG3 - 0.70: return H, H, 0.0, 0.0, 1.0
+        if t < T_SEG3 - 0.27: A_, B_, w = _trecho(HP, E('pico_suave', T_SEG3 - 0.70, T_SEG3 - 0.27, t)); return A_, B_, w, w, 0.8
+        if t < T_SEG3: return Pp, Pp, 0.0, 0.0, 0.22          # hesita ~0,27 s a ~6 cm, tremor leve (Seção 16)
         M_ = POSES['MID']; u = E('freio', T_SEG3, T_SEG3 + 0.32, t); wd = E('pico_suave', T_SEG3 + 0.18, T_SEG3 + 0.45, t)
         if u < 0.6: A_, B_, w = _trecho(GP, u / 0.6); return A_, B_, w, w, 0.45
         return M_, G, (u - 0.6) / 0.4, wd, 0.45
