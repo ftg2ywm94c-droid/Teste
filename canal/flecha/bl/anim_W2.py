@@ -108,6 +108,8 @@ def tri_frame():
 for m_ in MASKS: m_.show_viewport = True
 TRI0 = tri_frame(); ARROW_LOCAL = TRI0.inverted() @ mw     # a flecha acompanha a pele em cada quadro (chaves gravadas depois das poses)
 arrow.matrix_world = mw; upd()
+FLECHA_VERT = os.environ.get('FLECHA_VERT') == '1'     # teste: flecha presa por VERTEX_3 (sem chaves por quadro)
+if FLECHA_VERT: arrow.parent = body; arrow.parent_type = 'VERTEX_3'; arrow.parent_vertices = _tri; upd(); arrow.matrix_world = mw; upd()
 SHAFT = bpy.data.objects['Flecha_haste']
 
 # ---------------- furo rasgado na camiseta em volta da haste + fios soltos
@@ -150,7 +152,7 @@ for i, p in enumerate(SV):
     z = p[2]; w = np.clip((z - (zc - 0.30)) / 0.25, 0, 1) * 0.55
     d = (Vector(p) - E).length; w = max(w, np.clip(1 - (d - 0.012) / 0.03, 0, 1))   # borda do furo presa ao ombro
     if z > zc - 0.06: w = 0.85 if abs(p[0]) < 0.075 else max(w, 0.6)
-    if abs(p[0]) > 0.19 and z < zc - 0.06: w *= 0.6      # mangas meio soltas (Seção 16: chegam 2–4 quadros depois do braço, sem atravessar)
+    if abs(p[0]) > 0.19 and z < zc - 0.06: w *= float(os.environ.get('MANGA_W', '0.6'))      # mangas meio soltas (Seção 16: chegam 2–4 quadros depois do braço, sem atravessar)
     if SIMPLES:      # região do furo (7 cm) presa ao corpo; o resto do tecido continua simulado
         w = max(w, float(np.clip(1 - (d - 0.05) / 0.025, 0, 1)))     # gola rígida; ombros seguem o corpo mas a colisão ainda empurra o tecido
     pin.add([i], float(w), 'REPLACE')
@@ -183,7 +185,7 @@ recuo(1.12); POSE_REC_OVER = snap()
 exec(open('/home/user/Teste/tools/check_corpo.py').read())
 apply(POSE_REC)
 bpy.ops.object.mode_set(mode='OBJECT'); upd()
-arrow.matrix_world = tri_frame() @ ARROW_LOCAL; upd()      # a flecha na pose do recuo, presa à pele (a busca da mão mira a flecha onde ela vai estar)
+if not FLECHA_VERT: arrow.matrix_world = tri_frame() @ ARROW_LOCAL; upd()      # a flecha na pose do recuo, presa à pele (a busca da mão mira a flecha onde ela vai estar)
 _TV, _TF = [], []
 for ob_ in (shirt, body):
     for k_, (V_, F_, T_) in _malha_partes(ob_, arm).items():
@@ -554,24 +556,26 @@ print('CHAVES %d quadros em %.0f s' % (SIM1 - SIM0 + 1, time.time() - tk))
 for o in _vis: o.hide_viewport = False
 # flecha: chave por quadro presa ao referencial da pele na entrada (o furo da camiseta acompanha a pele, não um osso só);
 # no segmento B, depois que a mão solta, oscilação amortecida em volta da entrada (±4 mm na ponta de fora)
-tk2 = time.time(); arrow.rotation_mode = 'QUATERNION'; ent = Vector((-DEPTH, 0, 0))
-_cl_on = [(m, m.show_viewport) for m in shirt.modifiers if m.type == 'CLOTH']
-for m, _ in _cl_on: m.show_viewport = False        # o pano não simula durante as chaves da flecha (senão o cache grava a flecha fora do lugar)
-for f in range(SIM0, SIM1 + 1):
-    t = f / FPS; th = 0.0
-    if SEG == 'B' and t > T_SOLTA + 0.12: th = 0.0060 * math.exp(-(t - T_SOLTA - 0.12) / 0.45) * math.sin(2 * math.pi * 2.3 * (t - T_SOLTA - 0.12))
-    sc.frame_set(f)
-    arrow.matrix_world = tri_frame() @ ARROW_LOCAL @ Matrix.Translation(ent) @ Matrix.Rotation(th, 4, 'Z') @ Matrix.Rotation(0.6 * th, 4, 'Y') @ Matrix.Translation(-ent); upd()
-    arrow.keyframe_insert('location', frame=f); arrow.keyframe_insert('rotation_quaternion', frame=f)
-print('FLECHA presa à pele: %d chaves em %.0f s' % (SIM1 - SIM0 + 1, time.time() - tk2))
-for m, v in _cl_on: m.show_viewport = v; m.point_cache.frame_start = m.point_cache.frame_start   # cache do pano recomeça limpo
-bpy.ops.ptcache.free_bake_all()
+if not FLECHA_VERT:
+    tk2 = time.time(); arrow.rotation_mode = 'QUATERNION'; ent = Vector((-DEPTH, 0, 0))
+    _cl_on = [(m, m.show_viewport) for m in shirt.modifiers if m.type == 'CLOTH']
+    for m, _ in _cl_on: m.show_viewport = False        # o pano não simula durante as chaves da flecha (senão o cache grava a flecha fora do lugar)
+    for f in range(SIM0, SIM1 + 1):
+        t = f / FPS; th = 0.0
+        if SEG == 'B' and t > T_SOLTA + 0.12: th = 0.0060 * math.exp(-(t - T_SOLTA - 0.12) / 0.45) * math.sin(2 * math.pi * 2.3 * (t - T_SOLTA - 0.12))
+        sc.frame_set(f)
+        arrow.matrix_world = tri_frame() @ ARROW_LOCAL @ Matrix.Translation(ent) @ Matrix.Rotation(th, 4, 'Z') @ Matrix.Rotation(0.6 * th, 4, 'Y') @ Matrix.Translation(-ent); upd()
+        arrow.keyframe_insert('location', frame=f); arrow.keyframe_insert('rotation_quaternion', frame=f)
+    print('FLECHA presa à pele: %d chaves em %.0f s' % (SIM1 - SIM0 + 1, time.time() - tk2))
+    for m, v in _cl_on: m.show_viewport = v; m.point_cache.frame_start = m.point_cache.frame_start   # cache do pano recomeça limpo
+    bpy.ops.ptcache.free_bake_all()
+else: bpy.ops.object.mode_set(mode='OBJECT')
 bpy.ops.object.mode_set(mode='OBJECT')
 sc.frame_start, sc.frame_end = SIM0, SIM1
 
 
 # ---------------- proposta SIMPLES: furo cortado na posição real da haste no quadro final (camiseta presa ao corpo ali)
-R_CUT = 0.0075   # folga de ~3,8 mm em volta da haste (no golpe a pele e a camiseta ainda se acomodam)
+R_CUT = float(os.environ.get('R_CUT', '0.0075'))   # folga de ~3,8 mm em volta da haste (no golpe a pele e a camiseta ainda se acomodam)
 if SIMPLES:
     SUBS3 = next((m for m in shirt.modifiers if m.type == 'SUBSURF'), None); lv3 = SUBS3.levels if SUBS3 else 0
     if SUBS3: SUBS3.levels = 0
