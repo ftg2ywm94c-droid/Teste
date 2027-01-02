@@ -699,7 +699,7 @@ for k in range(14):
 for k in range(13): bm.faces.new((vs[2 * k], vs[2 * k + 1], vs[2 * k + 3], vs[2 * k + 2]))
 escorre = F._obj('SangueEscorre', bm, [mbl])
 sw = escorre.modifiers.new('Cola', 'SHRINKWRAP'); sw.target = shirt; sw.wrap_method = 'NEAREST_SURFACEPOINT'; sw.offset = 0.0   # cola na camiseta; o afastamento vem do Displace abaixo (as normais da camiseta mudam de lado ao longo do filete)
-_dp = escorre.modifiers.new('Fora', 'DISPLACE'); _dp.direction = 'Y'; _dp.space = 'GLOBAL'; _dp.mid_level = 0.0; _dp.strength = -0.0020   # 2 mm para a frente (a camiseta ali olha para −Y)
+_dp = escorre.modifiers.new('Fora', 'DISPLACE'); _dp.direction = 'Y'; _dp.space = 'GLOBAL'; _dp.mid_level = 0.0; _dp.strength = -0.0032   # 3,2 mm para a frente (a camiseta ali olha para −Y)
 _so = escorre.modifiers.new('Esp', 'SOLIDIFY'); _so.thickness = 0.0011; _so.offset = 0.0
 escorre.modifiers.new('Liso', 'SUBSURF').levels = 2
 
@@ -958,13 +958,16 @@ if CHECK:
         gap = min(d_shaft(p) for p in co) - 0.0037; LM.append((f, gap))
     # confirmação por paridade de raio (dentro = número ímpar de cruzamentos), mais rigorosa que a normal do ponto mais próximo
     from mathutils.bvhtree import BVHTree
-    def _dentro(tr, p):
+    def _par(tr, p, d):
         n_, o_ = 0, p.copy()
         for _ in range(40):
-            hit = tr.ray_cast(o_, Vector((0.0, 0.0, 1.0)))
+            hit = tr.ray_cast(o_, d)
             if hit[0] is None: break
-            n_ += 1; o_ = hit[0] + Vector((0, 0, 1e-5))
+            n_ += 1; o_ = hit[0] + d * 1e-5
         return n_ % 2 == 1
+    _DIRS = [Vector(v).normalized() for v in ((0, 0, 1), (0.3, 0.2, 1), (-0.3, -0.2, 1), (1, 0.15, 0.1), (-1, 0.1, -0.15))]
+    def _dentro(tr, p):        # o proxy tem aberturas (pescoço, punhos): um raio só pode sair por elas; vale a maioria de 5 raios
+        return sum(_par(tr, p, d) for d in _DIRS) >= 3
     PAR = []
     for f in range(FR0, FR1, 3):
         sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()

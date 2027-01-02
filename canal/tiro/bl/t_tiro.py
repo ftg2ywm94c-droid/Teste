@@ -55,6 +55,7 @@ else:
     elif MODE == 'T3': t = Vector((0.040, 0, 0)); look(t + Vector((0.0, -0.150, 0.014)), t, 50, 11, up=UP)
     else: t = Vector((0.050, 0, 0)); look(t + Vector((0.004, -0.115, 0.016)), t, 50, 11, up=UP)
     if 'casca' in obs: tecido.append(obs['casca'])
+    tecido += obs.get('vasos', [])
 r = sc.render; r.engine = 'CYCLES'; sc.cycles.samples = SPP; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 8
 r.resolution_x, r.resolution_y = int(1080 * RS), int(1920 * RS); r.resolution_percentage = 100
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = float(os.environ.get('EXPO', 0.0))

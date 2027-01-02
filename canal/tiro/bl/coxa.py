@@ -6,6 +6,8 @@ import numpy as np
 from mathutils import Vector, Matrix
 FL = '/home/user/Teste/canal/flecha/bl'; sys.path.insert(0, FL)
 import ombro as O, flecha_obj as F
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tecidos as T
 GLB = '/home/user/Teste/canal/tiro/sculta/projetil.glb'
 LAY = [('Epiderme', 0.0, 0.0016), ('Derme', 0.0016, 0.0045), ('Gordura', 0.0045, 0.0200), ('Musculo', 0.0200, 0.0800), ('Osso', 0.0800, 0.1100)]
 ZH = 0.07; YD = 0.05
@@ -26,8 +28,8 @@ def mat_simples(name, c, rough, sss=0.3, coat=0.0):
     return m
 
 
-def mat_tunel():            # fibras esmagadas: vermelho-escuro úmido (cor fixa do túnel no vídeo inteiro)
-    return O.mat_tecido('Tunel', (0.16, 0.010, 0.012), (0.30, 0.025, 0.022), 0.18, 0.3, (0.003, 0.0006, 0.0004), 2600, wet=1.0)
+def mat_tunel():            # fibras esmagadas: vermelho-escuro úmido, coágulo e fibrina (cor fixa do túnel no vídeo inteiro)
+    return T.tunel()
 
 
 def mat_cicatriz():         # cicatriz: branco-perolado fibroso (cor fixa)
@@ -101,9 +103,14 @@ def pele_externa(dent=0.0, tip_x=None, hair=True, size=0.14, n=300):
 def bloco_corte(tunel_ate=None, tip_x=None, cavidade=None, cicatriz=False):
     """Coxa em corte (W2). tunel_ate: x da base da bala (o túnel vai da pele até ela); tip_x: bala dentro (encaixe do nariz);
     cavidade: (cx, rx, rr) cavidade temporária; cicatriz: casca perolada em volta da bala e túnel fechado."""
-    M = O.materiais(); obs = {}
+    M = T.materiais(); obs = {}
+    # junção derme-epiderme ondulada (cristas epidérmicas ~1,2 mm), com as duas camadas seguindo a mesma onda
+    rete = lambda z: 0.00022 * math.sin(z * 2 * math.pi / 0.0012) + 0.00008 * math.sin(z * 2 * math.pi / 0.0031 + 1.3)
+    gfat = lambda z: 0.0006 * math.sin(z * 2 * math.pi / 0.011 + 0.4)          # limite derme-gordura irregular
+    FX = {'Epiderme': (None, rete, 700), 'Derme': (rete, gfat, 700), 'Gordura': (gfat, None, 240)}
     for name, x0, x1 in LAY:
-        obs[name] = O._box(name, x0, x1, -ZH, ZH, 0.0, YD, M[name], segx=6, segz=80)
+        f0, f1, nz = FX.get(name, (None, None, 80))
+        obs[name] = O._box(name, x0, x1, -ZH, ZH, 0.0, YD, M[name], segx=6, segz=nz, fx0=f0, fx1=f1)
     cut = []
     if tunel_ate is not None and not cicatriz:
         bm = bmesh.new(); L = tunel_ate + 0.01
@@ -119,8 +126,16 @@ def bloco_corte(tunel_ate=None, tip_x=None, cavidade=None, cicatriz=False):
         cx, rx, rr = cavidade
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=1.0)
         bmesh.ops.scale(bm, vec=(rx, rr, rr), verts=bm.verts); bmesh.ops.translate(bm, verts=bm.verts, vec=(cx, 0, 0))
-        c = F._obj('CortadorCavidade', bm, [O.mat_tecido('Estirado', (0.55, 0.10, 0.10), (0.78, 0.30, 0.28), 0.22, 0.45, (0.004, 0.001, 0.0008), 900, fiber=True, wet=0.9)]); cut.append(c)
+        c = F._obj('CortadorCavidade', bm, [T.estirado()]); cut.append(c)
     for c in cut: c.hide_render = True; c.display_type = 'WIRE'
+    vas, vcut = vasos()
+    obs['vasos'] = vas
+    for name, x0, x1 in LAY:
+        for c in vcut:
+            md = obs[name].modifiers.new('B_' + c.name, 'BOOLEAN'); md.object = c; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'
+    for v in vas:               # o túnel, o nariz da bala e a cavidade também cortam os vasos (a bala passa por eles)
+        for c in cut:
+            md = v.modifiers.new('B_' + c.name, 'BOOLEAN'); md.object = c; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'; md.material_mode = 'TRANSFER'
     for name, x0, x1 in LAY:
         for c in cut:
             md = obs[name].modifiers.new('B_' + c.name, 'BOOLEAN'); md.object = c; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'; md.material_mode = 'TRANSFER'
@@ -129,6 +144,7 @@ def bloco_corte(tunel_ate=None, tip_x=None, cavidade=None, cicatriz=False):
         # casca: elipsoide oco (de fora 2,6–3,4 mm além da bala), só a metade de trás (y >= 0): o corte mostra a bala dentro dela
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=96, v_segments=48, radius=1.0)
         rng_ = np.random.default_rng(5)
+        bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'X'))   # polos no eixo Y (fora da vista): sem bico do solidify nas laterais
         superelip(bm, L_B / 2 + 0.0034, R_B + 0.0026)     # superfície levemente irregular (fibras assentando)
         bmesh.ops.translate(bm, verts=bm.verts, vec=(cxp, 0, 0))
         bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(0, -1, 0), clear_outer=True)
@@ -137,6 +153,7 @@ def bloco_corte(tunel_ate=None, tip_x=None, cavidade=None, cicatriz=False):
         obs['casca'] = cas
         # o tecido em volta da casca: o músculo encosta por fora dela (a casca ocupa o lugar do túnel perto da bala)
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=1.0)
+        bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'X'))
         superelip(bm, L_B / 2 + 0.00352, R_B + 0.00272); bmesh.ops.translate(bm, verts=bm.verts, vec=(cxp, 0, 0))
         oc = F._obj('CortadorCasca', bm, [mat_cicatriz()]); oc.hide_render = True; oc.display_type = 'WIRE'
         # linha de cicatriz onde era o túnel (fechou): faixa fina perolada da pele até a casca
@@ -145,10 +162,60 @@ def bloco_corte(tunel_ate=None, tip_x=None, cavidade=None, cicatriz=False):
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'Y'))
         bmesh.ops.translate(bm, verts=bm.verts, vec=(L / 2, 0, 0))
         lc = F._obj('CortadorLinha', bm, [mat_cicatriz()]); lc.hide_render = True; lc.display_type = 'WIRE'
+        for v in obs['vasos']:
+            for c in (oc, lc):
+                md = v.modifiers.new('B_' + c.name, 'BOOLEAN'); md.object = c; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'; md.material_mode = 'TRANSFER'
         for name, x0, x1 in LAY:
             for c in (oc, lc):
                 md = obs[name].modifiers.new('B_' + c.name, 'BOOLEAN'); md.object = c; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'; md.material_mode = 'TRANSFER'
     return obs
+
+
+def _tubo(name, r, p0, p1, mats, fill, seg=40):
+    """Cilindro de raio r de p0 a p1, só a metade de trás do plano do corte (y >= 0); fill: tampa a face do corte (sangue/nervo)."""
+    bm = bmesh.new(); d = Vector(p1) - Vector(p0); L = d.length
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=L)
+    q = Vector((0, 0, 1)).rotation_difference(d.normalized()).to_matrix()
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=q); bmesh.ops.translate(bm, verts=bm.verts, vec=(Vector(p0) + Vector(p1)) / 2)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(0, -1, 0), clear_outer=True)
+    if fill: bmesh.ops.holes_fill(bm, edges=bm.edges[:], sides=0)
+    return F._obj(name, bm, mats)
+
+
+def vasos():
+    """Veias, artérias e nervos da coxa no plano do corte. Correm ao longo da coxa (Z, na horizontal da tela) e alguns de frente
+    (Y, aparecem como anéis). O túnel da bala corta os que cruzam o caminho dela. Cada um: parede translúcida + sangue dentro
+    (folga de 2% do raio entre os dois) e um cortador um fio maior para abrir o canal no tecido."""
+    ART, VEI, NER = T.parede('ParedeArteriaR', (0.78, 0.20, 0.17), 0.16), T.parede('ParedeVeiaR', (0.26, 0.10, 0.24), 0.10), T.nervo()
+    SA, SV = T.sangue('SangueArterialR', (0.42, 0.012, 0.014)), T.sangue('SangueVenosoR', (0.17, 0.008, 0.028))
+    L = [  # (tipo, raio, p0, p1, y do centro) — y > 0: o plano do corte abre o vaso ao meio, mostrando o sangue dentro
+        ('veia', 0.0017, (0.0092, 0, -ZH), (0.0122, 0, ZH), 0.0009),     # veia superficial na gordura (a bala corta)
+        ('art', 0.00085, (0.0178, 0, -ZH), (0.0148, 0, ZH), 0.0002),     # arteríola na gordura (a bala corta)
+        ('ner', 0.0009, (0.0222, 0, -ZH), (0.0210, 0, ZH), 0.0002),      # ramo de nervo logo abaixo da fáscia (a bala corta)
+        ('art', 0.0012, (0.0228, 0, -ZH), (0.0246, 0, ZH), 0.0003),      # ramo arterial do músculo (a bala corta)
+        ('veia', 0.0015, (0.0262, 0, -ZH), (0.0272, 0, ZH), 0.0008),     # veia que acompanha a artéria (a bala corta)
+        ('art', 0.0020, (0.0735, 0, -ZH), (0.0730, 0, ZH), 0.0005),      # feixe fundo: a bala para antes dele (passa perto)
+        ('veia', 0.0024, (0.0785, 0, -ZH), (0.0790, 0, ZH), 0.0006),
+        ('ner', 0.0013, (0.0760, 0, -ZH), (0.0762, 0, ZH), 0.0003),
+    ]
+    for (x, z, r, tp) in ((0.031, -0.012, 0.0006, 'art'), (0.034, 0.014, 0.0007, 'veia'), (0.044, -0.016, 0.0008, 'veia'), (0.049, 0.017, 0.0006, 'art'),
+                          (0.058, -0.013, 0.0007, 'art'), (0.063, 0.015, 0.0008, 'veia'), (0.0125, -0.015, 0.0005, 'art'), (0.0135, 0.016, 0.0006, 'veia')):
+        L.append((tp, r, (x, 0, z), (x, YD, z), None))                   # vasinhos de frente: anéis com sangue no plano do corte
+    vas, cut = [], []
+    for i, (tp, r, p0, p1, yc) in enumerate(L):
+        off = Vector((0, yc or 0.0, 0))
+        a, b = Vector(p0) + off, Vector(p1) + off
+        if yc is None: a = a + Vector((0, -0.0005, 0))                   # o de frente começa um pouco antes do plano
+        if tp == 'ner':
+            n = _tubo('Nervo%d' % i, r, a, b, [NER], True); vas.append(n)
+        else:
+            w = _tubo('Parede%d' % i, r, a, b, [ART if tp == 'art' else VEI], False)
+            so = w.modifiers.new('Esp', 'SOLIDIFY'); so.thickness = r * (0.22 if tp == 'art' else 0.12); so.offset = -1.0; so.use_rim = True
+            s_ = _tubo('Sangue%d' % i, r * (0.76 if tp == 'art' else 0.86), a, b, [SA if tp == 'art' else SV], True)
+            vas += [w, s_]
+        c = _tubo('CortadorVaso%d' % i, r + 0.00012, a - (b - a).normalized() * 0.001, b + (b - a).normalized() * 0.001, [NER], True)
+        c.hide_render = True; c.display_type = 'WIRE'; cut.append(c)
+    return vas, cut
 
 
 def luzes(center, quente=True):
