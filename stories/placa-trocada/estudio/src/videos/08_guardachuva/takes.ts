@@ -50,8 +50,8 @@ export const N0: NTake[] = [
     {at: T('papel', 'faltar."') + 0.5, dur: 1.5, curve: 'pico', look: [0.05, 1.35, 5.8], az: -3, el: 9, d: 6.0, fov: 52, sub: ['sol', 'woman'], size: 'WS'}]},
   {name: 'carroca', t0: R.carroca, poses: [
     {at: R.carroca, dur: 0, look: [1.0, 1.35, 2.5], az: -10, el: 10, d: 7.0, fov: 48, sub: ['sol'], size: 'WS'},
-    {at: T('carroca', 'guarda-chuva.') + 0.1, dur: 2.2, curve: 'suave', look: [0.75, 1.1, 2.6], az: -3, el: 11, d: 6.6, fov: 46, sub: ['sol'], size: 'FS'},
-    {at: R.porao, dur: 2.2, curve: 'suave', look: [-0.35, 1.05, 2.6], az: 6, el: 10, d: 6.3, fov: 46, sub: ['sol'], size: 'FS'}]},
+    {at: T('carroca', 'guarda-chuva.') + 0.1, dur: 2.2, curve: 'suave', look: [0.95, 1.15, 2.6], az: -3, el: 11, d: 6.5, fov: 46, sub: ['sol'], size: 'FS'},
+    {at: R.porao, dur: 2.2, curve: 'suave', look: [0.03, 1.1, 2.6], az: 4, el: 9, d: 6.95, fov: 46, sub: ['sol'], size: 'FS'}]},
   {name: 'porao', t0: R.porao, poses: [
     {at: R.porao, dur: 0, look: [0.4, 1.15, 0], az: -12, el: 7, d: 3.0, fov: 46, sub: ['sol'], size: 'FS'},
     {at: T('porao', 'porão.') + 0.15, dur: 1.7, curve: 'suave', look: [0.35, 1.2, -0.3], az: 7, el: 10, d: 4.1, fov: 52, sub: ['sol'], size: 'FS'}]},
