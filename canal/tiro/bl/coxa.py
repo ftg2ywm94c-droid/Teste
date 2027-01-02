@@ -112,13 +112,14 @@ def bloco_corte(tunel_ate=None, tip_x=None, cavidade=None, cicatriz=False):
         f0, f1, nz = FX.get(name, (None, None, 80))
         obs[name] = O._box(name, x0, x1, -ZH, ZH, 0.0, YD, M[name], segx=6, segz=nz, fx0=f0, fx1=f1)
     cut = []
-    if tunel_ate is not None and not cicatriz:
-        bm = bmesh.new(); L = tunel_ate + 0.01
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=48, radius1=R_B + 0.0004, radius2=R_B + 0.0004, depth=L)
+    kc = float(cicatriz)        # 0 = túnel aberto; 0..1 = cicatriz crescendo e túnel fechando; 1 = casca pronta
+    if tunel_ate is not None and kc < 1.0:
+        bm = bmesh.new(); L = tunel_ate + 0.01; rt = (R_B + 0.0004) * (1 - kc) + 0.0011 * kc
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=48, radius1=rt, radius2=rt, depth=L)
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'Y'))
         bmesh.ops.translate(bm, verts=bm.verts, vec=(tunel_ate - L / 2 + 0.0002, 0, 0))
-        c = F._obj('CortadorTunel', bm, [mat_tunel()]); cut.append(c)
-    if tip_x is not None:        # encaixe: cópia da bala 2% maior (folga ~0,1 mm em volta; o tecido cede no formato dela)
+        c = F._obj('CortadorTunel', bm, [mat_tunel() if kc < 0.55 else mat_cicatriz()]); cut.append(c)
+    if tip_x is not None and kc <= 0:        # encaixe (com a casca crescendo, o cortador da casca já envolve a bala): cópia da bala 2% maior (folga ~0,1 mm em volta; o tecido cede no formato dela)
         bb = projetil(tip_x); bb.name = 'CortadorNariz'; bb.modifiers.clear()
         c0 = Vector((tip_x - L_B / 2, 0, 0)); bb.data.transform(Matrix.Translation(c0) @ Matrix.Diagonal((1.02, 1.025, 1.025, 1)) @ Matrix.Translation(-c0))
         bb.data.materials.clear(); bb.data.materials.append(mat_tunel()); cut.append(bb)
@@ -130,7 +131,7 @@ def bloco_corte(tunel_ate=None, tip_x=None, cavidade=None, cicatriz=False):
     for c in cut: c.hide_render = True; c.display_type = 'WIRE'
     vas, vcut = vasos()
     obs['vasos'] = vas
-    if tunel_ate is not None and not cicatriz:      # sangue saindo das pontas dos vasos que a bala cortou (gotas na parede do túnel)
+    if tunel_ate is not None and kc < 0.3:      # sangue saindo das pontas dos vasos que a bala cortou (gotas na parede do túnel)
         SA_, SV_ = T.sangue('SangueArterialR', (0.42, 0.012, 0.014)), T.sangue('SangueVenosoR', (0.17, 0.008, 0.028))
         for (tp, xv, rv) in (('veia', 0.0107, 0.0017), ('art', 0.0163, 0.00085), ('art', 0.0237, 0.0012), ('veia', 0.0267, 0.0015)):
             if xv > tunel_ate - 0.002: continue
@@ -153,22 +154,22 @@ def bloco_corte(tunel_ate=None, tip_x=None, cavidade=None, cicatriz=False):
     for name, x0, x1 in LAY:
         for c in cut:
             md = obs[name].modifiers.new('B_' + c.name, 'BOOLEAN'); md.object = c; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'; md.material_mode = 'TRANSFER'
-    if cicatriz and tip_x is not None:
-        cxp = tip_x - L_B / 2
+    if kc > 0 and tip_x is not None:
+        cxp = tip_x - L_B / 2; ka = 0.15 + 0.85 * kc
         # casca: elipsoide oco (de fora 2,6–3,4 mm além da bala), só a metade de trás (y >= 0): o corte mostra a bala dentro dela
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=96, v_segments=48, radius=1.0)
         rng_ = np.random.default_rng(5)
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'X'))   # polos no eixo Y (fora da vista): sem bico do solidify nas laterais
-        superelip(bm, L_B / 2 + 0.0034, R_B + 0.0026)     # superfície levemente irregular (fibras assentando)
+        superelip(bm, L_B / 2 + 0.0012 + 0.0022 * ka, R_B + 0.0009 + 0.0017 * ka)     # superfície levemente irregular (fibras assentando)
         bmesh.ops.translate(bm, verts=bm.verts, vec=(cxp, 0, 0))
         bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(0, -1, 0), clear_outer=True)
         cas = F._obj('Casca', bm, [mat_cicatriz()])
-        so = cas.modifiers.new('Esp', 'SOLIDIFY'); so.thickness = 0.0013; so.offset = -1.0; so.use_rim = True
+        so = cas.modifiers.new('Esp', 'SOLIDIFY'); so.thickness = 0.0013 * ka; so.offset = -1.0; so.use_rim = True
         obs['casca'] = cas
         # o tecido em volta da casca: o músculo encosta por fora dela (a casca ocupa o lugar do túnel perto da bala)
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=1.0)
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'X'))
-        superelip(bm, L_B / 2 + 0.00352, R_B + 0.00272); bmesh.ops.translate(bm, verts=bm.verts, vec=(cxp, 0, 0))
+        superelip(bm, L_B / 2 + 0.0012 + 0.0022 * ka + 0.00012, R_B + 0.0009 + 0.0017 * ka + 0.00012); bmesh.ops.translate(bm, verts=bm.verts, vec=(cxp, 0, 0))
         oc = F._obj('CortadorCasca', bm, [mat_cicatriz()]); oc.hide_render = True; oc.display_type = 'WIRE'
         # linha de cicatriz onde era o túnel (fechou): faixa fina perolada da pele até a casca
         bm = bmesh.new(); L = cxp - L_B / 2
@@ -177,10 +178,10 @@ def bloco_corte(tunel_ate=None, tip_x=None, cavidade=None, cicatriz=False):
         bmesh.ops.translate(bm, verts=bm.verts, vec=(L / 2, 0, 0))
         lc = F._obj('CortadorLinha', bm, [mat_cicatriz()]); lc.hide_render = True; lc.display_type = 'WIRE'
         for v in obs['vasos']:
-            for c in (oc, lc):
+            for c in ((oc, lc) if kc >= 1 else (oc,)):
                 md = v.modifiers.new('B_' + c.name, 'BOOLEAN'); md.object = c; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'; md.material_mode = 'TRANSFER'
         for name, x0, x1 in LAY:
-            for c in (oc, lc):
+            for c in ((oc, lc) if kc >= 1 else (oc,)):
                 md = obs[name].modifiers.new('B_' + c.name, 'BOOLEAN'); md.object = c; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'; md.material_mode = 'TRANSFER'
     return obs
 

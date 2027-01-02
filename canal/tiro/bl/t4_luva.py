@@ -563,5 +563,103 @@ r = sc.render; r.engine = 'CYCLES'; sc.cycles.samples = SPP; sc.cycles.use_denoi
 r.resolution_x, r.resolution_y = int(1080 * RS), int(1920 * RS); r.resolution_percentage = 100
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = float(os.environ.get('EXPO', 0.0))
 r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('THREADS', 2))
+# ======================================================================================================================
+# ANIM=1: beat 7 animado (18,40–21,35 s do vídeo = quadros 552–640), quadro a quadro, retomável. Saída OUT/f_%04d.png.
+#   a mão+seringa chegam com freio, HESITAM 0,25 s tremendo (antecipação, Seção 16) e só então o jato sai; o jato cresce do bico
+#   até a ferida, os respingos saem com gravidade e colidem com a pele, a poça se espalha, o filete desce e a gaze molha.
+if os.environ.get('ANIM'):
+    import importlib
+    sys.path.insert(0, '/home/user/Teste/tools'); import camera_num as CN
+    FA0, FA1 = int(os.environ.get('AF0', 552)), int(os.environ.get('AF1', 641))
+    def ss_(a, b, x):
+        x = min(1.0, max(0.0, (x - a) / (b - a))); return x * x * (3 - 2 * x)
+    T_CHEGA, T_HES, T_JATO, T_BATE = 19.05, 19.12, 19.12, 19.27
+    rngt = np.random.default_rng(3); PERP = A_W.cross(Vector((1, 0, 0))).normalized()
+    def off_mao(t):
+        if t < T_CHEGA: d = 0.012 * (1 - CN.bezier('pico_suave', (t - 18.40) / (T_CHEGA - 18.40)))
+        else: d = 0.0
+        tr = 0.00022 * math.sin(2 * math.pi * 9.0 * t) * ss_(T_CHEGA - 0.15, T_CHEGA - 0.05, t) * (1 - ss_(T_HES - 0.04, T_HES + 0.02, t))
+        return A_W * d + PERP * tr
+    G = [arm, SER, cuff]; BASE = {o.name: o.matrix_world.copy() for o in G}
+    # jato: anéis (nseg+1) x nr; guarda as posições de base
+    JV = [v.co.copy() for v in jato.data.vertices]; NR_ = 20; NS_ = len(JV) // NR_ - 1
+    # respingos vivos: troca o objeto estático pela simulação (instâncias de esfera), colisão na pele
+    resp.hide_render = True; resp.hide_viewport = True
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1.0, location=(0, 0, -1)); gota = bpy.context.object; gota.name = 'GotaInst'; gota.data.materials.append(M_AGUA)
+    for p_ in gota.data.polygons: p_.use_smooth = True
+    gota.hide_render = True
+    co_ = pele.modifiers.new('Colisao', 'COLLISION'); pele.collision.thickness_outer = 0.0004; pele.collision.damping = 0.9; pele.collision.friction_factor = 0.9
+    LF_HIT = int(round(T_BATE * 30)) - FA0 + 1
+    ps.frame_start = LF_HIT; ps.frame_end = LF_HIT + 8; ps.lifetime = 200; ps.render_type = 'OBJECT'; ps.instance_object = gota; ps.particle_size = 0.00035
+    emi.particle_systems[0].point_cache.frame_end = 400
+    gnode = [n_ for n_ in gaze.data.materials[0].node_tree.nodes if n_.type == 'MATH' and n_.operation == 'LESS_THAN'][0]
+    def h_poca_k(k):
+        return lambda y, z: h_poca(y / k, z / k) * (0.55 + 0.45 * k)
+    def h_filete_k(k):
+        yf = -0.004 - 0.027 * k
+        return lambda y, z: 0.0 if y < yf else h_filete(y, z) * min(1.0, ((y - yf) / 0.0025)) ** 0.5
+    # câmera: M10 chega no "ferida" (20,41) no enquadramento do T4; depois deriva 1,00→1,06 com deslize (pico_suave)
+    RT_ = C_DIR.cross(Vector((-1, 0, 0))).normalized(); UPc = Vector((-1, 0, 0))
+    def cam_t(t):
+        e1 = CN.bezier('pico', (t - 18.00) / (20.41 - 18.00)); e2 = CN.bezier('pico_suave', (t - 20.10) / (21.60 - 20.10))
+        dist = DIST * (0.80 + 0.20 * e1) / (1.0 + 0.06 * e2); L_ = TG + C_DIR * dist + UPc * 0.012 * (1 - e1) + RT_ * 0.006 * e2
+        ph = 2 * math.pi * t / 6.5 + 0.35 * math.sin(0.55 * t); f_ = (TG - L_).normalized(); r_ = f_.cross(UPc).normalized(); u_ = r_.cross(f_)
+        L_ = L_ + (r_ * math.cos(ph) + u_ * math.sin(ph)) * 0.004
+        return L_, TG.copy(), 50.0
+    if os.environ.get('CAMTEST'):
+        ser = CN.speed_series(cam_t, 18.40, 21.35, 30); rows, vs, gap = CN.speed_test(ser)
+        L = ['## luva (18,40–21,35 s)', '', '| pico A | pico B | vale | razão | resultado |', '|---|---|---|---|---|']
+        for (ta, va, tb, vb, tj, vj, r_, okk) in rows: L.append('| %.2f s | %.2f s | %.2f s (%.3f) | %.0f%% | %s |' % (ta, tb, tj, vj, r_ * 100, 'PASSOU' if okk else 'FALHOU'))
+        L.append('- velocidade mínima %.3f/s — **%s**' % (min(vs), 'PASSOU' if all(r_[7] for r_ in rows) and min(vs) > 0.005 else 'FALHOU'))
+        open(os.path.join(OUT, 'camtest_luva.md'), 'w').write('\n'.join(L) + '\n'); print('\n'.join(L))
+    os.makedirs(OUT, exist_ok=True); relA = open(os.path.join(OUT, 'contato_luva.md'), 'a'); MAOV = []
+    pc_obj = [None, None]
+    for f in range(FA0, FA1):
+        t = f / 30.0; lf = f - FA0 + 1
+        o_ = off_mao(t)
+        for o in G: o.matrix_world = Matrix.Translation(o_) @ BASE[o.name]
+        MAOV.append((t, tuple(o_)))
+        kj = CN.bezier('freio', (t - T_JATO) / (T_BATE - T_JATO)); jato.hide_render = kj <= 0.0
+        if kj > 0:
+            for i in range(NS_ + 1):
+                ti = i / NS_; src = min(ti, kj); ii = src * NS_; i0 = min(int(ii), NS_ - 1); u = ii - i0
+                for k in range(NR_):
+                    a = JV[i0 * NR_ + k]; b = JV[(i0 + 1) * NR_ + k]; c = a.lerp(b, u)
+                    ax_c = ORIG_S.lerp(HOLE + DW * 0.0025, src) + o_
+                    wob = 1.0 + 0.05 * math.sin(31 * ti - 40 * t) * min(1, ti * 5)
+                    jato.data.vertices[i * NR_ + k].co = ax_c + (c - ORIG_S.lerp(HOLE + DW * 0.0025, src)) * wob
+            jato.data.update()
+        kp = ss_(T_BATE - 0.02, 20.10, t); kf = ss_(19.90, 20.95, t)
+        for nm_, idx_ in (('Poca', 0), ('Filete', 1)):
+            ob_ = bpy.data.objects.get(nm_)
+            if ob_: bpy.data.objects.remove(ob_)
+        poca = lamina('Poca', h_poca_k(max(kp, 0.02)), y0=-0.008, y1=0.008, z0=-0.008, z1=0.008, nu=120, nv=120) if kp > 0.02 else None
+        if poca: poca.data.materials[0] = M_FILME_R
+        filete = lamina('Filete', h_filete_k(kf), y0=-0.032, y1=-0.003, z0=-0.004, z1=0.005, nu=150, nv=70) if kf > 0.03 else None
+        if filete: filete.data.materials[0] = M_FILME
+        gnode.inputs[1].default_value = 0.0085 * ss_(20.80, 21.30, t)
+        sc.frame_set(lf)
+        Lc, Tc, Ln = cam_t(t); look(Lc, Tc, Ln, 9, foco=(Lc - HOLE.lerp(ORIG_S, 0.5)).length)
+        upd()
+        fp = os.path.join(OUT, 'f_%04d.png' % f)
+        CKa = ContactCheck(fps=30, tol_mm=0.05, unit_mm=1000)
+        CKa.pair('seringa × pele', cil, [pele], mode='ray'); CKa.pair('mão × pele', body, [pele], mode='ray'); CKa.pair('mão × gaze', body, [gaze], mode='ray')
+        if kj > 0: CKa.pair('jato × seringa/mão', jato, [body, aba, rolha, tampa], mode='ray')
+        if poca: CKa.pair('poça × pele', poca, [pele], mode='ray')
+        if filete: CKa.pair('filete × pele', filete, [pele], mode='ray')
+        CKa.camera(cam, [pele, body, gaze] + SERP); CKa.frame(f)
+        ok = CKa.report(None, 'q%d' % f)
+        relA.write('q%04d (%.2f s): %s\n' % (f, t, 'ok' if ok else 'FALHOU ' + '; '.join('%s %s' % (nm, msg) for _, _, nm, msg in CKa.fails[:4]))); relA.flush()
+        if os.path.exists(fp) or os.environ.get('NORENDER'): continue
+        sc.render.filepath = fp; bpy.ops.render.render(write_still=True); print('QUADRO %d (%.2f s)' % (f, t))
+    relA.close()
+    # Seção 16 — antecipação: velocidade da mão antes do jato
+    ts_ = np.array([m[0] for m in MAOV]); P_ = np.array([m[1] for m in MAOV]); v_ = np.r_[0, np.linalg.norm(np.diff(P_, axis=0), axis=1)] * 30
+    vmax = v_[ts_ < T_CHEGA].max() if (ts_ < T_CHEGA).any() else 0
+    quase = ts_[(ts_ > T_CHEGA - 0.2) & (ts_ < T_JATO) & (v_ < 0.2 * max(vmax, 1e-9))]
+    dur = (quase.max() - quase.min() + 1 / 30) if len(quase) else 0.0
+    open(os.path.join(OUT, 'movimento_luva.md'), 'w').write('# Seção 16 — luva + seringa (beat 7)\n\n- Antecipação antes do jato (%.2f s): mão quase parada (abaixo de 20%% da velocidade de chegada, %.0f mm/s), tremendo 0,2 mm, de %.2f a %.2f s = **%.2f s** — %s\n- Roupa: só a luva (pano justo na mão, sem barra solta); recuo: não há impacto neste beat.\n' % (
+        T_JATO, vmax * 1000, quase.min() if len(quase) else 0, quase.max() if len(quase) else 0, dur, 'PASSOU' if 0.15 <= dur <= 0.35 else 'FALHOU'))
+    sys.exit(0)
 if os.environ.get('NORENDER'): sys.exit(0)
 t0 = time.time(); r.filepath = os.path.join(OUT, 'T4.png'); bpy.ops.render.render(write_still=True); print('OK T4 %.0f s' % (time.time() - t0))

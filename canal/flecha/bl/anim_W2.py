@@ -644,12 +644,37 @@ order = [m.name for m in shirt.modifiers]
 bpy.context.view_layer.objects.active = shirt
 fol = shirt.modifiers.new('Folga', 'DISPLACE'); fol.strength = 0.005; fol.mid_level = 0.0; fol.direction = 'NORMAL'   # camiseta folgada 5 mm sobre a pele (tecido real não cola)
 while shirt.modifiers.find('Folga') > shirt.modifiers.find('Armature') + 1: bpy.ops.object.modifier_move_up(modifier='Folga')
+# mangas afrouxadas (Bruno, 02/01/2027): +3,5 mm de folga só nas mangas, para a barra da manga poder atrasar (Seção 16);
+# na manga, o pino perto do furo vale só na borda (~3 cm em volta da haste), não nos 7 cm da proposta B
+MANGA_FOLGA = float(os.environ.get('MANGA_FOLGA', '0.0035')); FURO_MANGA = float(os.environ.get('FURO_MANGA', '0.020'))
+if MANGA_FOLGA > 0:
+    _sub = next((m for m in shirt.modifiers if m.type == 'SUBSURF'), None); _lv = _sub.levels if _sub else 0
+    if _sub: _sub.levels = 0
+    for m_ in shirt.modifiers:
+        if m_.name in ('Folga', 'Tecido'): m_.show_viewport = False
+    upd(); _es = shirt.evaluated_get(bpy.context.evaluated_depsgraph_get()); _ms = _es.to_mesh()
+    _P = [shirt.matrix_world @ v.co for v in _ms.vertices]; _es.to_mesh_clear()
+    if _sub: _sub.levels = _lv
+    fol.show_viewport = True
+    _zc = W('neck01').z; gfm = shirt.vertex_groups.new(name='folga_manga'); gpin = shirt.vertex_groups['pino']; _nm = 0
+    for i, p_ in enumerate(_P):
+        if abs(p_.x) > 0.19 and p_.z > _zc - 0.30:          # manga inteira (os braços estão abertos: a barra da manga fica ACIMA de zc-6 cm)
+            rp = float(np.clip((abs(p_.x) - 0.19) / 0.04, 0, 1)); gfm.add([i], rp, 'REPLACE'); _nm += 1
+            d_ = (p_ - E).length
+            try: w0 = gpin.weight(i)
+            except RuntimeError: w0 = 0.0
+            wl = max(0.02 * float(os.environ.get('MANGA_W', '0.25')) / 0.25, float(np.clip(1 - (d_ - FURO_MANGA) / 0.012, 0, 1)))
+            gpin.add([i], w0 * (1 - rp) + wl * rp, 'REPLACE')
+    fm = shirt.modifiers.new('FolgaManga', 'DISPLACE'); fm.strength = MANGA_FOLGA; fm.mid_level = 0.0; fm.direction = 'NORMAL'; fm.vertex_group = 'folga_manga'
+    while shirt.modifiers.find('FolgaManga') > shirt.modifiers.find('Folga') + 1: bpy.ops.object.modifier_move_up(modifier='FolgaManga')
+    print('MANGAS: %d vértices com folga de %.1f mm; pino do furo na manga só até %.0f mm da entrada' % (_nm, MANGA_FOLGA * 1000, (FURO_MANGA + 0.012) * 1000))
 cl = shirt.modifiers.new('Tecido', 'CLOTH')
-while shirt.modifiers.find('Tecido') > shirt.modifiers.find('Folga') + 1: bpy.ops.object.modifier_move_up(modifier='Tecido')
-cs = cl.settings; cs.quality = 8; cs.mass = 0.15; cs.tension_stiffness = 15; cs.compression_stiffness = 15; cs.shear_stiffness = 5; cs.bending_stiffness = 0.05
-cs.air_damping = float(os.environ.get('PANO_AR', '1.0')); cs.vertex_group_mass = 'pino'; cs.pin_stiffness = 0.6
-cs.bending_stiffness = float(os.environ.get('PANO_DOBRA', '0.05')); cs.tension_damping = float(os.environ.get('PANO_AMORT', '5')); cs.bending_damping = float(os.environ.get('PANO_AMORT_D', '0.5'))
-cc = cl.collision_settings; cc.distance_min = 0.0045; cc.use_self_collision = False; cc.collision_quality = 10
+while shirt.modifiers.find('Tecido') > max(shirt.modifiers.find('Folga'), shirt.modifiers.find('FolgaManga')) + 1: bpy.ops.object.modifier_move_up(modifier='Tecido')
+proxy.collision.cloth_friction = float(os.environ.get('PANO_ATRITO', '6')); proxy.collision.thickness_outer = float(os.environ.get('PANO_ESPESSURA', '0.006'))   # mangas deslizam sobre o braço
+cs = cl.settings; cs.quality = 8; cs.mass = float(os.environ.get('PANO_MASSA', '0.15')); cs.tension_stiffness = 15; cs.compression_stiffness = 15; cs.shear_stiffness = 5; cs.bending_stiffness = 0.05
+cs.air_damping = float(os.environ.get('PANO_AR', '3')); cs.vertex_group_mass = 'pino'; cs.pin_stiffness = 0.6
+cs.bending_stiffness = float(os.environ.get('PANO_DOBRA', '1.5')); cs.tension_damping = float(os.environ.get('PANO_AMORT', '25')); cs.bending_damping = float(os.environ.get('PANO_AMORT_D', '2'))
+cc = cl.collision_settings; cc.distance_min = float(os.environ.get('PANO_DIST', '0.0045')); cc.use_self_collision = False; cc.collision_quality = 10
 cl.point_cache.frame_start = SIM0; cl.point_cache.frame_end = SIM1
 t0 = time.time()
 for f in range(SIM0, SIM1 + 1):
