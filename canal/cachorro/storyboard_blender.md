@@ -1,5 +1,7 @@
 # Storyboard Blender — Cachorro "Nunca puxe a perna da mordida" (31,0 s, voz Mark, texto do Bruno sem alteração)
 
+> **APROVADO pelo Bruno (02/01/2027).** Próximo: modelo do cachorro → quadros de teste T1–T6 (1080x1920) → prévia 540x960.
+
 **Ferramentas e formato**
 - Blender 5.2.6 LTS, Cycles CPU, sem animation-engine.
 - Vídeo = voz + 0,20 s. O "Mas" cai aos **3,19 s**. A última palavra termina aos 29,32 s, depois vem 1,7 s fechando o loop no quadro da abertura → **31,0 s = 930 quadros a 30 fps**.
